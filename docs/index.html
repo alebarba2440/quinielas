@@ -134,7 +134,6 @@ function renderGrilla(nuevos = new Set()) {
     return `<article class="tarjeta">
       <div class="tarjeta-top"><h3>${j.nombre}</h3>${etiqueta}</div>
       <div class="posiciones">${pos}</div>
-      <div class="pie">${d.actualizado ? 'Actualizado ' + horaCorta(d.actualizado) + ' h' : (c ? '' : `Sorteo a las ${s.hora} h`)}</div>
     </article>`;
   }).join('');
 }
