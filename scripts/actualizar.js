@@ -66,7 +66,7 @@ async function pasada(fecha) {
     if (!n) continue;
     let r;
     try { r = await fuente.resultadosSorteo(n); } catch (e) { console.warn(`  ${turno} (${n}): ${e.message}`); continue; }
-    if (!r) continue;
+    if (!r) { console.log(`  ${turno} (${n}): la fuente todavía no tiene números`); continue; }
     if (r.fecha && r.fecha !== fecha) { console.warn(`  ${turno} (${n}): la fuente dice fecha ${r.fecha}, lo salteo`); continue; }
     if (r.turno && r.turno !== turno) { console.warn(`  ${turno} (${n}): la fuente dice turno ${r.turno}, lo salteo`); continue; }
     for (const [jur, nums] of Object.entries(r.jurisdicciones)) {
