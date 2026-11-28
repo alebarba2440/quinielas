@@ -121,3 +121,16 @@ html[data-tema="galaxia"] .tarjeta{box-shadow:0 0 0 1px rgba(236,72,153,.4),0 0 
 html[data-tema] .dia-select { box-shadow: 0 8px 22px -8px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .25) !important; }
 html[data-tema="rojo-y-negro"] .dia-select { box-shadow: 0 8px 22px -6px rgba(0, 0, 0, .9), 0 0 0 1px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .2) !important; }
 html[data-tema="claro-limpio"] .dia-select { box-shadow: 0 8px 20px -10px rgba(15, 23, 42, .45), inset 0 1px 0 rgba(255, 255, 255, .25) !important; }
+
+/* Celeste y negro: igual que Rojo y negro pero en celeste */
+html[data-tema="celeste-y-negro"] body::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'40'%20height%3D'40'%3E%3Cpath%20d%3D'M-10%2050%20L50%20-10'%20stroke%3D'rgba(255%2C255%2C255%2C.025)'%20stroke-width%3D'10'%2F%3E%3C%2Fsvg%3E"), conic-gradient(from 180deg at 85% -5%, transparent 0deg, rgba(56,189,248,.16) 10deg, transparent 22deg, rgba(56,189,248,.12) 38deg, transparent 50deg, rgba(56,189,248,.14) 66deg, transparent 80deg, transparent 360deg), radial-gradient(ellipse 55% 45% at 85% 0%, rgba(56,189,248,.45), transparent 70%), radial-gradient(circle at 5% 95%, rgba(2,132,199,.40), transparent 40%), linear-gradient(160deg,#06141f,#0a0a0a)!important;background-size:40px 40px, 100% 100%, 100% 100%, 100% 100%, 100% 100%!important;animation:none!important}
+html[data-tema="celeste-y-negro"] body::after{box-shadow:none!important}
+html[data-tema="celeste-y-negro"] .barra-filtros{background:rgba(255,255,255,.06)!important}
+html[data-tema="celeste-y-negro"] .dia-select{background:linear-gradient(135deg,#0284c7,#38bdf8)!important}
+html[data-tema="celeste-y-negro"] .sorteo.activo{background:#ffffff!important}
+html[data-tema="celeste-y-negro"] .sorteo.activo span{color:#075985!important}
+html[data-tema="celeste-y-negro"] .logo{background:none!important;-webkit-text-fill-color:#ffffff!important;color:#ffffff!important;filter:none!important}
+html[data-tema="celeste-y-negro"] .logo{text-shadow:0 0 22px rgba(56,189,248,.6)!important}
+html[data-tema="celeste-y-negro"] .titulo-sorteo h2{text-shadow:0 4px 20px rgba(56,189,248,.6)!important}
+html[data-tema="celeste-y-negro"] .tarjeta{box-shadow:0 0 0 1px rgba(56,189,248,.4),0 16px 40px -12px rgba(56,189,248,.35)!important}
+html[data-tema="celeste-y-negro"] .dia-select { box-shadow: 0 8px 22px -6px rgba(0, 0, 0, .9), 0 0 0 1px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .2) !important; }
