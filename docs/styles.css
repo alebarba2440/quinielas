@@ -313,3 +313,20 @@ footer { color: #d6e8fb; }
 .dia-select { background: #f5b800; background: linear-gradient(135deg, #f5b800, #f07800); }
 .dia-select, .dia-select select { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
 .dia-select select option { text-shadow: none; }
+
+/* Menú de estilos (arriba a la izquierda) */
+.top { position: relative; }
+.tema-select {
+  position: absolute; left: 0; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); z-index: 6;
+  display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 10px;
+  background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .25); color: #fff; font-size: .75rem; font-weight: 700;
+}
+.tema-select select {
+  border: 0; border-radius: 7px; padding: 4px 6px; font: inherit; font-size: .78rem; font-weight: 600;
+  color: #1f1f1f; background: #fff; color-scheme: light; cursor: pointer; max-width: 140px;
+}
+@media (max-width: 760px) {
+  .top { -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; gap: 6px; }
+  .tema-select { position: static; -webkit-transform: none; transform: none; -webkit-align-self: flex-start; align-self: flex-start; padding: 3px 4px 3px 8px; }
+  .tema-select select { max-width: 120px; font-size: .72rem; }
+}
