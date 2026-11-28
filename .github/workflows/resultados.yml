@@ -1,14 +1,18 @@
 name: Resultados en vivo
 
-# Corre cada 30 minutos de lunes a sábado, de 9 a 21:30 (hora de Argentina = UTC-3),
-# y cada corrida revisa la fuente oficial cada 20 segundos durante 40 minutos.
-# Las corridas se encadenan (una espera a la anterior), así que aunque GitHub
-# atrase o se saltee algún horario programado, siempre hay una vigilando.
+# Revisa la fuente oficial cada 20 segundos durante todo el día de sorteos
+# (lunes a sábado, hasta las 21:45 hora de Argentina = UTC-3).
+# Cada corrida dura hasta ~5 h 40 min y, al terminar, arranca la siguiente ella
+# misma ("cadena"), porque los horarios programados de GitHub a veces no se
+# disparan. Los horarios programados quedan como respaldo para arrancar el día.
 # Cada número nuevo se guarda en docs/data/ y GitHub Pages lo publica.
 on:
   schedule:
-    - cron: '*/30 12-23 * * 1-6'  # 9:00 a 20:30 (Previa, Primera, Matutina, Vespertina)
-    - cron: '0,30 0 * * 0,2-6'    # 21:00 y 21:30 (Nocturna; en UTC ya es el día siguiente)
+    # Arranque del día y respaldos por si la cadena se corta (hora de Argentina entre paréntesis).
+    - cron: '40 12 * * 1-6'      # 9:40, antes de la Previa
+    - cron: '20 13 * * 1-6'      # 10:20
+    - cron: '50 14,17,20 * * 1-6'  # 11:50, 14:50 y 17:50
+    - cron: '50 23 * * 1-6'      # 20:50, antes de la Nocturna
   push:
     branches: [main]
     paths: ['scripts/**', '.github/workflows/resultados.yml']
@@ -20,10 +24,15 @@ on:
       fecha:
         description: 'Fecha AAAA-MM-DD (vacío = hoy)'
         default: ''
+      cadena:
+        description: 'Vigilar hasta el fin del día y encadenar la siguiente corrida'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
   pages: write
+  actions: write   # para arrancar la siguiente corrida de la cadena
 
 concurrency:
   group: resultados
@@ -32,7 +41,7 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,9 +50,33 @@ jobs:
       - name: Revisar la fuente oficial y publicar
         env:
           GH_TOKEN: ${{ github.token }}
-          MINUTOS: ${{ github.event_name == 'schedule' && '40' || inputs.minutos }}
+          CADENA: ${{ (github.event_name == 'schedule' || inputs.cadena) && '1' || '' }}
+          MINUTOS: ${{ inputs.minutos }}
           FECHA: ${{ inputs.fecha }}
         run: |
+          if [ -n "$CADENA" ]; then
+            # Minutos hasta las 21:45 de Argentina, con un máximo de 340 (límite de GitHub: 6 h).
+            AHORA=$(TZ=America/Argentina/Buenos_Aires date +%H:%M)
+            RESTA=$(( (21*60+45) - (10#${AHORA%:*}*60 + 10#${AHORA#*:}) ))
+            [ $RESTA -gt 340 ] && RESTA=340
+            [ $RESTA -lt 0 ] && RESTA=0
+            MINUTOS=$RESTA
+            echo "Cadena: vigilo $MINUTOS minutos (son las $AHORA)"
+          fi
           ARGS="--vigilar ${MINUTOS:-0} --git"
           if [ -n "$FECHA" ]; then ARGS="$ARGS --fecha $FECHA"; fi
           node scripts/actualizar.js $ARGS
+      - name: Arrancar la siguiente corrida
+        if: ${{ always() && (github.event_name == 'schedule' || inputs.cadena) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          AHORA=$(TZ=America/Argentina/Buenos_Aires date +%H:%M)
+          DIA=$(TZ=America/Argentina/Buenos_Aires date +%u)   # 1 = lunes ... 7 = domingo
+          if [ "$DIA" -le 6 ] && [[ "$AHORA" < "21:40" ]]; then
+            gh api -X POST repos/${{ github.repository }}/actions/workflows/resultados.yml/dispatches \
+              -f ref=main -F 'inputs[cadena]=true'
+            echo "Siguiente corrida pedida ($AHORA)"
+          else
+            echo "Terminaron los sorteos de hoy ($AHORA), no encadeno"
+          fi
