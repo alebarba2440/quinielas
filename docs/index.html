@@ -28,7 +28,9 @@
     <nav class="sorteos" id="sorteos" aria-label="Elegir sorteo"></nav>
   </div>
   <p class="aviso-dia" id="aviso" hidden></p>
-  <div class="titulo-sorteo"><h2 id="tituloSorteo"></h2><p id="subtitulo"></p></div>
+  <div class="titulo-sorteo"><h2 id="tituloSorteo"></h2><p id="subtitulo"></p>
+    <div class="cronometro" id="crono" hidden><span class="crono-etq" id="cronoEtq"></span><span class="crono-tiempo" id="cronoTiempo"></span></div>
+  </div>
   <section class="grilla" id="grilla"></section>
 </main>
 
@@ -250,6 +252,34 @@ $('#sorteos').addEventListener('click', (e) => {
 });
 setInterval(() => { if (!document.hidden && fecha === hoy()) { traerIndice(); cargar(); } }, INTERVALO_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && fecha === hoy()) cargar(); });
+
+// Cronómetro: cuánto falta para el próximo sorteo (lunes a sábado, hora de Argentina).
+function proximoSorteo() {
+  const ar = Date.now() - 3 * 3600000;               // "reloj" de Argentina en UTC
+  const d0 = new Date(ar); d0.setUTCHours(0, 0, 0, 0);
+  for (let dia = 0; dia < 8; dia++) {
+    const base = d0.getTime() + dia * 86400000;
+    if (new Date(base).getUTCDay() === 0) continue;    // domingo no hay sorteos
+    for (const s of SORTEOS) {
+      const hm = s.hora.split(':').map(Number);
+      const t = base + (hm[0] * 60 + hm[1]) * 60000;
+      if (t > ar) return { sorteo: s, falta: t - ar, otroDia: dia > 0 };
+    }
+  }
+  return null;
+}
+function renderCrono() {
+  const p = proximoSorteo(), c = $('#crono');
+  if (!p) { c.hidden = true; return; }
+  const seg = Math.floor(p.falta / 1000);
+  const h = Math.floor(seg / 3600), m = Math.floor(seg / 60) % 60, x = seg % 60;
+  $('#cronoEtq').textContent = 'Próximo: ' + p.sorteo.nombre + (p.otroDia ? ' · ' + ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(Date.now() - 3 * 3600000 + p.falta).getUTCDay()] : '');
+  $('#cronoTiempo').textContent = (h ? dos(h) + ':' : '') + dos(m) + ':' + dos(x);
+  c.className = 'cronometro' + (seg < 300 ? ' pronto' : '');
+  c.hidden = false;
+}
+renderCrono();
+setInterval(renderCrono, 1000);
 
 fecha = hoy();
 traerIndice().then(cargar);

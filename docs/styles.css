@@ -98,7 +98,20 @@ header { padding: 22px 0 6px; }
 }
 
 /* ---------- Resultados ---------- */
-.titulo-sorteo { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0 0 16px; text-align: center; }
+.titulo-sorteo { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0 0 16px; text-align: center; }
+/* Cronómetro al próximo sorteo: a la derecha, en la línea del título */
+.cronometro { position: absolute; right: 0; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); text-align: right; line-height: 1.1; }
+.cronometro[hidden] { display: none; }
+.crono-etq { display: block; color: var(--suave); font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.crono-tiempo { display: block; font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.cronometro.pronto .crono-tiempo { color: #f472b6; -webkit-animation: latidoCrono 1s ease-in-out infinite; animation: latidoCrono 1s ease-in-out infinite; }
+@-webkit-keyframes latidoCrono { 50% { opacity: .55; } }
+@keyframes latidoCrono { 50% { opacity: .55; } }
+@media (max-width: 760px) {
+  .cronometro { position: static; -webkit-transform: none; transform: none; text-align: center; margin-top: 6px; }
+  .crono-etq, .crono-tiempo { display: inline; }
+  .crono-tiempo { font-size: 1.15rem; margin-left: 6px; }
+}
 .titulo-sorteo h2 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .titulo-sorteo p { margin: 0; color: var(--suave); font-size: .9rem; }
 
