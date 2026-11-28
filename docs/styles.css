@@ -162,7 +162,7 @@ footer { color: var(--suave); font-size: .75rem; text-align: center; padding: 32
 /* ---------- Pantallas anchas / televisor: todas las loterías en una fila ---------- */
 @media (min-width: 1100px) {
   .contenedor { max-width: 1840px; }
-  .grilla { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .grilla { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 14px; }
   .pos { padding: 6px 4px; }
   .pos b { width: 18px; }
 }

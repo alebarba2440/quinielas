@@ -164,6 +164,8 @@ function renderGrilla() {
 
   if (clave !== grillaClave || !$('#grilla').children.length) {
     grillaClave = clave;
+    // Cantidad de loterías: en pantallas grandes van todas en una fila, sean 5 o 6.
+    $('#grilla').style.setProperty('--n', JURISDICCIONES.length);
     $('#grilla').innerHTML = JURISDICCIONES.map((j) => {
       const d = datos(j.id, sorteoActivo);
       const pos = d.numeros.map((n, i) =>
