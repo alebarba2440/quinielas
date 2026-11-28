@@ -65,31 +65,29 @@ header { padding: 20px 0 8px; }
 .estado.on .punto { background: var(--vivo); box-shadow: 0 0 0 0 var(--vivo); animation: pulso 1.6s infinite; }
 @keyframes pulso { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--vivo) 60%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
 
-/* ---------- Selector de días ---------- */
-.dias { display: flex; gap: 8px; overflow-x: auto; padding: 16px 4px 18px; margin: 0 -4px -10px; scrollbar-width: none; scroll-snap-type: x mandatory; }
-.dias::-webkit-scrollbar { display: none; }
-.dia {
-  flex: 0 0 auto; scroll-snap-align: start; min-width: 64px;
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 10px 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--card-borde);
-  transition: transform .15s, background .2s, border-color .2s;
-}
-.dia:hover { transform: translateY(-2px); }
-.dia small { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
-.dia b { font-size: 1.25rem; font-weight: 800; }
-.dia.activo { background: linear-gradient(135deg, var(--acento), color-mix(in srgb, var(--acento) 60%, var(--acento-2))); border-color: transparent; color: #fff; box-shadow: 0 8px 24px -10px var(--acento); }
-.dia.activo small { color: rgba(255, 255, 255, .8); }
-.dia.calendario { position: relative; justify-content: center; color: var(--suave); }
-.dia.calendario b { display: grid; place-items: center; height: 1.5rem; }
-.dia.calendario input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-
-/* ---------- Pestañas de sorteo ---------- */
-.sorteos {
-  position: sticky; top: 0; z-index: 5; margin: 12px 0 20px;
-  padding: 6px; border-radius: 18px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
-  background: color-mix(in srgb, var(--bg-2) 80%, transparent); border: 1px solid var(--card-borde);
+/* ---------- Barra: día + pestañas de sorteo ---------- */
+.barra-filtros {
+  position: sticky; top: 0; z-index: 5; margin: 16px 0 20px;
+  display: flex; align-items: stretch; gap: 8px; padding: 6px; border-radius: 18px;
+  background: color-mix(in srgb, var(--bg-2) 82%, transparent); border: 1px solid var(--card-borde);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
 }
+.dia-select {
+  position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+  padding: 0 14px; border-radius: 13px; cursor: pointer;
+  background: linear-gradient(135deg, var(--acento), color-mix(in srgb, var(--acento) 60%, var(--acento-2))); color: #fff;
+  box-shadow: 0 8px 24px -12px var(--acento);
+}
+.dia-select select {
+  appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit;
+  font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; padding: 10px 16px 10px 0; outline: none;
+}
+.dia-select select option { color: #12131c; }
+.dia-select::after { content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.dia-select input[type=date] { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.sorteos { flex: 1 1 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; min-width: 0; }
+.sorteo .corto { display: none; }
+.sorteo b { font-weight: 700; }
 .sorteo {
   position: relative; padding: 10px 4px; border-radius: 13px; text-align: center;
   display: flex; flex-direction: column; gap: 2px; color: var(--suave); transition: background .2s, color .2s;
@@ -109,7 +107,7 @@ header { padding: 20px 0 8px; }
 
 /* ---------- Resultados ---------- */
 .titulo-sorteo { display: flex; align-items: baseline; gap: 10px; margin: 0 0 14px; flex-wrap: wrap; }
-.titulo-sorteo h2 { margin: 0; font-size: 1.5rem; letter-spacing: -0.03em; }
+.titulo-sorteo h2 { margin: 0; font-size: 1.6rem; letter-spacing: .04em; text-transform: uppercase; }
 .titulo-sorteo p { margin: 0; color: var(--suave); font-size: .9rem; }
 
 .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
@@ -149,8 +147,15 @@ header { padding: 20px 0 8px; }
 
 footer { color: var(--suave); font-size: .75rem; text-align: center; padding: 32px 16px 40px; }
 
-@media (max-width: 560px) {
-  .sorteo span { font-size: .78rem; }
+@media (max-width: 640px) {
+  .sorteo .largo { display: none; }
+  .sorteo .corto { display: inline; }
+  .dia-select { padding: 0 10px; }
+  .dia-select svg { display: none; }
+  .dia-select select { font-size: .82rem; padding-right: 14px; }
+  .dia-select::after { right: 8px; }
+  .sorteo { padding: 8px 2px; }
+  .sorteo span { font-size: .8rem; }
   .sorteo small { font-size: .65rem; }
   .cabeza .num { font-size: 2.5rem; }
   .grilla { grid-template-columns: 1fr; }
