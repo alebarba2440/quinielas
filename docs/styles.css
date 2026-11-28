@@ -76,14 +76,15 @@ header { padding: 22px 0 6px; }
 .dia-select select option { color: #12131c; }
 .dia-select::after { content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 .dia-select input[type=date] { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.sorteos { flex: 1 1 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; min-width: 0; }
+.sorteos { flex: 1 1 auto; display: grid; grid-template-columns: repeat(5, 1fr); grid-gap: 4px; gap: 4px; min-width: 0; }
 .sorteo .corto { display: none; }
 .sorteo b { font-weight: 700; }
 .sorteo {
-  position: relative; padding: 12px 4px; border-radius: 13px; text-align: center;
-  display: flex; flex-direction: column; gap: 2px; color: var(--suave); transition: background .2s, color .2s;
+  /* display: block (no flex) porque los navegadores viejos no aceptan flex dentro de un botón */
+  position: relative; display: block; width: 100%; margin: 0; padding: 12px 4px; border-radius: 13px;
+  text-align: center; white-space: nowrap; color: var(--suave); transition: background .2s, color .2s;
 }
-.sorteo span { font-weight: 700; font-size: .9rem; color: var(--texto); }
+.sorteo span { display: block; text-align: center; line-height: 1.25; font-weight: 700; font-size: .9rem; color: var(--texto); }
 .sorteo small { display: none; }
 .sorteo:hover { background: var(--card); }
 .sorteo.activo { background: linear-gradient(135deg, #fff, #ede9fe); box-shadow: 0 6px 18px -8px rgba(139, 92, 246, .8); }
@@ -192,7 +193,7 @@ footer { color: var(--suave); font-size: .75rem; text-align: center; padding: 32
    En los navegadores actuales esta parte se ignora. */
 @supports not (display: grid) {
   .sorteos { display: flex; }
-  .sorteo { flex: 1; padding: 8px 4px; }
+  .sorteo { -webkit-box-flex: 1; -webkit-flex: 1 1 0; flex: 1 1 0; width: auto; min-width: 0; margin: 0 2px; padding: 10px 4px; }
   header { padding: 10px 0 4px; }
   .logo { font-size: 1.9rem; letter-spacing: .12em; }
   .barra-filtros { margin: 8px 0 10px; }
