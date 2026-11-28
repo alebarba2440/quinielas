@@ -1,31 +1,18 @@
 :root {
-  --bg: #0a0b14;
-  --bg-2: #12141f;
-  --card: rgba(255, 255, 255, 0.04);
-  --card-borde: rgba(255, 255, 255, 0.08);
-  --texto: #f1f2f7;
-  --suave: #8b8fa7;
-  --tenue: #3a3d52;
-  --acento: #7c5cff;
-  --acento-2: #20d6c7;
+  --bg: #061229;
+  --bg-2: #0b1d3d;
+  --card: #0d2147;
+  --card-borde: rgba(120, 160, 255, 0.14);
+  --texto: #eef3ff;
+  --suave: #8ea3c9;
+  --tenue: #34507f;
+  --acento: #3b82f6;
+  --acento-2: #22d3ee;
   --vivo: #ff4d6d;
-  --nuevo: #20d6c7;
-  --radio: 20px;
-  --sombra: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  --nuevo: #22d3ee;
+  --radio: 18px;
+  --sombra: 0 12px 32px -14px rgba(0, 0, 0, 0.7);
   color-scheme: dark;
-}
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #f5f6fb;
-    --bg-2: #ffffff;
-    --card: #ffffff;
-    --card-borde: #e7e8f0;
-    --texto: #12131c;
-    --suave: #6b6f86;
-    --tenue: #d5d7e3;
-    --sombra: 0 10px 30px -16px rgba(30, 34, 80, 0.25);
-    color-scheme: light;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -116,8 +103,8 @@ header { padding: 20px 0 8px; }
   box-shadow: var(--sombra); overflow: hidden; animation: aparecer .35s ease-out both;
 }
 @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.tarjeta-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; }
-.tarjeta-top h3 { margin: 0; font-size: .95rem; font-weight: 700; }
+.tarjeta-top { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--acento) 22%, transparent), transparent); }
+.tarjeta-top h3 { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; text-align: center; }
 .etiqueta { font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; }
 .etiqueta.vivo { color: #fff; background: var(--vivo); }
 .etiqueta.ok { color: var(--acento-2); background: color-mix(in srgb, var(--acento-2) 14%, transparent); }
@@ -135,15 +122,15 @@ header { padding: 20px 0 8px; }
   display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(10, auto);
   column-gap: 1px; background: var(--card-borde); border-top: 1px solid var(--card-borde);
 }
-.pos { display: flex; align-items: center; justify-content: space-between; padding: 7px 18px; background: var(--bg-2); }
-@media (prefers-color-scheme: dark) { .pos { background: color-mix(in srgb, var(--bg-2) 70%, transparent); } }
-.pos b { font-size: .75rem; font-weight: 600; color: var(--suave); width: 20px; }
-.pos .num { font-weight: 600; font-size: 1.02rem; letter-spacing: .06em; }
+.pos { display: flex; align-items: baseline; justify-content: center; gap: 14px; padding: 6px 10px; background: var(--card); }
+.pos b { font-size: .78rem; font-weight: 600; color: var(--suave); width: 22px; text-align: right; }
+.pos .num { font-weight: 700; font-size: 1.15rem; letter-spacing: .08em; min-width: 4.2ch; }
 .pos.vacio .num { color: var(--tenue); }
 .pos.nuevo { animation: nuevo 2.4s ease-out; }
 .pos.nuevo .num { color: var(--nuevo); }
 @keyframes nuevo { 0% { background: color-mix(in srgb, var(--nuevo) 35%, transparent); } 100% { } }
-.pie { padding: 10px 18px; font-size: .72rem; color: var(--suave); border-top: 1px solid var(--card-borde); }
+.pie { padding: 8px 12px; font-size: .72rem; color: var(--suave); text-align: center; border-top: 1px solid var(--card-borde); }
+.pie:empty { display: none; }
 
 footer { color: var(--suave); font-size: .75rem; text-align: center; padding: 32px 16px 40px; }
 
@@ -160,6 +147,22 @@ footer { color: var(--suave); font-size: .75rem; text-align: center; padding: 32
   .cabeza .num { font-size: 2.5rem; }
   .grilla { grid-template-columns: 1fr; }
 }
-.pos.p1 { background: color-mix(in srgb, var(--acento) 16%, var(--bg-2)); }
-.pos.p1 .num { color: var(--acento); font-weight: 700; }
-@media (prefers-color-scheme: light) { .pos.p1 .num { color: color-mix(in srgb, var(--acento) 80%, #000); } }
+.pos.p1 { background: color-mix(in srgb, var(--acento) 28%, var(--card)); }
+.pos.p1 .num { color: #fff; }
+
+/* ---------- Pantallas anchas / televisor: todas las loterías en una fila ---------- */
+@media (min-width: 1100px) {
+  .contenedor { max-width: 1800px; }
+  .grilla { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .posiciones { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; }
+  .pos { padding: 5px 10px; border-top: 1px solid var(--card-borde); }
+  .pos:first-child { border-top: 0; }
+  .pos:nth-child(10) { border-bottom: 2px solid var(--card-borde); }
+}
+@media (min-width: 1100px) and (min-height: 900px) {
+  .pos { padding: 5px 10px; }
+  .tarjeta-top { padding: 10px 12px; }
+  .titulo-sorteo { margin-bottom: 10px; }
+  .barra-filtros { margin: 10px 0 12px; }
+  .pos .num { font-size: 1.35rem; }
+}
