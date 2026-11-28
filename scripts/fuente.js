@@ -83,7 +83,11 @@ function parsearListaSorteos(html) {
 // que está por empezar), estima el número contando turnos hacia adelante desde el
 // último conocido (5 por día, de lunes a sábado). La respuesta se verifica después
 // con su fecha y modalidad, así que una estimación errada no se publica.
+// Sorteo conocido para estimar cuando la portada no trae la lista.
+const ANCLA = { numero: 53227, fecha: '2026-11-28', turno: 'previa' };
+
 function sorteosDeFecha(lista, fecha) {
+  if (fecha >= ANCLA.fecha && (!lista.length || lista[lista.length - 1].numero < ANCLA.numero)) lista = lista.concat([ANCLA]);
   const delDia = lista.filter((s) => s.fecha === fecha);
   const res = new Map(delDia.map((s) => [s.turno, s.numero]));
   if (res.size === TURNOS.length || !lista.length) return res;
