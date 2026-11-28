@@ -302,3 +302,14 @@ footer { color: #d6e8fb; }
 @-webkit-keyframes latidoTitulo { 0%, 40%, 100% { -webkit-transform: scale(1); } 10% { -webkit-transform: scale(1.07); } 20% { -webkit-transform: scale(1); } 30% { -webkit-transform: scale(1.04); } }
 @keyframes latidoTitulo { 0%, 40%, 100% { transform: scale(1); } 10% { transform: scale(1.07); } 20% { transform: scale(1); } 30% { transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .titulo-sorteo h2 { -webkit-animation: none; animation: none; } }
+
+/* Títulos de cada lotería bien centrados (el espaciado de letras corría el texto a la izquierda
+   y la etiqueta vacía de abajo lo subía) y con una sombra suave para que el blanco se lea */
+.tarjeta-top { -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; min-height: 50px; }
+.tarjeta-top h3 { padding-left: .08em; text-shadow: 0 1px 3px rgba(0, 0, 0, .28); }
+.tarjeta-top span:empty { display: none; }
+
+/* Botón de fecha: dorado a naranja con letras blancas */
+.dia-select { background: #f5b800; background: linear-gradient(135deg, #f5b800, #f07800); }
+.dia-select, .dia-select select { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.dia-select select option { text-shadow: none; }
