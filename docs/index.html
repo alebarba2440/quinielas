@@ -419,29 +419,29 @@ function imprimir() {
     const hojas = lista.map((s) => hojaTurno(res, f, s)).filter(Boolean);
     if (!hojas.length) { $('#impAviso').textContent = 'Ese día todavía no tiene resultados para imprimir.'; $('#impAviso').hidden = false; return; }
     $('#modalImp').hidden = true;
-    const css = `@page{size:portrait;margin:10mm}*{box-sizing:border-box}
+    const css = `@page{size:A4 portrait;margin:8mm 9mm}*{box-sizing:border-box}
       html,body{margin:0;padding:0}
       body{font-family:Montserrat,Arial,Helvetica,sans-serif;color:#111;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      .hoja{display:block;height:235mm;overflow:hidden;page-break-inside:avoid;break-inside:avoid}
+      .hoja{display:block;height:276mm;overflow:hidden;page-break-inside:avoid;break-inside:avoid}
       .hoja + .hoja{page-break-before:always;break-before:page}
-      header{display:table;width:100%;padding-bottom:3mm;margin-bottom:4mm;border-bottom:.4mm solid #111}
+      header{display:table;width:100%;padding-bottom:3mm;margin-bottom:4mm;border-bottom:.5mm solid #111}
       .marca,.doc{display:table-cell;vertical-align:middle}
-      .marca b{display:block;font-size:18pt;font-weight:800;letter-spacing:2pt;line-height:1}
-      .marca span{display:block;margin-top:1mm;font-size:7.5pt;font-weight:600;letter-spacing:2pt;color:#555}
-      .doc{text-align:right}.doc b{display:block;font-size:10pt;font-weight:700;letter-spacing:1pt;text-transform:uppercase}
-      .doc span{display:block;margin-top:1mm;font-size:8.5pt;font-weight:500;color:#555}
-      .turno{text-align:center;margin:0 0 3mm}.turno h1{margin:0;font-size:19pt;font-weight:800;letter-spacing:5pt;text-transform:uppercase;line-height:1.1}
-      .turno span{font-size:8.5pt;font-weight:600;color:#666;letter-spacing:1.5pt}
-      table{width:100%;border-collapse:separate;border-spacing:0 .8mm;table-layout:fixed;page-break-inside:avoid}
-      thead th{font-size:8pt;font-weight:700;letter-spacing:.8pt;text-transform:uppercase;color:#333;padding:0 1mm 1.5mm}
-      thead th:first-child{width:10mm}
+      .marca b{display:block;font-size:24pt;font-weight:800;letter-spacing:3pt;line-height:1}
+      .marca span{display:block;margin-top:1.2mm;font-size:9pt;font-weight:600;letter-spacing:3pt;color:#555}
+      .doc{text-align:right}.doc b{display:block;font-size:12pt;font-weight:700;letter-spacing:1pt;text-transform:uppercase}
+      .doc span{display:block;margin-top:1mm;font-size:10pt;font-weight:500;color:#555}
+      .turno{text-align:center;margin:0 0 3mm}.turno h1{margin:0;font-size:26pt;font-weight:800;letter-spacing:7pt;text-transform:uppercase;line-height:1.1}
+      .turno span{font-size:10pt;font-weight:600;color:#666;letter-spacing:2pt}
+      table{width:100%;border-collapse:separate;border-spacing:0 1mm;table-layout:fixed;page-break-inside:avoid}
+      thead th{font-size:10pt;font-weight:700;letter-spacing:1pt;text-transform:uppercase;color:#333;padding:0 1mm 1.5mm}
+      thead th:first-child{width:12mm}
       tr{page-break-inside:avoid}
-      tbody th{font-size:8pt;font-weight:600;color:#888;text-align:right;padding-right:2mm;height:8mm}
-      tbody td{text-align:center;font-size:14.5pt;font-weight:700;letter-spacing:.8pt;padding:0;height:8mm;background:#f3f3f3}
-      tbody tr td:nth-child(2){border-radius:2mm 0 0 2mm}tbody tr td:last-child{border-radius:0 2mm 2mm 0}
+      tbody th{font-size:10pt;font-weight:600;color:#888;text-align:right;padding-right:2.5mm;height:10.2mm}
+      tbody td{text-align:center;font-size:21pt;font-weight:700;letter-spacing:1pt;padding:0;height:10.2mm;line-height:1;background:#f3f3f3}
+      tbody tr td:nth-child(2){border-radius:2.5mm 0 0 2.5mm}tbody tr td:last-child{border-radius:0 2.5mm 2.5mm 0}
       tbody tr:nth-child(even) td{background:#fff}
-      tbody tr:first-child td{font-size:16.5pt;font-weight:800;background:#e6e6e6}
-      footer{margin-top:3mm;font-size:7pt;text-align:center;color:#777}`;
+      tbody tr:first-child td{font-size:24pt;font-weight:800;background:#e6e6e6}
+      footer{margin-top:3mm;font-size:8pt;text-align:center;color:#777}`;
     const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Extracto ${f}</title><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet"><style>${css}</style></head><body>${hojas.join('')}</body></html>`;
     let fr = document.getElementById('marcoImp');
     if (fr) fr.parentNode.removeChild(fr);
