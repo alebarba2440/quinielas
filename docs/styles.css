@@ -436,3 +436,28 @@ footer { color: #fff !important; }
   .posiciones { -webkit-column-gap: 4px; column-gap: 4px; padding: 4px; }
   .pos { margin-bottom: 4px; }
 }
+
+/* Botón Imprimir: a la izquierda, en la misma línea que el título del turno */
+.btn-imprimir {
+  position: absolute; left: 0; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%);
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 12px; cursor: pointer;
+  font: inherit; font-weight: 700; font-size: .9rem; color: #fff;
+  background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .25);
+}
+.btn-imprimir svg { margin-right: 6px; }
+.btn-imprimir:hover { background: rgba(255, 255, 255, .2); }
+@media (max-width: 760px) { .btn-imprimir { display: none; } }
+
+/* Ventana para elegir qué imprimir */
+.modal[hidden] { display: none; }
+.modal { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; background: rgba(0, 0, 0, .6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal-caja { width: 100%; max-width: 380px; background: #fff; color: #1f1f1f; border-radius: 16px; padding: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.modal-caja h3 { margin: 0 0 14px; font-size: 1.15rem; }
+.modal-campo { display: block; margin-bottom: 14px; font-weight: 700; font-size: .9rem; }
+.modal-campo select { display: block; width: 100%; margin-top: 6px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 10px; font: inherit; font-weight: 600; background: #fff; color: #1f1f1f; }
+.opcion { display: block; margin-top: 8px; font-weight: 600; cursor: pointer; }
+.modal-aviso { margin: 0 0 12px; color: #b91c1c; font-size: .85rem; font-weight: 600; }
+.modal-botones { display: flex; justify-content: flex-end; }
+.modal-botones button { font: inherit; font-weight: 700; padding: 9px 16px; border-radius: 10px; cursor: pointer; margin-left: 8px; border: 1px solid #ccc; }
+.btn-sec { background: #fff; color: #1f1f1f; }
+.btn-pri { background: #b91c1c; color: #fff; border-color: #b91c1c !important; }
