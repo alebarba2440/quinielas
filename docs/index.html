@@ -23,6 +23,19 @@
 </header>
 
 <main class="contenedor">
+<div class="modal" id="modalImp" hidden>
+  <div class="modal-caja" role="dialog" aria-labelledby="modalTit">
+    <h3 id="modalTit">Imprimir extracto</h3>
+    <label class="modal-campo">Día<select id="impDia"></select></label>
+    <div class="modal-campo">¿Qué querés imprimir?
+      <label class="opcion"><input type="radio" name="impQue" value="turno" checked> <span id="impTurnoTxt">Turno actual</span></label>
+      <label class="opcion"><input type="radio" name="impQue" value="dia"> Todos los turnos del día</label>
+    </div>
+    <p class="modal-aviso" id="impAviso" hidden></p>
+    <div class="modal-botones"><button type="button" id="impCancelar" class="btn-sec">Cancelar</button><button type="button" id="impOk" class="btn-pri">Imprimir / PDF</button></div>
+  </div>
+</div>
+
   <div class="linea">
     <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="logo-barra" viewBox="0 0 600 150" width="280" height="70" role="img" aria-label="Bertolini, Agencia 6310/000"><image xlink:href="logo.svg" href="logo.svg" x="0" y="0" width="165" height="150"/><text x="185" y="86" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="60" letter-spacing="4" textLength="350" lengthAdjust="spacingAndGlyphs" class="logo-nombre">BERTOLINI</text><text x="188" y="124" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="25" letter-spacing="4" textLength="300" lengthAdjust="spacingAndGlyphs" class="logo-sub">AGENCIA 6310/000</text></svg>
     <label class="dia-select" title="Elegir día">
@@ -33,7 +46,7 @@
     <div class="barra-filtros"><nav class="sorteos" id="sorteos" aria-label="Elegir sorteo"></nav></div>
   </div>
   <p class="aviso-dia" id="aviso" hidden></p>
-  <div class="titulo-sorteo"><h2 id="tituloSorteo"></h2><p id="subtitulo"></p>
+  <div class="titulo-sorteo"><button type="button" class="btn-imprimir" id="btnImprimir" title="Imprimir o guardar en PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>Imprimir</span></button><h2 id="tituloSorteo"></h2><p id="subtitulo"></p>
     <div class="cronometro" id="crono" hidden><span class="crono-etq" id="cronoEtq"></span><span class="crono-tiempo" id="cronoTiempo"></span></div>
   </div>
   <section class="grilla" id="grilla"></section>
@@ -366,6 +379,76 @@ function aplicarDirecto() {
 }
 setInterval(leerDirecto, DIRECTO_MS);
 
+// ---------- Imprimir / PDF: hoja blanca como el extracto oficial ----------
+function abrirImprimir() {
+  const opciones = Array.prototype.slice.call($('#selDia').options).filter((o) => o.value !== 'otra');
+  $('#impDia').innerHTML = opciones.map((o) => `<option value="${o.value}" ${o.value === (mostrando || fecha) ? 'selected' : ''}>${o.textContent}</option>`).join('');
+  const s = SORTEOS.filter((x) => x.id === sorteoActivo)[0];
+  $('#impTurnoTxt').textContent = 'Solo la ' + (s ? s.nombre : 'actual');
+  $('#impAviso').hidden = true;
+  $('#modalImp').hidden = false;
+}
+function datosDia(f) {
+  if (f === mostrando) return Promise.resolve(resultados);
+  return traer(f).then((r) => r, () => ({}));
+}
+function hojaTurno(res, f, s) {
+  const jurs = jursDe(s.id);
+  const nums = jurs.map((j) => { const d = leer(res, j.id, s.id); return (d && d.numeros) || vacios(); });
+  if (!nums.some((n) => n.some(Boolean))) return '';
+  const fechaTxt = new Date(f + 'T12:00:00Z').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  let filas = '';
+  for (let i = 0; i < 20; i++) {
+    filas += `<tr><th>${i + 1}º</th>${nums.map((n) => `<td>${n[i] || '----'}</td>`).join('')}</tr>`;
+  }
+  return `<section class="hoja">
+    <header><div class="ag"><b>AGENCIA BERTOLINI</b><span>Agencia 6310/000</span></div><div class="tit">EXTRACTO DE QUINIELA</div></header>
+    <p class="fecha">${fechaTxt.charAt(0).toUpperCase() + fechaTxt.slice(1)} · ${s.hora} hs</p>
+    <h1>${s.nombre.toUpperCase()}</h1>
+    <table><thead><tr><th></th>${jurs.map((j, k) => `<th><small>${k + 1}</small>${j.nombre.toUpperCase()}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table>
+    <footer>Resultados tomados de las fuentes oficiales. En caso de diferencia, vale el extracto oficial de cada lotería.</footer>
+  </section>`;
+}
+function imprimir() {
+  const f = $('#impDia').value;
+  const todo = document.querySelector('input[name="impQue"]:checked').value === 'dia';
+  datosDia(f).then((res) => {
+    const lista = todo ? SORTEOS : SORTEOS.filter((x) => x.id === sorteoActivo);
+    const hojas = lista.map((s) => hojaTurno(res, f, s)).filter(Boolean);
+    if (!hojas.length) { $('#impAviso').textContent = 'Ese día todavía no tiene resultados para imprimir.'; $('#impAviso').hidden = false; return; }
+    $('#modalImp').hidden = true;
+    const css = `@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;color:#000;background:#fff}
+      .hoja{page-break-after:always;break-after:page;padding:0 2mm}.hoja:last-child{page-break-after:auto;break-after:auto}
+      header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px}
+      .ag b{display:block;font-family:Arial,sans-serif;font-size:20px;letter-spacing:2px}.ag span{font-family:Arial,sans-serif;font-size:12px;letter-spacing:1px}
+      .tit{font-size:20px;font-weight:bold;letter-spacing:1px}
+      .fecha{text-align:center;margin:8px 0 2px;font-size:13px;text-transform:none}
+      h1{text-align:center;margin:2px 0 8px;font-size:28px;letter-spacing:2px}
+      table{width:100%;border-collapse:collapse;table-layout:fixed}
+      thead th{font-family:Arial,sans-serif;font-size:12px;font-weight:bold;padding:4px 2px 6px;border-bottom:1px solid #000}
+      thead th small{display:block;font-weight:normal;font-size:11px}
+      tbody th{font-weight:normal;font-size:13px;text-align:right;padding-right:10px;width:34px;color:#333}
+      tbody td{text-align:center;font-size:24px;font-weight:bold;letter-spacing:1px;padding:3px 0;border-bottom:1px solid #ddd}
+      tbody tr:first-child td{font-size:27px}
+      footer{margin-top:10px;font-family:Arial,sans-serif;font-size:10px;text-align:center;color:#333}`;
+    const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Extracto ${f}</title><style>${css}</style></head><body>${hojas.join('')}</body></html>`;
+    let fr = document.getElementById('marcoImp');
+    if (fr) fr.parentNode.removeChild(fr);
+    fr = document.createElement('iframe');
+    fr.id = 'marcoImp';
+    fr.setAttribute('style', 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden');
+    document.body.appendChild(fr);
+    const doc = fr.contentWindow.document;
+    doc.open(); doc.write(html); doc.close();
+    setTimeout(() => { fr.contentWindow.focus(); fr.contentWindow.print(); }, 300);
+  });
+}
+$('#btnImprimir').addEventListener('click', abrirImprimir);
+$('#impCancelar').addEventListener('click', () => { $('#modalImp').hidden = true; });
+$('#impOk').addEventListener('click', imprimir);
+$('#modalImp').addEventListener('click', (e) => { if (e.target === $('#modalImp')) $('#modalImp').hidden = true; });
+
+
 // Cronómetro: cuánto falta para el próximo sorteo (lunes a sábado, hora de Argentina).
 function proximoSorteo() {
   const ar = Date.now() - 3 * 3600000;               // "reloj" de Argentina en UTC
@@ -397,6 +480,7 @@ setInterval(renderCrono, 1000);
 fecha = hoy();
 traerIndice().then(cargar).then(leerDirecto);
 </script>
+
 <script>
 (function () {
   var sel = document.getElementById('selTema');
