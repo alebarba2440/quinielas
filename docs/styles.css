@@ -1,13 +1,13 @@
 :root {
-  --bg: #321078;
-  --bg-2: #3d158c;
+  --bg: #1c4f8c;
+  --bg-2: #2a64a8;
   --card: rgba(255, 255, 255, .10);
-  --card-borde: rgba(221, 214, 254, 0.20);
+  --card-borde: rgba(214, 234, 255, 0.24);
   --texto: #faf5ff;
-  --suave: #d8ccf7;
-  --tenue: #7c5bc9;
-  --acento: #8b5cf6;
-  --acento-2: #e879f9;
+  --suave: #d6e8fb;
+  --tenue: #5d8fc7;
+  --acento: #f6b40e;
+  --acento-2: #ffd24a;
   --vivo: #ff4d6d;
   --nuevo: #22d3ee;
   --radio: 18px;
@@ -16,23 +16,25 @@
 }
 
 * { box-sizing: border-box; }
-/* Fondo: violeta profundo (#321078) a púrpura intenso (#5420A8), con ondas abstractas,
-   luces difusas y un brillo violeta en los bordes. Se mueve muy despacio. */
+/* Fondo celeste argentino (más oscuro): sol de mayo con rayos dorados arriba,
+   nubes suaves, ondas blancas abajo y un degradé que se mueve muy despacio. */
 body::before {
   content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -2; pointer-events: none;
+  background: #1c4f8c; /* navegadores viejos */
+  background: linear-gradient(180deg, #3f7fbf 0%, #2a64a8 45%, #123a6b 100%);
   background:
-    url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none"%3E%3Cpath d="M0 610 C 240 520 420 700 720 620 S 1200 470 1440 560 L1440 900 L0 900Z" fill="#7c3aed" fill-opacity=".22"/%3E%3Cpath d="M0 700 C 300 610 520 800 820 720 S 1260 600 1440 680 L1440 900 L0 900Z" fill="#a78bfa" fill-opacity=".14"/%3E%3Cpath d="M0 220 C 260 300 520 120 820 200 S 1240 330 1440 250 L1440 0 L0 0Z" fill="#c4b5fd" fill-opacity=".10"/%3E%3Cpath d="M0 120 C 340 200 600 40 900 110 S 1300 200 1440 140" fill="none" stroke="#e9d5ff" stroke-opacity=".18" stroke-width="2"/%3E%3Cpath d="M0 560 C 320 470 560 650 860 570 S 1280 430 1440 520" fill="none" stroke="#ddd6fe" stroke-opacity=".22" stroke-width="2"/%3E%3C/svg%3E') center / 100% 100% no-repeat,
-    radial-gradient(ellipse 55% 40% at 82% 8%, rgba(216, 180, 254, .30), transparent 70%),
-    radial-gradient(ellipse 50% 45% at 8% 95%, rgba(167, 139, 250, .28), transparent 70%),
-    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(139, 92, 246, .16), transparent 70%),
-    linear-gradient(125deg, #321078 0%, #3d158c 30%, #5420a8 55%, #4a1a99 75%, #321078 100%);
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201440%20900%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%20590%20C%20300%20500%20520%20690%20860%20590%20S%201300%20500%201440%20570%20V900%20H0Z%27%20fill%3D%27%23ffffff%27%20fill-opacity%3D%27.08%27%2F%3E%3Cpath%20d%3D%27M0%20690%20C%20360%20620%20600%20790%20960%20700%20S%201320%20640%201440%20680%20V900%20H0Z%27%20fill%3D%27%23ffffff%27%20fill-opacity%3D%27.12%27%2F%3E%3Cpath%20d%3D%27M0%20560%20C%20320%20470%20560%20650%20860%20570%20S%201280%20430%201440%20520%27%20fill%3D%27none%27%20stroke%3D%27%23ffffff%27%20stroke-opacity%3D%27.20%27%20stroke-width%3D%272%27%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat,
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201440%20900%27%20preserveAspectRatio%3D%27none%27%3E%3Ccircle%20cx%3D%27160%27%20cy%3D%27190%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20fill-opacity%3D%27.08%27%2F%3E%3Ccircle%20cx%3D%271300%27%20cy%3D%27150%27%20r%3D%27150%27%20fill%3D%27%23ffffff%27%20fill-opacity%3D%27.06%27%2F%3E%3Ccircle%20cx%3D%271100%27%20cy%3D%27420%27%20r%3D%2780%27%20fill%3D%27%23ffffff%27%20fill-opacity%3D%27.05%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27540%27%20r%3D%2790%27%20fill%3D%27%23ffffff%27%20fill-opacity%3D%27.05%27%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat,
+    repeating-conic-gradient(from 0deg at 50% -8%, rgba(255, 210, 74, .14) 0deg 6deg, transparent 6deg 18deg),
+    radial-gradient(circle at 50% -8%, rgba(255, 214, 90, .70), rgba(255, 214, 90, .14) 16%, transparent 34%),
+    linear-gradient(170deg, #3f7fbf 0%, #2f6db2 25%, #2a64a8 50%, #1c4f8c 75%, #123a6b 100%);
   background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 250% 250%;
   -webkit-animation: fondoMovil 26s ease-in-out infinite; animation: fondoMovil 26s ease-in-out infinite;
 }
-/* Iluminación ambiental violeta en los bordes */
+/* Brillo suave en los bordes */
 body::after {
   content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none;
-  box-shadow: inset 0 0 120px 10px rgba(139, 92, 246, .35), inset 0 0 40px rgba(30, 8, 80, .6);
+  box-shadow: inset 0 0 120px 10px rgba(10, 35, 75, .45);
 }
 @-webkit-keyframes fondoMovil { 0%, 100% { background-position: 0 0, 0 0, 0 0, 0 0, 0% 50%; } 50% { background-position: 0 0, 0 0, 0 0, 0 0, 100% 50%; } }
 @keyframes fondoMovil { 0%, 100% { background-position: 0 0, 0 0, 0 0, 0 0, 0% 50%; } 50% { background-position: 0 0, 0 0, 0 0, 0 0, 100% 50%; } }
@@ -54,7 +56,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* ---------- Encabezado ---------- */
 header { padding: 22px 0 6px; }
 .top { display: flex; align-items: center; gap: 12px; }
-.logo { flex: 1; text-align: center; font-weight: 900; font-size: 2.6rem; font-size: clamp(1.8rem, 4.2vw, 3rem); letter-spacing: .16em; line-height: 1.1; color: #f3e8ff; text-shadow: 0 6px 24px rgba(124, 58, 237, .45); }
+.logo { flex: 1; text-align: center; font-weight: 900; font-size: 2.6rem; font-size: clamp(1.8rem, 4.2vw, 3rem); letter-spacing: .16em; line-height: 1.1; color: #f3e8ff; text-shadow: 0 6px 24px rgba(8, 30, 66, .5); }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .logo { background: linear-gradient(90deg, #fff 0%, #f3e8ff 40%, #f5d0fe 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; filter: drop-shadow(0 6px 24px rgba(124, 58, 237, .45)); }
 }
@@ -220,29 +222,28 @@ footer { color: var(--suave); font-size: .75rem; text-align: center; padding: 32
 }
 @media (min-width: 1100px) and (min-height: 900px) { .titulo-sorteo h2 { font-size: 1.8rem; } }
 
-/* ---------- Identidad visual violeta ---------- */
-.logo { color: #fff; letter-spacing: .14em; }
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .logo { background: linear-gradient(180deg, #ffffff 0%, #ffffff 55%, #e9dcff 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 4px 22px rgba(167, 139, 250, .55)); }
-}
+/* ---------- Identidad visual celeste argentino ---------- */
+.logo { color: #fff; letter-spacing: .14em; text-shadow: 0 3px 16px rgba(8, 30, 66, .5); background: none; -webkit-text-fill-color: #fff; filter: none; }
 .barra-filtros {
-  background: rgba(36, 10, 92, .55); background: linear-gradient(180deg, rgba(48, 16, 112, .62), rgba(30, 8, 80, .62));
-  border: 1px solid rgba(221, 214, 254, .18); border-radius: 20px;
-  box-shadow: 0 10px 30px -12px rgba(16, 4, 48, .7), inset 0 1px 0 rgba(255, 255, 255, .08);
+  background: rgba(16, 52, 100, .55); background: linear-gradient(180deg, rgba(40, 96, 160, .55), rgba(18, 58, 107, .55));
+  border: 1px solid rgba(214, 234, 255, .25); border-radius: 20px;
+  box-shadow: 0 10px 30px -12px rgba(6, 24, 54, .7), inset 0 1px 0 rgba(255, 255, 255, .12);
   backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%);
 }
+.dia-select, .dia-select select { color: #3b2a00; }
 .dia-select {
-  background: #8b5cf6; background: linear-gradient(135deg, #8b5cf6, #b38bff);
-  box-shadow: 0 8px 22px -8px rgba(167, 139, 250, .9), inset 0 1px 0 rgba(255, 255, 255, .25);
+  background: #f6b40e; background: linear-gradient(135deg, #f6b40e, #ffd24a);
+  box-shadow: 0 8px 22px -8px rgba(246, 180, 14, .8), inset 0 1px 0 rgba(255, 255, 255, .35);
 }
+.dia-select select option:checked { background-color: #e6f1fc; color: #1c4f8c; }
 .sorteo { transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, -webkit-transform .25s ease; transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, transform .25s ease; }
-.sorteo:hover { background: rgba(255, 255, 255, .08); }
-.sorteo.activo { background: #f6f1ff; background: linear-gradient(180deg, #ffffff, #efe7ff); box-shadow: 0 6px 20px -8px rgba(167, 139, 250, .95); }
-.sorteo.activo span, .sorteo.activo small { color: #321078; }
-.titulo-sorteo h2 { color: #fff; font-weight: 800; letter-spacing: .14em; text-shadow: 0 4px 24px rgba(167, 139, 250, .45); }
-.titulo-sorteo p { color: #d8ccf7; }
+.sorteo:hover { background: rgba(255, 255, 255, .10); }
+.sorteo.activo { background: #ffffff; box-shadow: 0 6px 20px -8px rgba(8, 30, 66, .7); }
+.sorteo.activo span, .sorteo.activo small { color: #1c4f8c; }
+.titulo-sorteo h2 { color: #fff; font-weight: 800; letter-spacing: .14em; text-shadow: 0 4px 20px rgba(8, 30, 66, .55); }
+.titulo-sorteo p { color: #d6e8fb; }
 .crono-tiempo { color: #fff; }
-.tarjeta { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 22px 44px -20px rgba(16, 4, 48, .75), 0 0 0 3px rgba(221, 214, 254, .10); }
+.tarjeta { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 22px 44px -20px rgba(6, 24, 54, .75), 0 0 0 3px rgba(214, 234, 255, .12); }
 /* Transición suave al cambiar de pestaña o de día (la grilla se redibuja) */
 .tarjeta { -webkit-animation: aparecer .35s ease both; animation: aparecer .35s ease both; }
 .tarjeta:nth-child(2) { -webkit-animation-delay: .04s; animation-delay: .04s; }
@@ -253,7 +254,7 @@ footer { color: var(--suave); font-size: .75rem; text-align: center; padding: 32
 @-webkit-keyframes aparecer { from { opacity: 0; -webkit-transform: translateY(8px); } to { opacity: 1; -webkit-transform: none; } }
 @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tarjeta { -webkit-animation: none; animation: none; } }
-footer { color: #cbbff0; }
+footer { color: #d6e8fb; }
 
 /* En computadora la barra de día y sorteos queda en su lugar (no acompaña el scroll); en celular sigue fija arriba */
 @media (min-width: 761px) { .barra-filtros { position: relative; top: auto; } }
