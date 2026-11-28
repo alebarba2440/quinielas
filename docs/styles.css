@@ -330,3 +330,21 @@ footer { color: #d6e8fb; }
   .tema-select { position: static; -webkit-transform: none; transform: none; -webkit-align-self: flex-start; align-self: flex-start; padding: 3px 4px 3px 8px; }
   .tema-select select { max-width: 120px; font-size: .72rem; }
 }
+
+/* Computadoras con pantalla más chica o con zoom (por ejemplo 1366 px al 125%):
+   todas las loterías igual en una sola fila, con letra un poco más chica */
+@media (min-width: 761px) and (max-width: 1099px) {
+  .contenedor { padding: 0 10px; }
+  .grilla { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 8px; }
+  .tarjeta { border-radius: 12px; }
+  .tarjeta-top { padding: 8px 4px; min-height: 40px; }
+  .tarjeta-top h3 { font-size: .8rem; letter-spacing: .04em; }
+  .pos { padding: 5px 2px; }
+  .pos b { width: 14px; margin-right: 4px; font-size: .62rem; }
+  .pos.p1 b { margin-right: 4px; }
+  .pos .num { font-size: .92rem; letter-spacing: 0; min-width: 0; }
+}
+@media (min-width: 761px) and (max-width: 1199px) {
+  .top { -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; gap: 4px; }
+  .tema-select { position: static; -webkit-transform: none; transform: none; -webkit-align-self: flex-start; align-self: flex-start; }
+}
