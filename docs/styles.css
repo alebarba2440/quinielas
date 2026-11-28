@@ -76,11 +76,12 @@ header { padding: 22px 0 6px; }
   box-shadow: 0 8px 24px -12px var(--acento);
 }
 .dia-select select {
-  appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit;
+  appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: #fff;
   font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; padding: 10px 16px 10px 0; outline: none;
 }
-.dia-select select option { color: #fff; background-color: #7c2d12; font-weight: 600; }
-.dia-select select option:checked { background-color: #ea580c; color: #fff; }
+.dia-select select, .dia-select input[type=date] { color-scheme: light; } /* lista desplegable clara (en Windows salía negra y gris) */
+.dia-select select option { color: #1f1f1f; background-color: #fff; font-weight: 600; }
+.dia-select select option:checked { background-color: #ffedd5; color: #9a3412; }
 .dia-select::after { content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 .dia-select input[type=date] { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .sorteos { flex: 1 1 auto; display: grid; grid-template-columns: repeat(5, 1fr); grid-gap: 4px; gap: 4px; min-width: 0; }
