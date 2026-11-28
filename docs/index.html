@@ -36,11 +36,12 @@
 
 <script>
 const JURISDICCIONES = [
-  { id: 'ciudad', nombre: 'Ciudad' },
-  { id: 'provincia', nombre: 'Buenos Aires' },
-  { id: 'santafe', nombre: 'Santa Fe' },
-  { id: 'cordoba', nombre: 'Córdoba' },
-  { id: 'entrerios', nombre: 'Entre Ríos' },
+  // color: el de la identidad de cada lotería (encabezado de su tabla)
+  { id: 'ciudad', nombre: 'Ciudad', color: '#f5b800', texto: '#1a1a1a' },
+  { id: 'provincia', nombre: 'Buenos Aires', color: '#00a3b4', texto: '#fff' },
+  { id: 'santafe', nombre: 'Santa Fe', color: '#d62839', texto: '#fff' },
+  { id: 'cordoba', nombre: 'Córdoba', color: '#1d5fd1', texto: '#fff' },
+  { id: 'entrerios', nombre: 'Entre Ríos', color: '#0e9f6e', texto: '#fff' },
 ];
 const SORTEOS = [
   { id: 'previa', nombre: 'Previa', corto: 'Prev', hora: '10:15' },
@@ -116,7 +117,7 @@ function sorteoSugerido() {
 function renderSorteos() {
   $('#sorteos').innerHTML = SORTEOS.map((s) =>
     `<button class="sorteo ${s.id === sorteoActivo ? 'activo' : ''} ${haySorteo(s.id) ? '' : 'sin-datos'}" data-s="${s.id}">
-      ${enVivo(s.id) ? '<i class="vivo-dot"></i>' : ''}<span><b class="largo">${s.nombre}</b><b class="corto">${s.corto}</b></span><small>${s.hora}</small>
+      ${enVivo(s.id) ? '<i class="vivo-dot"></i>' : ''}<span><b class="largo">${s.nombre}</b><b class="corto">${s.corto}</b></span>
     </button>`).join('');
 }
 
@@ -140,7 +141,7 @@ function renderGrilla(nuevos = new Set()) {
       const d = datos(j.id, sorteoActivo);
       const pos = d.numeros.map((n, i) =>
         `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'}" id="p-${j.id}-${i}"><b>${i + 1}</b><span class="num">${n || '----'}</span></div>`).join('');
-      return `<article class="tarjeta">
+      return `<article class="tarjeta" style="--c:${j.color};--c-texto:${j.texto}">
         <div class="tarjeta-top"><h3>${j.nombre}</h3><span id="et-${j.id}">${etiquetaVivo(cuenta(d))}</span></div>
         <div class="posiciones">${pos}</div>
       </article>`;
