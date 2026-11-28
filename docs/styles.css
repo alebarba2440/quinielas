@@ -353,7 +353,7 @@ footer { color: #d6e8fb; }
    En computadora va en la misma línea que el día y los turnos; en celular arriba, centrado.
    Va sobre una placa blanca, como el cartel, para que el soporte negro se vea en cualquier fondo. */
 .logo { display: none !important; }
-.logo-barra, .logo-movil { display: block; background: #fff; border-radius: 12px; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .55); }
+.logo-barra, .logo-movil { display: block; background: none; -webkit-filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .5)); filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .5)); }
 .logo-barra { -webkit-box-flex: 0; -webkit-flex: 0 0 auto; flex: 0 0 auto; width: auto; height: 84px; padding: 2px 8px; margin: 0 10px 0 0; -webkit-align-self: center; align-self: center; }
 .logo-movil { display: none; }
 @media (min-width: 761px) {
