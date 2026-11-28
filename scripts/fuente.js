@@ -37,15 +37,31 @@ function fechaISO(dmy) {
   return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
 }
 
-async function pedir(ruta) {
+// Cookies que pone el servidor (el balanceador de Azure usa una cookie de "afinidad"
+// para mandar siempre al mismo servidor). El navegador las reenvía; nosotros también.
+const cookies = new Map();
+function guardarCookies(r) {
+  const lista = typeof r.headers.getSetCookie === 'function' ? r.headers.getSetCookie() : [];
+  for (const c of lista) {
+    const [par] = c.split(';');
+    const i = par.indexOf('=');
+    if (i > 0) cookies.set(par.slice(0, i).trim(), par.slice(i + 1).trim());
+  }
+}
+
+async function pedir(ruta, { sinCache = true } = {}) {
   // Parámetro extra para evitar respuestas viejas guardadas en caché: durante el sorteo
   // la fuente va sumando loterías y sin esto se puede quedar con la primera versión.
-  const url = BASE + ruta + (ruta.includes('?') ? '&' : '?') + '_=' + Date.now();
-  const r = await fetch(url, {
-    cache: 'no-store',
-    headers: { 'User-Agent': UA, Accept: '*/*', 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
-    signal: AbortSignal.timeout(20000),
-  });
+  const url = BASE + ruta + (sinCache ? (ruta.includes('?') ? '&' : '?') + '_=' + Date.now() : '');
+  const headers = {
+    'User-Agent': UA, Accept: '*/*', 'Accept-Language': 'es-AR,es;q=0.9',
+    'Cache-Control': 'no-cache', Pragma: 'no-cache',
+    // La página oficial pide los resultados desde su portada: mandamos lo mismo que el navegador.
+    Referer: BASE + '/',
+  };
+  if (cookies.size) headers.Cookie = [...cookies].map(([k, v]) => `${k}=${v}`).join('; ');
+  const r = await fetch(url, { cache: 'no-store', headers, signal: AbortSignal.timeout(20000) });
+  guardarCookies(r);
   if (!r.ok) throw new Error(`${ruta} respondió ${r.status}`);
   return r.text();
 }
@@ -124,7 +140,12 @@ async function listaSorteos() {
 }
 
 async function resultadosSorteo(numero) {
-  return parsearResultados(await pedir(`/includes/resultados-data.php?sorteo=${numero}`));
+  const ruta = `/includes/resultados-data.php?sorteo=${numero}`;
+  if (!cookies.size) { try { await pedir('/'); } catch {} } // la portada da la cookie del servidor
+  let r = parsearResultados(await pedir(ruta));
+  // Si viene vacío, probar exactamente como lo pide el navegador (sin el parámetro extra).
+  if (!r) r = parsearResultados(await pedir(ruta, { sinCache: false }));
+  return r;
 }
 
 module.exports = {
