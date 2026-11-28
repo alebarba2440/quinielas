@@ -367,3 +367,18 @@ footer { color: #d6e8fb; }
   .logo-barra { display: none; }
   .logo-movil { display: block; width: auto; height: 92px; padding: 2px 8px; -webkit-align-self: center; align-self: center; }
 }
+
+/* ---------- Una línea: logo suelto · botón de fecha aparte · barra fina de turnos ---------- */
+.linea { display: flex; align-items: center; margin: 16px 0 20px; }
+.linea .barra-filtros { position: static; -webkit-box-flex: 1; -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; margin: 0 !important; }
+.linea .dia-select { -webkit-align-self: stretch; align-self: stretch; margin-right: 12px; border-radius: 16px; }
+.linea .logo-barra { margin-right: 16px; }
+@media (min-width: 761px) {
+  .linea { margin-top: 8px; }
+  .linea .dia-select { -webkit-align-self: center; align-self: center; min-height: 52px; }
+}
+/* En celular la línea (fecha + turnos) sigue fija arriba al bajar */
+@media (max-width: 760px) {
+  .linea { position: sticky; top: 0; z-index: 5; margin: 10px 0 14px; padding: 4px 0; }
+  .linea .dia-select { margin-right: 6px; }
+}
