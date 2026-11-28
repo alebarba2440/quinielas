@@ -39,12 +39,12 @@
 <script>
 const JURISDICCIONES = [
   // color: el de la identidad de cada lotería (encabezado de su tabla)
-  { id: 'ciudad', nombre: 'Ciudad', color: '#f5b800', texto: '#1a1a1a' },
-  { id: 'provincia', nombre: 'Buenos Aires', color: '#00a3b4', texto: '#fff' },
-  { id: 'santafe', nombre: 'Santa Fe', color: '#d62839', texto: '#fff' },
+  { id: 'ciudad', codigo: 51, nombre: 'Ciudad', color: '#f5b800', texto: '#1a1a1a' },
+  { id: 'provincia', codigo: 53, nombre: 'Buenos Aires', color: '#00a3b4', texto: '#fff' },
+  { id: 'santafe', codigo: 72, nombre: 'Santa Fe', color: '#d62839', texto: '#fff' },
   // (acá va Oro – Montevideo cuando se sume su fuente)
-  { id: 'entrerios', nombre: 'Entre Ríos', color: '#0e9f6e', texto: '#fff' },
-  { id: 'cordoba', nombre: 'Córdoba', color: '#1d5fd1', texto: '#fff' },
+  { id: 'entrerios', codigo: 59, nombre: 'Entre Ríos', color: '#0e9f6e', texto: '#fff' },
+  { id: 'cordoba', codigo: 55, nombre: 'Córdoba', color: '#1d5fd1', texto: '#fff' },
 ];
 const SORTEOS = [
   { id: 'previa', nombre: 'Previa', corto: 'Prev', hora: '10:15' },
@@ -226,6 +226,7 @@ function cargar() {
     if (mostrando !== mostrar) sorteoElegidoAMano = false;
     mostrando = mostrar;
     resultados = nuevo;
+    aplicarDirecto();
     render();
   }, () => {});
 }
@@ -252,6 +253,104 @@ $('#sorteos').addEventListener('click', (e) => {
 });
 setInterval(() => { if (!document.hidden && fecha === hoy()) { traerIndice(); cargar(); } }, INTERVALO_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && fecha === hoy()) cargar(); });
+
+// ---------- Lectura directa de la fuente oficial durante el sorteo ----------
+// GitHub tarda 1 o 2 minutos en publicar cada número. Mientras hay un sorteo en
+// curso, la página además lee la fuente oficial directamente cada 5 segundos.
+// La fuente responde JavaScript (window.RESULTADOS_DATA = [...]), así que se
+// carga con una etiqueta <script>. Si no responde, sigue todo como antes.
+const FUENTE = 'https://quiniela.loteriadelaciudad.gob.ar/includes/resultados-data.php?sorteo=';
+const DIRECTO_MS = 5000;
+const ANCLA = { fecha: '2026-11-28', turno: 0, sorteo: 53227 }; // Previa del 28/11/2026
+let directo = {};          // { fecha|turno: { jurisdiccion: [20 números] } }
+let directoPausaHasta = 0; // si la fuente falla, esperar un rato antes de reintentar
+let directoPidiendo = false;
+
+// Número de sorteo de un turno de hoy: el que ya figura en los datos, o contando
+// turnos (5 por día, lunes a sábado) desde el último número conocido.
+function numeroSorteo(f, idx) {
+  for (const j of JURISDICCIONES) { const d = leer(resultados, j.id, SORTEOS[idx].id); if (d && d.sorteo && mostrando === f) return d.sorteo; }
+  let base = ANCLA;
+  if (mostrando === f) for (let i = 0; i < SORTEOS.length; i++) for (const j of JURISDICCIONES) {
+    const d = leer(resultados, j.id, SORTEOS[i].id);
+    if (d && d.sorteo && (base.fecha !== f || i > base.turno)) base = { fecha: f, turno: i, sorteo: d.sorteo };
+  }
+  let n = base.sorteo, dia = new Date(base.fecha + 'T12:00:00Z'), t = base.turno;
+  const fin = new Date(f + 'T12:00:00Z');
+  for (let guard = 0; guard < 400; guard++) {
+    if (dia.getTime() === fin.getTime() && t === idx) return n;
+    if (dia > fin) return null;
+    t++; n++;
+    if (t >= SORTEOS.length) { t = 0; do { dia = new Date(dia.getTime() + 86400000); } while (dia.getUTCDay() === 0); }
+  }
+  return null;
+}
+
+function sorteoEnCurso() {
+  const a = ahora(), [h, m] = a.hora.split(':').map(Number), min = h * 60 + m;
+  for (let i = SORTEOS.length - 1; i >= 0; i--) {
+    const [sh, sm] = SORTEOS[i].hora.split(':').map(Number), ini = sh * 60 + sm;
+    if (min >= ini - 1 && min <= ini + 45) {
+      const s = SORTEOS[i].id;
+      const completo = JURISDICCIONES.every((j) => cuenta(datos(j.id, s)) === 20);
+      return completo ? null : i;
+    }
+  }
+  return null;
+}
+
+function cargarScript(url) {
+  return new Promise((ok, mal) => {
+    const sc = document.createElement('script');
+    const fin = (e) => { sc.onload = sc.onerror = null; if (sc.parentNode) sc.parentNode.removeChild(sc); clearTimeout(tt); e ? mal(e) : ok(); };
+    const tt = setTimeout(() => fin(new Error('tiempo')), 8000);
+    sc.onload = () => fin(); sc.onerror = () => fin(new Error('red'));
+    sc.src = url; document.getElementsByTagName('head')[0].appendChild(sc);
+  });
+}
+
+function leerDirecto() {
+  const f = hoy();
+  if (directoPidiendo || document.hidden || fecha !== f || mostrando !== f || Date.now() < directoPausaHasta) return;
+  const idx = sorteoEnCurso(); if (idx === null) return;
+  const n = numeroSorteo(f, idx); if (!n) return;
+  directoPidiendo = true;
+  window.RESULTADOS_DATA = undefined;
+  cargarScript(FUENTE + n + '&_=' + Date.now()).then(() => {
+    const lista = window.RESULTADOS_DATA, d = lista && (lista.length ? lista[0] : lista);
+    if (!d || !d.fecha || !d.jurisdicciones) return;
+    const p = String(d.fecha).split('/');
+    const mod = String(d.modalidad || '').toUpperCase().substr(0, 3);
+    const turno = { PRE: 'previa', PRI: 'primera', MAT: 'matutina', VES: 'vespertina', NOC: 'nocturna' }[mod];
+    if (p.length !== 3 || (p[2] + '-' + dos(+p[1]) + '-' + dos(+p[0])) !== f || turno !== SORTEOS[idx].id) return; // no es este sorteo
+    const res = {};
+    for (const j of JURISDICCIONES) {
+      const jj = d.jurisdicciones[j.codigo] || d.jurisdicciones[String(j.codigo)]; if (!jj) continue;
+      const nums = vacios();
+      (jj.numeros || []).forEach((x) => { const pos = +x.pos, v = String(x.val == null ? '' : x.val).trim(); if (pos >= 1 && pos <= 20 && /^\d{4}$/.test(v)) nums[pos - 1] = v; });
+      res[j.id] = nums;
+    }
+    directo[f + '|' + turno] = res;
+    if (aplicarDirecto()) render();
+  }, () => { directoPausaHasta = Date.now() + 60000; }).then(() => { directoPidiendo = false; }, () => { directoPidiendo = false; });
+}
+
+// Suma a lo que trajo GitHub los números leídos directo que todavía no estaban.
+function aplicarDirecto() {
+  let cambio = false;
+  for (const s of SORTEOS) {
+    const res = directo[mostrando + '|' + s.id]; if (!res) continue;
+    for (const j of JURISDICCIONES) {
+      const nums = res[j.id]; if (!nums) continue;
+      if (!resultados[j.id]) resultados[j.id] = {};
+      const actual = resultados[j.id][s.id] || { numeros: vacios(), actualizado: null };
+      const mezcla = actual.numeros.map((v, i) => v || nums[i]);
+      if (mezcla.join() !== actual.numeros.join()) { cambio = true; resultados[j.id][s.id] = { numeros: mezcla, actualizado: actual.actualizado, sorteo: actual.sorteo }; }
+    }
+  }
+  return cambio;
+}
+setInterval(leerDirecto, DIRECTO_MS);
 
 // Cronómetro: cuánto falta para el próximo sorteo (lunes a sábado, hora de Argentina).
 function proximoSorteo() {
@@ -282,7 +381,7 @@ renderCrono();
 setInterval(renderCrono, 1000);
 
 fecha = hoy();
-traerIndice().then(cargar);
+traerIndice().then(cargar).then(leerDirecto);
 </script>
 </body>
 </html>
