@@ -1,10 +1,10 @@
 :root {
-  --bg: #1e0b5c;
-  --bg-2: #2e1580;
-  --card: #3b1a9e;
-  --card-borde: rgba(233, 213, 255, 0.22);
+  --bg: #321078;
+  --bg-2: #3d158c;
+  --card: rgba(255, 255, 255, .10);
+  --card-borde: rgba(221, 214, 254, 0.20);
   --texto: #faf5ff;
-  --suave: #e9d5ff;
+  --suave: #d8ccf7;
   --tenue: #7c5bc9;
   --acento: #8b5cf6;
   --acento-2: #e879f9;
@@ -16,24 +16,32 @@
 }
 
 * { box-sizing: border-box; }
-/* Fondo: degradé en movimiento de azul oscuro a celeste profundo */
+/* Fondo: violeta profundo (#321078) a púrpura intenso (#5420A8), con ondas abstractas,
+   luces difusas y un brillo violeta en los bordes. Se mueve muy despacio. */
 body::before {
-  content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none;
+  content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -2; pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 45% at 85% 15%, rgba(244, 171, 252, .35), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 10% 90%, rgba(196, 132, 252, .30), transparent 70%),
-    linear-gradient(120deg, #1e0b5c 0%, #3b1a9e 25%, #6d28d9 50%, #8b5cf6 65%, #4c1d95 85%, #1e0b5c 100%);
-  background-size: 100% 100%, 100% 100%, 300% 300%;
-  -webkit-animation: fondoMovil 22s ease-in-out infinite; animation: fondoMovil 22s ease-in-out infinite;
+    url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none"%3E%3Cpath d="M0 610 C 240 520 420 700 720 620 S 1200 470 1440 560 L1440 900 L0 900Z" fill="#7c3aed" fill-opacity=".22"/%3E%3Cpath d="M0 700 C 300 610 520 800 820 720 S 1260 600 1440 680 L1440 900 L0 900Z" fill="#a78bfa" fill-opacity=".14"/%3E%3Cpath d="M0 220 C 260 300 520 120 820 200 S 1240 330 1440 250 L1440 0 L0 0Z" fill="#c4b5fd" fill-opacity=".10"/%3E%3Cpath d="M0 120 C 340 200 600 40 900 110 S 1300 200 1440 140" fill="none" stroke="#e9d5ff" stroke-opacity=".18" stroke-width="2"/%3E%3Cpath d="M0 560 C 320 470 560 650 860 570 S 1280 430 1440 520" fill="none" stroke="#ddd6fe" stroke-opacity=".22" stroke-width="2"/%3E%3C/svg%3E') center / 100% 100% no-repeat,
+    radial-gradient(ellipse 55% 40% at 82% 8%, rgba(216, 180, 254, .30), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 8% 95%, rgba(167, 139, 250, .28), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(139, 92, 246, .16), transparent 70%),
+    linear-gradient(125deg, #321078 0%, #3d158c 30%, #5420a8 55%, #4a1a99 75%, #321078 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 250% 250%;
+  -webkit-animation: fondoMovil 26s ease-in-out infinite; animation: fondoMovil 26s ease-in-out infinite;
 }
-@-webkit-keyframes fondoMovil { 0% { background-position: 0 0, 0 0, 0% 50%; } 50% { background-position: 0 0, 0 0, 100% 50%; } 100% { background-position: 0 0, 0 0, 0% 50%; } }
-@keyframes fondoMovil { 0% { background-position: 0 0, 0 0, 0% 50%; } 50% { background-position: 0 0, 0 0, 100% 50%; } 100% { background-position: 0 0, 0 0, 0% 50%; } }
+/* Iluminación ambiental violeta en los bordes */
+body::after {
+  content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none;
+  box-shadow: inset 0 0 120px 10px rgba(139, 92, 246, .35), inset 0 0 40px rgba(30, 8, 80, .6);
+}
+@-webkit-keyframes fondoMovil { 0%, 100% { background-position: 0 0, 0 0, 0 0, 0 0, 0% 50%; } 50% { background-position: 0 0, 0 0, 0 0, 0 0, 100% 50%; } }
+@keyframes fondoMovil { 0%, 100% { background-position: 0 0, 0 0, 0 0, 0 0, 0% 50%; } 50% { background-position: 0 0, 0 0, 0 0, 0 0, 100% 50%; } }
 @media (prefers-reduced-motion: reduce) { body::before { -webkit-animation: none; animation: none; } }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: #3b1a9e;
+  background: #3d158c;
   background-attachment: fixed;
   color: var(--texto);
   min-height: 100vh;
@@ -211,6 +219,41 @@ footer { color: var(--suave); font-size: .75rem; text-align: center; padding: 32
   100% { box-shadow: inset 0 0 0 2px transparent; }
 }
 @media (min-width: 1100px) and (min-height: 900px) { .titulo-sorteo h2 { font-size: 1.8rem; } }
+
+/* ---------- Identidad visual violeta ---------- */
+.logo { color: #fff; letter-spacing: .14em; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .logo { background: linear-gradient(180deg, #ffffff 0%, #ffffff 55%, #e9dcff 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 4px 22px rgba(167, 139, 250, .55)); }
+}
+.barra-filtros {
+  background: rgba(36, 10, 92, .55); background: linear-gradient(180deg, rgba(48, 16, 112, .62), rgba(30, 8, 80, .62));
+  border: 1px solid rgba(221, 214, 254, .18); border-radius: 20px;
+  box-shadow: 0 10px 30px -12px rgba(16, 4, 48, .7), inset 0 1px 0 rgba(255, 255, 255, .08);
+  backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%);
+}
+.dia-select {
+  background: #8b5cf6; background: linear-gradient(135deg, #8b5cf6, #b38bff);
+  box-shadow: 0 8px 22px -8px rgba(167, 139, 250, .9), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.sorteo { transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, -webkit-transform .25s ease; transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, transform .25s ease; }
+.sorteo:hover { background: rgba(255, 255, 255, .08); }
+.sorteo.activo { background: #f6f1ff; background: linear-gradient(180deg, #ffffff, #efe7ff); box-shadow: 0 6px 20px -8px rgba(167, 139, 250, .95); }
+.sorteo.activo span, .sorteo.activo small { color: #321078; }
+.titulo-sorteo h2 { color: #fff; font-weight: 800; letter-spacing: .14em; text-shadow: 0 4px 24px rgba(167, 139, 250, .45); }
+.titulo-sorteo p { color: #d8ccf7; }
+.crono-tiempo { color: #fff; }
+.tarjeta { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 22px 44px -20px rgba(16, 4, 48, .75), 0 0 0 3px rgba(221, 214, 254, .10); }
+/* Transición suave al cambiar de pestaña o de día (la grilla se redibuja) */
+.tarjeta { -webkit-animation: aparecer .35s ease both; animation: aparecer .35s ease both; }
+.tarjeta:nth-child(2) { -webkit-animation-delay: .04s; animation-delay: .04s; }
+.tarjeta:nth-child(3) { -webkit-animation-delay: .08s; animation-delay: .08s; }
+.tarjeta:nth-child(4) { -webkit-animation-delay: .12s; animation-delay: .12s; }
+.tarjeta:nth-child(5) { -webkit-animation-delay: .16s; animation-delay: .16s; }
+.tarjeta:nth-child(6) { -webkit-animation-delay: .20s; animation-delay: .20s; }
+@-webkit-keyframes aparecer { from { opacity: 0; -webkit-transform: translateY(8px); } to { opacity: 1; -webkit-transform: none; } }
+@keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tarjeta { -webkit-animation: none; animation: none; } }
+footer { color: #cbbff0; }
 
 /* ---------- Navegadores viejos sin CSS Grid ----------
    Solo se aplica en navegadores que no tienen CSS Grid (anteriores a 2017).
