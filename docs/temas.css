@@ -116,3 +116,8 @@ html[data-tema="galaxia"] .sorteo.activo span{color:#ffffff!important}
 html[data-tema="galaxia"] .logo{-webkit-text-fill-color:#fff!important;text-shadow:0 0 22px rgba(236,72,153,.6)!important}
 html[data-tema="galaxia"] .titulo-sorteo h2{text-shadow:0 0 18px rgba(139,92,246,.7)!important}
 html[data-tema="galaxia"] .tarjeta{box-shadow:0 0 0 1px rgba(236,72,153,.4),0 0 34px -8px rgba(139,92,246,.6)!important}
+
+/* Botón de fecha: la sombra amarilla era del celeste; en los demás estilos va una sombra neutra */
+html[data-tema] .dia-select { box-shadow: 0 8px 22px -8px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .25) !important; }
+html[data-tema="rojo-y-negro"] .dia-select { box-shadow: 0 8px 22px -6px rgba(0, 0, 0, .9), 0 0 0 1px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .2) !important; }
+html[data-tema="claro-limpio"] .dia-select { box-shadow: 0 8px 20px -10px rgba(15, 23, 42, .45), inset 0 1px 0 rgba(255, 255, 255, .25) !important; }
