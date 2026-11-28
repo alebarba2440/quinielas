@@ -17,11 +17,17 @@
     <div class="logo"><span class="logo-icono">Q</span> Quinielas en vivo</div>
     <div class="estado" id="estado"><span class="punto"></span><span id="estadoTxt">Conectando…</span></div>
   </div>
-  <nav class="dias" id="dias" aria-label="Elegir día"></nav>
 </header>
 
 <main class="contenedor">
-  <nav class="sorteos" id="sorteos" aria-label="Elegir sorteo"></nav>
+  <div class="barra-filtros">
+    <label class="dia-select" title="Elegir día">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <select id="selDia" aria-label="Elegir día"></select>
+      <input type="date" id="otraFecha" aria-label="Otra fecha">
+    </label>
+    <nav class="sorteos" id="sorteos" aria-label="Elegir sorteo"></nav>
+  </div>
   <p class="aviso-dia" id="aviso" hidden></p>
   <div class="titulo-sorteo"><h2 id="tituloSorteo"></h2><p id="subtitulo"></p></div>
   <section class="grilla" id="grilla"></section>
@@ -38,11 +44,11 @@ const JURISDICCIONES = [
   { id: 'entrerios', nombre: 'Entre Ríos' },
 ];
 const SORTEOS = [
-  { id: 'previa', nombre: 'Previa', hora: '10:15' },
-  { id: 'primera', nombre: 'Primera', hora: '12:00' },
-  { id: 'matutina', nombre: 'Matutina', hora: '15:00' },
-  { id: 'vespertina', nombre: 'Vespertina', hora: '18:00' },
-  { id: 'nocturna', nombre: 'Nocturna', hora: '21:00' },
+  { id: 'previa', nombre: 'Previa', corto: 'Prev', hora: '10:15' },
+  { id: 'primera', nombre: 'Primera', corto: 'Prim', hora: '12:00' },
+  { id: 'matutina', nombre: 'Matutina', corto: 'Mat', hora: '15:00' },
+  { id: 'vespertina', nombre: 'Vespertina', corto: 'Vesp', hora: '18:00' },
+  { id: 'nocturna', nombre: 'Nocturna', corto: 'Noct', hora: '21:00' },
 ];
 const INTERVALO_MS = 20000;
 const TZ = 'America/Argentina/Buenos_Aires';
@@ -89,15 +95,16 @@ async function traerIndice() {
 
 // ---------- Render ----------
 function renderDias() {
-  const lista = [...new Set([hoy(), ...fechas])].sort().reverse().slice(0, 12);
-  if (!lista.includes(fecha)) lista.push(fecha);
+  const lista = [...new Set([hoy(), ...fechas])].sort().reverse().slice(0, 14);
   const activo = mostrando || fecha;
-  $('#dias').innerHTML = lista.map((f) => {
+  if (!lista.includes(activo)) lista.push(activo);
+  $('#selDia').innerHTML = lista.map((f) => {
     const d = new Date(f + 'T12:00:00Z');
-    const etiqueta = f === hoy() ? 'Hoy' : d.toLocaleDateString('es-AR', { weekday: 'short', timeZone: 'UTC' }).replace('.', '');
-    const mes = d.toLocaleDateString('es-AR', { month: 'short', timeZone: 'UTC' }).replace('.', '');
-    return `<button class="dia ${f === activo ? 'activo' : ''}" data-f="${f}"><small>${etiqueta}</small><b>${d.getUTCDate()}</b><small>${mes}</small></button>`;
-  }).join('') + `<label class="dia calendario" title="Otra fecha"><small>Otra</small><b><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></b><small>fecha</small><input type="date" id="otraFecha" max="${hoy()}"></label>`;
+    const dia = f === hoy() ? 'Hoy' : d.toLocaleDateString('es-AR', { weekday: 'short', timeZone: 'UTC' }).replace('.', '');
+    const etiqueta = `${dia.charAt(0).toUpperCase() + dia.slice(1)} ${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+    return `<option value="${f}" ${f === activo ? 'selected' : ''}>${etiqueta}</option>`;
+  }).join('') + '<option value="otra">Otra fecha…</option>';
+  $('#otraFecha').max = hoy();
 }
 
 function sorteoSugerido() {
@@ -110,13 +117,13 @@ function sorteoSugerido() {
 function renderSorteos() {
   $('#sorteos').innerHTML = SORTEOS.map((s) =>
     `<button class="sorteo ${s.id === sorteoActivo ? 'activo' : ''} ${haySorteo(s.id) ? '' : 'sin-datos'}" data-s="${s.id}">
-      ${enVivo(s.id) ? '<i class="vivo-dot"></i>' : ''}<span>${s.nombre}</span><small>${s.hora}</small>
+      ${enVivo(s.id) ? '<i class="vivo-dot"></i>' : ''}<span><b class="largo">${s.nombre}</b><b class="corto">${s.corto}</b></span><small>${s.hora}</small>
     </button>`).join('');
 }
 
 function renderGrilla(nuevos = new Set()) {
   const s = SORTEOS.find((x) => x.id === sorteoActivo);
-  $('#tituloSorteo').textContent = s.nombre;
+  $('#tituloSorteo').textContent = s.nombre.toUpperCase();
   $('#subtitulo').textContent = `${fechaLarga(mostrando)} · ${s.hora} h`;
   $('#grilla').innerHTML = JURISDICCIONES.map((j) => {
     const d = datos(j.id, sorteoActivo);
@@ -185,12 +192,16 @@ function elegirFecha(f) {
 }
 
 // ---------- Eventos ----------
-$('#dias').addEventListener('click', (e) => {
-  const b = e.target.closest('button.dia'); if (!b) return;
-  // Tocar "Hoy" vuelve a hoy aunque se esté mostrando el último día con datos.
-  elegirFecha(b.dataset.f);
+$('#selDia').addEventListener('change', (e) => {
+  if (e.target.value === 'otra') {
+    const i = $('#otraFecha');
+    try { i.showPicker(); } catch { i.focus(); i.click(); }
+    renderDias(); // vuelve a mostrar el día actual hasta que elija otro
+    return;
+  }
+  elegirFecha(e.target.value);
 });
-$('#dias').addEventListener('change', (e) => { if (e.target.id === 'otraFecha' && e.target.value) elegirFecha(e.target.value); });
+$('#otraFecha').addEventListener('change', (e) => { if (e.target.value) elegirFecha(e.target.value); });
 $('#sorteos').addEventListener('click', (e) => {
   const b = e.target.closest('.sorteo'); if (!b) return;
   sorteoActivo = b.dataset.s; sorteoElegidoAMano = true; renderSorteos(); renderGrilla();
