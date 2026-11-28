@@ -138,3 +138,9 @@ html[data-tema="celeste-y-negro"] .dia-select { box-shadow: 0 8px 22px -6px rgba
 /* Logo sin fondo: en los estilos claros el soporte blanco lleva un borde oscuro para que se vea */
 html[data-tema="claro-limpio"] .logo-barra, html[data-tema="claro-limpio"] .logo-movil,
 html[data-tema="bandera"] .logo-movil { -webkit-filter: drop-shadow(0 0 1px #0f172a) drop-shadow(0 0 1px #0f172a) drop-shadow(0 3px 6px rgba(15, 23, 42, .35)); filter: drop-shadow(0 0 1px #0f172a) drop-shadow(0 0 1px #0f172a) drop-shadow(0 3px 6px rgba(15, 23, 42, .35)); }
+
+/* Navegadores viejos (por ejemplo Windows XP): fondo sólido, sin degradés ni dibujos, para que vaya liviano */
+@supports not (display: grid) {
+  html[data-tema][lang] body::before { background: #1c0707 !important; -webkit-animation: none !important; animation: none !important; }
+  html[data-tema][lang] body::after { display: none !important; }
+}
