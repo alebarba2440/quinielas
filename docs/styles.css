@@ -1,13 +1,13 @@
 :root {
-  --bg: #061229;
-  --bg-2: #0b1d3d;
-  --card: #0d2147;
-  --card-borde: rgba(120, 160, 255, 0.14);
-  --texto: #eef3ff;
-  --suave: #8ea3c9;
-  --tenue: #34507f;
-  --acento: #3b82f6;
-  --acento-2: #22d3ee;
+  --bg: #0b0a1f;
+  --bg-2: #15132e;
+  --card: #1b1838;
+  --card-borde: rgba(196, 181, 253, 0.14);
+  --texto: #f5f3ff;
+  --suave: #a5a0c8;
+  --tenue: #4b4672;
+  --acento: #8b5cf6;
+  --acento-2: #ec4899;
   --vivo: #ff4d6d;
   --nuevo: #22d3ee;
   --radio: 18px;
@@ -21,9 +21,10 @@ body {
   margin: 0;
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background:
-    radial-gradient(1100px 520px at 15% -10%, rgba(59, 130, 246, .35), transparent 70%),
-    radial-gradient(900px 480px at 100% 0%, rgba(34, 211, 238, .18), transparent 70%),
-    linear-gradient(180deg, #0a2150 0%, #061229 55%, #030b1c 100%);
+    radial-gradient(1000px 520px at 0% -10%, rgba(139, 92, 246, .45), transparent 65%),
+    radial-gradient(900px 500px at 100% 0%, rgba(236, 72, 153, .28), transparent 65%),
+    radial-gradient(1200px 600px at 50% 120%, rgba(20, 184, 166, .18), transparent 70%),
+    linear-gradient(160deg, #1a1440 0%, #0b0a1f 55%, #06050f 100%);
   background-attachment: fixed;
   color: var(--texto);
   min-height: 100vh;
@@ -36,7 +37,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* ---------- Encabezado ---------- */
 header { padding: 22px 0 6px; }
 .top { display: flex; align-items: center; gap: 12px; }
-.logo { flex: 1; text-align: center; font-weight: 800; font-size: 1.6rem; letter-spacing: .14em; color: #fff; text-shadow: 0 4px 24px rgba(59, 130, 246, .55); }
+.logo { flex: 1; text-align: center; font-weight: 900; font-size: clamp(1.8rem, 4.2vw, 3rem); letter-spacing: .16em; line-height: 1.1; background: linear-gradient(90deg, #fff 0%, #e9d5ff 40%, #f9a8d4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 24px rgba(139, 92, 246, .45)); }
 .logo-icono {
   width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
   background: linear-gradient(135deg, var(--acento), var(--acento-2)); color: #fff; font-size: .95rem;
@@ -76,14 +77,14 @@ header { padding: 22px 0 6px; }
 .sorteo .corto { display: none; }
 .sorteo b { font-weight: 700; }
 .sorteo {
-  position: relative; padding: 10px 4px; border-radius: 13px; text-align: center;
+  position: relative; padding: 12px 4px; border-radius: 13px; text-align: center;
   display: flex; flex-direction: column; gap: 2px; color: var(--suave); transition: background .2s, color .2s;
 }
 .sorteo span { font-weight: 700; font-size: .9rem; color: var(--texto); }
-.sorteo small { font-size: .72rem; }
+.sorteo small { display: none; }
 .sorteo:hover { background: var(--card); }
-.sorteo.activo { background: var(--texto); }
-.sorteo.activo span, .sorteo.activo small { color: var(--bg); }
+.sorteo.activo { background: linear-gradient(135deg, #fff, #ede9fe); box-shadow: 0 6px 18px -8px rgba(139, 92, 246, .8); }
+.sorteo.activo span, .sorteo.activo small { color: #1e1b4b; }
 .sorteo .vivo-dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--vivo); animation: pulso 1.6s infinite; }
 .sorteo.sin-datos span { opacity: .55; }
 
@@ -101,15 +102,15 @@ header { padding: 22px 0 6px; }
 
 /* Tarjeta de cada lotería: fondo blanco, letra oscura */
 .tarjeta {
-  --t-texto: #0b1b3a; --t-suave: #6b7a99; --t-linea: #e6ebf5; --t-tenue: #c7d0e2;
+  --t-texto: #16132e; --t-suave: #7a7696; --t-linea: #ece9f5; --t-tenue: #cfcbe0;
   background: #fff; color: var(--t-texto); border-radius: var(--radio);
-  box-shadow: 0 18px 40px -18px rgba(0, 10, 40, .65), 0 0 0 1px rgba(255, 255, 255, .6) inset;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, #4f46e5) 35%, transparent), 0 18px 40px -18px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .6) inset;
   overflow: hidden; animation: aparecer .35s ease-out both;
 }
 @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .tarjeta-top {
   display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px;
-  background: linear-gradient(135deg, #1e4fd8, #0b2a6f); color: #fff;
+  background: linear-gradient(135deg, var(--c, #4f46e5), color-mix(in srgb, var(--c, #4f46e5) 70%, #000)); color: var(--c-texto, #fff);
 }
 .tarjeta-top h3 { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
 .etiqueta { font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
@@ -126,8 +127,8 @@ header { padding: 22px 0 6px; }
 .pos.vacio .num { color: var(--t-tenue); }
 
 /* A la cabeza: resaltado con latido */
-.pos.p1 { background: #eaf1ff; gap: 14px; }
-.pos.p1 .num { color: #1e4fd8; font-weight: 800; }
+.pos.p1 { background: color-mix(in srgb, var(--c, #4f46e5) 14%, #fff); gap: 14px; }
+.pos.p1 .num { color: color-mix(in srgb, var(--c, #4f46e5) 60%, #000); font-weight: 800; }
 .pos.p1:not(.vacio) .num { display: inline-block; animation: latido 1.6s ease-in-out infinite; transform-origin: center; }
 @keyframes latido {
   0%, 40%, 100% { transform: scale(1); }
@@ -140,6 +141,7 @@ header { padding: 22px 0 6px; }
 footer { color: var(--suave); font-size: .75rem; text-align: center; padding: 32px 16px 40px; }
 
 @media (max-width: 640px) {
+  .logo { font-size: 1.55rem; letter-spacing: .07em; white-space: nowrap; }
   .sorteo .largo { display: none; }
   .sorteo .corto { display: inline; }
   .dia-select { padding: 0 10px; }
@@ -171,12 +173,12 @@ footer { color: var(--suave); font-size: .75rem; text-align: center; padding: 32
 .pos.nuevo .num { display: inline-block; animation: nuevoNum .7s cubic-bezier(.2, .8, .2, 1.2); }
 .pos.p1.nuevo .num { animation: nuevoNum .7s cubic-bezier(.2, .8, .2, 1.2), latido 1.6s ease-in-out .7s infinite; }
 @keyframes nuevoNum {
-  0% { transform: perspective(300px) rotateX(-90deg) scale(.8); opacity: 0; color: #22d3ee; }
+  0% { transform: perspective(300px) rotateX(-90deg) scale(.8); opacity: 0; }
   60% { transform: perspective(300px) rotateX(15deg) scale(1.15); opacity: 1; }
   100% { transform: none; }
 }
 @keyframes nuevoFondo {
-  0% { background: #bff0ff; box-shadow: inset 0 0 0 2px #22d3ee; }
+  0% { background: color-mix(in srgb, var(--c, #8b5cf6) 35%, #fff); box-shadow: inset 0 0 0 2px var(--c, #8b5cf6); }
   100% { box-shadow: inset 0 0 0 2px transparent; }
 }
 @media (min-width: 1100px) and (min-height: 900px) { .titulo-sorteo h2 { font-size: 1.8rem; } }
