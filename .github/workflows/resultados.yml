@@ -1,0 +1,50 @@
+name: Resultados en vivo
+
+# Arranca unos minutos antes de cada sorteo (lunes a sábado, hora de Argentina = UTC-3)
+# y revisa la fuente oficial cada 20 segundos durante 50 minutos.
+# Cada número nuevo se guarda en docs/data/ y GitHub Pages lo publica.
+on:
+  schedule:
+    - cron: '0 13 * * 1-6'   # La Previa 10:15
+    - cron: '45 14 * * 1-6'  # La Primera 12:00
+    - cron: '45 17 * * 1-6'  # Matutina 15:00
+    - cron: '45 20 * * 1-6'  # Vespertina 18:00
+    - cron: '45 23 * * 1-6'  # Nocturna 21:00
+  push:
+    branches: [main]
+    paths: ['scripts/**', '.github/workflows/resultados.yml']
+  workflow_dispatch:
+    inputs:
+      minutos:
+        description: 'Minutos que se queda revisando (0 = una sola pasada)'
+        default: '0'
+      fecha:
+        description: 'Fecha AAAA-MM-DD (vacío = hoy)'
+        default: ''
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: resultados
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Revisar la fuente oficial y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MINUTOS: ${{ github.event_name == 'schedule' && '50' || inputs.minutos }}
+          FECHA: ${{ inputs.fecha }}
+        run: |
+          ARGS="--vigilar ${MINUTOS:-0} --git"
+          if [ -n "$FECHA" ]; then ARGS="$ARGS --fecha $FECHA"; fi
+          node scripts/actualizar.js $ARGS

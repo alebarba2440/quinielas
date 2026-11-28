@@ -1,0 +1,11 @@
+{
+  "name": "quinielas-en-vivo",
+  "version": "2.0.0",
+  "description": "Resultados de quiniela en vivo, leídos automáticamente de la fuente oficial",
+  "scripts": {
+    "actualizar": "node scripts/actualizar.js",
+    "test": "node --test test/fuente.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
