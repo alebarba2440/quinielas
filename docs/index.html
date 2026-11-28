@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Quinielas en vivo</title>
   <meta name="description" content="Resultados de la quiniela en vivo, número por número, a medida que salen en el sorteo.">
-  <meta name="theme-color" content="#0a0b14">
+  <meta name="theme-color" content="#061229">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -128,16 +128,13 @@ function renderGrilla(nuevos = new Set()) {
   $('#grilla').innerHTML = JURISDICCIONES.map((j) => {
     const d = datos(j.id, sorteoActivo);
     const c = cuenta(d);
-    const etiqueta = c === 20 ? '<span class="etiqueta ok">Completo</span>'
-      : c > 0 ? `<span class="etiqueta vivo">En vivo · ${c}/20</span>`
-      : (mostrando !== hoy() || SORTEOS.some((x) => x.id === sorteoActivo && sumarMin(x.hora, 60) < ahora().hora)) && haySorteo(sorteoActivo)
-        ? '<span class="etiqueta espera">Sin datos</span>' : '<span class="etiqueta espera">Esperando</span>';
+    const etiqueta = c > 0 && c < 20 ? `<span class="etiqueta vivo">En vivo · ${c}/20</span>` : '';
     const pos = d.numeros.map((n, i) =>
-      `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'} ${nuevos.has(`${j.id}-${sorteoActivo}-${i}`) ? 'nuevo' : ''}"><b>${i + 1}</b><span class="num">${n || '– – – –'}</span></div>`).join('');
+      `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'} ${nuevos.has(`${j.id}-${sorteoActivo}-${i}`) ? 'nuevo' : ''}"><b>${i + 1}</b><span class="num">${n || '----'}</span></div>`).join('');
     return `<article class="tarjeta">
       <div class="tarjeta-top"><h3>${j.nombre}</h3>${etiqueta}</div>
       <div class="posiciones">${pos}</div>
-      <div class="pie">${d.actualizado ? 'Actualizado ' + horaCorta(d.actualizado) + ' h' : `Sorteo a las ${s.hora} h`}</div>
+      <div class="pie">${d.actualizado ? 'Actualizado ' + horaCorta(d.actualizado) + ' h' : (c ? '' : `Sorteo a las ${s.hora} h`)}</div>
     </article>`;
   }).join('');
 }
