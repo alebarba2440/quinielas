@@ -126,10 +126,9 @@ function renderGrilla(nuevos = new Set()) {
       : (mostrando !== hoy() || SORTEOS.some((x) => x.id === sorteoActivo && sumarMin(x.hora, 60) < ahora().hora)) && haySorteo(sorteoActivo)
         ? '<span class="etiqueta espera">Sin datos</span>' : '<span class="etiqueta espera">Esperando</span>';
     const pos = d.numeros.map((n, i) =>
-      `<div class="pos ${n ? '' : 'vacio'} ${nuevos.has(`${j.id}-${sorteoActivo}-${i}`) ? 'nuevo' : ''}"><b>${i + 1}</b><span class="num">${n || '– – – –'}</span></div>`).join('');
+      `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'} ${nuevos.has(`${j.id}-${sorteoActivo}-${i}`) ? 'nuevo' : ''}"><b>${i + 1}</b><span class="num">${n || '– – – –'}</span></div>`).join('');
     return `<article class="tarjeta">
       <div class="tarjeta-top"><h3>${j.nombre}</h3>${etiqueta}</div>
-      <div class="cabeza"><small>A la cabeza</small><span class="num ${d.numeros[0] ? '' : 'vacio'}">${d.numeros[0] || '––––'}</span></div>
       <div class="posiciones">${pos}</div>
       <div class="pie">${d.actualizado ? 'Actualizado ' + horaCorta(d.actualizado) + ' h' : `Sorteo a las ${s.hora} h`}</div>
     </article>`;
