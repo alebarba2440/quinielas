@@ -38,8 +38,12 @@ function fechaISO(dmy) {
 }
 
 async function pedir(ruta) {
-  const r = await fetch(BASE + ruta, {
-    headers: { 'User-Agent': UA, Accept: '*/*' },
+  // Parámetro extra para evitar respuestas viejas guardadas en caché: durante el sorteo
+  // la fuente va sumando loterías y sin esto se puede quedar con la primera versión.
+  const url = BASE + ruta + (ruta.includes('?') ? '&' : '?') + '_=' + Date.now();
+  const r = await fetch(url, {
+    cache: 'no-store',
+    headers: { 'User-Agent': UA, Accept: '*/*', 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
     signal: AbortSignal.timeout(20000),
   });
   if (!r.ok) throw new Error(`${ruta} respondió ${r.status}`);
