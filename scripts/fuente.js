@@ -17,7 +17,6 @@ const JURISDICCIONES = {
   72: 'santafe',
   55: 'cordoba',
   59: 'entrerios',
-  64: 'mendoza',
 };
 
 const TURNOS = ['previa', 'primera', 'matutina', 'vespertina', 'nocturna'];

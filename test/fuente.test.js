@@ -25,9 +25,9 @@ test('lee los 20 números de cada jurisdicción', () => {
   const r = f.parsearResultados(fx('resultados-53225.js'));
   assert.strictEqual(r.fecha, '2026-11-27');
   assert.strictEqual(r.turno, 'vespertina');
-  assert.deepStrictEqual(Object.keys(r.jurisdicciones).sort(), ['ciudad', 'cordoba', 'entrerios', 'mendoza', 'provincia', 'santafe']);
+  assert.deepStrictEqual(Object.keys(r.jurisdicciones).sort(), ['ciudad', 'cordoba', 'entrerios', 'provincia', 'santafe']);
   assert.strictEqual(r.jurisdicciones.ciudad[0], '7878');
-  assert.strictEqual(r.jurisdicciones.mendoza[19], '7557');
+  assert.strictEqual(r.jurisdicciones.mendoza, undefined);
 });
 
 test('sorteo en curso: posiciones vacías quedan en null', () => {
