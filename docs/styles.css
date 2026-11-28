@@ -21,9 +21,9 @@ body {
   margin: 0;
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background:
-    radial-gradient(900px 400px at 10% -10%, color-mix(in srgb, var(--acento) 25%, transparent), transparent 70%),
-    radial-gradient(700px 360px at 100% 0%, color-mix(in srgb, var(--acento-2) 16%, transparent), transparent 70%),
-    var(--bg);
+    radial-gradient(1100px 520px at 15% -10%, rgba(59, 130, 246, .35), transparent 70%),
+    radial-gradient(900px 480px at 100% 0%, rgba(34, 211, 238, .18), transparent 70%),
+    linear-gradient(180deg, #0a2150 0%, #061229 55%, #030b1c 100%);
   background-attachment: fixed;
   color: var(--texto);
   min-height: 100vh;
@@ -98,39 +98,46 @@ header { padding: 20px 0 8px; }
 .titulo-sorteo p { margin: 0; color: var(--suave); font-size: .9rem; }
 
 .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+
+/* Tarjeta de cada lotería: fondo blanco, letra oscura */
 .tarjeta {
-  background: var(--card); border: 1px solid var(--card-borde); border-radius: var(--radio);
-  box-shadow: var(--sombra); overflow: hidden; animation: aparecer .35s ease-out both;
+  --t-texto: #0b1b3a; --t-suave: #6b7a99; --t-linea: #e6ebf5; --t-tenue: #c7d0e2;
+  background: #fff; color: var(--t-texto); border-radius: var(--radio);
+  box-shadow: 0 18px 40px -18px rgba(0, 10, 40, .65), 0 0 0 1px rgba(255, 255, 255, .6) inset;
+  overflow: hidden; animation: aparecer .35s ease-out both;
 }
 @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.tarjeta-top { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--acento) 22%, transparent), transparent); }
-.tarjeta-top h3 { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; text-align: center; }
-.etiqueta { font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; }
-.etiqueta.vivo { color: #fff; background: var(--vivo); }
-.etiqueta.ok { color: var(--acento-2); background: color-mix(in srgb, var(--acento-2) 14%, transparent); }
-.etiqueta.espera { color: var(--suave); background: color-mix(in srgb, var(--suave) 14%, transparent); }
-
-.cabeza { padding: 10px 18px 16px; display: flex; align-items: flex-end; justify-content: space-between; }
-.cabeza small { color: var(--suave); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
-.cabeza .num {
-  font-size: 3rem; font-weight: 700; line-height: 1; letter-spacing: .02em;
-  background: linear-gradient(135deg, var(--texto) 30%, var(--acento)); -webkit-background-clip: text; background-clip: text; color: transparent;
+.tarjeta-top {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px;
+  background: linear-gradient(135deg, #1e4fd8, #0b2a6f); color: #fff;
 }
-.cabeza .num.vacio { background: none; color: var(--tenue); }
+.tarjeta-top h3 { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+.etiqueta { font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
+.etiqueta.vivo { color: #fff; background: var(--vivo); }
 
 .posiciones {
   display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(10, auto);
-  column-gap: 1px; background: var(--card-borde); border-top: 1px solid var(--card-borde);
+  column-gap: 1px; background: var(--t-linea);
 }
-.pos { display: flex; align-items: baseline; justify-content: center; gap: 14px; padding: 6px 10px; background: var(--card); }
-.pos b { font-size: .78rem; font-weight: 600; color: var(--suave); width: 22px; text-align: right; }
-.pos .num { font-weight: 700; font-size: 1.15rem; letter-spacing: .08em; min-width: 4.2ch; }
-.pos.vacio .num { color: var(--tenue); }
+.pos { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 6px 8px; background: #fff; border-bottom: 1px solid var(--t-linea); }
+.pos:nth-child(10), .pos:nth-child(20) { border-bottom: 0; }
+.pos b { font-size: .78rem; font-weight: 600; color: var(--t-suave); width: 20px; text-align: right; }
+.pos .num { font-weight: 700; font-size: 1.15rem; letter-spacing: .06em; min-width: 4.2ch; color: var(--t-texto); }
+.pos.vacio .num { color: var(--t-tenue); }
 .pos.nuevo { animation: nuevo 2.4s ease-out; }
-.pos.nuevo .num { color: var(--nuevo); }
-@keyframes nuevo { 0% { background: color-mix(in srgb, var(--nuevo) 35%, transparent); } 100% { } }
-.pie { padding: 8px 12px; font-size: .72rem; color: var(--suave); text-align: center; border-top: 1px solid var(--card-borde); }
-.pie:empty { display: none; }
+@keyframes nuevo { 0% { background: #c8f3ff; } 100% { background: #fff; } }
+
+/* A la cabeza: resaltado con latido */
+.pos.p1 { background: #eaf1ff; gap: 14px; }
+.pos.p1 .num { color: #1e4fd8; font-weight: 800; }
+.pos.p1:not(.vacio) .num { display: inline-block; animation: latido 1.6s ease-in-out infinite; transform-origin: center; }
+@keyframes latido {
+  0%, 40%, 100% { transform: scale(1); }
+  10% { transform: scale(1.14); }
+  20% { transform: scale(1); }
+  30% { transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) { .pos.p1 .num { animation: none !important; } }
 
 footer { color: var(--suave); font-size: .75rem; text-align: center; padding: 32px 16px 40px; }
 
@@ -144,25 +151,19 @@ footer { color: var(--suave); font-size: .75rem; text-align: center; padding: 32
   .sorteo { padding: 8px 2px; }
   .sorteo span { font-size: .8rem; }
   .sorteo small { font-size: .65rem; }
-  .cabeza .num { font-size: 2.5rem; }
   .grilla { grid-template-columns: 1fr; }
 }
-.pos.p1 { background: color-mix(in srgb, var(--acento) 28%, var(--card)); }
-.pos.p1 .num { color: #fff; }
 
 /* ---------- Pantallas anchas / televisor: todas las loterías en una fila ---------- */
 @media (min-width: 1100px) {
-  .contenedor { max-width: 1800px; }
+  .contenedor { max-width: 1840px; }
   .grilla { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
-  .posiciones { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; }
-  .pos { padding: 5px 10px; border-top: 1px solid var(--card-borde); }
-  .pos:first-child { border-top: 0; }
-  .pos:nth-child(10) { border-bottom: 2px solid var(--card-borde); }
+  .pos { gap: 8px; padding: 6px 4px; }
+  .pos b { width: 18px; }
 }
 @media (min-width: 1100px) and (min-height: 900px) {
-  .pos { padding: 5px 10px; }
-  .tarjeta-top { padding: 10px 12px; }
-  .titulo-sorteo { margin-bottom: 10px; }
-  .barra-filtros { margin: 10px 0 12px; }
-  .pos .num { font-size: 1.35rem; }
+  .pos { padding: 13px 4px; }
+  .pos .num { font-size: 1.55rem; }
+  .pos b { font-size: .85rem; }
+  .tarjeta-top h3 { font-size: 1.2rem; }
 }
