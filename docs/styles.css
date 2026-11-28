@@ -382,3 +382,18 @@ footer { color: #d6e8fb; }
   .linea { position: sticky; top: 0; z-index: 5; margin: 10px 0 14px; padding: 4px 0; }
   .linea .dia-select { margin-right: 6px; }
 }
+
+/* Logo: bolillero + BERTOLINI + AGENCIA 6310/000 (SVG dentro de la página para usar la misma letra) */
+.logo-barra, .logo-movil { background: none; }
+.logo-nombre { fill: #fff; }
+.logo-sub { fill: #d6e8fb; fill: var(--logo-sub, #d6e8fb); }
+html[data-tema="rojo-y-negro"] { --logo-sub: #fca5a5; }
+html[data-tema="celeste-y-negro"] { --logo-sub: #7dd3fc; }
+html[data-tema="claro-limpio"] .logo-nombre { fill: #0f172a; }
+html[data-tema="claro-limpio"] { --logo-sub: #1e3a8a; }
+html[data-tema="claro-limpio"] .logo-soporte { stroke: #0f172a; }
+html[data-tema="claro-limpio"] .logo-pie { fill: #0f172a; }
+.linea .logo-barra { height: 70px; width: 280px; padding: 0; margin: 0 18px 0 0; }
+@media (min-width: 1100px) and (min-height: 900px) { .linea .logo-barra { height: 80px; width: 320px; } }
+@media (min-width: 761px) and (max-width: 1099px) { .linea .logo-barra { height: 48px; width: 192px; margin-right: 10px; } }
+@media (max-width: 760px) { .logo-movil { height: 60px; width: 240px; padding: 0; } }
