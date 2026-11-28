@@ -10,10 +10,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="temas.css">
+  <script>try { var t = localStorage.getItem('tema'); if (t) document.documentElement.setAttribute('data-tema', t); } catch (e) {}</script>
 </head>
 <body>
 <header class="contenedor">
   <div class="top">
+    <label class="tema-select" title="Elegir estilo"><span>Estilo</span><select id="selTema" aria-label="Elegir estilo"><option value="">Celeste (actual)</option><option value="noche-y-oro">Noche y oro</option><option value="verde-mesa">Verde mesa</option><option value="claro-limpio">Claro limpio</option><option value="rojo-y-negro">Rojo y negro</option><option value="grafito-neon">Grafito neón</option><option value="atardecer">Atardecer</option><option value="aurora">Aurora</option><option value="negro-y-oro">Negro y oro</option><option value="bandera">Bandera</option><option value="oceano">Océano</option><option value="galaxia">Galaxia</option></select></label>
     <div class="logo">AGENCIA BERTOLINI</div>
   </div>
 </header>
@@ -382,6 +385,18 @@ setInterval(renderCrono, 1000);
 
 fecha = hoy();
 traerIndice().then(cargar).then(leerDirecto);
+</script>
+<script>
+(function () {
+  var sel = document.getElementById('selTema');
+  if (!sel) return;
+  sel.value = document.documentElement.getAttribute('data-tema') || '';
+  sel.addEventListener('change', function () {
+    if (sel.value) document.documentElement.setAttribute('data-tema', sel.value);
+    else document.documentElement.removeAttribute('data-tema');
+    try { localStorage.setItem('tema', sel.value); } catch (e) {}
+  });
+})();
 </script>
 </body>
 </html>
