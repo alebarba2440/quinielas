@@ -1,7 +1,7 @@
 name: Resultados en vivo
 
 # Revisa la fuente oficial cada 20 segundos durante todo el día de sorteos
-# (lunes a sábado, hasta las 21:45 hora de Argentina = UTC-3).
+# (lunes a sábado, hasta las 22:15 hora de Argentina = UTC-3).
 # Cada corrida dura hasta ~5 h 40 min y, al terminar, arranca la siguiente ella
 # misma ("cadena"), porque los horarios programados de GitHub a veces no se
 # disparan. Los horarios programados quedan como respaldo para arrancar el día.
@@ -55,9 +55,9 @@ jobs:
           FECHA: ${{ inputs.fecha }}
         run: |
           if [ -n "$CADENA" ]; then
-            # Minutos hasta las 21:45 de Argentina, con un máximo de 340 (límite de GitHub: 6 h).
+            # Minutos hasta las 22:15 de Argentina (la Oro nocturna de Uruguay sale un poco después), con un máximo de 340 (límite de GitHub: 6 h).
             AHORA=$(TZ=America/Argentina/Buenos_Aires date +%H:%M)
-            RESTA=$(( (21*60+45) - (10#${AHORA%:*}*60 + 10#${AHORA#*:}) ))
+            RESTA=$(( (22*60+15) - (10#${AHORA%:*}*60 + 10#${AHORA#*:}) ))
             [ $RESTA -gt 340 ] && RESTA=340
             [ $RESTA -lt 0 ] && RESTA=0
             MINUTOS=$RESTA
@@ -73,7 +73,7 @@ jobs:
         run: |
           AHORA=$(TZ=America/Argentina/Buenos_Aires date +%H:%M)
           DIA=$(TZ=America/Argentina/Buenos_Aires date +%u)   # 1 = lunes ... 7 = domingo
-          if [ "$DIA" -le 6 ] && [[ "$AHORA" < "21:40" ]]; then
+          if [ "$DIA" -le 6 ] && [[ "$AHORA" < "22:10" ]]; then
             gh api -X POST repos/${{ github.repository }}/actions/workflows/resultados.yml/dispatches \
               -f ref=main -F 'inputs[cadena]=true'
             echo "Siguiente corrida pedida ($AHORA)"
