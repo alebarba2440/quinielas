@@ -1,15 +1,14 @@
 name: Resultados en vivo
 
-# Arranca unos minutos antes de cada sorteo (lunes a sábado, hora de Argentina = UTC-3)
-# y revisa la fuente oficial cada 20 segundos durante 50 minutos.
+# Corre cada 30 minutos de lunes a sábado, de 9 a 21:30 (hora de Argentina = UTC-3),
+# y cada corrida revisa la fuente oficial cada 20 segundos durante 40 minutos.
+# Las corridas se encadenan (una espera a la anterior), así que aunque GitHub
+# atrase o se saltee algún horario programado, siempre hay una vigilando.
 # Cada número nuevo se guarda en docs/data/ y GitHub Pages lo publica.
 on:
   schedule:
-    - cron: '0 13 * * 1-6'   # La Previa 10:15
-    - cron: '45 14 * * 1-6'  # La Primera 12:00
-    - cron: '45 17 * * 1-6'  # Matutina 15:00
-    - cron: '45 20 * * 1-6'  # Vespertina 18:00
-    - cron: '45 23 * * 1-6'  # Nocturna 21:00
+    - cron: '*/30 12-23 * * 1-6'  # 9:00 a 20:30 (Previa, Primera, Matutina, Vespertina)
+    - cron: '0,30 0 * * 0,2-6'    # 21:00 y 21:30 (Nocturna; en UTC ya es el día siguiente)
   push:
     branches: [main]
     paths: ['scripts/**', '.github/workflows/resultados.yml']
@@ -33,7 +32,7 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,7 +41,7 @@ jobs:
       - name: Revisar la fuente oficial y publicar
         env:
           GH_TOKEN: ${{ github.token }}
-          MINUTOS: ${{ github.event_name == 'schedule' && '50' || inputs.minutos }}
+          MINUTOS: ${{ github.event_name == 'schedule' && '40' || inputs.minutos }}
           FECHA: ${{ inputs.fecha }}
         run: |
           ARGS="--vigilar ${MINUTOS:-0} --git"
