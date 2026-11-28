@@ -1,56 +1,40 @@
 # Quinielas en vivo
 
-Web moderna que muestra los resultados de la quiniela **número por número, a medida que salen en el sorteo**, sin esperar el PDF del extracto oficial.
+Web que muestra los resultados de la quiniela **a medida que salen en el sorteo**, leyéndolos automáticamente de la fuente oficial. No hace falta esperar el PDF ni cargar nada a mano.
+
+Se publica gratis con **GitHub Pages**: `https://alebarba2440.github.io/quinielas/`
 
 ## Cómo funciona
 
 ```
- Operador mira el sorteo (TV / YouTube oficial)
-        │  tipea cada número en /admin
+quiniela.loteriadelaciudad.gob.ar   (fuente oficial, publica todas las loterías)
+        │  GitHub Actions la revisa cada 20 s durante cada sorteo
         ▼
- server.js  ──guarda──▶ data/AAAA-MM-DD.json
+docs/data/AAAA-MM-DD.json  ──commit──▶  GitHub Pages
         │
-        │  Server-Sent Events (/api/stream)
         ▼
- Todos los visitantes ven el número aparecer al instante
+La página revisa cada 20 s y muestra los números nuevos resaltados
 ```
 
-- **Sitio público** (`/`): cabezas del día de todas las loterías, pestañas por sorteo (La Previa, La Primera, Matutina, Vespertina, Nocturna) y los 20 números de cada jurisdicción. Cada número nuevo aparece al instante y se resalta. Si se corta la conexión, reconecta solo y vuelve a traer todo.
-- **Panel de carga** (`/admin`): protegido con clave. Se elige lotería y sorteo, y se tipean los números: con 4 cifras se publica y salta a la siguiente posición. También se pueden pegar los 20 juntos (por ejemplo, para corregir con el extracto oficial).
-- **Sin dependencias**: solo Node 18 o superior.
+- **Fuente**: la Lotería de la Ciudad publica en `quiniela.loteriadelaciudad.gob.ar/includes/resultados-data.php?sorteo=N` los 20 números de Ciudad, Buenos Aires, Santa Fe, Córdoba, Entre Ríos y Mendoza. El número de sorteo `N` sale de la lista de la página principal (o se calcula: 5 por día, de lunes a sábado).
+- **Actualización**: `.github/workflows/resultados.yml` arranca 15 minutos antes de cada sorteo (La Previa 10:15, La Primera 12:00, Matutina 15:00, Vespertina 18:00, Nocturna 21:00), revisa durante 50 minutos y guarda cada cambio.
+- **Demora**: entre que sale un número y que aparece en la web pasan aproximadamente 1 a 2 minutos (lectura + publicación de GitHub Pages + revisión de la página). Los horarios programados de GitHub a veces arrancan unos minutos tarde.
 
-## Probar en tu compu
+## Activar GitHub Pages (una sola vez)
+
+En el repo: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / carpeta `/docs` → Save**.
+
+## Correr a mano
 
 ```bash
-ADMIN_PASSWORD=miclave npm start
-# Abrí http://localhost:3000 y, en otra pestaña, http://localhost:3000/admin
+npm run actualizar                        # una pasada para hoy
+node scripts/actualizar.js --fecha 2026-11-27
+node scripts/actualizar.js --vigilar 50   # revisa durante 50 minutos
+npm test
 ```
 
-## Publicar online (Render, gratis)
+También se puede lanzar desde GitHub: **Actions → Resultados en vivo → Run workflow**.
 
-1. Entrá a https://render.com con tu cuenta de GitHub.
-2. **New → Blueprint** y elegí este repositorio. Render lee `render.yaml`.
-3. En **Environment** vas a ver `ADMIN_PASSWORD` (se genera sola; podés cambiarla).
-4. Listo: te da una URL tipo `https://quinielas-en-vivo.onrender.com`.
+## Pendiente
 
-> En el plan gratis el disco se borra en cada reinicio y el servicio "duerme" si nadie entra en 15 minutos. Sirve para probar. Para producción conviene un plan pago con disco persistente (`DATA_DIR`) o una base de datos.
-
-## Variables de entorno
-
-| Variable | Para qué | Por defecto |
-|---|---|---|
-| `ADMIN_PASSWORD` | Clave del panel `/admin` | `cambiame` |
-| `PORT` | Puerto | `3000` |
-| `DATA_DIR` | Carpeta donde se guardan los resultados | `./data` |
-
-## API
-
-| Método | Ruta | Descripción |
-|---|---|---|
-| GET | `/api/config` | Loterías y sorteos |
-| GET | `/api/resultados?fecha=AAAA-MM-DD` | Resultados del día |
-| GET | `/api/stream` | Eventos en vivo (`numero`, `sorteo`) |
-| POST | `/api/admin/numero` | `{jurisdiccion, sorteo, posicion, numero}` con `Authorization: Bearer <clave>` |
-| POST | `/api/admin/sorteo` | `{jurisdiccion, sorteo, numeros: [20]}` |
-
-Como la carga es por API, más adelante se puede sumar un script que lea los números de una fuente automática y los publique con `POST /api/admin/numero`, sin tocar el sitio.
+- **Oro (Montevideo)**: la fuente de la Lotería de la Ciudad no lo publica. Hay que sumar la fuente uruguaya.

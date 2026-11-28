@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quinielas en vivo</title>
+  <meta name="description" content="Resultados de la quiniela en vivo, número por número, a medida que salen en el sorteo.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="barra">
+    <div class="logo">Quinielas <span>en vivo</span></div>
+    <input type="date" id="fecha" aria-label="Fecha">
+    <div class="estado"><span class="punto" id="punto"></span><span id="estadoTxt">Conectando…</span></div>
+  </div>
+</header>
+
+<main>
+  <h2>Cabezas del día</h2>
+  <div class="cabezas"><table id="tablaCabezas"></table></div>
+
+  <nav class="tabs" id="tabs"></nav>
+  <section class="grilla" id="grilla"></section>
+
+  <p class="aviso">Los resultados se publican a medida que salen en el sorteo. En caso de diferencia, vale el extracto oficial de la lotería correspondiente.</p>
+</main>
+
+<script>
+const CONFIG = {
+  jurisdicciones: [
+    { id: 'ciudad', nombre: 'Ciudad' },
+    { id: 'provincia', nombre: 'Buenos Aires' },
+    { id: 'santafe', nombre: 'Santa Fe' },
+    { id: 'cordoba', nombre: 'Córdoba' },
+    { id: 'entrerios', nombre: 'Entre Ríos' },
+    { id: 'mendoza', nombre: 'Mendoza' },
+  ],
+  sorteos: [
+    { id: 'previa', nombre: 'La Previa', hora: '10:15' },
+    { id: 'primera', nombre: 'La Primera', hora: '12:00' },
+    { id: 'matutina', nombre: 'Matutina', hora: '15:00' },
+    { id: 'vespertina', nombre: 'Vespertina', hora: '18:00' },
+    { id: 'nocturna', nombre: 'Nocturna', hora: '21:00' },
+  ],
+};
+const INTERVALO_MS = 20000;
+const TZ = 'America/Argentina/Buenos_Aires';
+const $ = (s) => document.querySelector(s);
+let fecha, resultados = {}, sorteoActivo, elegidoAMano = false, timer;
+
+function ahoraArgentina() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return { fecha: `${p.year}-${p.month}-${p.day}`, hora: `${p.hour}:${p.minute}` };
+}
+const esHoy = () => fecha === ahoraArgentina().fecha;
+
+// Sorteo a mostrar: el último que tiene números o, si es hoy, el último que ya empezó.
+function sorteoSugerido() {
+  let elegido = CONFIG.sorteos[0].id;
+  const hora = ahoraArgentina().hora;
+  for (const s of CONFIG.sorteos) {
+    const hayDatos = CONFIG.jurisdicciones.some((j) => datos(j.id, s.id).numeros.some(Boolean));
+    if (hayDatos || (esHoy() && s.hora <= hora)) elegido = s.id;
+  }
+  return elegido;
+}
+
+function datos(jur, sorteo) {
+  return resultados[jur]?.[sorteo] || { numeros: Array(20).fill(null), actualizado: null };
+}
+const completo = (d) => d.numeros.every(Boolean);
+const enCurso = (d) => d.numeros.some(Boolean) && !completo(d);
+const horaCorta = (iso) => new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ });
+
+function renderTabs() {
+  $('#tabs').innerHTML = CONFIG.sorteos.map((s) => {
+    const vivo = CONFIG.jurisdicciones.some((j) => enCurso(datos(j.id, s.id)));
+    return `<button class="tab ${s.id === sorteoActivo ? 'activo' : ''}" data-s="${s.id}">${s.nombre} <small>${s.hora}</small>${vivo ? '<span class="badge">EN VIVO</span>' : ''}</button>`;
+  }).join('');
+}
+
+function renderCabezas() {
+  const head = '<tr><th>Lotería</th>' + CONFIG.sorteos.map((s) => `<th>${s.nombre}</th>`).join('') + '</tr>';
+  const filas = CONFIG.jurisdicciones.map((j) =>
+    `<tr><td>${j.nombre}</td>` + CONFIG.sorteos.map((s) => `<td class="num">${datos(j.id, s.id).numeros[0] || '—'}</td>`).join('') + '</tr>'
+  ).join('');
+  $('#tablaCabezas').innerHTML = head + filas;
+}
+
+function renderGrilla(nuevos = new Set()) {
+  $('#grilla').innerHTML = CONFIG.jurisdicciones.map((j) => {
+    const d = datos(j.id, sorteoActivo);
+    const pos = d.numeros.map((n, i) =>
+      `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'} ${nuevos.has(`${j.id}-${sorteoActivo}-${i}`) ? 'nuevo' : ''}"><b>${i + 1}</b><span>${n || '····'}</span></div>`
+    ).join('');
+    return `<article class="tarjeta">
+      <h3>${j.nombre} ${enCurso(d) ? '<span class="envivo">● EN VIVO</span>' : `<small>${completo(d) ? 'Completo' : ''}</small>`}</h3>
+      <div class="posiciones">${pos}</div>
+      <div class="pie">${d.actualizado ? 'Actualizado ' + horaCorta(d.actualizado) : 'Esperando sorteo'}</div>
+    </article>`;
+  }).join('');
+}
+
+function render(nuevos) {
+  if (!elegidoAMano) sorteoActivo = sorteoSugerido();
+  renderTabs(); renderCabezas(); renderGrilla(nuevos);
+}
+
+async function cargar() {
+  const pedida = fecha;
+  let nuevo = {};
+  try {
+    const r = await fetch(`data/${pedida}.json?t=${Date.now()}`, { cache: 'no-store' });
+    nuevo = r.ok ? (await r.json()).resultados : {};
+    $('#punto').classList.toggle('on', esHoy());
+    $('#estadoTxt').textContent = esHoy() ? 'En vivo · revisa cada 20 s' : 'Resultados del ' + pedida.split('-').reverse().join('/');
+  } catch {
+    $('#punto').classList.remove('on'); $('#estadoTxt').textContent = 'Sin conexión, reintentando…';
+    return;
+  }
+  if (pedida !== fecha) return;
+  // Detectar números que llegaron desde la última vez, para resaltarlos.
+  const nuevos = new Set();
+  for (const j of CONFIG.jurisdicciones) for (const s of CONFIG.sorteos) {
+    const a = resultados[j.id]?.[s.id]?.numeros || [], b = nuevo[j.id]?.[s.id]?.numeros || [];
+    b.forEach((n, i) => { if (n && n !== a[i] && Object.keys(resultados).length) nuevos.add(`${j.id}-${s.id}-${i}`); });
+  }
+  resultados = nuevo;
+  render(nuevos);
+}
+
+function programar() {
+  clearInterval(timer);
+  if (esHoy()) timer = setInterval(() => { if (!document.hidden) cargar(); }, INTERVALO_MS);
+}
+
+$('#tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  sorteoActivo = b.dataset.s; elegidoAMano = true; renderTabs(); renderGrilla();
+});
+$('#fecha').addEventListener('change', (e) => { fecha = e.target.value; resultados = {}; elegidoAMano = false; cargar(); programar(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && esHoy()) cargar(); });
+
+fecha = ahoraArgentina().fecha;
+$('#fecha').value = fecha; $('#fecha').max = fecha;
+cargar(); programar();
+</script>
+</body>
+</html>
