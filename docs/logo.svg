@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" role="img" aria-label="Bertolini">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 220 200" role="img" aria-label="Bertolini">
   <defs>
     <clipPath id="g"><circle cx="110" cy="86" r="62"/></clipPath>
   </defs>
@@ -28,7 +28,7 @@
     <path d="M30 70 Q 110 44 190 42 L 190 76 Q 110 80 30 104 Z" fill="#f5c518" stroke="#111" stroke-width="3.5"/>
   </g>
   <path id="t" d="M52 92 Q 110 70 172 66" fill="none"/>
-  <text font-family="'Rockwell Extra Bold','Rockwell','Georgia','Times New Roman',serif" font-weight="900" font-size="22" fill="#111"><textPath href="#t" textLength="118" lengthAdjust="spacingAndGlyphs">BERTOLINI</textPath></text>
+  <text font-family="'Rockwell Extra Bold','Rockwell','Georgia','Times New Roman',serif" font-weight="900" font-size="22" fill="#111"><textPath xlink:href="#t" href="#t" textLength="118" lengthAdjust="spacingAndGlyphs">BERTOLINI</textPath></text>
   <!-- bolillas -->
   <g font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="9" text-anchor="middle" fill="#111">
     <g stroke="#111" stroke-width="1.8" fill="#f5c518">

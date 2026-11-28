@@ -1,30 +1,30 @@
 <!doctype html>
-<html lang="es-AR">
+<html lang="es-AR" data-tema="rojo-y-negro">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Agencia Bertolini · Quinielas</title>
   <meta name="description" content="Resultados de la quiniela en vivo, número por número, a medida que salen en el sorteo.">
-  <meta name="theme-color" content="#1c4f8c">
+  <meta name="theme-color" content="#1a0606">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="temas.css">
-  <script>try { var t = localStorage.getItem('tema'); if (t) document.documentElement.setAttribute('data-tema', t); } catch (e) {}</script>
+  
 </head>
 <body>
 <header class="contenedor">
   <div class="top">
     <label class="tema-select" title="Elegir estilo"><span>Estilo</span><select id="selTema" aria-label="Elegir estilo"><option value="">Celeste (actual)</option><option value="noche-y-oro">Noche y oro</option><option value="verde-mesa">Verde mesa</option><option value="claro-limpio">Claro limpio</option><option value="rojo-y-negro">Rojo y negro</option><option value="celeste-y-negro">Celeste y negro</option><option value="grafito-neon">Grafito neón</option><option value="atardecer">Atardecer</option><option value="aurora">Aurora</option><option value="negro-y-oro">Negro y oro</option><option value="bandera">Bandera</option><option value="oceano">Océano</option><option value="galaxia">Galaxia</option></select></label>
     <div class="logo">AGENCIA BERTOLINI</div>
-    <svg class="logo-movil" viewBox="0 0 600 150" width="240" height="60" role="img" aria-label="Bertolini, Agencia 6310/000"><image href="logo.svg" x="0" y="0" width="165" height="150"/><text x="185" y="86" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="60" letter-spacing="4" class="logo-nombre">BERTOLINI</text><text x="188" y="124" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="25" letter-spacing="4" class="logo-sub">AGENCIA 6310/000</text></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="logo-movil" viewBox="0 0 600 150" width="240" height="60" role="img" aria-label="Bertolini, Agencia 6310/000"><image xlink:href="logo.svg" href="logo.svg" x="0" y="0" width="165" height="150"/><text x="185" y="86" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="60" letter-spacing="4" class="logo-nombre">BERTOLINI</text><text x="188" y="124" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="25" letter-spacing="4" class="logo-sub">AGENCIA 6310/000</text></svg>
   </div>
 </header>
 
 <main class="contenedor">
   <div class="linea">
-    <svg class="logo-barra" viewBox="0 0 600 150" width="280" height="70" role="img" aria-label="Bertolini, Agencia 6310/000"><image href="logo.svg" x="0" y="0" width="165" height="150"/><text x="185" y="86" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="60" letter-spacing="4" class="logo-nombre">BERTOLINI</text><text x="188" y="124" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="25" letter-spacing="4" class="logo-sub">AGENCIA 6310/000</text></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="logo-barra" viewBox="0 0 600 150" width="280" height="70" role="img" aria-label="Bertolini, Agencia 6310/000"><image xlink:href="logo.svg" href="logo.svg" x="0" y="0" width="165" height="150"/><text x="185" y="86" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="60" letter-spacing="4" class="logo-nombre">BERTOLINI</text><text x="188" y="124" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="25" letter-spacing="4" class="logo-sub">AGENCIA 6310/000</text></svg>
     <label class="dia-select" title="Elegir día">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
       <select id="selDia" aria-label="Elegir día"></select>

@@ -406,3 +406,6 @@ html[data-tema="claro-limpio"] .logo-pie { fill: #0f172a; }
 
 /* Fecha del sorteo y "Próximo" en blanco (antes tenían un tono celeste) */
 .titulo-sorteo p, .crono-etq, .crono-tiempo { color: #fff !important; }
+
+/* Estilo fijo: Rojo y negro. El menú de estilos queda oculto. */
+.tema-select { display: none !important; }
