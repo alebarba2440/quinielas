@@ -148,6 +148,5 @@ html[data-tema="bandera"] .logo-movil { -webkit-filter: drop-shadow(0 0 1px #0f1
 /* Celular: la barra de pestañas con fondo sólido para que no se pierda sobre las tablas al hacer scroll */
 @media (max-width: 760px) {
   html[data-tema="rojo-y-negro"] .barra-filtros { background: #3a0b0b !important; background: linear-gradient(135deg, #7f1d1d, #2a0707) !important; border-color: rgba(239, 68, 68, .55) !important; box-shadow: 0 10px 24px -6px rgba(0, 0, 0, .85) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-  html[data-tema="rojo-y-negro"] .linea { background: #170404; box-shadow: 0 0 0 100vmax #170404; -webkit-clip-path: inset(0 -100vmax); clip-path: inset(0 -100vmax); padding: 6px 0; }
   html[data-tema="rojo-y-negro"] .sorteo:not(.activo) span, html[data-tema="rojo-y-negro"] .sorteo:not(.activo) small { color: #fff !important; }
 }
