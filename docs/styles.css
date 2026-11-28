@@ -94,3 +94,4 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px; }
 .carga input { width: 100%; font-size: 1.2rem; font-weight: 700; letter-spacing: .1em; text-align: center; font-variant-numeric: tabular-nums; }
 .carga input.ok { border-color: var(--nuevo); }
 .msg { margin-top: 8px; font-size: .9rem; color: var(--muted); min-height: 1.2em; }
+.aviso-dia { background: var(--accent-soft); border-radius: var(--radius); padding: 12px 16px; margin: 0 0 8px; font-weight: 500; }

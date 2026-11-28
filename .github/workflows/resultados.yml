@@ -10,6 +10,9 @@ on:
     - cron: '45 17 * * 1-6'  # Matutina 15:00
     - cron: '45 20 * * 1-6'  # Vespertina 18:00
     - cron: '45 23 * * 1-6'  # Nocturna 21:00
+  push:
+    branches: [main]
+    paths: ['scripts/**', '.github/workflows/resultados.yml']
   workflow_dispatch:
     inputs:
       minutos:

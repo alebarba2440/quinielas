@@ -101,9 +101,32 @@ function publicar(fecha) {
   } catch (e) { console.warn('  no pude publicar:', e.message); }
 }
 
+// Días anteriores (sin domingos), para que la web siempre tenga los últimos resultados.
+function diasAnteriores(fecha, n) {
+  const out = [];
+  let d = new Date(fecha + 'T12:00:00Z');
+  while (out.length < n) {
+    d = new Date(d.getTime() - 86400000);
+    if (d.getUTCDay() !== 0) out.push(d.toISOString().slice(0, 10));
+  }
+  return out;
+}
+
 (async () => {
   const fechaFija = arg('fecha', null);
   const fin = Date.now() + VIGILAR_MIN * 60000;
+
+  if (!fechaFija) {
+    const DIAS_ATRAS = Number(arg('dias-atras', 2));
+    for (const f of diasAnteriores(ahoraArgentina().fecha, DIAS_ATRAS)) {
+      try {
+        const r = await pasada(f);
+        console.log(`${new Date().toISOString()} ${f}: ${r.cambios} cambios`);
+        if (r.cambios && USAR_GIT) publicar(f);
+      } catch (e) { console.warn(f, e.message); }
+    }
+  }
+
   do {
     const fecha = fechaFija || ahoraArgentina().fecha;
     let res = { cambios: 0, terminado: false };

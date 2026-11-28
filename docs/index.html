@@ -17,6 +17,7 @@
 </header>
 
 <main>
+  <p class="aviso-dia" id="aviso-dia" hidden></p>
   <h2>Cabezas del día</h2>
   <div class="cabezas"><table id="tablaCabezas"></table></div>
 
@@ -62,7 +63,7 @@ function sorteoSugerido() {
   const hora = ahoraArgentina().hora;
   for (const s of CONFIG.sorteos) {
     const hayDatos = CONFIG.jurisdicciones.some((j) => datos(j.id, s.id).numeros.some(Boolean));
-    if (hayDatos || (esHoy() && s.hora <= hora)) elegido = s.id;
+    if (hayDatos || (mostrando === ahoraArgentina().fecha && s.hora <= hora)) elegido = s.id;
   }
   return elegido;
 }
@@ -108,25 +109,56 @@ function render(nuevos) {
   renderTabs(); renderCabezas(); renderGrilla(nuevos);
 }
 
+async function traer(f) {
+  const r = await fetch(`data/${f}.json?t=${Date.now()}`, { cache: 'no-store' });
+  if (r.status === 404) return {};
+  if (!r.ok) throw new Error(r.status);
+  return (await r.json()).resultados || {};
+}
+const hayAlgo = (res) => Object.values(res).some((j) => Object.values(j).some((s) => s.numeros?.some(Boolean)));
+const dmy = (f) => f.split('-').reverse().join('/');
+
+// Si hoy todavía no salió nada, mostrar el último día con resultados.
+async function ultimoDiaConDatos() {
+  try {
+    const r = await fetch(`data/indice.json?t=${Date.now()}`, { cache: 'no-store' });
+    const { fechas = [] } = r.ok ? await r.json() : {};
+    for (const f of fechas.filter((x) => x < fecha).slice(0, 5)) {
+      const res = await traer(f);
+      if (hayAlgo(res)) return { f, res };
+    }
+  } catch {}
+  return null;
+}
+
+let mostrando = null; // fecha cuyos resultados están en pantalla
 async function cargar() {
   const pedida = fecha;
-  let nuevo = {};
+  let nuevo, mostrar = pedida;
   try {
-    const r = await fetch(`data/${pedida}.json?t=${Date.now()}`, { cache: 'no-store' });
-    nuevo = r.ok ? (await r.json()).resultados : {};
-    $('#punto').classList.toggle('on', esHoy());
-    $('#estadoTxt').textContent = esHoy() ? 'En vivo · revisa cada 20 s' : 'Resultados del ' + pedida.split('-').reverse().join('/');
+    nuevo = await traer(pedida);
+    if (esHoy() && !hayAlgo(nuevo)) {
+      const ult = await ultimoDiaConDatos();
+      if (ult) { nuevo = ult.res; mostrar = ult.f; }
+    }
   } catch {
     $('#punto').classList.remove('on'); $('#estadoTxt').textContent = 'Sin conexión, reintentando…';
     return;
   }
   if (pedida !== fecha) return;
-  // Detectar números que llegaron desde la última vez, para resaltarlos.
+  $('#punto').classList.toggle('on', esHoy());
+  $('#estadoTxt').textContent = esHoy() ? 'En vivo · revisa cada 20 s' : 'Resultados del ' + dmy(pedida);
+  $('#aviso-dia').hidden = mostrar === pedida;
+  $('#aviso-dia').textContent = `Hoy todavía no hubo sorteos. Estos son los resultados del ${dmy(mostrar)}. Apenas salgan los de hoy aparecen solos.`;
+  // Resaltar los números que llegaron desde la última vez (solo si seguimos en el mismo día).
   const nuevos = new Set();
-  for (const j of CONFIG.jurisdicciones) for (const s of CONFIG.sorteos) {
-    const a = resultados[j.id]?.[s.id]?.numeros || [], b = nuevo[j.id]?.[s.id]?.numeros || [];
-    b.forEach((n, i) => { if (n && n !== a[i] && Object.keys(resultados).length) nuevos.add(`${j.id}-${s.id}-${i}`); });
-  }
+  if (mostrando === mostrar) {
+    for (const j of CONFIG.jurisdicciones) for (const s of CONFIG.sorteos) {
+      const a = resultados[j.id]?.[s.id]?.numeros || [], b = nuevo[j.id]?.[s.id]?.numeros || [];
+      b.forEach((n, i) => { if (n && n !== a[i]) nuevos.add(`${j.id}-${s.id}-${i}`); });
+    }
+  } else elegidoAMano = false;
+  mostrando = mostrar;
   resultados = nuevo;
   render(nuevos);
 }
