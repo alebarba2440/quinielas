@@ -403,3 +403,6 @@ html[data-tema="claro-limpio"] .logo-pie { fill: #0f172a; }
 .linea .barra-filtros { -webkit-box-ordinal-group: 3; -webkit-order: 2; order: 2; }
 .linea .logo-barra { -webkit-box-ordinal-group: 2; -webkit-order: 1; order: 1; }
 @media (max-width: 760px) { .linea .dia-select { margin-left: 6px; } }
+
+/* Fecha del sorteo y "Próximo" en blanco (antes tenían un tono celeste) */
+.titulo-sorteo p, .crono-etq, .crono-tiempo { color: #fff !important; }
