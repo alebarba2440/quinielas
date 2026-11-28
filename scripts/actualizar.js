@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const fuente = require('./fuente');
+const oro = require('./fuente-oro');
 
 const HORARIOS = { previa: '10:15', primera: '12:00', matutina: '15:00', vespertina: '18:00', nocturna: '21:00' };
 const DATA_DIR = path.join(__dirname, '..', 'docs', 'data');
@@ -83,6 +84,32 @@ async function pasada(fecha) {
   return { cambios, terminado: false };
 }
 
+// Oro (Quiniela de Montevideo): se lee de la página oficial de Uruguay, como mucho una vez por minuto.
+let oroUltimo = 0;
+async function pasadaOro(fecha) {
+  const ahora = ahoraArgentina();
+  const dia = leer(fecha);
+  const pendientes = Object.keys(oro.HORARIOS_ORO).filter((t) =>
+    !(fecha === ahora.fecha && oro.HORARIOS_ORO[t] > ahora.hora) && !completo(dia.resultados.oro?.[t]?.numeros));
+  const terminado = !pendientes.length || fecha !== ahora.fecha || ahora.hora > '22:10';
+  if (!pendientes.length || Date.now() - oroUltimo < 60000) return { cambios: 0, terminado };
+  oroUltimo = Date.now();
+  let r;
+  try { r = await oro.resultadosOro(fecha); } catch (e) { console.warn(`  oro: ${e.message}`); return { cambios: 0, terminado }; }
+  let cambios = 0;
+  for (const t of pendientes) {
+    const nums = r[t];
+    if (!nums) { console.log(`  oro ${t}: todavía no está en la página de Uruguay`); continue; }
+    const previo = dia.resultados.oro?.[t]?.numeros;
+    if (JSON.stringify(previo) === JSON.stringify(nums)) continue;
+    (dia.resultados.oro ??= {})[t] = { numeros: nums, actualizado: new Date().toISOString() };
+    cambios++;
+    console.log(`  oro ${t}: ${nums.filter(Boolean).length}/20`);
+  }
+  if (cambios) { dia.actualizado = new Date().toISOString(); guardar(dia); }
+  return { cambios, terminado };
+}
+
 function sumarMin(hhmm, min) {
   const [h, m] = hhmm.split(':').map(Number);
   const t = h * 60 + m + min;
@@ -122,8 +149,10 @@ function diasAnteriores(fecha, n) {
     for (const f of diasAnteriores(ahoraArgentina().fecha, DIAS_ATRAS)) {
       try {
         const r = await pasada(f);
-        console.log(`${new Date().toISOString()} ${f}: ${r.cambios} cambios`);
-        if (r.cambios && USAR_GIT) publicar(f);
+        oroUltimo = 0;
+        const ro = await pasadaOro(f);
+        console.log(`${new Date().toISOString()} ${f}: ${r.cambios + ro.cambios} cambios`);
+        if ((r.cambios || ro.cambios) && USAR_GIT) publicar(f);
       } catch (e) { console.warn(f, e.message); }
     }
   }
@@ -132,9 +161,11 @@ function diasAnteriores(fecha, n) {
     const fecha = fechaFija || ahoraArgentina().fecha;
     let res = { cambios: 0, terminado: false };
     try { res = await pasada(fecha); } catch (e) { console.warn(new Date().toISOString(), e.message); }
-    console.log(`${new Date().toISOString()} ${fecha}: ${res.cambios} cambios`);
-    if (res.cambios && USAR_GIT) publicar(fecha);
-    if (!VIGILAR_MIN || res.terminado) break;
+    let resOro = { cambios: 0, terminado: true };
+    try { resOro = await pasadaOro(fecha); } catch (e) { console.warn(new Date().toISOString(), 'oro', e.message); }
+    console.log(`${new Date().toISOString()} ${fecha}: ${res.cambios + resOro.cambios} cambios`);
+    if ((res.cambios || resOro.cambios) && USAR_GIT) publicar(fecha);
+    if (!VIGILAR_MIN || (res.terminado && resOro.terminado)) break;
     await new Promise((r) => setTimeout(r, INTERVALO_S * 1000));
   } while (Date.now() < fin);
 })();

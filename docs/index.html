@@ -45,7 +45,8 @@ const JURISDICCIONES = [
   { id: 'ciudad', codigo: 51, nombre: 'Ciudad', color: '#f5b800', oscuro: '#f07800', texto: '#fff' },
   { id: 'provincia', codigo: 53, nombre: 'Buenos Aires', color: '#00a3b4', texto: '#fff' },
   { id: 'santafe', codigo: 72, nombre: 'Santa Fe', color: '#d62839', texto: '#fff' },
-  // (acá va Oro – Montevideo cuando se sume su fuente)
+  // Oro = Quiniela de Montevideo (Uruguay): solo tiene sorteo a las 15 h (Matutina) y a las 21 h (Nocturna).
+  { id: 'oro', nombre: 'Oro', color: '#d4a017', oscuro: '#b07a00', texto: '#fff', turnos: ['matutina', 'nocturna'] },
   { id: 'entrerios', codigo: 59, nombre: 'Entre Ríos', color: '#0e9f6e', texto: '#fff' },
   { id: 'cordoba', codigo: 55, nombre: 'Córdoba', color: '#1d5fd1', texto: '#fff' },
 ];
@@ -105,8 +106,10 @@ function estiloLoteria(j) {
 const vacios = () => { const a = []; for (let i = 0; i < 20; i++) a.push(null); return a; };
 const datos = (jur, s) => leer(resultados, jur, s) || { numeros: vacios(), actualizado: null };
 const cuenta = (d) => d.numeros.filter(Boolean).length;
-const haySorteo = (s) => JURISDICCIONES.some((j) => cuenta(datos(j.id, s)) > 0);
-const enVivo = (s) => JURISDICCIONES.some((j) => { const c = cuenta(datos(j.id, s)); return c > 0 && c < 20; });
+// Loterías que tienen sorteo en ese turno (la Oro no está en todos)
+const jursDe = (s) => JURISDICCIONES.filter((j) => !j.turnos || j.turnos.indexOf(s) >= 0);
+const haySorteo = (s) => jursDe(s).some((j) => cuenta(datos(j.id, s)) > 0);
+const enVivo = (s) => jursDe(s).some((j) => { const c = cuenta(datos(j.id, s)); return c > 0 && c < 20; });
 const hayAlgo = (res) => valores(res).some((j) => valores(j).some((s) => !!(s && s.numeros && s.numeros.some(Boolean))));
 
 // Pide un JSON sin caché. Usa XMLHttpRequest para funcionar también sin fetch.
@@ -171,8 +174,8 @@ function renderGrilla() {
   if (clave !== grillaClave || !$('#grilla').children.length) {
     grillaClave = clave;
     // Cantidad de loterías: en pantallas grandes van todas en una fila, sean 5 o 6.
-    $('#grilla').style.setProperty('--n', JURISDICCIONES.length);
-    $('#grilla').innerHTML = JURISDICCIONES.map((j) => {
+    $('#grilla').style.setProperty('--n', jursDe(sorteoActivo).length);
+    $('#grilla').innerHTML = jursDe(sorteoActivo).map((j) => {
       const d = datos(j.id, sorteoActivo);
       const pos = d.numeros.map((n, i) =>
         `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'}" id="p-${j.id}-${i}"><b>${i + 1}</b><span class="num">${n || '----'}</span></div>`).join('');
@@ -184,7 +187,7 @@ function renderGrilla() {
     return;
   }
 
-  for (const j of JURISDICCIONES) {
+  for (const j of jursDe(sorteoActivo)) {
     const d = datos(j.id, sorteoActivo);
     d.numeros.forEach((n, i) => {
       const el = document.getElementById(`p-${j.id}-${i}`);
@@ -295,7 +298,7 @@ function numeroSorteo(f, idx) {
 let directoVuelta = -1;
 function sorteoEnCurso() {
   const a = ahora(), [h, m] = a.hora.split(':').map(Number), min = h * 60 + m;
-  const incompleto = (i) => !JURISDICCIONES.every((j) => cuenta(datos(j.id, SORTEOS[i].id)) === 20);
+  const incompleto = (i) => !JURISDICCIONES.filter((j) => j.codigo).every((j) => cuenta(datos(j.id, SORTEOS[i].id)) === 20);
   const pasados = [];
   for (let i = SORTEOS.length - 1; i >= 0; i--) {
     const [sh, sm] = SORTEOS[i].hora.split(':').map(Number), ini = sh * 60 + sm;
