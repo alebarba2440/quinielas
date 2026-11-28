@@ -37,33 +37,37 @@ function fechaISO(dmy) {
   return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
 }
 
-// Cookies que pone el servidor (el balanceador de Azure usa una cookie de "afinidad"
-// para mandar siempre al mismo servidor). El navegador las reenvía; nosotros también.
-const cookies = new Map();
-function guardarCookies(r) {
-  const lista = typeof r.headers.getSetCookie === 'function' ? r.headers.getSetCookie() : [];
-  for (const c of lista) {
-    const [par] = c.split(';');
-    const i = par.indexOf('=');
-    if (i > 0) cookies.set(par.slice(0, i).trim(), par.slice(i + 1).trim());
-  }
-}
+// Cada pedido va por una conexión nueva y sin cookies. La fuente está detrás de un
+// balanceador con varios servidores y alguno se queda con datos viejos: si el robot
+// reusa la conexión (o la cookie de "afinidad"), queda pegado a ese servidor y recibe
+// vacío durante todo el sorteo. Pasó el 28/11/2026: las corridas nuevas traían los
+// números al instante y la que ya estaba corriendo no los veía.
+const http = require('node:http');
+const https = require('node:https');
 
-async function pedir(ruta, { sinCache = true } = {}) {
-  // Parámetro extra para evitar respuestas viejas guardadas en caché: durante el sorteo
-  // la fuente va sumando loterías y sin esto se puede quedar con la primera versión.
-  const url = BASE + ruta + (sinCache ? (ruta.includes('?') ? '&' : '?') + '_=' + Date.now() : '');
-  const headers = {
-    'User-Agent': UA, Accept: '*/*', 'Accept-Language': 'es-AR,es;q=0.9',
-    'Cache-Control': 'no-cache', Pragma: 'no-cache',
-    // La página oficial pide los resultados desde su portada: mandamos lo mismo que el navegador.
-    Referer: BASE + '/',
-  };
-  if (cookies.size) headers.Cookie = [...cookies].map(([k, v]) => `${k}=${v}`).join('; ');
-  const r = await fetch(url, { cache: 'no-store', headers, signal: AbortSignal.timeout(20000) });
-  guardarCookies(r);
-  if (!r.ok) throw new Error(`${ruta} respondió ${r.status}`);
-  return r.text();
+function pedir(ruta, { sinCache = true } = {}) {
+  // Parámetro extra para evitar respuestas viejas guardadas en caché.
+  const url = new URL(BASE + ruta + (sinCache ? (ruta.includes('?') ? '&' : '?') + '_=' + Date.now() : ''));
+  const lib = url.protocol === 'http:' ? http : https;
+  return new Promise((ok, mal) => {
+    const req = lib.get(url, {
+      agent: false, // conexión nueva en cada pedido
+      headers: {
+        'User-Agent': UA, Accept: '*/*', 'Accept-Language': 'es-AR,es;q=0.9',
+        'Cache-Control': 'no-cache', Pragma: 'no-cache', Connection: 'close',
+        // La página oficial pide los resultados desde su portada: mandamos lo mismo que el navegador.
+        Referer: BASE + '/',
+      },
+      timeout: 20000,
+    }, (res) => {
+      let cuerpo = '';
+      res.setEncoding('utf8');
+      res.on('data', (c) => { cuerpo += c; });
+      res.on('end', () => (res.statusCode >= 200 && res.statusCode < 300 ? ok(cuerpo) : mal(new Error(`${ruta} respondió ${res.statusCode}`))));
+    });
+    req.on('timeout', () => req.destroy(new Error(`${ruta}: tardó demasiado`)));
+    req.on('error', mal);
+  });
 }
 
 // Devuelve [{ numero, fecha, turno }] de la lista de sorteos de la página principal.
@@ -145,7 +149,6 @@ async function listaSorteos() {
 
 async function resultadosSorteo(numero) {
   const ruta = `/includes/resultados-data.php?sorteo=${numero}`;
-  if (!cookies.size) { try { await pedir('/'); } catch {} } // la portada da la cookie del servidor
   let r = parsearResultados(await pedir(ruta));
   // Si viene vacío, probar exactamente como lo pide el navegador (sin el parámetro extra).
   if (!r) r = parsearResultados(await pedir(ruta, { sinCache: false }));
