@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Quinielas en vivo</title>
+  <title>Agencia Bertolini · Quinielas</title>
   <meta name="description" content="Resultados de la quiniela en vivo, número por número, a medida que salen en el sorteo.">
   <meta name="theme-color" content="#061229">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,8 +14,7 @@
 <body>
 <header class="contenedor">
   <div class="top">
-    <div class="logo"><span class="logo-icono">Q</span> Quinielas en vivo</div>
-    <div class="estado" id="estado"><span class="punto"></span><span id="estadoTxt">Conectando…</span></div>
+    <div class="logo">AGENCIA BERTOLINI</div>
   </div>
 </header>
 
@@ -121,21 +120,49 @@ function renderSorteos() {
     </button>`).join('');
 }
 
+let grillaClave = null; // qué día y sorteo está dibujado en la grilla
+
+function etiquetaVivo(c) {
+  return c > 0 && c < 20 ? `<span class="etiqueta vivo">En vivo · ${c}/20</span>` : '';
+}
+
+// Dibuja la grilla completa solo al cambiar de día o de sorteo. En las
+// actualizaciones cambia únicamente los números nuevos, con un efecto.
 function renderGrilla(nuevos = new Set()) {
   const s = SORTEOS.find((x) => x.id === sorteoActivo);
   $('#tituloSorteo').textContent = s.nombre.toUpperCase();
   $('#subtitulo').textContent = `${fechaLarga(mostrando)} · ${s.hora} h`;
-  $('#grilla').innerHTML = JURISDICCIONES.map((j) => {
+  const clave = `${mostrando}|${sorteoActivo}`;
+
+  if (clave !== grillaClave || !$('#grilla').children.length) {
+    grillaClave = clave;
+    $('#grilla').innerHTML = JURISDICCIONES.map((j) => {
+      const d = datos(j.id, sorteoActivo);
+      const pos = d.numeros.map((n, i) =>
+        `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'}" id="p-${j.id}-${i}"><b>${i + 1}</b><span class="num">${n || '----'}</span></div>`).join('');
+      return `<article class="tarjeta">
+        <div class="tarjeta-top"><h3>${j.nombre}</h3><span id="et-${j.id}">${etiquetaVivo(cuenta(d))}</span></div>
+        <div class="posiciones">${pos}</div>
+      </article>`;
+    }).join('');
+    return;
+  }
+
+  for (const j of JURISDICCIONES) {
     const d = datos(j.id, sorteoActivo);
-    const c = cuenta(d);
-    const etiqueta = c > 0 && c < 20 ? `<span class="etiqueta vivo">En vivo · ${c}/20</span>` : '';
-    const pos = d.numeros.map((n, i) =>
-      `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'} ${nuevos.has(`${j.id}-${sorteoActivo}-${i}`) ? 'nuevo' : ''}"><b>${i + 1}</b><span class="num">${n || '----'}</span></div>`).join('');
-    return `<article class="tarjeta">
-      <div class="tarjeta-top"><h3>${j.nombre}</h3>${etiqueta}</div>
-      <div class="posiciones">${pos}</div>
-    </article>`;
-  }).join('');
+    d.numeros.forEach((n, i) => {
+      const el = document.getElementById(`p-${j.id}-${i}`);
+      if (!el) return;
+      const num = el.querySelector('.num');
+      const texto = n || '----';
+      if (num.textContent === texto) return;
+      num.textContent = texto;
+      el.classList.toggle('vacio', !n);
+      if (n) { el.classList.remove('nuevo'); void el.offsetWidth; el.classList.add('nuevo'); }
+    });
+    const et = document.getElementById(`et-${j.id}`);
+    if (et) et.innerHTML = etiquetaVivo(cuenta(d));
+  }
 }
 
 function render(nuevos) {
@@ -157,14 +184,11 @@ async function cargar() {
       }
     }
   } catch {
-    $('#estado').classList.remove('on'); $('#estadoTxt').textContent = 'Reconectando…';
     return;
   }
   if (pedida !== fecha) return;
 
   const vivo = mostrar === hoy();
-  $('#estado').classList.toggle('on', vivo);
-  $('#estadoTxt').textContent = vivo ? 'En vivo' : (pedida === hoy() ? 'Esperando sorteos' : 'Archivo');
   $('#aviso').hidden = mostrar === pedida;
   $('#aviso').textContent = `Hoy todavía no hubo sorteos. Te mostramos los del ${fechaLarga(mostrar)}. Los de hoy aparecen solos apenas salen.`;
 
