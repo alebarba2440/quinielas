@@ -1,13 +1,13 @@
 :root {
-  --bg: #3b1204;
-  --bg-2: #5a1d08;
-  --card: #6b2410;
-  --card-borde: rgba(253, 186, 116, 0.22);
-  --texto: #fff7ed;
-  --suave: #fed7aa;
-  --tenue: #9a4a24;
-  --acento: #ea580c;
-  --acento-2: #f59e0b;
+  --bg: #1e0b5c;
+  --bg-2: #2e1580;
+  --card: #3b1a9e;
+  --card-borde: rgba(233, 213, 255, 0.22);
+  --texto: #faf5ff;
+  --suave: #e9d5ff;
+  --tenue: #7c5bc9;
+  --acento: #8b5cf6;
+  --acento-2: #e879f9;
   --vivo: #ff4d6d;
   --nuevo: #22d3ee;
   --radio: 18px;
@@ -19,18 +19,21 @@
 /* Fondo: degradé en movimiento de azul oscuro a celeste profundo */
 body::before {
   content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(120deg, #3b1204 0%, #7c2d12 30%, #c2410c 55%, #ea580c 70%, #7c2d12 85%, #3b1204 100%);
-  background-size: 300% 300%;
+  background:
+    radial-gradient(ellipse 70% 45% at 85% 15%, rgba(244, 171, 252, .35), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 10% 90%, rgba(196, 132, 252, .30), transparent 70%),
+    linear-gradient(120deg, #1e0b5c 0%, #3b1a9e 25%, #6d28d9 50%, #8b5cf6 65%, #4c1d95 85%, #1e0b5c 100%);
+  background-size: 100% 100%, 100% 100%, 300% 300%;
   -webkit-animation: fondoMovil 22s ease-in-out infinite; animation: fondoMovil 22s ease-in-out infinite;
 }
-@-webkit-keyframes fondoMovil { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-@keyframes fondoMovil { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@-webkit-keyframes fondoMovil { 0% { background-position: 0 0, 0 0, 0% 50%; } 50% { background-position: 0 0, 0 0, 100% 50%; } 100% { background-position: 0 0, 0 0, 0% 50%; } }
+@keyframes fondoMovil { 0% { background-position: 0 0, 0 0, 0% 50%; } 50% { background-position: 0 0, 0 0, 100% 50%; } 100% { background-position: 0 0, 0 0, 0% 50%; } }
 @media (prefers-reduced-motion: reduce) { body::before { -webkit-animation: none; animation: none; } }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: #5a1d08;
+  background: #3b1a9e;
   background-attachment: fixed;
   color: var(--texto);
   min-height: 100vh;
@@ -43,9 +46,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* ---------- Encabezado ---------- */
 header { padding: 22px 0 6px; }
 .top { display: flex; align-items: center; gap: 12px; }
-.logo { flex: 1; text-align: center; font-weight: 900; font-size: 2.6rem; font-size: clamp(1.8rem, 4.2vw, 3rem); letter-spacing: .16em; line-height: 1.1; color: #f3e8ff; text-shadow: 0 6px 24px rgba(234, 88, 12, .45); }
+.logo { flex: 1; text-align: center; font-weight: 900; font-size: 2.6rem; font-size: clamp(1.8rem, 4.2vw, 3rem); letter-spacing: .16em; line-height: 1.1; color: #f3e8ff; text-shadow: 0 6px 24px rgba(124, 58, 237, .45); }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .logo { background: linear-gradient(90deg, #fff 0%, #fed7aa 40%, #fde68a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; filter: drop-shadow(0 6px 24px rgba(234, 88, 12, .45)); }
+  .logo { background: linear-gradient(90deg, #fff 0%, #f3e8ff 40%, #f5d0fe 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; filter: drop-shadow(0 6px 24px rgba(124, 58, 237, .45)); }
 }
 .logo-icono {
   width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
@@ -66,13 +69,13 @@ header { padding: 22px 0 6px; }
 .barra-filtros {
   position: sticky; top: 0; z-index: 5; margin: 16px 0 20px;
   display: flex; align-items: stretch; padding: 6px; border-radius: 18px;
-  background: rgba(59, 18, 4, .85); border: 1px solid var(--card-borde);
+  background: rgba(30, 11, 92, .72); border: 1px solid var(--card-borde);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
 }
 .dia-select {
   position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; margin-right: 8px;
   padding: 0 14px; border-radius: 13px; cursor: pointer;
-  background: #c2410c; background: linear-gradient(135deg, #9a3412, #ea580c); color: #fff;
+  background: #7c3aed; background: linear-gradient(135deg, #6d28d9, #a855f7); color: #fff;
   box-shadow: 0 8px 24px -12px var(--acento);
 }
 .dia-select select {
@@ -81,7 +84,7 @@ header { padding: 22px 0 6px; }
 }
 .dia-select select, .dia-select input[type=date] { color-scheme: light; } /* lista desplegable clara (en Windows salía negra y gris) */
 .dia-select select option { color: #1f1f1f; background-color: #fff; font-weight: 600; }
-.dia-select select option:checked { background-color: #ffedd5; color: #9a3412; }
+.dia-select select option:checked { background-color: #f3e8ff; color: #6d28d9; }
 .dia-select::after { content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 .dia-select input[type=date] { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .sorteos { flex: 1 1 auto; display: grid; grid-template-columns: repeat(5, 1fr); grid-gap: 4px; gap: 4px; min-width: 0; }
@@ -95,14 +98,14 @@ header { padding: 22px 0 6px; }
 .sorteo span { display: block; text-align: center; line-height: 1.25; font-weight: 700; font-size: .9rem; color: var(--texto); }
 .sorteo small { display: none; }
 .sorteo:hover { background: var(--card); }
-.sorteo.activo { background: linear-gradient(135deg, #fff, #ffedd5); box-shadow: 0 6px 18px -8px rgba(234, 88, 12, .8); }
+.sorteo.activo { background: linear-gradient(135deg, #fff, #f3e8ff); box-shadow: 0 6px 18px -8px rgba(124, 58, 237, .8); }
 .sorteo.activo span, .sorteo.activo small { color: #1e1b4b; }
 .sorteo .vivo-dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--vivo); animation: pulso 1.6s infinite; }
 .sorteo.sin-datos span { opacity: .55; }
 
 .aviso-dia {
   margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; font-size: .9rem;
-  background: rgba(234, 88, 12, .14); border: 1px solid rgba(234, 88, 12, .35);
+  background: rgba(124, 58, 237, .14); border: 1px solid rgba(124, 58, 237, .35);
 }
 
 /* ---------- Resultados ---------- */
