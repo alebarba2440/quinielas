@@ -2,8 +2,8 @@
   <defs>
     <clipPath id="g"><circle cx="110" cy="86" r="62"/></clipPath>
   </defs>
-  <!-- soporte -->
-  <g fill="#111">
+  <!-- soporte (blanco, para que se vea sobre el fondo oscuro de la página) -->
+  <g fill="#fff">
     <rect x="20" y="66" width="9" height="112"/>
     <path d="M12 186 L37 186 L33 176 L16 176 Z"/>
     <rect x="12" y="66" width="38" height="7"/>
