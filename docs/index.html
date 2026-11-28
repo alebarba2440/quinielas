@@ -39,7 +39,7 @@
 <script>
 const JURISDICCIONES = [
   // color: el de la identidad de cada lotería (encabezado de su tabla)
-  { id: 'ciudad', codigo: 51, nombre: 'Ciudad', color: '#f5b800', texto: '#1a1a1a' },
+  { id: 'ciudad', codigo: 51, nombre: 'Ciudad', color: '#f5b800', oscuro: '#f07800', texto: '#fff' },
   { id: 'provincia', codigo: 53, nombre: 'Buenos Aires', color: '#00a3b4', texto: '#fff' },
   { id: 'santafe', codigo: 72, nombre: 'Santa Fe', color: '#d62839', texto: '#fff' },
   // (acá va Oro – Montevideo cuando se sume su fuente)
@@ -93,7 +93,7 @@ function mezclar(a, b, p) {
 function estiloLoteria(j) {
   return [
     '--c:' + j.color, '--c-texto:' + j.texto,
-    '--c-oscuro:' + mezclar(j.color, '#000000', 0.7),
+    '--c-oscuro:' + (j.oscuro || mezclar(j.color, '#000000', 0.7)),
     '--c-claro:' + mezclar(j.color, '#ffffff', 0.14),
     '--c-num:' + mezclar(j.color, '#000000', 0.6),
     '--c-nuevo:' + mezclar(j.color, '#ffffff', 0.35),
