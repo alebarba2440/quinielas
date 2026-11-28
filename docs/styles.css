@@ -288,3 +288,17 @@ footer { color: #d6e8fb; }
     .tarjeta { width: auto; flex: 1 1 0; min-width: 0; }
   }
 }
+
+/* Menú de fechas: el desplegable ocupa todo el botón, así la lista sale del mismo ancho */
+.dia-select { padding: 0; gap: 0; }
+.dia-select svg { position: absolute; left: 14px; top: 50%; margin-top: -8px; pointer-events: none; }
+.dia-select select { width: 100%; padding: 10px 32px 10px 38px; }
+@media (max-width: 760px) {
+  .dia-select select { padding: 10px 24px 10px 12px; }
+}
+
+/* Título del turno con latido, igual que las cabezas */
+.titulo-sorteo h2 { display: inline-block; transform-origin: center; -webkit-animation: latidoTitulo 2.4s ease-in-out infinite; animation: latidoTitulo 2.4s ease-in-out infinite; }
+@-webkit-keyframes latidoTitulo { 0%, 40%, 100% { -webkit-transform: scale(1); } 10% { -webkit-transform: scale(1.07); } 20% { -webkit-transform: scale(1); } 30% { -webkit-transform: scale(1.04); } }
+@keyframes latidoTitulo { 0%, 40%, 100% { transform: scale(1); } 10% { transform: scale(1.07); } 20% { transform: scale(1); } 30% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .titulo-sorteo h2 { -webkit-animation: none; animation: none; } }
