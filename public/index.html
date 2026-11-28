@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quinielas en vivo</title>
+  <meta name="description" content="Resultados de la quiniela en vivo, número por número, a medida que salen en el sorteo.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div class="barra">
+    <div class="logo">Quinielas <span>en vivo</span></div>
+    <input type="date" id="fecha" aria-label="Fecha">
+    <div class="estado"><span class="punto" id="punto"></span><span id="estadoTxt">Conectando…</span></div>
+  </div>
+</header>
+
+<main>
+  <h2>Cabezas del día</h2>
+  <div class="cabezas"><table id="tablaCabezas"></table></div>
+
+  <nav class="tabs" id="tabs"></nav>
+  <section class="grilla" id="grilla"></section>
+
+  <p class="aviso">Los resultados se publican a medida que salen en el sorteo. En caso de diferencia, vale el extracto oficial de la lotería correspondiente.</p>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let config, fecha, resultados = {}, sorteoActivo;
+
+function horaArgentina() {
+  return new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+}
+
+// Sorteo que conviene mostrar: el último que ya empezó según el horario.
+function sorteoSugerido() {
+  const ahora = horaArgentina();
+  let elegido = config.sorteos[0].id;
+  for (const s of config.sorteos) if (s.hora <= ahora) elegido = s.id;
+  return elegido;
+}
+
+function datos(jur, sorteo) {
+  return resultados[jur]?.[sorteo] || { numeros: Array(20).fill(null), actualizado: null };
+}
+function completo(d) { return d.numeros.every(Boolean); }
+function enCurso(d) { return d.numeros.some(Boolean) && !completo(d); }
+
+function renderTabs() {
+  $('#tabs').innerHTML = config.sorteos.map((s) => {
+    const vivo = config.jurisdicciones.some((j) => enCurso(datos(j.id, s.id)));
+    return `<button class="tab ${s.id === sorteoActivo ? 'activo' : ''}" data-s="${s.id}">${s.nombre} <small>${s.hora}</small>${vivo ? '<span class="badge">EN VIVO</span>' : ''}</button>`;
+  }).join('');
+}
+
+function renderCabezas() {
+  const head = '<tr><th>Lotería</th>' + config.sorteos.map((s) => `<th>${s.nombre}</th>`).join('') + '</tr>';
+  const filas = config.jurisdicciones.map((j) =>
+    `<tr><td>${j.nombre}</td>` + config.sorteos.map((s) => `<td class="num" id="cab-${j.id}-${s.id}">${datos(j.id, s.id).numeros[0] || '—'}</td>`).join('') + '</tr>'
+  ).join('');
+  $('#tablaCabezas').innerHTML = head + filas;
+}
+
+function renderGrilla() {
+  $('#grilla').innerHTML = config.jurisdicciones.map((j) => {
+    const d = datos(j.id, sorteoActivo);
+    const pos = d.numeros.map((n, i) =>
+      `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'}" id="pos-${j.id}-${i + 1}"><b>${i + 1}</b><span>${n || '····'}</span></div>`
+    ).join('');
+    const hora = d.actualizado ? new Date(d.actualizado).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' }) : '';
+    return `<article class="tarjeta" id="card-${j.id}">
+      <h3>${j.nombre} ${enCurso(d) ? '<span class="envivo">● EN VIVO</span>' : `<small>${completo(d) ? 'Completo' : ''}</small>`}</h3>
+      <div class="posiciones">${pos}</div>
+      <div class="pie">${hora ? 'Actualizado ' + hora : 'Esperando sorteo'}</div>
+    </article>`;
+  }).join('');
+}
+
+function renderTodo() { renderTabs(); renderCabezas(); renderGrilla(); }
+
+async function cargar() {
+  const r = await fetch('/api/resultados?fecha=' + fecha);
+  resultados = (await r.json()).resultados;
+  renderTodo();
+}
+
+function marcarNuevo(jur, posicion) {
+  const el = document.getElementById(`pos-${jur}-${posicion}`);
+  if (el) { el.classList.remove('nuevo'); void el.offsetWidth; el.classList.add('nuevo'); }
+}
+
+function conectar() {
+  const es = new EventSource('/api/stream');
+  es.onopen = () => {
+    $('#punto').classList.add('on'); $('#estadoTxt').textContent = 'En vivo';
+    cargar(); // al (re)conectar, traer todo por si nos perdimos algo
+  };
+  es.onerror = () => { $('#punto').classList.remove('on'); $('#estadoTxt').textContent = 'Reconectando…'; };
+  es.addEventListener('numero', (e) => {
+    const m = JSON.parse(e.data);
+    if (m.fecha !== fecha) return;
+    const d = ((resultados[m.jurisdiccion] ??= {})[m.sorteo] ??= { numeros: Array(20).fill(null) });
+    d.numeros[m.posicion - 1] = m.numero;
+    d.actualizado = m.actualizado;
+    renderTodo();
+    if (m.sorteo === sorteoActivo && m.numero) marcarNuevo(m.jurisdiccion, m.posicion);
+  });
+  es.addEventListener('sorteo', (e) => {
+    const m = JSON.parse(e.data);
+    if (m.fecha !== fecha) return;
+    (resultados[m.jurisdiccion] ??= {})[m.sorteo] = { numeros: m.numeros, actualizado: m.actualizado };
+    renderTodo();
+  });
+}
+
+$('#tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  sorteoActivo = b.dataset.s; renderTabs(); renderGrilla();
+});
+$('#fecha').addEventListener('change', (e) => { fecha = e.target.value; cargar(); });
+
+(async () => {
+  config = await (await fetch('/api/config')).json();
+  fecha = config.hoy;
+  $('#fecha').value = fecha; $('#fecha').max = fecha;
+  sorteoActivo = sorteoSugerido();
+  await cargar();
+  conectar();
+})();
+</script>
+</body>
+</html>

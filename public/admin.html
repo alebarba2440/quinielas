@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Carga de resultados</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div class="barra">
+    <div class="logo">Quinielas <span>carga</span></div>
+    <a href="/" target="_blank" class="estado">Ver sitio público ↗</a>
+  </div>
+</header>
+<main>
+  <section class="panel" id="login">
+    <h2>Ingresar</h2>
+    <form class="fila" id="formLogin">
+      <input type="password" id="clave" placeholder="Clave de administrador" autocomplete="current-password" required>
+      <button>Entrar</button>
+    </form>
+    <div class="msg" id="msgLogin"></div>
+  </section>
+
+  <section id="app" hidden>
+    <div class="panel">
+      <div class="fila">
+        <input type="date" id="fecha">
+        <select id="jur"></select>
+        <select id="sorteo"></select>
+        <button class="sec" id="salir" type="button">Salir</button>
+      </div>
+      <p class="msg">Escribí cada número apenas sale. Al completar 4 cifras se publica solo y pasa a la siguiente posición. Para borrar, vaciá el casillero y salí de él.</p>
+      <div class="carga" id="carga"></div>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Cargar los 20 de una vez</h3>
+      <p class="msg">Pegá los 20 números en orden (separados por espacios, comas o renglones). Útil para copiar el extracto oficial.</p>
+      <textarea id="bulk" rows="4" style="width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)"></textarea>
+      <div class="fila" style="margin-top:8px"><button id="btnBulk" type="button">Publicar los 20</button></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let clave = '';
+try { clave = sessionStorage.getItem('clave') || ''; } catch {}
+let config, resultados = {};
+
+async function api(ruta, body) {
+  const r = await fetch(ruta, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + clave },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
+  return j;
+}
+
+function seleccion() { return { fecha: $('#fecha').value, jurisdiccion: $('#jur').value, sorteo: $('#sorteo').value }; }
+
+async function cargarSorteo() {
+  const { fecha, jurisdiccion, sorteo } = seleccion();
+  resultados = (await (await fetch('/api/resultados?fecha=' + fecha)).json()).resultados;
+  const nums = resultados[jurisdiccion]?.[sorteo]?.numeros || Array(20).fill(null);
+  $('#carga').innerHTML = nums.map((n, i) =>
+    `<label><b>${i + 1}</b><input inputmode="numeric" maxlength="4" data-pos="${i + 1}" value="${n || ''}" class="${n ? 'ok' : ''}"></label>`
+  ).join('');
+  const primero = [...document.querySelectorAll('#carga input')].find((x) => !x.value);
+  (primero || document.querySelector('#carga input')).focus();
+}
+
+async function enviar(input) {
+  const v = input.value.trim();
+  if (v === (input.dataset.enviado ?? input.defaultValue)) return;
+  try {
+    await api('/api/admin/numero', { ...seleccion(), posicion: Number(input.dataset.pos), numero: v || null });
+    input.value = v ? v.padStart(4, '0') : '';
+    input.dataset.enviado = input.value;
+    input.classList.toggle('ok', !!v);
+    $('#msg').textContent = v ? `Publicado ${input.value} a la ${input.dataset.pos}` : `Borrada la posición ${input.dataset.pos}`;
+  } catch (e) { $('#msg').textContent = '⚠ ' + e.message; }
+}
+
+function siguiente(input) {
+  const n = document.querySelector(`#carga input[data-pos="${Number(input.dataset.pos) + 1}"]`);
+  if (n) n.focus();
+}
+
+$('#carga').addEventListener('input', (e) => {
+  const i = e.target; i.value = i.value.replace(/\D/g, '');
+  if (i.value.length === 4) { enviar(i); siguiente(i); }
+});
+$('#carga').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); enviar(e.target); siguiente(e.target); }
+});
+$('#carga').addEventListener('focusout', (e) => { if (e.target.matches('input')) enviar(e.target); });
+
+$('#btnBulk').addEventListener('click', async () => {
+  const nums = $('#bulk').value.split(/[^\d]+/).filter(Boolean);
+  if (nums.length !== 20) { $('#msg').textContent = `⚠ Encontré ${nums.length} números, se necesitan 20`; return; }
+  try { await api('/api/admin/sorteo', { ...seleccion(), numeros: nums }); $('#bulk').value = ''; $('#msg').textContent = 'Sorteo completo publicado'; cargarSorteo(); }
+  catch (e) { $('#msg').textContent = '⚠ ' + e.message; }
+});
+
+['#fecha', '#jur', '#sorteo'].forEach((s) => $(s).addEventListener('change', cargarSorteo));
+$('#salir').addEventListener('click', () => { try { sessionStorage.removeItem('clave'); } catch {} location.reload(); });
+
+async function iniciar() {
+  try { await api('/api/admin/ping'); } catch { $('#login').hidden = false; $('#app').hidden = true; if (clave) $('#msgLogin').textContent = 'Clave incorrecta'; return; }
+  try { sessionStorage.setItem('clave', clave); } catch {}
+  $('#login').hidden = true; $('#app').hidden = false;
+  config = await (await fetch('/api/config')).json();
+  $('#fecha').value = config.hoy;
+  $('#jur').innerHTML = config.jurisdicciones.map((j) => `<option value="${j.id}">${j.nombre}</option>`).join('');
+  $('#sorteo').innerHTML = config.sorteos.map((s) => `<option value="${s.id}">${s.nombre} (${s.hora})</option>`).join('');
+  const ahora = new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+  for (const s of config.sorteos) if (s.hora <= ahora) $('#sorteo').value = s.id;
+  cargarSorteo();
+}
+
+$('#formLogin').addEventListener('submit', (e) => { e.preventDefault(); clave = $('#clave').value; iniciar(); });
+if (clave) iniciar();
+</script>
+</body>
+</html>
