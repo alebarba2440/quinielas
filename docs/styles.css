@@ -283,9 +283,20 @@ footer { color: #d6e8fb; }
   footer { padding: 12px; }
 }
 @supports not (display: grid) {
-  @media (min-width: 1000px) {
+  /* En computadora (cualquier resolución): todas las loterías en una fila, centradas y ocupando el ancho */
+  @media (min-width: 761px) {
     .contenedor { max-width: none; }
-    .tarjeta { width: auto; flex: 1 1 0; min-width: 0; }
+    .grilla { -webkit-flex-wrap: nowrap; flex-wrap: nowrap; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
+    .tarjeta { width: auto; -webkit-box-flex: 1; -webkit-flex: 1 1 0; flex: 1 1 0; min-width: 0; }
+  }
+  @media (min-width: 761px) and (max-width: 1099px) {
+    .grilla { margin: -3px; }
+    .tarjeta { margin: 3px; }
+    .tarjeta-top h3 { font-size: .75rem; letter-spacing: .02em; }
+    .pos { padding: 3px 1px; }
+    .pos b { width: 14px; margin-right: 3px; font-size: .6rem; }
+    .pos.p1 b { margin-right: 3px; }
+    .pos .num { font-size: .85rem; letter-spacing: 0; min-width: 0; }
   }
 }
 
@@ -409,3 +420,6 @@ html[data-tema="claro-limpio"] .logo-pie { fill: #0f172a; }
 
 /* Estilo fijo: Rojo y negro. El menú de estilos queda oculto. */
 .tema-select { display: none !important; }
+
+/* Texto de abajo en blanco */
+footer { color: #fff !important; }
