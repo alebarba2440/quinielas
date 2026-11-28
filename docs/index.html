@@ -51,7 +51,6 @@ const SORTEOS = [
   { id: 'nocturna', nombre: 'Nocturna', corto: 'Noct', hora: '21:00' },
 ];
 const INTERVALO_MS = 20000;
-const TZ = 'America/Argentina/Buenos_Aires';
 const $ = (s) => document.querySelector(s);
 
 let fechas = [];          // días con resultados (de data/indice.json)
@@ -61,47 +60,75 @@ let mostrando = null;     // día cuyos datos están en pantalla (puede ser el �
 let resultados = {};
 let sorteoActivo = null, sorteoElegidoAMano = false;
 
+// Compatibilidad con navegadores viejos: sin ?. ni ?? ni async, y sin depender de Intl.
+const dos = (n) => (n < 10 ? '0' : '') + n;
+const valores = (o) => Object.keys(o || {}).map((k) => o[k]);
+const leer = (o, a, b) => (o && o[a] && o[a][b]) || null;
+
+// Hora de Argentina (UTC-3 todo el año, sin horario de verano).
 function ahora() {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-    .formatToParts(new Date()).map((x) => [x.type, x.value]));
-  return { fecha: `${p.year}-${p.month}-${p.day}`, hora: `${p.hour}:${p.minute}` };
+  const d = new Date(Date.now() - 3 * 3600000);
+  return {
+    fecha: d.getUTCFullYear() + '-' + dos(d.getUTCMonth() + 1) + '-' + dos(d.getUTCDate()),
+    hora: dos(d.getUTCHours()) + ':' + dos(d.getUTCMinutes()),
+  };
 }
 const hoy = () => ahora().fecha;
 const fechaLarga = (f) => new Date(f + 'T12:00:00Z').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-const horaCorta = (iso) => new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ });
 
 function sumarMin(hhmm, min) {
   const [h, m] = hhmm.split(':').map(Number), t = h * 60 + m + min;
-  return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+  return dos(Math.floor(t / 60)) + ':' + dos(t % 60);
 }
-const datos = (jur, s) => resultados[jur]?.[s] || { numeros: Array(20).fill(null), actualizado: null };
+// Mezcla dos colores hex (p = proporción del primero). Reemplaza color-mix() de CSS,
+// que los navegadores viejos no entienden.
+function mezclar(a, b, p) {
+  const h = (c) => [1, 3, 5].map((i) => parseInt(c.substr(i, 2), 16));
+  const x = h(a), y = h(b);
+  return 'rgb(' + x.map((v, i) => Math.round(v * p + y[i] * (1 - p))).join(',') + ')';
+}
+function estiloLoteria(j) {
+  return [
+    '--c:' + j.color, '--c-texto:' + j.texto,
+    '--c-oscuro:' + mezclar(j.color, '#000000', 0.7),
+    '--c-claro:' + mezclar(j.color, '#ffffff', 0.14),
+    '--c-num:' + mezclar(j.color, '#000000', 0.6),
+    '--c-nuevo:' + mezclar(j.color, '#ffffff', 0.35),
+  ].join(';');
+}
+const vacios = () => { const a = []; for (let i = 0; i < 20; i++) a.push(null); return a; };
+const datos = (jur, s) => leer(resultados, jur, s) || { numeros: vacios(), actualizado: null };
 const cuenta = (d) => d.numeros.filter(Boolean).length;
 const haySorteo = (s) => JURISDICCIONES.some((j) => cuenta(datos(j.id, s)) > 0);
 const enVivo = (s) => JURISDICCIONES.some((j) => { const c = cuenta(datos(j.id, s)); return c > 0 && c < 20; });
-const hayAlgo = (res) => Object.values(res).some((j) => Object.values(j).some((s) => s.numeros?.some(Boolean)));
+const hayAlgo = (res) => valores(res).some((j) => valores(j).some((s) => !!(s && s.numeros && s.numeros.some(Boolean))));
 
-async function traer(f) {
-  const r = await fetch(`data/${f}.json?t=${Date.now()}`, { cache: 'no-store' });
-  if (r.status === 404) return {};
-  if (!r.ok) throw new Error(r.status);
-  return (await r.json()).resultados || {};
+// Pide un JSON sin caché. Usa XMLHttpRequest para funcionar también sin fetch.
+function pedirJSON(ruta) {
+  return new Promise((ok, mal) => {
+    const x = new XMLHttpRequest();
+    x.open('GET', ruta + (ruta.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now());
+    x.onload = () => {
+      if (x.status === 404) return ok(null);
+      if (x.status < 200 || x.status >= 300) return mal(new Error(x.status));
+      try { ok(JSON.parse(x.responseText)); } catch (e) { mal(e); }
+    };
+    x.onerror = () => mal(new Error('red'));
+    x.send();
+  });
 }
-async function traerIndice() {
-  try {
-    const r = await fetch(`data/indice.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (r.ok) fechas = (await r.json()).fechas || [];
-  } catch {}
-}
+const traer = (f) => pedirJSON('data/' + f + '.json').then((j) => (j && j.resultados) || {});
+const traerIndice = () => pedirJSON('data/indice.json').then((j) => { if (j && j.fechas) fechas = j.fechas; }, () => {});
 
 // ---------- Render ----------
 function renderDias() {
-  const lista = [...new Set([hoy(), ...fechas])].sort().reverse().slice(0, 14);
+  const lista = [hoy()].concat(fechas).filter((f, i, arr) => arr.indexOf(f) === i).sort().reverse().slice(0, 14);
   const activo = mostrando || fecha;
-  if (!lista.includes(activo)) lista.push(activo);
+  if (lista.indexOf(activo) < 0) lista.push(activo);
   $('#selDia').innerHTML = lista.map((f) => {
     const d = new Date(f + 'T12:00:00Z');
     const dia = f === hoy() ? 'Hoy' : d.toLocaleDateString('es-AR', { weekday: 'short', timeZone: 'UTC' }).replace('.', '');
-    const etiqueta = `${dia.charAt(0).toUpperCase() + dia.slice(1)} ${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+    const etiqueta = `${dia.charAt(0).toUpperCase() + dia.slice(1)} ${dos(d.getUTCDate())}/${dos(d.getUTCMonth() + 1)}`;
     return `<option value="${f}" ${f === activo ? 'selected' : ''}>${etiqueta}</option>`;
   }).join('') + '<option value="otra">Otra fecha…</option>';
   $('#otraFecha').max = hoy();
@@ -129,7 +156,7 @@ function etiquetaVivo(c) {
 
 // Dibuja la grilla completa solo al cambiar de día o de sorteo. En las
 // actualizaciones cambia únicamente los números nuevos, con un efecto.
-function renderGrilla(nuevos = new Set()) {
+function renderGrilla() {
   const s = SORTEOS.find((x) => x.id === sorteoActivo);
   $('#tituloSorteo').textContent = s.nombre.toUpperCase();
   $('#subtitulo').textContent = `${fechaLarga(mostrando)} · ${s.hora} h`;
@@ -141,7 +168,7 @@ function renderGrilla(nuevos = new Set()) {
       const d = datos(j.id, sorteoActivo);
       const pos = d.numeros.map((n, i) =>
         `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'}" id="p-${j.id}-${i}"><b>${i + 1}</b><span class="num">${n || '----'}</span></div>`).join('');
-      return `<article class="tarjeta" style="--c:${j.color};--c-texto:${j.texto}">
+      return `<article class="tarjeta" style="${estiloLoteria(j)}">
         <div class="tarjeta-top"><h3>${j.nombre}</h3><span id="et-${j.id}">${etiquetaVivo(cuenta(d))}</span></div>
         <div class="posiciones">${pos}</div>
       </article>`;
@@ -166,45 +193,36 @@ function renderGrilla(nuevos = new Set()) {
   }
 }
 
-function render(nuevos) {
+function render() {
   if (!sorteoElegidoAMano) sorteoActivo = sorteoSugerido();
-  renderDias(); renderSorteos(); renderGrilla(nuevos);
+  renderDias(); renderSorteos(); renderGrilla();
 }
 
 // ---------- Datos ----------
-async function cargar() {
+function cargar() {
   const pedida = fecha;
-  let nuevo, mostrar = pedida;
-  try {
-    nuevo = await traer(pedida);
+  let mostrar = pedida;
+  return traer(pedida).then((nuevo) => {
     // Si hoy todavía no salió nada, mostrar el último día con resultados.
-    if (pedida === hoy() && !fechaElegidaAMano && !hayAlgo(nuevo)) {
-      for (const f of fechas.filter((x) => x < pedida).slice(0, 5)) {
-        const res = await traer(f);
-        if (hayAlgo(res)) { nuevo = res; mostrar = f; break; }
-      }
-    }
-  } catch {
-    return;
-  }
-  if (pedida !== fecha) return;
-
-  const vivo = mostrar === hoy();
-  $('#aviso').hidden = mostrar === pedida;
-  $('#aviso').textContent = `Hoy todavía no hubo sorteos. Te mostramos los del ${fechaLarga(mostrar)}. Los de hoy aparecen solos apenas salen.`;
-
-  const nuevos = new Set();
-  if (mostrando === mostrar) {
-    for (const j of JURISDICCIONES) for (const s of SORTEOS) {
-      const a = resultados[j.id]?.[s.id]?.numeros || [], b = nuevo[j.id]?.[s.id]?.numeros || [];
-      b.forEach((n, i) => { if (n && n !== a[i]) nuevos.add(`${j.id}-${s.id}-${i}`); });
-    }
-  } else {
-    sorteoElegidoAMano = false;
-  }
-  mostrando = mostrar;
-  resultados = nuevo;
-  render(nuevos);
+    if (pedida !== hoy() || fechaElegidaAMano || hayAlgo(nuevo)) return nuevo;
+    const anteriores = fechas.filter((x) => x < pedida).slice(0, 5);
+    const probar = (i) => {
+      if (i >= anteriores.length) return nuevo;
+      return traer(anteriores[i]).then((res) => {
+        if (hayAlgo(res)) { mostrar = anteriores[i]; return res; }
+        return probar(i + 1);
+      });
+    };
+    return probar(0);
+  }).then((nuevo) => {
+    if (pedida !== fecha) return;
+    $('#aviso').hidden = mostrar === pedida;
+    $('#aviso').textContent = `Hoy todavía no hubo sorteos. Te mostramos los del ${fechaLarga(mostrar)}. Los de hoy aparecen solos apenas salen.`;
+    if (mostrando !== mostrar) sorteoElegidoAMano = false;
+    mostrando = mostrar;
+    resultados = nuevo;
+    render();
+  }, () => {});
 }
 
 function elegirFecha(f) {
@@ -216,7 +234,7 @@ function elegirFecha(f) {
 $('#selDia').addEventListener('change', (e) => {
   if (e.target.value === 'otra') {
     const i = $('#otraFecha');
-    try { i.showPicker(); } catch { i.focus(); i.click(); }
+    try { i.showPicker(); } catch (err) { i.focus(); i.click(); }
     renderDias(); // vuelve a mostrar el día actual hasta que elija otro
     return;
   }
@@ -230,11 +248,8 @@ $('#sorteos').addEventListener('click', (e) => {
 setInterval(() => { if (!document.hidden && fecha === hoy()) { traerIndice(); cargar(); } }, INTERVALO_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && fecha === hoy()) cargar(); });
 
-(async () => {
-  fecha = hoy();
-  await traerIndice();
-  await cargar();
-})();
+fecha = hoy();
+traerIndice().then(cargar);
 </script>
 </body>
 </html>
