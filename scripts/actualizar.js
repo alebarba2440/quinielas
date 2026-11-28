@@ -57,13 +57,14 @@ async function pasada(fecha) {
 
   if (!lista || pendientes.some((t) => !lista.some((s) => s.fecha === fecha && s.turno === t))) {
     lista = await fuente.listaSorteos();
+    console.log(`  la portada lista ${lista.length} sorteos`);
   }
   const numeros = fuente.sorteosDeFecha(lista, fecha);
 
   let cambios = 0;
   for (const turno of pendientes) {
     const n = numeros.get(turno);
-    if (!n) continue;
+    if (!n) { console.log(`  ${turno}: no sé el número de sorteo (lista con ${lista.length} sorteos)`); continue; }
     let r;
     try { r = await fuente.resultadosSorteo(n); } catch (e) { console.warn(`  ${turno} (${n}): ${e.message}`); continue; }
     if (!r) { console.log(`  ${turno} (${n}): la fuente todavía no tiene números`); continue; }
