@@ -255,6 +255,9 @@ footer { color: var(--suave); font-size: .75rem; text-align: center; padding: 32
 @media (prefers-reduced-motion: reduce) { .tarjeta { -webkit-animation: none; animation: none; } }
 footer { color: #cbbff0; }
 
+/* En computadora la barra de día y sorteos queda en su lugar (no acompaña el scroll); en celular sigue fija arriba */
+@media (min-width: 761px) { .barra-filtros { position: relative; top: auto; } }
+
 /* ---------- Navegadores viejos sin CSS Grid ----------
    Solo se aplica en navegadores que no tienen CSS Grid (anteriores a 2017).
    En los navegadores actuales esta parte se ignora. */
