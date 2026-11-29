@@ -127,6 +127,7 @@ const cuenta = (d) => d.numeros.filter(Boolean).length;
 // Loterías que tienen sorteo en ese turno (la Oro no está en todos)
 // Loterías de un turno en una fecha (por defecto, la que se está mostrando). La Oro no tiene matutina los sábados.
 const esSabado = (f) => !!f && new Date(f + 'T12:00:00Z').getUTCDay() === 6;
+const esDomingo = (f) => !!f && new Date(f + 'T12:00:00Z').getUTCDay() === 0;
 const jursDe = (s, f) => JURISDICCIONES.filter((j) => (!j.turnos || j.turnos.indexOf(s) >= 0) && !(j.sinSabado && j.sinSabado.indexOf(s) >= 0 && esSabado(f || mostrando)));
 const haySorteo = (s) => jursDe(s).some((j) => cuenta(datos(j.id, s)) > 0);
 const enVivo = (s) => jursDe(s).some((j) => { const c = cuenta(datos(j.id, s)); return c > 0 && c < 20; });
@@ -277,7 +278,7 @@ $('#sorteos').addEventListener('click', (e) => {
   const b = e.target.closest('.sorteo'); if (!b) return;
   sorteoActivo = b.dataset.s; sorteoElegidoAMano = true; renderSorteos(); renderGrilla();
 });
-setInterval(() => { if (!document.hidden && fecha === hoy()) { traerIndice(); cargar(); } }, INTERVALO_MS);
+setInterval(() => { if (!document.hidden && fecha === hoy() && !esDomingo(fecha)) { traerIndice(); cargar(); } }, INTERVALO_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && fecha === hoy()) cargar(); });
 
 // ---------- Lectura directa de la fuente oficial durante el sorteo ----------
@@ -317,6 +318,7 @@ function numeroSorteo(f, idx) {
 // de a uno y cada 30 s, para que se sigan viendo aunque haya pasado la hora del sorteo.
 let directoVuelta = -1;
 function sorteoEnCurso() {
+  if (esDomingo(hoy())) return null; // los domingos no hay sorteos: no se busca nada
   const a = ahora(), [h, m] = a.hora.split(':').map(Number), min = h * 60 + m;
   const incompleto = (i) => !JURISDICCIONES.filter((j) => j.codigo).every((j) => cuenta(datos(j.id, SORTEOS[i].id)) === 20);
   const pasados = [];
