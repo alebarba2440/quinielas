@@ -419,11 +419,16 @@ function hojaTurno(res, f, s) {
   </section>`;
 }
 function imprimir() {
+  // En celular se abre una pestaña nueva con la misma hoja que en la PC (hay que abrirla ya, al tocar, para que no la bloqueen)
+  const enCelular = !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches);
+  const ventana = enCelular ? window.open('', '_blank') : null;
+  if (ventana) { try { ventana.document.write('<p style="font-family:Arial,sans-serif;padding:20px">Preparando el extracto…</p>'); } catch (e) {} }
   const f = $('#impDia').value;
   const todo = document.querySelector('input[name="impQue"]:checked').value === 'dia';
   datosDia(f).then((res) => {
     const lista = todo ? SORTEOS : SORTEOS.filter((x) => x.id === sorteoActivo);
     const hojas = lista.map((s) => hojaTurno(res, f, s)).filter(Boolean);
+    if (!hojas.length && ventana) ventana.close();
     if (!hojas.length) { $('#impAviso').textContent = 'Ese día todavía no tiene resultados para imprimir.'; $('#impAviso').hidden = false; return; }
     $('#modalImp').hidden = true;
     const css = `@page{size:A4 portrait;margin:8mm 9mm}*{box-sizing:border-box}
@@ -445,19 +450,15 @@ function imprimir() {
       tr{page-break-inside:avoid}
       tbody th{font-size:10pt;font-weight:600;color:#888;text-align:right;padding-right:2.5mm;height:10.8mm}
       tbody td{text-align:center;font-size:21pt;font-weight:700;letter-spacing:1pt;padding:0;height:10.8mm;line-height:1;background:#f3f3f3}
-      tbody td + td, thead th + th + th{border-left:.3mm solid #9a9a9a}
+      tbody td + td, thead th + th + th{border-left:.15mm solid #b5b5b5}
       tbody tr td:nth-child(2){border-radius:2.5mm 0 0 2.5mm}tbody tr td:last-child{border-radius:0 2.5mm 2.5mm 0}
       tbody tr:nth-child(even) td{background:#fff}
       tbody tr:first-child td{font-size:24pt;font-weight:800;background:#e6e6e6}
       footer{margin-top:3mm;font-size:8pt;text-align:center;color:#777}`;
     const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Extracto ${f}</title><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet"><style>${css}</style></head><body>${hojas.join('')}</body></html>`;
-    // En celular se imprime desde la misma página (algunos celulares no imprimen el marco oculto)
-    if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) {
-      if (!document.getElementById('fuenteImp')) { const l = document.createElement('link'); l.id = 'fuenteImp'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap'; document.head.appendChild(l); }
-      let cont = document.getElementById('impPagina');
-      if (!cont) { cont = document.createElement('div'); cont.id = 'impPagina'; document.body.appendChild(cont); }
-      cont.innerHTML = '<style>@media screen{#impPagina{display:none}}@media print{body>*:not(#impPagina){display:none!important}html,body{background:#fff!important}body::before,body::after{display:none!important}#impPagina{display:block}' + css + '}</style>' + hojas.join('');
-      setTimeout(() => window.print(), 700);
+    if (ventana) {
+      const d3 = ventana.document;
+      d3.open(); d3.write(html.replace('</body>', '<script>(function(){var ok=false;function ir(){if(ok)return;ok=true;window.print();}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(ir,300);});setTimeout(ir,2500);})();<\/script></body>')); d3.close();
       return;
     }
     let fr = document.getElementById('marcoImp');

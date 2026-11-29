@@ -447,9 +447,10 @@ footer { color: #fff !important; }
 .btn-imprimir svg { margin-right: 6px; }
 .btn-imprimir:hover { background: rgba(255, 255, 255, .2); }
 @media (max-width: 760px) {
-  .btn-imprimir { z-index: 40; position: fixed; left: auto; right: 16px; top: auto; bottom: 18px; -webkit-transform: none; transform: none; width: 56px; height: 56px; padding: 0; -webkit-box-pack: center; justify-content: center; border-radius: 50%; background: #b91c1c; background: linear-gradient(135deg, #b91c1c, #ef4444); border-color: rgba(255, 255, 255, .35); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .8); }
-  .btn-imprimir svg { margin: 0; width: 24px; height: 24px; }
+  .btn-imprimir { z-index: 2; left: 0; top: 4px; -webkit-transform: none; transform: none; width: 40px; height: 40px; padding: 0; -webkit-box-pack: center; justify-content: center; border-radius: 12px; }
+  .btn-imprimir svg { margin: 0; width: 20px; height: 20px; }
   .btn-imprimir span { display: none; }
+  .titulo-sorteo h2 { padding: 0 44px; font-size: 1.75rem; font-size: min(2rem, 7.4vw); max-width: 100%; box-sizing: border-box; }
 }
 
 /* Ventana para elegir qué imprimir */
