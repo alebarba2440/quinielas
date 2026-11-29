@@ -13,9 +13,10 @@
   tablas en lugar de flex/grid, sin variables CSS, sin fuentes externas.
   Lee los mismos datos que la página principal (data/indice.json y data/AAAA-MM-DD.json).
 -->
+<link href="https://fonts.googleapis.com/css?family=Nunito:400,700,800,900" rel="stylesheet" type="text/css">
 <style>
 html, body { margin: 0; padding: 0; }
-body { background: #0a0a0a; color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 18px; }
+body { background: #0a0a0a; color: #fff; font-family: Nunito, Arial, Helvetica, sans-serif; font-size: 18px; }
 table { border-collapse: collapse; }
 #cab { width: 100%; background: #1a0505; border-bottom: 1px solid #d62020; }
 #cab td { padding: 6px 14px; vertical-align: middle; }
@@ -36,7 +37,7 @@ table { border-collapse: collapse; }
 #res td.carta { vertical-align: top; padding: 0; background: #fff; }
 .carta h3 { margin: 0; padding: 6px 2px; color: #fff; text-align: center; text-transform: uppercase; font-size: 20px; }
 .nums { width: 100%; table-layout: fixed; }
-.nums td { text-align: center; font-weight: bold; color: #111; padding: 0; border-top: 1px solid #ddd; }
+.nums td { text-align: center; font-weight: 800; color: #111; padding: 0; border-top: 1px solid #ddd; }
 .nums td.p { width: 12%; color: #999; font-weight: normal; text-align: right; padding-right: 3px; }
 .nums td.n { width: 38%; }
 .nums td.n1 { border-right: 1px solid #ccc; }
@@ -196,7 +197,7 @@ function ajustar() {
   var alto = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
   var t = el('tabla');
   if (!alto || !t) return;
-  var libre = alto - t.offsetTop - el('pie').offsetHeight - 8;
+  var libre = alto - t.offsetTop - el("pie").offsetHeight - 20;
   var ancho = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth || 1280;
   var cartas = 0, r = el('res');
   if (r && r.rows && r.rows[0]) cartas = r.rows[0].cells.length;
@@ -207,7 +208,7 @@ function ajustar() {
   if (fila > 90) fila = 90;
   // Que los 4 números entren a lo ancho: cada columna de números ocupa ~35% de la tarjeta
   var colNum = (ancho * 0.99 / cartas - 6) * 0.38;
-  var letra = Math.min(Math.floor(fila * 0.7), Math.floor(colNum / 2.85));
+  var letra = Math.min(Math.floor(fila * 0.7), Math.floor(colNum / 3.05));
   var css = '.nums td{font-size:' + letra + 'px;height:' + (fila - 1) + 'px;line-height:' + (fila - 1) + 'px}' +
     '.nums td.p{font-size:' + Math.max(10, Math.floor(letra * 0.5)) + 'px}' +
     '.carta h3{font-size:' + Math.max(12, Math.min(Math.floor(cab * 0.6), Math.floor(colNum / 4.2))) + 'px;height:' + cab + 'px;line-height:' + cab + 'px;padding:0 2px}';
