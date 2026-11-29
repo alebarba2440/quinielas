@@ -88,11 +88,13 @@ async function pasada(fecha) {
 }
 
 // Oro (Quiniela de Montevideo): se lee de la página oficial de Uruguay, como mucho una vez por minuto.
+// Los sábados la Oro no tiene matutina (el vespertino de Uruguay no se juega ese día).
+const turnosOro = (fecha) => Object.keys(oro.HORARIOS_ORO).filter((t) => !(t === 'matutina' && new Date(fecha + 'T12:00:00Z').getUTCDay() === 6));
 let oroUltimo = 0;
 async function pasadaOro(fecha) {
   const ahora = ahoraArgentina();
   const dia = leer(fecha);
-  const pendientes = Object.keys(oro.HORARIOS_ORO).filter((t) =>
+  const pendientes = turnosOro(fecha).filter((t) =>
     !(fecha === ahora.fecha && oro.HORARIOS_ORO[t] > ahora.hora) && !completo(dia.resultados.oro?.[t]?.numeros));
   const terminado = !pendientes.length || fecha !== ahora.fecha || ahora.hora > '22:10';
   if (!pendientes.length || Date.now() - oroUltimo < 60000) return { cambios: 0, terminado };
@@ -119,7 +121,7 @@ let iafasUltimo = 0;
 async function pasadaIafas(fecha) {
   const ahora = ahoraArgentina();
   const dia = leer(fecha);
-  const turnosDe = (jur) => (jur === 'oro' ? Object.keys(oro.HORARIOS_ORO) : fuente.TURNOS);
+  const turnosDe = (jur) => (jur === 'oro' ? turnosOro(fecha) : fuente.TURNOS);
   const empezo = (t) => !(fecha === ahora.fecha && HORARIOS[t] > sumarMin(ahora.hora, 1));
   const jurs = Object.values(iafas.LOTERIAS);
   const pendiente = jurs.some((j) => turnosDe(j).some((t) => empezo(t) && !completo(dia.resultados[j]?.[t]?.numeros)));
