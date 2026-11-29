@@ -47,6 +47,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Instalar navegador para leer el IAFAS
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
       - name: Revisar la fuente oficial y publicar
         env:
           GH_TOKEN: ${{ github.token }}
