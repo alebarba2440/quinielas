@@ -12,6 +12,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 const fuente = require('./fuente');
 const oro = require('./fuente-oro');
+const iafas = require('./fuente-iafas');
 
 const HORARIOS = { previa: '10:15', primera: '12:00', matutina: '15:00', vespertina: '18:00', nocturna: '21:00' };
 const DATA_DIR = path.join(__dirname, '..', 'docs', 'data');
@@ -74,10 +75,12 @@ async function pasada(fecha) {
     for (const [jur, nums] of Object.entries(r.jurisdicciones)) {
       if (!nums.some(Boolean)) continue;
       const previo = dia.resultados[jur]?.[turno]?.numeros;
-      if (JSON.stringify(previo) === JSON.stringify(nums)) continue;
-      (dia.resultados[jur] ??= {})[turno] = { numeros: nums, actualizado: new Date().toISOString(), sorteo: n };
+      // La fuente oficial manda, pero no borra números que ya trajo otra fuente (IAFAS).
+      const mezcla = nums.map((v, i) => v || (previo && previo[i]) || null);
+      if (JSON.stringify(previo) === JSON.stringify(mezcla)) continue;
+      (dia.resultados[jur] ??= {})[turno] = { numeros: mezcla, actualizado: new Date().toISOString(), sorteo: n };
       cambios++;
-      console.log(`  ${jur} ${turno}: ${nums.filter(Boolean).length}/20`);
+      console.log(`  ${jur} ${turno}: ${mezcla.filter(Boolean).length}/20`);
     }
   }
   if (cambios) { dia.actualizado = new Date().toISOString(); guardar(dia); }
@@ -105,6 +108,39 @@ async function pasadaOro(fecha) {
     (dia.resultados.oro ??= {})[t] = { numeros: nums, actualizado: new Date().toISOString() };
     cambios++;
     console.log(`  oro ${t}: ${nums.filter(Boolean).length}/20`);
+  }
+  if (cambios) { dia.actualizado = new Date().toISOString(); guardar(dia); }
+  return { cambios, terminado };
+}
+
+// IAFAS (Entre Ríos): publica los extractos de todas las loterías antes que la Ciudad.
+// Se lee como mucho una vez cada 40 segundos y solo completa lo que falta.
+let iafasUltimo = 0;
+async function pasadaIafas(fecha) {
+  const ahora = ahoraArgentina();
+  const dia = leer(fecha);
+  const turnosDe = (jur) => (jur === 'oro' ? Object.keys(oro.HORARIOS_ORO) : fuente.TURNOS);
+  const empezo = (t) => !(fecha === ahora.fecha && HORARIOS[t] > sumarMin(ahora.hora, 1));
+  const jurs = Object.values(iafas.LOTERIAS);
+  const pendiente = jurs.some((j) => turnosDe(j).some((t) => empezo(t) && !completo(dia.resultados[j]?.[t]?.numeros)));
+  const terminado = !pendiente || fecha !== ahora.fecha || ahora.hora > '22:10';
+  if (!pendiente || fecha !== ahora.fecha || Date.now() - iafasUltimo < 40000) return { cambios: 0, terminado };
+  iafasUltimo = Date.now();
+  let todo;
+  try { todo = await iafas.resultadosIafas(); } catch (e) { console.warn(`  iafas: ${e.message}`); return { cambios: 0, terminado }; }
+  const r = todo[fecha] || {};
+  let cambios = 0;
+  for (const [jur, turnos] of Object.entries(r)) {
+    for (const [t, nums] of Object.entries(turnos)) {
+      if (!turnosDe(jur).includes(t) || !empezo(t)) continue;
+      const previo = dia.resultados[jur]?.[t]?.numeros || Array(20).fill(null);
+      const mezcla = previo.map((v, i) => v || nums[i] || null);
+      if (JSON.stringify(mezcla) === JSON.stringify(previo)) continue;
+      const antes = dia.resultados[jur]?.[t] || {};
+      (dia.resultados[jur] ??= {})[t] = { ...antes, numeros: mezcla, actualizado: new Date().toISOString(), fuente: antes.fuente || 'iafas' };
+      cambios++;
+      console.log(`  iafas ${jur} ${t}: ${mezcla.filter(Boolean).length}/20`);
+    }
   }
   if (cambios) { dia.actualizado = new Date().toISOString(); guardar(dia); }
   return { cambios, terminado };
@@ -163,9 +199,12 @@ function diasAnteriores(fecha, n) {
     try { res = await pasada(fecha); } catch (e) { console.warn(new Date().toISOString(), e.message); }
     let resOro = { cambios: 0, terminado: true };
     try { resOro = await pasadaOro(fecha); } catch (e) { console.warn(new Date().toISOString(), 'oro', e.message); }
-    console.log(`${new Date().toISOString()} ${fecha}: ${res.cambios + resOro.cambios} cambios`);
-    if ((res.cambios || resOro.cambios) && USAR_GIT) publicar(fecha);
-    if (!VIGILAR_MIN || (res.terminado && resOro.terminado)) break;
+    let resIafas = { cambios: 0, terminado: true };
+    try { resIafas = await pasadaIafas(fecha); } catch (e) { console.warn(new Date().toISOString(), 'iafas', e.message); }
+    console.log(`${new Date().toISOString()} ${fecha}: ${res.cambios + resOro.cambios + resIafas.cambios} cambios`);
+    if ((res.cambios || resOro.cambios || resIafas.cambios) && USAR_GIT) publicar(fecha);
+    if (!VIGILAR_MIN || (res.terminado && resOro.terminado && resIafas.terminado)) break;
     await new Promise((r) => setTimeout(r, INTERVALO_S * 1000));
   } while (Date.now() < fin);
+  await iafas.cerrarNavegador();
 })();
