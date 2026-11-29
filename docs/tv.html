@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agencia Bertolini · Quinielas (TV)</title>
+<link rel="icon" type="image/png" href="favicon.png?v=2">
+<link rel="shortcut icon" href="favicon.ico?v=2">
+<!--
+  Versión para televisores y navegadores muy viejos.
+  Todo a propósito "a la antigua": JavaScript ES3/ES5 (var, function, XMLHttpRequest),
+  tablas en lugar de flex/grid, sin variables CSS, sin fuentes externas.
+  Lee los mismos datos que la página principal (data/indice.json y data/AAAA-MM-DD.json).
+-->
+<style>
+html, body { margin: 0; padding: 0; }
+body { background: #0a0a0a; color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 18px; }
+table { border-collapse: collapse; }
+#cab { width: 100%; background: #1a0505; border-bottom: 4px solid #d62020; }
+#cab td { padding: 6px 14px; vertical-align: middle; }
+#logo { height: 70px; display: block; }
+.marca b { display: block; font-size: 34px; letter-spacing: 3px; line-height: 1; }
+.marca span { display: block; font-size: 13px; letter-spacing: 3px; color: #f2b8b8; margin-top: 3px; }
+#fecha { text-align: right; font-size: 22px; font-weight: bold; color: #ffd35c; }
+#reloj { text-align: right; font-size: 16px; color: #ccc; }
+#pestanas { width: 100%; margin: 0; }
+#pestanas td { padding: 8px 4px; text-align: center; }
+#pestanas a { display: block; padding: 10px 4px; background: #b91c1c; color: #fff; text-decoration: none; font-size: 22px; font-weight: bold; border: 3px solid #b91c1c; }
+#pestanas a.activo { background: #fff; color: #7f1d1d; border-color: #fff; }
+#pestanas a:focus { border-color: #ffd35c; outline: none; }
+#titulo { text-align: center; font-size: 40px; font-weight: bold; letter-spacing: 6px; margin: 4px 0 2px; }
+#titulo span { font-size: 20px; letter-spacing: 1px; color: #ccc; font-weight: normal; }
+#res { width: 98%; margin: 0 auto 10px; table-layout: fixed; }
+#res th { font-size: 20px; padding: 6px 2px; color: #fff; text-transform: uppercase; border-left: 2px solid #0a0a0a; }
+#res th.pos { width: 4%; background: #0a0a0a; }
+#res td { text-align: center; font-size: 30px; font-weight: bold; padding: 3px 0; background: #fff; color: #111; border-left: 2px solid #0a0a0a; border-top: 1px solid #ddd; }
+#res tr.par td { background: #eee; }
+#res tr td.pos { background: #0a0a0a; color: #aaa; font-size: 18px; text-align: right; padding-right: 6px; border: 0; }
+#res tr.uno td { font-size: 36px; background: #ffe9a8; }
+#res tr.uno td.pos, #res tr.par td.pos { background: #0a0a0a; }
+#vacio { text-align: center; font-size: 26px; color: #ccc; padding: 40px 0; }
+#pie { text-align: center; font-size: 13px; color: #888; padding: 4px 0 10px; }
+@media (max-height: 800px) {
+  #cab td { padding: 3px 10px; }
+  #logo { height: 48px; }
+  .marca b { font-size: 26px; }
+  .marca span { font-size: 11px; }
+  #fecha { font-size: 18px; }
+  #reloj { font-size: 13px; }
+  #pestanas td { padding: 4px 3px; }
+  #pestanas a { font-size: 18px; padding: 5px 2px; }
+  #titulo { font-size: 24px; letter-spacing: 4px; margin: 0 0 2px; }
+  #titulo span { font-size: 15px; }
+  #pie { font-size: 11px; padding: 2px 0 4px; }
+}
+</style>
+<style type="text/css" id="ajuste"></style>
+</head>
+<body>
+<table id="cab"><tr>
+  <td style="width:80px"><img id="logo" src="logo-bertolini.png" alt=""></td>
+  <td class="marca"><b>BERTOLINI</b><span>AGENCIA OFICIAL 6310/000</span></td>
+  <td><div id="fecha">&nbsp;</div><div id="reloj">&nbsp;</div></td>
+</tr></table>
+<table id="pestanas"><tr><td></td></tr></table>
+<div id="titulo">&nbsp;</div>
+<div id="tabla"></div>
+<div id="pie">Se actualiza solo. Resultados tomados de las fuentes oficiales; en caso de diferencia vale el extracto oficial.</div>
+
+<script type="text/javascript">
+var JURIS = [
+  { id: 'ciudad', nombre: 'Ciudad', color: '#f07800' },
+  { id: 'provincia', nombre: 'Buenos Aires', color: '#00a3b4' },
+  { id: 'santafe', nombre: 'Santa Fe', color: '#d62839' },
+  { id: 'oro', nombre: 'Oro', color: '#b07a00', turnos: ['matutina', 'nocturna'], sinSabado: ['matutina'] },
+  { id: 'entrerios', nombre: 'Entre R&iacute;os', color: '#0e9f6e' },
+  { id: 'cordoba', nombre: 'C&oacute;rdoba', color: '#1d5fd1' }
+];
+var SORTEOS = [
+  { id: 'previa', nombre: 'PREVIA', hora: '10:15' },
+  { id: 'primera', nombre: 'PRIMERA', hora: '12:00' },
+  { id: 'matutina', nombre: 'MATUTINA', hora: '15:00' },
+  { id: 'vespertina', nombre: 'VESPERTINA', hora: '18:00' },
+  { id: 'nocturna', nombre: 'NOCTURNA', hora: '21:00' }
+];
+var DIAS = ['Domingo', 'Lunes', 'Martes', 'Mi&eacute;rcoles', 'Jueves', 'Viernes', 'S&aacute;bado'];
+var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+var fecha = null, resultados = {}, sorteo = null, elegidoAMano = false;
+
+function dos(n) { return (n < 10 ? '0' : '') + n; }
+function el(id) { return document.getElementById(id); }
+function enLista(lista, x) { if (!lista) return false; for (var i = 0; i < lista.length; i++) if (lista[i] === x) return true; return false; }
+
+// Hora de Argentina (UTC-3, sin horario de verano)
+function ahoraAR() { return new Date(new Date().getTime() - 3 * 3600000); }
+function hoyAR() { var d = ahoraAR(); return d.getUTCFullYear() + '-' + dos(d.getUTCMonth() + 1) + '-' + dos(d.getUTCDate()); }
+function partes(f) { var p = f.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)); }
+function fechaLarga(f) { var d = partes(f); return DIAS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' de ' + MESES[d.getUTCMonth()]; }
+function esSabado(f) { return partes(f).getUTCDay() === 6; }
+
+function jursDe(s) {
+  var r = [];
+  for (var i = 0; i < JURIS.length; i++) {
+    var j = JURIS[i];
+    if (j.turnos && !enLista(j.turnos, s)) continue;
+    if (j.sinSabado && enLista(j.sinSabado, s) && esSabado(fecha)) continue;
+    r.push(j);
+  }
+  return r;
+}
+function numeros(jid, s) {
+  var a = resultados[jid], b = a && a[s];
+  return (b && b.numeros) || null;
+}
+function tieneDatos(s) {
+  for (var i = 0; i < JURIS.length; i++) {
+    var n = numeros(JURIS[i].id, s);
+    if (n) for (var k = 0; k < n.length; k++) if (n[k]) return true;
+  }
+  return false;
+}
+
+function pedir(url, ok, mal) {
+  var x = window.XMLHttpRequest ? new XMLHttpRequest() : new ActiveXObject('Microsoft.XMLHTTP');
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4) return;
+    if (x.status === 200 || (x.status === 0 && x.responseText)) {
+      var d = null;
+      try { d = window.JSON ? JSON.parse(x.responseText) : eval('(' + x.responseText + ')'); } catch (e) { d = null; }
+      if (d) { ok(d); return; }
+    }
+    if (mal) mal();
+  };
+  x.open('GET', url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + new Date().getTime(), true);
+  x.send(null);
+}
+
+function dibujarPestanas() {
+  var html = '';
+  for (var i = 0; i < SORTEOS.length; i++) {
+    var s = SORTEOS[i];
+    html += '<td style="width:20%"><a href="#" id="p_' + s.id + '"' + (s.id === sorteo ? ' class="activo"' : '') + '>' + s.nombre + '</a></td>';
+  }
+  // innerHTML de un <tr> falla en IE viejo: se rehace la tabla entera
+  var t = el('pestanas');
+  var nueva = document.createElement('div');
+  nueva.innerHTML = '<table id="pestanas"><tr>' + html + '</tr></table>';
+  t.parentNode.replaceChild(nueva.firstChild, t);
+  for (var k = 0; k < SORTEOS.length; k++) {
+    (function (id) {
+      el('p_' + id).onclick = function () { sorteo = id; elegidoAMano = true; dibujar(); try { el('p_' + id).focus(); } catch (e) {} return false; };
+    })(SORTEOS[k].id);
+  }
+}
+
+function dibujar() {
+  if (!fecha) return;
+  el('fecha').innerHTML = fechaLarga(fecha);
+  if (!sorteo) sorteo = SORTEOS[0].id;
+  var s = null;
+  for (var i = 0; i < SORTEOS.length; i++) if (SORTEOS[i].id === sorteo) s = SORTEOS[i];
+  dibujarPestanas();
+  el('titulo').innerHTML = s.nombre + ' <span>' + s.hora + ' hs</span>';
+  var jurs = jursDe(s.id);
+  if (!tieneDatos(s.id)) { el('tabla').innerHTML = '<div id="vacio">Este sorteo todav&iacute;a no sali&oacute;. Los n&uacute;meros aparecen solos apenas salen.</div>'; return; }
+  var h = '<table id="res"><tr><th class="pos"></th>';
+  for (var j = 0; j < jurs.length; j++) h += '<th style="background:' + jurs[j].color + '">' + jurs[j].nombre + '</th>';
+  h += '</tr>';
+  for (var p = 0; p < 20; p++) {
+    h += '<tr class="' + (p === 0 ? 'uno' : (p % 2 ? 'par' : '')) + '"><td class="pos">' + (p + 1) + '</td>';
+    for (var q = 0; q < jurs.length; q++) {
+      var n = numeros(jurs[q].id, s.id);
+      h += '<td>' + ((n && n[p]) || '&nbsp;') + '</td>';
+    }
+    h += '</tr>';
+  }
+  el('tabla').innerHTML = h + '</table>';
+  ajustar();
+}
+
+// Achica o agranda las filas para que los 20 números entren justo en la pantalla del televisor
+function ajustar() {
+  var alto = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+  var t = el('tabla');
+  if (!alto || !t) return;
+  var libre = alto - t.offsetTop - el('pie').offsetHeight - 8;
+  var fila = Math.floor(libre / 21.4);
+  if (fila < 18) fila = 18;
+  if (fila > 70) fila = 70;
+  var letra = Math.floor(fila * 0.74);
+  var css = '#res td{font-size:' + letra + 'px;height:' + (fila - 1) + 'px;line-height:' + (fila - 1) + 'px;padding:0}' +
+    '#res tr.uno td{font-size:' + Math.floor(letra * 1.12) + 'px}' +
+    '#res th{font-size:' + Math.max(12, Math.floor(fila * 0.5)) + 'px;padding:' + Math.floor(fila * 0.12) + 'px 2px}' +
+    '#res tr td.pos{font-size:' + Math.max(11, Math.floor(fila * 0.45)) + 'px}';
+  var st = el('ajuste');
+  try { st.innerHTML = css; } catch (e) { try { st.styleSheet.cssText = css; } catch (e2) {} }
+}
+window.onresize = ajustar;
+
+// Turno a mostrar solo: el último que ya tiene números (o el primero del día)
+function elegirSorteo() {
+  if (elegidoAMano) return;
+  var ultimo = SORTEOS[0].id;
+  for (var i = 0; i < SORTEOS.length; i++) if (tieneDatos(SORTEOS[i].id)) ultimo = SORTEOS[i].id;
+  sorteo = ultimo;
+}
+
+function cargar() {
+  pedir('data/indice.json', function (ind) {
+    var fechas = ind.fechas || [];
+    var hoy = hoyAR(), f = fechas[0] || hoy;
+    for (var i = 0; i < fechas.length; i++) if (fechas[i] === hoy) f = hoy;
+    if (f !== fecha) { fecha = f; elegidoAMano = false; resultados = {}; }
+    pedir('data/' + fecha + '.json', function (d) {
+      resultados = d.resultados || {};
+      elegirSorteo();
+      dibujar();
+    }, function () { elegirSorteo(); dibujar(); });
+  });
+}
+
+function reloj() {
+  var d = ahoraAR();
+  el('reloj').innerHTML = dos(d.getUTCHours()) + ':' + dos(d.getUTCMinutes()) + ' hs';
+}
+
+reloj();
+setInterval(reloj, 15000);
+cargar();
+setInterval(cargar, 30000);
+// Si eligieron un turno con el control, después de 5 minutos vuelve a mostrar el último solo
+setInterval(function () { elegidoAMano = false; }, 300000);
+</script>
+</body>
+</html>
