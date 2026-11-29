@@ -535,3 +535,8 @@ footer { color: #fff !important; }
 
 /* Números más negrita (pedido 29/11). Space Grotesk llega hasta 700: se engrosa con un trazo fino del mismo color */
 .pos .num { font-weight: 700; -webkit-text-stroke: .045em currentColor; text-shadow: 0 0 .5px currentColor; }
+
+/* Menú de tipo de letra, abajo de todo (no ocupa lugar arriba) */
+.menu-fuente { text-align: center; margin: 0 0 18px; }
+.menu-fuente label { display: inline-block; padding: 4px 6px 4px 12px; border-radius: 10px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18); color: #fff; font-size: .8rem; font-weight: 600; }
+.menu-fuente select { margin-left: 6px; padding: 3px 6px; border-radius: 7px; border: 0; background: #fff; color: #1f1f1f; font: inherit; font-weight: 600; color-scheme: light; }
