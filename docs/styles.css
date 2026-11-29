@@ -494,3 +494,4 @@ footer { color: #fff !important; }
   .logo-movil.marca-logo img { height: 170px; width: auto; }
   .logo-movil .marca-txt { margin: 4px 0 0; text-align: center; }
 }
+.aviso-dia { display: none !important; }

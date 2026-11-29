@@ -247,7 +247,7 @@ function cargar() {
     return probar(0);
   }).then((nuevo) => {
     if (pedida !== fecha) return;
-    $('#aviso').hidden = mostrar === pedida;
+    $('#aviso').hidden = true; // Alejandro no quiere avisos de este tipo
     $('#aviso').textContent = `Hoy todavía no hubo sorteos. Te mostramos los del ${fechaLarga(mostrar)}. Los de hoy aparecen solos apenas salen.`;
     if (mostrando !== mostrar) sorteoElegidoAMano = false;
     mostrando = mostrar;
