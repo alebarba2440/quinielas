@@ -483,3 +483,9 @@ footer { color: #fff !important; }
   .logo-barra.marca-logo { display: none; }
   .logo-movil.marca-logo { display: -webkit-box; display: -webkit-flex; display: flex; height: 84px; font-size: 32px; }
 }
+/* Celular: bolillero grande y el texto debajo, centrado */
+@media (max-width: 760px) {
+  .logo-movil.marca-logo { height: auto; font-size: 40px; -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; }
+  .logo-movil.marca-logo img { height: 170px; width: auto; }
+  .logo-movil .marca-txt { margin: 4px 0 0; text-align: center; }
+}
