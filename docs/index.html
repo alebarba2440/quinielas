@@ -152,9 +152,10 @@ const traerIndice = () => pedirJSON('data/indice.json').then((j) => { if (j && j
 
 // ---------- Render ----------
 function renderDias() {
-  const lista = [hoy()].concat(fechas).filter((f, i, arr) => arr.indexOf(f) === i).sort().reverse().slice(0, 14);
+  // Los domingos no hay sorteos: no aparecen en la lista (ni "Hoy" si hoy es domingo)
+  const lista = [hoy()].concat(fechas).filter((f, i, arr) => arr.indexOf(f) === i && !esDomingo(f)).sort().reverse().slice(0, 14);
   const activo = mostrando || fecha;
-  if (lista.indexOf(activo) < 0) lista.push(activo);
+  if (lista.indexOf(activo) < 0 && !esDomingo(activo)) lista.push(activo);
   $('#selDia').innerHTML = lista.map((f) => {
     const d = new Date(f + 'T12:00:00Z');
     const dia = f === hoy() ? 'Hoy' : d.toLocaleDateString('es-AR', { weekday: 'short', timeZone: 'UTC' }).replace('.', '');
@@ -273,7 +274,13 @@ $('#selDia').addEventListener('change', (e) => {
   }
   elegirFecha(e.target.value);
 });
-$('#otraFecha').addEventListener('change', (e) => { if (e.target.value) elegirFecha(e.target.value); });
+$('#otraFecha').addEventListener('change', (e) => {
+  let f = e.target.value;
+  if (!f) return;
+  // Si eligen un domingo, se muestra el sábado anterior (los domingos no hay sorteos)
+  if (esDomingo(f)) { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); f = d.toISOString().slice(0, 10); }
+  elegirFecha(f);
+});
 $('#sorteos').addEventListener('click', (e) => {
   const b = e.target.closest('.sorteo'); if (!b) return;
   sorteoActivo = b.dataset.s; sorteoElegidoAMano = true; renderSorteos(); renderGrilla();
