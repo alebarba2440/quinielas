@@ -56,7 +56,6 @@
 </main>
 
 <footer>Resultados tomados automáticamente de la fuente oficial. En caso de diferencia, vale el extracto oficial de cada lotería.</footer>
-<div class="menu-fuente"><label>Letra <select id="selFuente" aria-label="Elegir tipo de letra"><option value="Inter">Inter (la anterior)</option><option value="Montserrat">Montserrat</option><option value="Nunito">Nunito</option><option value="Poppins">Poppins</option><option value="Roboto">Roboto</option><option value="Open Sans">Open Sans</option><option value="Lato">Lato</option><option value="Raleway">Raleway</option><option value="Rubik">Rubik</option><option value="Barlow">Barlow</option><option value="Archivo">Archivo</option><option value="Exo 2">Exo 2</option><option value="Ubuntu">Ubuntu</option><option value="Oswald">Oswald</option><option value="Teko">Teko</option><option value="Bebas Neue">Bebas Neue</option><option value="Anton">Anton</option></select></label></div>
 
 <script>
 const JURISDICCIONES = [
@@ -551,9 +550,9 @@ traerIndice().then(cargar).then(leerDirecto);
       ' .pos, .pos .num, .pos .n, .tarjeta-top, .tarjeta-top * { line-height: 1.15 !important; } .pos .num { letter-spacing: 0 !important; }';
   }
   // Nunito es la letra de la página para todos (pedido 29/11); el menú deja probar otras
-  var guardada = null;
-  try { guardada = localStorage.getItem('fuente'); } catch (e) {}
-  if (!guardada || !PESOS[guardada]) guardada = 'Nunito';
+  // Menú sacado (pedido 29/11): Nunito para todos, aunque alguien haya elegido otra antes
+  var guardada = 'Nunito';
+  try { localStorage.removeItem('fuente'); } catch (e) {}
   aplicar(guardada);
   if (!sel) return;
   sel.value = guardada;
