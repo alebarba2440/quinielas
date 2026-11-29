@@ -31,14 +31,16 @@ table { border-collapse: collapse; }
 #pestanas a:focus { border-color: #ffd35c; outline: none; }
 #titulo { text-align: center; font-size: 40px; font-weight: bold; letter-spacing: 6px; margin: 4px 0 2px; }
 #titulo span { font-size: 20px; letter-spacing: 1px; color: #ccc; font-weight: normal; }
-#res { width: 98%; margin: 0 auto 10px; table-layout: fixed; }
-#res th { font-size: 20px; padding: 6px 2px; color: #fff; text-transform: uppercase; border-left: 2px solid #0a0a0a; }
-#res th.pos { width: 4%; background: #0a0a0a; }
-#res td { text-align: center; font-size: 30px; font-weight: bold; padding: 3px 0; background: #fff; color: #111; border-left: 2px solid #0a0a0a; border-top: 1px solid #ddd; }
-#res tr.par td { background: #eee; }
-#res tr td.pos { background: #0a0a0a; color: #aaa; font-size: 18px; text-align: right; padding-right: 6px; border: 0; }
-#res tr.uno td { font-size: 36px; background: #ffe9a8; }
-#res tr.uno td.pos, #res tr.par td.pos { background: #0a0a0a; }
+#res { width: 99%; margin: 0 auto 6px; table-layout: fixed; border-collapse: separate; border-spacing: 6px 0; }
+#res td.carta { vertical-align: top; padding: 0; background: #fff; }
+.carta h3 { margin: 0; padding: 6px 2px; color: #fff; text-align: center; text-transform: uppercase; font-size: 20px; }
+.nums { width: 100%; table-layout: fixed; }
+.nums td { text-align: center; font-weight: bold; color: #111; padding: 0; border-top: 1px solid #ddd; }
+.nums td.p { width: 12%; color: #999; font-weight: normal; text-align: right; padding-right: 3px; }
+.nums td.n { width: 38%; }
+.nums td.n1 { border-right: 1px solid #ccc; }
+.nums tr.par td { background: #f0f0f0; }
+.nums td.uno { background: #ffe9a8; }
 #vacio { text-align: center; font-size: 26px; color: #ccc; padding: 40px 0; }
 #pie { text-align: center; font-size: 13px; color: #888; padding: 4px 0 10px; }
 @media (max-height: 800px) {
@@ -165,17 +167,19 @@ function dibujar() {
   el('titulo').innerHTML = s.nombre + ' <span>' + s.hora + ' hs</span>';
   var jurs = jursDe(s.id);
   if (!tieneDatos(s.id)) { el('tabla').innerHTML = '<div id="vacio">Este sorteo todav&iacute;a no sali&oacute;. Los n&uacute;meros aparecen solos apenas salen.</div>'; return; }
-  var h = '<table id="res"><tr><th class="pos"></th>';
-  for (var j = 0; j < jurs.length; j++) h += '<th style="background:' + jurs[j].color + '">' + jurs[j].nombre + '</th>';
-  h += '</tr>';
-  for (var p = 0; p < 20; p++) {
-    h += '<tr class="' + (p === 0 ? 'uno' : (p % 2 ? 'par' : '')) + '"><td class="pos">' + (p + 1) + '</td>';
-    for (var q = 0; q < jurs.length; q++) {
-      var n = numeros(jurs[q].id, s.id);
-      h += '<td>' + ((n && n[p]) || '&nbsp;') + '</td>';
+  // Cada lotería es una tarjeta con dos columnas de 10 (1 al 10 y 11 al 20), como en la página principal
+  var h = '<table id="res"><tr>';
+  for (var j = 0; j < jurs.length; j++) {
+    var n = numeros(jurs[j].id, s.id) || [];
+    h += '<td class="carta"><h3 style="background:' + jurs[j].color + '">' + jurs[j].nombre + '</h3><table class="nums">';
+    for (var p = 0; p < 10; p++) {
+      h += '<tr' + (p % 2 ? ' class="par"' : '') + '>' +
+        '<td class="p">' + (p + 1) + '</td><td class="n n1' + (p === 0 ? ' uno' : '') + '">' + (n[p] || '&nbsp;') + '</td>' +
+        '<td class="p">' + (p + 11) + '</td><td class="n">' + (n[p + 10] || '&nbsp;') + '</td></tr>';
     }
-    h += '</tr>';
+    h += '</table></td>';
   }
+  h += '</tr>';
   el('tabla').innerHTML = h + '</table>';
   ajustar();
 }
@@ -186,14 +190,20 @@ function ajustar() {
   var t = el('tabla');
   if (!alto || !t) return;
   var libre = alto - t.offsetTop - el('pie').offsetHeight - 8;
-  var fila = Math.floor(libre / 21.4);
-  if (fila < 18) fila = 18;
-  if (fila > 70) fila = 70;
-  var letra = Math.floor(fila * 0.74);
-  var css = '#res td{font-size:' + letra + 'px;height:' + (fila - 1) + 'px;line-height:' + (fila - 1) + 'px;padding:0}' +
-    '#res tr.uno td{font-size:' + Math.floor(letra * 1.12) + 'px}' +
-    '#res th{font-size:' + Math.max(12, Math.floor(fila * 0.5)) + 'px;padding:' + Math.floor(fila * 0.12) + 'px 2px}' +
-    '#res tr td.pos{font-size:' + Math.max(11, Math.floor(fila * 0.45)) + 'px}';
+  var ancho = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth || 1280;
+  var cartas = 0, r = el('res');
+  if (r && r.rows && r.rows[0]) cartas = r.rows[0].cells.length;
+  if (!cartas) cartas = 6;
+  var cab = Math.max(22, Math.floor(libre * 0.06));
+  var fila = Math.floor((libre - cab - 6) / 10);
+  if (fila < 20) fila = 20;
+  if (fila > 90) fila = 90;
+  // Que los 4 números entren a lo ancho: cada columna de números ocupa ~35% de la tarjeta
+  var colNum = (ancho * 0.99 / cartas - 6) * 0.38;
+  var letra = Math.min(Math.floor(fila * 0.7), Math.floor(colNum / 2.85));
+  var css = '.nums td{font-size:' + letra + 'px;height:' + (fila - 1) + 'px;line-height:' + (fila - 1) + 'px}' +
+    '.nums td.p{font-size:' + Math.max(10, Math.floor(letra * 0.5)) + 'px}' +
+    '.carta h3{font-size:' + Math.max(12, Math.min(Math.floor(cab * 0.6), Math.floor(colNum / 4.2))) + 'px;height:' + cab + 'px;line-height:' + cab + 'px;padding:0 2px}';
   var st = el('ajuste');
   try { st.innerHTML = css; } catch (e) { try { st.styleSheet.cssText = css; } catch (e2) {} }
 }
