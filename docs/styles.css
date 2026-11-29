@@ -501,3 +501,22 @@ footer { color: #fff !important; }
 @media (min-width: 1100px) and (min-height: 900px) { .titulo-sorteo h2 { font-size: 2.6rem; } .titulo-sorteo { margin-bottom: 8px; } }
 @supports not (display: grid) { .titulo-sorteo h2 { font-size: 2rem; } }
 @media (max-width: 760px) { .titulo-sorteo h2 { font-size: 2.1rem; font-size: min(2.5rem, 8.2vw); } }
+
+/* Encabezado más chico y nombre del turno más grande que el encabezado (pedido 29/11) — solo PC/TV */
+@media (min-width: 761px) {
+  .linea { margin: 8px 0 10px; }
+  .linea .logo-barra.marca-logo { height: 58px; font-size: 24px; }
+  .sorteo { padding: 7px 4px; border-radius: 10px; }
+  .sorteo span { font-size: .85rem; }
+  .linea .dia-select { min-height: 0; border-radius: 12px; }
+  .linea .dia-select select { padding-top: 6px; padding-bottom: 6px; }
+  .titulo-sorteo h2 { font-size: 3.6rem; letter-spacing: .1em; }
+}
+@media (min-width: 1100px) and (min-height: 900px) {
+  .linea .logo-barra.marca-logo { height: 64px; font-size: 27px; }
+  .titulo-sorteo h2 { font-size: 4rem; }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  .linea .logo-barra.marca-logo { height: 46px; font-size: 19px; }
+  .titulo-sorteo h2 { font-size: 3rem; }
+}
