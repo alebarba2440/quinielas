@@ -524,12 +524,14 @@ footer { color: #fff !important; }
 /* Bolillero más grande sin agrandar el encabezado: sobresale hacia abajo, al lado del título (pedido 29/11) */
 @media (min-width: 761px) {
   .linea .logo-barra.marca-logo { position: relative; z-index: 3; overflow: visible; }
-  .linea .logo-barra.marca-logo img { height: 116px; margin: -4px 0 -54px; -webkit-filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
-  .btn-imprimir { top: auto; bottom: 0; -webkit-transform: none; transform: none; }
+  .linea .logo-barra.marca-logo img { height: 72px; margin: -4px 0 -10px; -webkit-filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
 }
 @media (min-width: 1100px) and (min-height: 900px) {
-  .linea .logo-barra.marca-logo img { height: 124px; margin: -4px 0 -56px; }
+  .linea .logo-barra.marca-logo img { height: 80px; margin: -4px 0 -12px; }
 }
 @media (min-width: 761px) and (max-width: 1099px) {
-  .linea .logo-barra.marca-logo img { height: 88px; margin: -3px 0 -39px; }
+  .linea .logo-barra.marca-logo img { height: 56px; margin: -3px 0 -7px; }
 }
+
+/* Números más negrita (pedido 29/11). Space Grotesk llega hasta 700: se engrosa con un trazo fino del mismo color */
+.pos .num { font-weight: 700; -webkit-text-stroke: .045em currentColor; text-shadow: 0 0 .5px currentColor; }
