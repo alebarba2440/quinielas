@@ -520,3 +520,16 @@ footer { color: #fff !important; }
   .linea .logo-barra.marca-logo { height: 46px; font-size: 19px; }
   .titulo-sorteo h2 { font-size: 3rem; }
 }
+
+/* Bolillero más grande sin agrandar el encabezado: sobresale hacia abajo, al lado del título (pedido 29/11) */
+@media (min-width: 761px) {
+  .linea .logo-barra.marca-logo { position: relative; z-index: 3; overflow: visible; }
+  .linea .logo-barra.marca-logo img { height: 116px; margin: -4px 0 -54px; -webkit-filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+  .btn-imprimir { top: auto; bottom: 0; -webkit-transform: none; transform: none; }
+}
+@media (min-width: 1100px) and (min-height: 900px) {
+  .linea .logo-barra.marca-logo img { height: 124px; margin: -4px 0 -56px; }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  .linea .logo-barra.marca-logo img { height: 88px; margin: -3px 0 -39px; }
+}
