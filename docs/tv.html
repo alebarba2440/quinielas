@@ -247,7 +247,8 @@ function reloj() {
 reloj();
 setInterval(reloj, 15000);
 cargar();
-setInterval(cargar, 30000);
+// Los domingos no hay sorteos: no vuelve a buscar (ya cargó el último día al abrir)
+setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30000);
 // Si eligieron un turno con el control, después de 5 minutos vuelve a mostrar el último solo
 setInterval(function () { elegidoAMano = false; }, 300000);
 </script>
