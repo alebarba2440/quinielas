@@ -446,7 +446,11 @@ footer { color: #fff !important; }
 }
 .btn-imprimir svg { margin-right: 6px; }
 .btn-imprimir:hover { background: rgba(255, 255, 255, .2); }
-@media (max-width: 760px) { .btn-imprimir { display: none; } }
+@media (max-width: 760px) {
+  .btn-imprimir { z-index: 40; position: fixed; left: auto; right: 16px; top: auto; bottom: 18px; -webkit-transform: none; transform: none; width: 56px; height: 56px; padding: 0; -webkit-box-pack: center; justify-content: center; border-radius: 50%; background: #b91c1c; background: linear-gradient(135deg, #b91c1c, #ef4444); border-color: rgba(255, 255, 255, .35); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .8); }
+  .btn-imprimir svg { margin: 0; width: 24px; height: 24px; }
+  .btn-imprimir span { display: none; }
+}
 
 /* Ventana para elegir qué imprimir */
 .modal[hidden] { display: none; }

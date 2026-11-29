@@ -439,17 +439,27 @@ function imprimir() {
       .doc span{display:block;margin-top:1mm;font-size:10pt;font-weight:500;color:#555}
       .turno{text-align:center;margin:0 0 3mm}.turno h1{margin:0;font-size:26pt;font-weight:800;letter-spacing:7pt;text-transform:uppercase;line-height:1.1}
       .turno span{font-size:10pt;font-weight:600;color:#666;letter-spacing:2pt}
-      table{width:100%;border-collapse:separate;border-spacing:0 1mm;table-layout:fixed;page-break-inside:avoid}
+      table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;page-break-inside:avoid}
       thead th{font-size:10pt;font-weight:700;letter-spacing:1pt;text-transform:uppercase;color:#333;padding:0 1mm 1.5mm}
       thead th:first-child{width:12mm}
       tr{page-break-inside:avoid}
-      tbody th{font-size:10pt;font-weight:600;color:#888;text-align:right;padding-right:2.5mm;height:10.2mm}
-      tbody td{text-align:center;font-size:21pt;font-weight:700;letter-spacing:1pt;padding:0;height:10.2mm;line-height:1;background:#f3f3f3}
+      tbody th{font-size:10pt;font-weight:600;color:#888;text-align:right;padding-right:2.5mm;height:10.8mm}
+      tbody td{text-align:center;font-size:21pt;font-weight:700;letter-spacing:1pt;padding:0;height:10.8mm;line-height:1;background:#f3f3f3}
+      tbody td + td, thead th + th + th{border-left:.3mm solid #9a9a9a}
       tbody tr td:nth-child(2){border-radius:2.5mm 0 0 2.5mm}tbody tr td:last-child{border-radius:0 2.5mm 2.5mm 0}
       tbody tr:nth-child(even) td{background:#fff}
       tbody tr:first-child td{font-size:24pt;font-weight:800;background:#e6e6e6}
       footer{margin-top:3mm;font-size:8pt;text-align:center;color:#777}`;
     const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Extracto ${f}</title><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet"><style>${css}</style></head><body>${hojas.join('')}</body></html>`;
+    // En celular se imprime desde la misma página (algunos celulares no imprimen el marco oculto)
+    if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) {
+      if (!document.getElementById('fuenteImp')) { const l = document.createElement('link'); l.id = 'fuenteImp'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap'; document.head.appendChild(l); }
+      let cont = document.getElementById('impPagina');
+      if (!cont) { cont = document.createElement('div'); cont.id = 'impPagina'; document.body.appendChild(cont); }
+      cont.innerHTML = '<style>@media screen{#impPagina{display:none}}@media print{body>*:not(#impPagina){display:none!important}html,body{background:#fff!important}body::before,body::after{display:none!important}#impPagina{display:block}' + css + '}</style>' + hojas.join('');
+      setTimeout(() => window.print(), 700);
+      return;
+    }
     let fr = document.getElementById('marcoImp');
     if (fr) fr.parentNode.removeChild(fr);
     fr = document.createElement('iframe');
