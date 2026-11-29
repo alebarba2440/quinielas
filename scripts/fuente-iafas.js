@@ -35,7 +35,9 @@ function parsearIafas(filas) {
     const v = String(x.Valor).trim();
     if (!/^\d+$/.test(v)) continue;
     const nums = (((out[fecha] ??= {})[jur] ??= {})[turno] ??= Array(20).fill(null));
-    nums[pos - 1] = v.padStart(CIFRAS[jur] || 4, '0');
+    // Cuántas cifras se juegan (Oro: 3). El IAFAS a veces manda más y muestra solo las últimas.
+    const cifras = Number(x.Cifras) || CIFRAS[jur] || 4;
+    nums[pos - 1] = v.padStart(cifras, '0').slice(-cifras);
   }
   return out;
 }
