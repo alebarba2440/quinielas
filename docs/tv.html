@@ -25,12 +25,13 @@ table { border-collapse: collapse; }
 #fecha { text-align: right; font-size: 22px; font-weight: bold; color: #ffd35c; }
 #reloj { text-align: right; font-size: 16px; color: #ccc; }
 #pestanas { width: 100%; margin: 0; }
-#pestanas td { padding: 8px 4px; text-align: center; }
-#pestanas a { display: block; padding: 10px 4px; background: #b91c1c; color: #fff; text-decoration: none; font-size: 22px; font-weight: bold; border: 3px solid #b91c1c; }
+#cab #celPestanas { padding: 4px 6px; }
+#pestanas td { padding: 0 3px; text-align: center; }
+#pestanas a { display: block; padding: 6px 2px; background: #b91c1c; color: #fff; text-decoration: none; font-size: 17px; font-weight: bold; border: 2px solid #b91c1c; }
 #pestanas a.activo { background: #fff; color: #7f1d1d; border-color: #fff; }
 #pestanas a:focus { border-color: #ffd35c; outline: none; }
-#titulo { text-align: center; font-size: 40px; font-weight: bold; letter-spacing: 6px; margin: 4px 0 2px; }
-#titulo span { font-size: 20px; letter-spacing: 1px; color: #ccc; font-weight: normal; }
+#titulo { text-align: center; font-size: 64px; font-weight: bold; letter-spacing: 10px; margin: 4px 0 4px; line-height: 1.05; }
+#titulo span { font-size: 26px; letter-spacing: 1px; color: #ccc; font-weight: normal; }
 #res { width: 99%; margin: 0 auto 6px; table-layout: fixed; border-collapse: separate; border-spacing: 6px 0; }
 #res td.carta { vertical-align: top; padding: 0; background: #fff; }
 .carta h3 { margin: 0; padding: 6px 2px; color: #fff; text-align: center; text-transform: uppercase; font-size: 20px; }
@@ -50,10 +51,10 @@ table { border-collapse: collapse; }
   .marca span { font-size: 11px; }
   #fecha { font-size: 18px; }
   #reloj { font-size: 13px; }
-  #pestanas td { padding: 4px 3px; }
-  #pestanas a { font-size: 18px; padding: 5px 2px; }
-  #titulo { font-size: 24px; letter-spacing: 4px; margin: 0 0 2px; }
-  #titulo span { font-size: 15px; }
+  #pestanas td { padding: 0 2px; }
+  #pestanas a { font-size: 14px; padding: 5px 1px; }
+  #titulo { font-size: 44px; letter-spacing: 7px; margin: 2px 0 3px; }
+  #titulo span { font-size: 18px; }
   #pie { font-size: 11px; padding: 2px 0 4px; }
 }
 </style>
@@ -62,10 +63,10 @@ table { border-collapse: collapse; }
 <body>
 <table id="cab"><tr>
   <td style="width:80px"><img id="logo" src="logo-bertolini.png" alt=""></td>
-  <td class="marca"><b>BERTOLINI</b><span>AGENCIA OFICIAL 6310/000</span></td>
-  <td><div id="fecha">&nbsp;</div><div id="reloj">&nbsp;</div></td>
+  <td class="marca" style="width:300px"><b>BERTOLINI</b><span>AGENCIA OFICIAL 6310/000</span></td>
+  <td id="celPestanas"><table id="pestanas"><tr><td></td></tr></table></td>
+  <td style="width:240px"><div id="fecha">&nbsp;</div><div id="reloj">&nbsp;</div></td>
 </tr></table>
-<table id="pestanas"><tr><td></td></tr></table>
 <div id="titulo">&nbsp;</div>
 <div id="tabla"></div>
 <div id="pie">Se actualiza solo. Resultados tomados de las fuentes oficiales; en caso de diferencia vale el extracto oficial.</div>
