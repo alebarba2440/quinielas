@@ -456,6 +456,7 @@ function imprimir() {
       tbody tr td:nth-child(2){border-radius:2.5mm 0 0 2.5mm}tbody tr td:last-child{border-radius:0 2.5mm 2.5mm 0}
       tbody tr:nth-child(even) td{background:#fff}
       tbody tr:first-child td{font-size:24pt;font-weight:800;background:#e6e6e6}
+      tbody tr:nth-child(5n):not(:last-child) td,tbody tr:nth-child(5n):not(:last-child) th{border-bottom:.2mm dotted #8a8a8a}
       footer{margin-top:3mm;font-size:8pt;text-align:center;color:#777}`;
     const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Extracto ${f}</title><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet"><style>${css}</style></head><body>${hojas.join('')}</body></html>`;
     if (ventana) {
