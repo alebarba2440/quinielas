@@ -318,15 +318,19 @@ function sorteoEnCurso() {
   const a = ahora(), [h, m] = a.hora.split(':').map(Number), min = h * 60 + m;
   const incompleto = (i) => !JURISDICCIONES.filter((j) => j.codigo).every((j) => cuenta(datos(j.id, SORTEOS[i].id)) === 20);
   const pasados = [];
+  let enCurso = null;
   for (let i = SORTEOS.length - 1; i >= 0; i--) {
     const [sh, sm] = SORTEOS[i].hora.split(':').map(Number), ini = sh * 60 + sm;
     if (min < ini - 1) continue;
-    if (min <= ini + 45) { if (incompleto(i)) return i; continue; }
+    if (min <= ini + 45) { if (incompleto(i) && enCurso === null) enCurso = i; continue; }
     if (incompleto(i)) pasados.push(i);
   }
   directoVuelta++;
-  if (!pasados.length || directoVuelta % 6 !== 0) return null;
-  return pasados[(directoVuelta / 6) % pasados.length];
+  // Aunque haya un sorteo en curso, cada 4 vueltas (20 s) se lee también uno de los
+  // anteriores incompletos, así no desaparecen al recargar la página durante otro sorteo.
+  const cada = enCurso === null ? 6 : 4;
+  if (pasados.length && directoVuelta % cada === 0) return pasados[Math.floor(directoVuelta / cada) % pasados.length];
+  return enCurso;
 }
 
 function cargarScript(url) {
