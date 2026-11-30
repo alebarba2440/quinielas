@@ -1,0 +1,30 @@
+name: Diagnóstico IAFAS (manual)
+# Prueba una sola lectura del IAFAS y muestra qué devolvió, sin guardar nada.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - run: |
+          node -e "
+          const i=require('./scripts/fuente-iafas.js');
+          const {chromium}=require('playwright');
+          (async()=>{
+            const b=await chromium.launch(); const p=await b.newPage();
+            p.on('response',r=>{ if(/iafas/i.test(r.url())) console.log('resp',r.status(),r.url()); });
+            try { await p.goto('https://servicios.iafas.gov.ar/iafasextractos/',{waitUntil:'domcontentloaded',timeout:45000}); await p.waitForTimeout(15000); } catch(e){ console.log('goto ERR',e.message.split('\n')[0]); }
+            await b.close();
+            try { const r=await i.resultadosIafas(); for (const f in r) console.log(f, JSON.stringify(Object.fromEntries(Object.entries(r[f]).map(([j,t])=>[j,Object.keys(t).map(k=>k+':'+t[k].filter(Boolean).length).join(',')])))); }
+            catch(e){ console.log('resultadosIafas ERR', e.message.split('\n')[0]); }
+            await i.cerrarNavegador();
+          })();"
