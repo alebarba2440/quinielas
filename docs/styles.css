@@ -594,3 +594,8 @@ footer { color: #fff !important; }
   .hora-turno { font-size: 1.05rem; }
   .fila-titulo { flex-direction: column; align-items: center; }
 }
+
+/* Aire entre el encabezado, la línea del turno y las tablas (pedido 30/11) */
+@media (min-width: 761px) {
+  .titulo-sorteo { margin-top: 16px !important; margin-bottom: 18px !important; }
+}
