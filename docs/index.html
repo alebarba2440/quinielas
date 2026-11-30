@@ -614,10 +614,18 @@ traerIndice().then(cargar).then(leerDirecto);
       if (Math.abs(r.top - arriba) > 2) return; // no están todas en una fila
       if (r.bottom > abajo) abajo = r.bottom;
     }
+    // pie compacto (como en la TV) para dejarle más lugar a las tablas
+    var PIE = '@media screen{body>footer,main~footer{padding:6px 16px 8px!important}' +
+      // número de posición más angosto y pegado, para que el número grande entre a lo ancho
+      '.pos{padding-left:2px!important;padding-right:2px!important}.pos b{width:auto!important;margin-right:.3em!important}.pos.p1 b{margin-right:.3em!important}' +
+      '.pos .num{letter-spacing:0!important;min-width:0!important}}';
+    est.textContent = PIE;
+    abajo = 0;
+    for (i = 0; i < cartas.length; i++) abajo = Math.max(abajo, cartas[i].getBoundingClientRect().bottom);
     var pie = document.querySelector('footer');
     var limite = window.innerHeight - (pie ? pie.offsetHeight : 0) - 6;
     var sobra = limite - abajo;
-    if (sobra < 20) return;
+    if (sobra < 20) return; // (queda el pie compacto igual)
     var pos = g.querySelector('.pos'), num = pos && pos.querySelector('.num'), b = pos && pos.querySelector('b');
     if (!pos || !num) return;
     var alto0 = pos.getBoundingClientRect().height;
@@ -626,15 +634,16 @@ traerIndice().then(cargar).then(leerDirecto);
     var anchoNum = 0, nums = g.querySelectorAll('.pos .num');
     for (i = 0; i < nums.length; i++) if (nums[i].textContent.length >= 4) { anchoNum = Math.max(anchoNum, nums[i].getBoundingClientRect().width); }
     if (!anchoNum) anchoNum = letra0 * 2.8;
-    var anchoB = b ? b.getBoundingClientRect().width + 14 : 30;
-    var alto = Math.min(Math.floor(alto0 + sobra / 10), Math.floor(alto0 * 2.4));
-    var letra = letra0 * Math.min(alto / alto0, 1.7);
-    var maxAncho = letra0 * (pos.clientWidth - anchoB * Math.min(alto / alto0, 1.4) - 10) / anchoNum;
+    var anchoB = b ? b.getBoundingClientRect().width + 6 : 24;
+    var alto = Math.min(Math.floor(alto0 + sobra / 10), Math.floor(alto0 * 2.6));
+    // como en la TV: la letra acompaña el alto de la fila (hasta donde entra a lo ancho)
+    var letra = Math.max(letra0 * Math.min(alto / alto0, 2.2), Math.min(alto * 0.55, letra0 * 2.2));
+    var maxAncho = letra0 * (pos.clientWidth - anchoB * Math.min(alto / alto0, 1.4) - 20) / anchoNum;
     if (letra > maxAncho) letra = maxAncho;
     if (letra < letra0) letra = letra0;
     var letraB = letraB0 * Math.min(letra / letra0, 1.4);
     var css = function (h) {
-      return '@media screen{.pos{height:' + h + 'px;box-sizing:border-box;padding-top:0!important;padding-bottom:0!important;' +
+      return PIE + '@media screen{.pos{height:' + h + 'px;box-sizing:border-box;padding-top:0!important;padding-bottom:0!important;' +
         '-webkit-box-align:center;-webkit-align-items:center;align-items:center}' +
         '.pos .num{font-size:' + letra.toFixed(1) + 'px!important}.pos b{font-size:' + letraB.toFixed(1) + 'px!important}}';
     };
