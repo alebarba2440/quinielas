@@ -24,6 +24,9 @@ table { border-collapse: collapse; }
 .marca b { display: block; font-size: 34px; letter-spacing: 3px; line-height: 1; }
 .marca span { display: block; font-size: 13px; letter-spacing: 3px; color: #f2b8b8; margin-top: 3px; }
 #fecha { text-align: right; font-size: 22px; font-weight: bold; color: #ffd35c; }
+#selFecha { font-family: inherit; font-size: inherit; font-weight: bold; color: #ffd35c; background: #2a0a0a; border: 2px solid #7f1d1d; padding: 2px 4px; -webkit-border-radius: 8px; border-radius: 8px; max-width: 100%; }
+#selFecha:focus { border-color: #ffd35c; outline: none; }
+#selFecha option { color: #111; background: #fff; }
 #reloj { text-align: right; font-size: 16px; color: #ccc; }
 #pestanas { width: 100%; margin: 0; }
 #cab #celPestanas { padding: 4px 6px; }
@@ -231,7 +234,7 @@ function escala(x, tr) { x.style.webkitTransform = tr; x.style.MozTransform = tr
 
 function dibujar() {
   if (!fecha) return;
-  el('fecha').innerHTML = fechaLarga(fecha);
+  menuFechas();
   if (!sorteo) sorteo = SORTEOS[0].id;
   var s = null;
   for (var i = 0; i < SORTEOS.length; i++) if (SORTEOS[i].id === sorteo) s = SORTEOS[i];
@@ -293,11 +296,36 @@ function elegirSorteo() {
   sorteo = ultimo;
 }
 
+// Menú de días (arriba a la derecha): el último día y los anteriores. Si se elige un día viejo,
+// a los 15 minutos vuelve solo al día de hoy, para que la tele no quede mostrando un sorteo pasado.
+var FECHAS_MENU = 6, listaFechas = [], fechaElegida = null, volverHoy = null, menuHecho = '';
+function menuFechas() {
+  var cel = el('fecha');
+  var clave = listaFechas.join(',') + '|' + fecha;
+  if (clave === menuHecho && el('selFecha')) return;
+  menuHecho = clave;
+  var h = '<select id="selFecha">';
+  for (var i = 0; i < listaFechas.length && i < FECHAS_MENU; i++) {
+    var f = listaFechas[i];
+    h += '<option value="' + f + '"' + (f === fecha ? ' selected' : '') + '>' + (f === hoyAR() ? 'Hoy, ' : '') + fechaLarga(f) + '</option>';
+  }
+  cel.innerHTML = h + '</select>';
+  el('selFecha').onchange = function () {
+    var v = this.value;
+    fechaElegida = (v === listaFechas[0]) ? null : v;
+    if (volverHoy) clearTimeout(volverHoy);
+    if (fechaElegida) volverHoy = setTimeout(function () { fechaElegida = null; cargar(); }, 15 * 60000);
+    cargar();
+  };
+}
+
 function cargar() {
   pedir('data/indice.json', function (ind) {
     var fechas = ind.fechas || [];
+    listaFechas = fechas;
     var hoy = hoyAR(), f = fechas[0] || hoy;
     for (var i = 0; i < fechas.length; i++) if (fechas[i] === hoy) f = hoy;
+    if (fechaElegida) f = fechaElegida;
     if (f !== fecha) { fecha = f; elegidoAMano = false; resultados = {}; }
     pedir('data/' + fecha + '.json', function (d) {
       resultados = d.resultados || {};
