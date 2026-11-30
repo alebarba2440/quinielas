@@ -46,6 +46,10 @@ table { border-collapse: collapse; }
 #vacio { text-align: center; font-size: 26px; color: #ccc; padding: 40px 0; }
 .carta h3 { position: relative; }
 .ok { position: absolute; right: 8px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border-radius: 4px; background: #7dffa8; }
+#tituloCaja { position: relative; }
+#crono { position: absolute; right: 18px; top: 50%; margin-top: -17px; height: 34px; line-height: 34px; font-size: 26px; color: #ccc; white-space: nowrap; }
+#crono b { color: #ffd35c; font-weight: bold; letter-spacing: 1px; }
+#crono.pronto b { color: #ff6b6b; }
 #pie { text-align: center; font-size: 13px; color: #888; padding: 4px 0 10px; }
 @media (max-height: 800px) {
   #cab td { padding: 3px 10px; }
@@ -58,6 +62,7 @@ table { border-collapse: collapse; }
   #pestanas a { font-size: 14px; padding: 5px 1px; }
   #titulo { font-size: 44px; letter-spacing: 7px; margin: 2px 0 3px; }
   #titulo span { font-size: 18px; }
+  #crono { font-size: 18px; height: 24px; line-height: 24px; margin-top: -12px; right: 12px; }
   #pie { font-size: 11px; padding: 2px 0 4px; }
 }
 #pestanas a { -webkit-border-radius: 8px; -moz-border-radius: 8px; border-radius: 8px; }
@@ -76,7 +81,7 @@ table { border-collapse: collapse; }
   <td id="celPestanas"><table id="pestanas"><tr><td></td></tr></table></td>
   <td style="width:240px"><div id="fecha">&nbsp;</div><div id="reloj">&nbsp;</div></td>
 </tr></table>
-<div id="titulo">&nbsp;</div>
+<div id="tituloCaja"><div id="titulo">&nbsp;</div><div id="crono"></div></div>
 <div id="tabla"></div>
 <div id="pie">Se actualiza solo. Resultados tomados de las fuentes oficiales; en caso de diferencia vale el extracto oficial.</div>
 
@@ -253,8 +258,34 @@ function reloj() {
   el('reloj').innerHTML = dos(d.getUTCHours()) + ':' + dos(d.getUTCMinutes()) + ' hs';
 }
 
+// Cuenta regresiva al próximo sorteo (lunes a sábado; el domingo no hay)
+var DIAS_CORTOS = ['dom', 'lun', 'mar', 'mi&eacute;', 'jue', 'vie', 's&aacute;b'];
+function proximo() {
+  var a = ahoraAR(), base = Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), a.getUTCDate());
+  for (var d = 0; d < 8; d++) {
+    var dia = new Date(base + d * 86400000);
+    if (dia.getUTCDay() === 0) continue;
+    for (var i = 0; i < SORTEOS.length; i++) {
+      var hm = SORTEOS[i].hora.split(':');
+      var t = base + d * 86400000 + (+hm[0]) * 3600000 + (+hm[1]) * 60000;
+      if (t > a.getTime()) return { s: SORTEOS[i], falta: t - a.getTime(), dia: d ? dia.getUTCDay() : -1 };
+    }
+  }
+  return null;
+}
+function crono() {
+  var p = proximo(), c = el('crono');
+  if (!c) return;
+  if (!p) { c.innerHTML = ''; return; }
+  var seg = Math.floor(p.falta / 1000), h = Math.floor(seg / 3600), m = Math.floor(seg % 3600 / 60), x = seg % 60;
+  c.className = seg < 300 ? 'pronto' : '';
+  c.innerHTML = 'Pr&oacute;ximo: ' + p.s.nombre + (p.dia >= 0 ? ' (' + DIAS_CORTOS[p.dia] + ')' : '') + ' <b>' + (h ? dos(h) + ':' : '') + dos(m) + ':' + dos(x) + '</b>';
+}
+
 reloj();
 setInterval(reloj, 15000);
+crono();
+setInterval(crono, 1000);
 cargar();
 // Los domingos no hay sorteos: no vuelve a buscar (ya cargó el último día al abrir)
 setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30000);
