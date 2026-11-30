@@ -13,6 +13,7 @@ const { execSync } = require('child_process');
 const fuente = require('./fuente');
 const oro = require('./fuente-oro');
 const iafas = require('./fuente-iafas');
+const sandiego = require('./fuente-sandiego');
 
 const HORARIOS = { previa: '10:15', primera: '12:00', matutina: '15:00', vespertina: '18:00', nocturna: '21:00' };
 const DATA_DIR = path.join(__dirname, '..', 'docs', 'data');
@@ -44,6 +45,8 @@ function guardar(dia) {
 }
 
 const completo = (nums) => Array.isArray(nums) && nums.every(Boolean);
+// Un turno está listo cuando tiene los 20 números de una fuente oficial (los de San Diego son provisorios).
+const oficial = (e) => !!e && !e.provisorio && completo(e.numeros);
 
 let lista = null;
 async function pasada(fecha) {
@@ -53,7 +56,7 @@ async function pasada(fecha) {
   const pendientes = fuente.TURNOS.filter((t) => {
     if (fecha === ahora.fecha && HORARIOS[t] > sumarMin(ahora.hora, 5)) return false;
     const r = dia.resultados;
-    return !Object.keys(fuente.JURISDICCIONES).every((c) => completo(r[fuente.JURISDICCIONES[c]]?.[t]?.numeros));
+    return !Object.keys(fuente.JURISDICCIONES).every((c) => oficial(r[fuente.JURISDICCIONES[c]]?.[t]));
   });
   if (!pendientes.length) return { cambios: 0, terminado: fecha !== ahora.fecha || ahora.hora > '21:40' };
 
@@ -74,11 +77,14 @@ async function pasada(fecha) {
     if (r.turno && r.turno !== turno) { console.warn(`  ${turno} (${n}): la fuente dice turno ${r.turno}, lo salteo`); continue; }
     for (const [jur, nums] of Object.entries(r.jurisdicciones)) {
       if (!nums.some(Boolean)) continue;
-      const previo = dia.resultados[jur]?.[turno]?.numeros;
-      // La fuente oficial manda, pero no borra números que ya trajo otra fuente (IAFAS).
+      const antes = dia.resultados[jur]?.[turno];
+      // La fuente oficial manda, pero no borra números que ya trajo otra fuente oficial (IAFAS).
+      // Los provisorios de San Diego solo quedan donde la oficial todavía no tiene número.
+      const previo = antes?.numeros;
       const mezcla = nums.map((v, i) => v || (previo && previo[i]) || null);
-      if (JSON.stringify(previo) === JSON.stringify(mezcla)) continue;
-      (dia.resultados[jur] ??= {})[turno] = { numeros: mezcla, actualizado: new Date().toISOString(), sorteo: n };
+      const provisorio = !!antes?.provisorio && !completo(nums);
+      if (JSON.stringify(previo) === JSON.stringify(mezcla) && !!antes?.provisorio === provisorio) continue;
+      (dia.resultados[jur] ??= {})[turno] = { numeros: mezcla, actualizado: new Date().toISOString(), sorteo: n, ...(provisorio ? { provisorio: true } : {}) };
       cambios++;
       console.log(`  ${jur} ${turno}: ${mezcla.filter(Boolean).length}/20`);
     }
@@ -95,7 +101,7 @@ async function pasadaOro(fecha) {
   const ahora = ahoraArgentina();
   const dia = leer(fecha);
   const pendientes = turnosOro(fecha).filter((t) =>
-    !(fecha === ahora.fecha && oro.HORARIOS_ORO[t] > ahora.hora) && !completo(dia.resultados.oro?.[t]?.numeros));
+    !(fecha === ahora.fecha && oro.HORARIOS_ORO[t] > ahora.hora) && !oficial(dia.resultados.oro?.[t]));
   const terminado = !pendientes.length || fecha !== ahora.fecha || ahora.hora > '22:10';
   if (!pendientes.length || Date.now() - oroUltimo < 60000) return { cambios: 0, terminado };
   oroUltimo = Date.now();
@@ -105,9 +111,12 @@ async function pasadaOro(fecha) {
   for (const t of pendientes) {
     const nums = r[t];
     if (!nums) { console.log(`  oro ${t}: todavía no está en la página de Uruguay`); continue; }
-    const previo = dia.resultados.oro?.[t]?.numeros;
-    if (JSON.stringify(previo) === JSON.stringify(nums)) continue;
-    (dia.resultados.oro ??= {})[t] = { numeros: nums, actualizado: new Date().toISOString() };
+    const antes = dia.resultados.oro?.[t];
+    const previo = antes?.numeros;
+    const provisorio = !!antes?.provisorio && !completo(nums);
+    const mezcla = provisorio ? nums.map((v, i) => v || previo[i] || null) : nums;
+    if (JSON.stringify(previo) === JSON.stringify(mezcla) && !!antes?.provisorio === provisorio) continue;
+    (dia.resultados.oro ??= {})[t] = { numeros: mezcla, actualizado: new Date().toISOString(), ...(provisorio ? { provisorio: true } : {}) };
     cambios++;
     console.log(`  oro ${t}: ${nums.filter(Boolean).length}/20`);
   }
@@ -124,7 +133,7 @@ async function pasadaIafas(fecha) {
   const turnosDe = (jur) => (jur === 'oro' ? turnosOro(fecha) : fuente.TURNOS);
   const empezo = (t) => !(fecha === ahora.fecha && HORARIOS[t] > sumarMin(ahora.hora, 1));
   const jurs = Object.values(iafas.LOTERIAS);
-  const pendiente = jurs.some((j) => turnosDe(j).some((t) => empezo(t) && !completo(dia.resultados[j]?.[t]?.numeros)));
+  const pendiente = jurs.some((j) => turnosDe(j).some((t) => empezo(t) && !oficial(dia.resultados[j]?.[t])));
   const terminado = !pendiente || fecha !== ahora.fecha || ahora.hora > '22:10';
   if (!pendiente || fecha !== ahora.fecha || Date.now() - iafasUltimo < 40000) return { cambios: 0, terminado };
   iafasUltimo = Date.now();
@@ -135,17 +144,54 @@ async function pasadaIafas(fecha) {
   for (const [jur, turnos] of Object.entries(r)) {
     for (const [t, nums] of Object.entries(turnos)) {
       if (!turnosDe(jur).includes(t) || !empezo(t)) continue;
-      const previo = dia.resultados[jur]?.[t]?.numeros || Array(20).fill(null);
-      const mezcla = previo.map((v, i) => v || nums[i] || null);
-      if (JSON.stringify(mezcla) === JSON.stringify(previo)) continue;
       const antes = dia.resultados[jur]?.[t] || {};
-      (dia.resultados[jur] ??= {})[t] = { ...antes, numeros: mezcla, actualizado: new Date().toISOString(), fuente: antes.fuente || 'iafas' };
+      const previo = antes.numeros || Array(20).fill(null);
+      // Sobre números oficiales solo completa huecos; sobre provisorios de San Diego, IAFAS manda.
+      const mezcla = antes.provisorio ? previo.map((v, i) => nums[i] || v || null) : previo.map((v, i) => v || nums[i] || null);
+      const provisorio = !!antes.provisorio && !completo(nums);
+      if (JSON.stringify(mezcla) === JSON.stringify(previo) && !!antes.provisorio === provisorio) continue;
+      const { provisorio: _p, ...resto } = antes;
+      (dia.resultados[jur] ??= {})[t] = { ...resto, numeros: mezcla, actualizado: new Date().toISOString(), fuente: antes.provisorio ? 'iafas' : (antes.fuente || 'iafas'), ...(provisorio ? { provisorio: true } : {}) };
       cambios++;
       console.log(`  iafas ${jur} ${t}: ${mezcla.filter(Boolean).length}/20`);
     }
   }
   if (cambios) { dia.actualizado = new Date().toISOString(); guardar(dia); }
   return { cambios, terminado };
+}
+
+// San Diego: números PROVISORIOS mientras se sortea (los cargan a mano, de a poco).
+// Solo para hoy, solo en turnos sin extracto oficial completo, y se lee como mucho una vez cada 20 segundos.
+let sdUltimo = 0;
+async function pasadaSanDiego(fecha) {
+  const ahora = ahoraArgentina();
+  if (fecha !== ahora.fecha || Date.now() - sdUltimo < 20000) return { cambios: 0, terminado: true };
+  const turnosDe = (jur) => (jur === 'oro' ? turnosOro(fecha) : fuente.TURNOS);
+  const dia = leer(fecha);
+  // Turnos empezados hace menos de 90 minutos
+  const vigentes = fuente.TURNOS.filter((t) => HORARIOS[t] <= ahora.hora && sumarMin(HORARIOS[t], 90) > ahora.hora);
+  const jurs = ['ciudad', 'provincia', 'santafe', 'cordoba', 'entrerios', 'oro'];
+  if (!vigentes.some((t) => jurs.some((j) => turnosDe(j).includes(t) && !oficial(dia.resultados[j]?.[t])))) return { cambios: 0, terminado: true };
+  sdUltimo = Date.now();
+  let todo;
+  try { todo = await sandiego.resultadosSanDiego(); } catch (e) { console.warn(`  san diego: ${e.message}`); return { cambios: 0, terminado: true }; }
+  let cambios = 0;
+  for (const t of vigentes) {
+    for (const [jur, nums] of Object.entries(todo[fecha]?.[t] || {})) {
+      if (!turnosDe(jur).includes(t)) continue;
+      const antes = dia.resultados[jur]?.[t];
+      if (antes && !antes.provisorio) {
+        // Ya hay números oficiales: no se tocan.
+        continue;
+      }
+      if (antes && JSON.stringify(antes.numeros) === JSON.stringify(nums)) continue;
+      (dia.resultados[jur] ??= {})[t] = { numeros: nums, actualizado: new Date().toISOString(), provisorio: true, fuente: 'sandiego' };
+      cambios++;
+      console.log(`  san diego ${jur} ${t}: ${nums.filter(Boolean).length}/20 (provisorio)`);
+    }
+  }
+  if (cambios) { dia.actualizado = new Date().toISOString(); guardar(dia); }
+  return { cambios, terminado: true };
 }
 
 function sumarMin(hhmm, min) {
@@ -214,8 +260,10 @@ function diasAnteriores(fecha, n) {
     try { resOro = await pasadaOro(fecha); } catch (e) { console.warn(new Date().toISOString(), 'oro', e.message); }
     let resIafas = { cambios: 0, terminado: true };
     try { resIafas = await pasadaIafas(fecha); } catch (e) { console.warn(new Date().toISOString(), 'iafas', e.message); }
-    console.log(`${new Date().toISOString()} ${fecha}: ${res.cambios + resOro.cambios + resIafas.cambios} cambios`);
-    if ((res.cambios || resOro.cambios || resIafas.cambios || publicarPendiente) && USAR_GIT) publicar(fecha);
+    let resSD = { cambios: 0 };
+    try { resSD = await pasadaSanDiego(fecha); } catch (e) { console.warn(new Date().toISOString(), 'san diego', e.message); }
+    console.log(`${new Date().toISOString()} ${fecha}: ${res.cambios + resOro.cambios + resIafas.cambios + resSD.cambios} cambios`);
+    if ((res.cambios || resOro.cambios || resIafas.cambios || resSD.cambios || publicarPendiente) && USAR_GIT) publicar(fecha);
     if (!VIGILAR_MIN || (res.terminado && resOro.terminado && resIafas.terminado)) break;
     await new Promise((r) => setTimeout(r, INTERVALO_S * 1000));
   } while (Date.now() < fin);
