@@ -608,3 +608,5 @@ footer { color: #fff !important; }
 .hora-turno { display: none !important; }
 /* Fondo de base negro (antes violeta): el celular pinta la barra de abajo con este color (pedido 30/11) */
 html, body { background-color: #0a0a0a !important; }
+/* Celular: que tocar un número o un nombre no abra la búsqueda de Google (Chrome "Tocar para buscar") (pedido 30/11) */
+.grilla, .carta, .pos, .titulo-sorteo, header { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
