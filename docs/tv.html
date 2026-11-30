@@ -44,6 +44,7 @@ table { border-collapse: collapse; }
 .nums tr.par td { background: #f0f0f0; }
 .nums td.uno { background: #ffe9a8; }
 #vacio { text-align: center; font-size: 26px; color: #ccc; padding: 40px 0; }
+.prov { font-size: 60%; background: #ffd23f; color: #1a1a1a; padding: 0 6px; border-radius: 6px; vertical-align: middle; }
 #pie { text-align: center; font-size: 13px; color: #888; padding: 4px 0 10px; }
 @media (max-height: 800px) {
   #cab td { padding: 3px 10px; }
@@ -124,6 +125,10 @@ function numeros(jid, s) {
   var a = resultados[jid], b = a && a[s];
   return (b && b.numeros) || null;
 }
+function provisorio(jid, s) {
+  var a = resultados[jid], b = a && a[s];
+  return !!(b && b.provisorio);
+}
 function tieneDatos(s) {
   for (var i = 0; i < JURIS.length; i++) {
     var n = numeros(JURIS[i].id, s);
@@ -179,7 +184,7 @@ function dibujar() {
   var h = '<table id="res"><tr>';
   for (var j = 0; j < jurs.length; j++) {
     var n = numeros(jurs[j].id, s.id) || [];
-    h += '<td class="carta"><h3 style="background:' + jurs[j].color + '">' + jurs[j].nombre + '</h3><table class="nums">';
+    h += '<td class="carta"><h3 style="background:' + jurs[j].color + '">' + jurs[j].nombre + (provisorio(jurs[j].id, s.id) ? ' <span class="prov">provisorio</span>' : '') + '</h3><table class="nums">';
     for (var p = 0; p < 10; p++) {
       h += '<tr' + (p % 2 ? ' class="par"' : '') + '>' +
         '<td class="p">' + (p + 1) + '</td><td class="n n1' + (p === 0 ? ' uno' : '') + '">' + (n[p] || '&nbsp;') + '</td>' +
