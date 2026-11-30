@@ -52,7 +52,7 @@
     <div class="barra-filtros"><nav class="sorteos" id="sorteos" aria-label="Elegir sorteo"></nav></div>
   </div>
   <p class="aviso-dia" id="aviso" hidden></p>
-  <div class="titulo-sorteo"><button type="button" class="btn-imprimir" id="btnImprimir" title="Imprimir o guardar en PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>Imprimir</span></button><h2 id="tituloSorteo"></h2><p id="subtitulo"></p>
+  <div class="titulo-sorteo"><button type="button" class="btn-imprimir" id="btnImprimir" title="Imprimir o guardar en PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>Imprimir</span></button><div class="reloj-actual" id="relojActual" aria-label="Hora actual"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span id="relojHora"></span></div><div class="fila-titulo"><h2 id="tituloSorteo"></h2><span class="hora-turno" id="horaTurno"></span></div>
     <div class="cronometro" id="crono" hidden><span class="crono-etq" id="cronoEtq"></span><span class="crono-tiempo" id="cronoTiempo"></span></div>
   </div>
   <section class="grilla" id="grilla"></section>
@@ -205,7 +205,7 @@ const esOficial = (d) => !d.provisorio && cuenta(d) === 20;
 function renderGrilla() {
   const s = SORTEOS.find((x) => x.id === sorteoActivo);
   $('#tituloSorteo').textContent = s.nombre.toUpperCase();
-  $('#subtitulo').textContent = `${fechaLarga(mostrando)} · ${s.hora} h`;
+  $('#horaTurno').textContent = `${s.hora} hs`;
   const clave = `${mostrando}|${sorteoActivo}`;
 
   if (clave !== grillaClave || !$('#grilla').children.length) {
@@ -514,6 +514,10 @@ $('#modalImp').addEventListener('click', (e) => { if (e.target === $('#modalImp'
 
 
 // Cronómetro: cuánto falta para el próximo sorteo (lunes a sábado, hora de Argentina).
+// Reloj con la hora actual de Argentina, al lado del botón de imprimir
+function relojActual() { const r = $('#relojHora'); if (r) r.textContent = ahora().hora; }
+relojActual(); setInterval(relojActual, 1000);
+
 function proximoSorteo() {
   const ar = Date.now() - 3 * 3600000;               // "reloj" de Argentina en UTC
   const d0 = new Date(ar); d0.setUTCHours(0, 0, 0, 0);
