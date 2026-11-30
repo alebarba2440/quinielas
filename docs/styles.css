@@ -599,3 +599,6 @@ footer { color: #fff !important; }
 @media (min-width: 761px) {
   .titulo-sorteo { margin-top: 16px !important; margin-bottom: 18px !important; }
 }
+
+/* Celular (también acostado): sin el reloj de la hora actual (pedido 30/11) */
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1024px) { .reloj-actual { display: none !important; } }
