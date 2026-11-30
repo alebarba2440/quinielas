@@ -70,7 +70,8 @@ table { border-collapse: collapse; }
 .carta h3 { -webkit-border-radius: 12px 12px 0 0; -moz-border-radius: 12px 12px 0 0; border-radius: 12px 12px 0 0; }
 .nums tr:last-child td:first-child { -webkit-border-radius: 0 0 0 12px; border-radius: 0 0 0 12px; }
 .nums tr:last-child td:last-child { -webkit-border-radius: 0 0 12px 0; border-radius: 0 0 12px 0; }
-.nums td.uno { -webkit-border-radius: 6px; border-radius: 6px; }
+.nums td.uno { -webkit-border-radius: 0 6px 6px 0; border-radius: 0 6px 6px 0; }
+.nums td.p.uno { -webkit-border-radius: 6px 0 0 6px; border-radius: 6px 0 0 6px; color: #7a5a00; }
 </style>
 <style type="text/css" id="ajuste"></style>
 </head>
@@ -196,7 +197,7 @@ function dibujar() {
     h += '<td class="carta"><h3 style="background:' + jurs[j].color + '">' + jurs[j].nombre + '</h3><table class="nums">';
     for (var p = 0; p < 10; p++) {
       h += '<tr' + (p % 2 ? ' class="par"' : '') + '>' +
-        '<td class="p">' + (p + 1) + '</td><td class="n n1' + (p === 0 ? ' uno' : '') + '">' + (n[p] || '&nbsp;') + '</td>' +
+        '<td class="p' + (p === 0 ? ' uno' : '') + '">' + (p + 1) + '</td><td class="n n1' + (p === 0 ? ' uno' : '') + '">' + (n[p] || '&nbsp;') + '</td>' +
         '<td class="p">' + (p + 11) + '</td><td class="n">' + (n[p + 10] || '&nbsp;') + '</td></tr>';
     }
     h += '</table></td>';
