@@ -48,6 +48,7 @@ table { border-collapse: collapse; }
 .ok { position: absolute; right: 8px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border-radius: 4px; background: #7dffa8; }
 #tituloCaja { position: relative; }
 #titulo b.ola { display: inline-block; font-weight: bold; }
+.nums b.cab { display: inline-block; font-weight: 800; -webkit-transition: -webkit-transform .35s; transition: transform .35s; }
 #crono { position: absolute; right: 18px; top: 50%; margin-top: -17px; height: 34px; line-height: 34px; font-size: 26px; color: #ccc; white-space: nowrap; }
 #crono b { color: #ffd35c; font-weight: bold; letter-spacing: 1px; }
 #crono.pronto b { color: #ff6b6b; }
@@ -217,17 +218,21 @@ function iluminar(id) {
   }
   sig();
 }
-// Latido del número 1: alterna el color cada 0,8 segundos
-var latidoRojo = false;
+// Las cabezas (número 1 de cada lotería) se agrandan apenas, de a una, de izquierda a derecha
+// cada 2 segundos. Sin cambiar de color.
+var cabPos = -1;
 function latir() {
-  latidoRojo = !latidoRojo;
   var t = el('res');
   if (!t) return;
-  var tds = t.getElementsByTagName('td');
-  for (var i = 0; i < tds.length; i++) {
-    if (tds[i].className.indexOf('n1 uno') >= 0 && tds[i].innerHTML !== '&nbsp;') tds[i].style.color = latidoRojo ? '#b91c1c' : '';
-  }
+  var cs = [], bs = t.getElementsByTagName('b');
+  for (var i = 0; i < bs.length; i++) if (bs[i].className === 'cab') cs.push(bs[i]);
+  if (!cs.length) return;
+  cabPos = (cabPos + 1) % cs.length;
+  var c = cs[cabPos];
+  escala(c, 'scale(1.15)');
+  setTimeout(function () { escala(c, ''); }, 700);
 }
+function escala(x, tr) { x.style.webkitTransform = tr; x.style.MozTransform = tr; x.style.msTransform = tr; x.style.transform = tr; }
 
 function dibujar() {
   if (!fecha) return;
@@ -248,7 +253,7 @@ function dibujar() {
     h += '<td class="carta"><h3 style="background:' + jurs[j].color + '">' + jurs[j].nombre + '</h3><table class="nums">';
     for (var p = 0; p < 10; p++) {
       h += '<tr' + (p % 2 ? ' class="par"' : '') + '>' +
-        '<td class="p' + (p === 0 ? ' uno' : '') + '">' + (p + 1) + '</td><td class="n n1' + (p === 0 ? ' uno' : '') + '"' + celda(jurs[j].id, p, n[p]) + '>' + (n[p] || '&nbsp;') + '</td>' +
+        '<td class="p' + (p === 0 ? ' uno' : '') + '">' + (p + 1) + '</td><td class="n n1' + (p === 0 ? ' uno' : '') + '"' + celda(jurs[j].id, p, n[p]) + '>' + (n[p] ? (p === 0 ? '<b class="cab">' + n[p] + '</b>' : n[p]) : '&nbsp;') + '</td>' +
         '<td class="p">' + (p + 11) + '</td><td class="n"' + celda(jurs[j].id, p + 10, n[p + 10]) + '>' + (n[p + 10] || '&nbsp;') + '</td></tr>';
     }
     h += '</table></td>';
@@ -343,7 +348,7 @@ setInterval(reloj, 15000);
 crono();
 setInterval(crono, 1000);
 cargar();
-setInterval(latir, 800);
+setInterval(latir, 2000);
 
 // Ola en el nombre del turno: cada letra se agranda apenas, de izquierda a derecha, sin parar
 var olaPos = 0;
