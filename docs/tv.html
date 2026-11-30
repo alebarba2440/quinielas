@@ -218,19 +218,14 @@ function iluminar(id) {
   }
   sig();
 }
-// Las cabezas (número 1 de cada lotería) se agrandan apenas, de a una, de izquierda a derecha
-// cada 2 segundos. Sin cambiar de color.
-var cabPos = -1;
+// Las cabezas (número 1 de cada lotería) se agrandan apenas todas juntas cada 2 segundos. Sin cambiar de color.
 function latir() {
   var t = el('res');
   if (!t) return;
   var cs = [], bs = t.getElementsByTagName('b');
   for (var i = 0; i < bs.length; i++) if (bs[i].className === 'cab') cs.push(bs[i]);
-  if (!cs.length) return;
-  cabPos = (cabPos + 1) % cs.length;
-  var c = cs[cabPos];
-  escala(c, 'scale(1.15)');
-  setTimeout(function () { escala(c, ''); }, 700);
+  for (var k = 0; k < cs.length; k++) escala(cs[k], 'scale(1.15)');
+  setTimeout(function () { for (var k = 0; k < cs.length; k++) escala(cs[k], ''); }, 700);
 }
 function escala(x, tr) { x.style.webkitTransform = tr; x.style.MozTransform = tr; x.style.msTransform = tr; x.style.transform = tr; }
 
