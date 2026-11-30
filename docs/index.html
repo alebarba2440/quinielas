@@ -184,7 +184,12 @@ let grillaClave = null; // qué día y sorteo está dibujado en la grilla
 function etiquetaVivo(c) {
   return c > 0 && c < 20 ? `<span class="etiqueta vivo">En vivo · ${c}/20</span>` : '';
 }
-function etiqueta(d) { return etiquetaVivo(cuenta(d)); }
+// "En vivo" queda hasta que llegan los 20 números oficiales (los de San Diego son provisorios).
+function etiqueta(d) {
+  const c = cuenta(d);
+  if (d.provisorio && c === 20) return '<span class="etiqueta vivo">En vivo</span>';
+  return etiquetaVivo(c);
+}
 // Punto verde a la derecha del nombre: los 20 números ya son del extracto oficial.
 const esOficial = (d) => !d.provisorio && cuenta(d) === 20;
 
