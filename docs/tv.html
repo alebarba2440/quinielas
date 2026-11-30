@@ -384,6 +384,23 @@ reloj();
 setInterval(reloj, 15000);
 marca();
 setTimeout(marca, 1500);
+// Atajos de teclado: 1-5 (tambien teclado numerico) o F1/F2/F3/F4/F6 cambian de turno (F5 actualiza)
+var TECLAS_TURNO = { 49: 0, 50: 1, 51: 2, 52: 3, 53: 4, 97: 0, 98: 1, 99: 2, 100: 3, 101: 4, 112: 0, 113: 1, 114: 2, 115: 3, 117: 4 };
+document.onkeydown = function (ev) {
+  ev = ev || window.event;
+  if (ev.ctrlKey || ev.altKey || ev.metaKey) return true;
+  var t = ev.target || ev.srcElement, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return true;
+  var i = TECLAS_TURNO[ev.keyCode];
+  if (i === undefined) return true;
+  sorteo = SORTEOS[i].id; elegidoAMano = true; dibujar();
+  try { ev.keyCode = 0; } catch (e) {}
+  if (ev.preventDefault) ev.preventDefault();
+  ev.returnValue = false;
+  return false;
+};
+// F1 en Internet Explorer abre la ayuda: se cancela
+document.onhelp = function () { return false; };
 crono();
 setInterval(crono, 1000);
 cargar();
