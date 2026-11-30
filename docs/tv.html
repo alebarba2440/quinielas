@@ -21,8 +21,8 @@ table { border-collapse: collapse; }
 #cab { width: 100%; background: #1a0505; border-bottom: 1px solid #d62020; }
 #cab td { padding: 6px 14px; vertical-align: middle; }
 #logo { height: 70px; display: block; }
-.marca b { display: block; font-size: 34px; letter-spacing: 3px; line-height: 1; }
-.marca span { display: block; font-size: 13px; letter-spacing: 3px; color: #f2b8b8; margin-top: 3px; }
+.marca b { display: inline-block; white-space: nowrap; font-size: 34px; letter-spacing: 3px; line-height: 1; }
+.marca span { display: inline-block; white-space: nowrap; font-size: 13px; letter-spacing: 3px; color: #f2b8b8; margin-top: 3px; }
 #fecha { text-align: right; font-size: 22px; font-weight: bold; color: #ffd35c; }
 #selFecha { font-family: inherit; font-size: inherit; font-weight: bold; color: #ffd35c; background: #2a0a0a; border: 2px solid #7f1d1d; padding: 2px 4px; -webkit-border-radius: 8px; border-radius: 8px; max-width: 100%; }
 #selFecha:focus { border-color: #ffd35c; outline: none; }
@@ -85,7 +85,7 @@ table { border-collapse: collapse; }
 <body>
 <table id="cab"><tr>
   <td style="width:80px"><img id="logo" src="logo-bertolini.png" alt=""></td>
-  <td class="marca" style="width:300px"><b>BERTOLINI</b><span>AGENCIA OFICIAL 6310/000</span></td>
+  <td class="marca" style="width:300px"><b id="marcaNombre">BERTOLINI</b><br><span id="marcaTexto">AGENCIA OFICIAL 6310/000</span></td>
   <td id="celPestanas"><table id="pestanas"><tr><td></td></tr></table></td>
   <td style="width:240px"><div id="fecha">&nbsp;</div></td>
 </tr></table>
@@ -287,7 +287,20 @@ function ajustar() {
   var st = el('ajuste');
   try { st.innerHTML = css; } catch (e) { try { st.styleSheet.cssText = css; } catch (e2) {} }
 }
-window.onresize = ajustar;
+// "BERTOLINI" del mismo largo que "AGENCIA OFICIAL 6310/000" (se mide en la tele y se ajusta la letra)
+function marca() {
+  var b = el('marcaNombre'), t = el('marcaTexto');
+  if (!b || !t) return;
+  b.style.fontSize = ''; b.style.letterSpacing = '';
+  var objetivo = t.offsetWidth;
+  for (var k = 0; k < 4; k++) {
+    var ancho = b.offsetWidth;
+    if (!ancho || !objetivo) return;
+    var fs = parseFloat(b.currentStyle ? b.currentStyle.fontSize : window.getComputedStyle(b, null).fontSize);
+    b.style.fontSize = (fs * objetivo / ancho).toFixed(1) + 'px';
+  }
+}
+window.onresize = function () { marca(); ajustar(); };
 
 // Turno a mostrar solo, igual que la página normal: el último que ya tiene números
 // o cuya hora ya llegó hoy (a las 18:00 pasa a la Vespertina aunque todavía no haya números)
@@ -368,6 +381,8 @@ function crono() {
 
 reloj();
 setInterval(reloj, 15000);
+marca();
+setTimeout(marca, 1500);
 crono();
 setInterval(crono, 1000);
 cargar();
