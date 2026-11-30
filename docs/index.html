@@ -184,12 +184,9 @@ let grillaClave = null; // qué día y sorteo está dibujado en la grilla
 function etiquetaVivo(c) {
   return c > 0 && c < 20 ? `<span class="etiqueta vivo">En vivo · ${c}/20</span>` : '';
 }
-// Números provisorios (tomados mientras se sortea): se marcan hasta que llega el extracto oficial.
-function etiqueta(d) {
-  const c = cuenta(d);
-  if (d.provisorio && c > 0) return `<span class="etiqueta provisorio">Provisorio${c < 20 ? ` · ${c}/20` : ''}</span>`;
-  return etiquetaVivo(c);
-}
+function etiqueta(d) { return etiquetaVivo(cuenta(d)); }
+// Punto verde a la derecha del nombre: los 20 números ya son del extracto oficial.
+const esOficial = (d) => !d.provisorio && cuenta(d) === 20;
 
 // Dibuja la grilla completa solo al cambiar de día o de sorteo. En las
 // actualizaciones cambia únicamente los números nuevos, con un efecto.
@@ -208,7 +205,7 @@ function renderGrilla() {
       const pos = d.numeros.map((n, i) =>
         `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'}" id="p-${j.id}-${i}"><b>${i + 1}</b><span class="num">${n || '----'}</span></div>`).join('');
       return `<article class="tarjeta" style="${estiloLoteria(j)}">
-        <div class="tarjeta-top"><h3>${j.nombre}</h3><span id="et-${j.id}">${etiqueta(d)}</span></div>
+        <div class="tarjeta-top"><h3>${j.nombre}</h3><span id="et-${j.id}">${etiqueta(d)}</span><i class="punto-oficial${esOficial(d) ? ' si' : ''}" id="ok-${j.id}" title="Resultado oficial"></i></div>
         <div class="posiciones">${pos}</div>
       </article>`;
     }).join('');
@@ -229,6 +226,8 @@ function renderGrilla() {
     });
     const et = document.getElementById(`et-${j.id}`);
     if (et) et.innerHTML = etiqueta(d);
+    const ok = document.getElementById(`ok-${j.id}`);
+    if (ok) ok.classList.toggle('si', esOficial(d));
   }
 }
 

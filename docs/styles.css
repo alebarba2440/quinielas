@@ -554,9 +554,11 @@ footer { color: #fff !important; }
 @media (min-width: 1100px), (max-width: 760px) { .pos .num { font-size: 1.3rem; } }
 @media (min-width: 1100px) and (min-height: 900px) { .pos .num { font-size: 1.75rem; } }
 
-/* Números provisorios (antes del extracto oficial) */
-.etiqueta.provisorio { color: #1a1a1a; background: #ffd23f; }
 /* La etiqueta va como insignia sobre el borde del encabezado, así la tarjeta no cambia de alto */
 .tarjeta-top { position: relative; }
 .tarjeta-top .etiqueta { position: absolute; left: 50%; bottom: -9px; -webkit-transform: translateX(-50%); transform: translateX(-50%); z-index: 2; white-space: nowrap; font-size: .6rem; padding: 2px 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
 .tarjeta-top > span[id^="et-"] { position: absolute; left: 0; right: 0; bottom: 0; height: 0; }
+/* Punto verde: resultado oficial */
+.punto-oficial { display: none; position: absolute; right: 10px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #22c55e; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
+.punto-oficial.si { display: block; }
+@media (max-width: 760px) { .punto-oficial { right: 6px; width: 9px; height: 9px; margin-top: -4.5px; border-width: 1.5px; } }
