@@ -205,7 +205,7 @@ function renderGrilla() {
       const pos = d.numeros.map((n, i) =>
         `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'}" id="p-${j.id}-${i}"><b>${i + 1}</b><span class="num">${n || '----'}</span></div>`).join('');
       return `<article class="tarjeta" style="${estiloLoteria(j)}">
-        <div class="tarjeta-top"><h3>${j.nombre}</h3><span id="et-${j.id}">${etiqueta(d)}</span><i class="punto-oficial${esOficial(d) ? ' si' : ''}" id="ok-${j.id}" title="Resultado oficial"></i></div>
+        <div class="tarjeta-top${etiqueta(d) ? ' con-vivo' : ''}"><h3>${j.nombre}</h3><span id="et-${j.id}">${etiqueta(d)}</span><i class="punto-oficial${esOficial(d) ? ' si' : ''}" id="ok-${j.id}" title="Resultado oficial"></i></div>
         <div class="posiciones">${pos}</div>
       </article>`;
     }).join('');
@@ -225,7 +225,7 @@ function renderGrilla() {
       if (n) { el.classList.remove('nuevo'); void el.offsetWidth; el.classList.add('nuevo'); }
     });
     const et = document.getElementById(`et-${j.id}`);
-    if (et) et.innerHTML = etiqueta(d);
+    if (et) { et.innerHTML = etiqueta(d); et.parentNode.classList.toggle('con-vivo', !!etiqueta(d)); }
     const ok = document.getElementById(`ok-${j.id}`);
     if (ok) ok.classList.toggle('si', esOficial(d));
   }
