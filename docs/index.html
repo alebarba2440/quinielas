@@ -302,6 +302,17 @@ $('#sorteos').addEventListener('click', (e) => {
   const b = e.target.closest('.sorteo'); if (!b) return;
   sorteoActivo = b.dataset.s; sorteoElegidoAMano = true; renderSorteos(); renderGrilla();
 });
+// Atajos de teclado en PC: 1-5 o F1/F2/F3/F4/F6 cambian de turno (F5 sigue siendo actualizar)
+const TECLAS_TURNO = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, F1: 0, F2: 1, F3: 2, F4: 3, F6: 4 };
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  const t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  const i = TECLAS_TURNO[e.key];
+  if (i === undefined) return;
+  e.preventDefault();
+  sorteoActivo = SORTEOS[i].id; sorteoElegidoAMano = true; renderSorteos(); renderGrilla();
+});
 setInterval(() => { if (!document.hidden && fecha === hoy() && !esDomingo(fecha)) { traerIndice(); cargar(); } }, INTERVALO_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && fecha === hoy()) cargar(); });
 
