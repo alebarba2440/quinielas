@@ -4,7 +4,9 @@ name: Resultados en vivo
 # (lunes a sábado, hasta las 22:15 hora de Argentina = UTC-3).
 # Cada corrida dura hasta ~5 h 40 min y, al terminar, arranca la siguiente ella
 # misma ("cadena"), porque los horarios programados de GitHub a veces no se
-# disparan. Los horarios programados quedan como respaldo para arrancar el día.
+# disparan (el lunes 30/11 no arrancó ninguno). Fuera de horario la cadena
+# sigue, pero durmiendo, así cada mañana el robot ya está andando a las 9:50.
+# Los horarios programados quedan como respaldo.
 # Cada número nuevo se guarda en docs/data/ y GitHub Pages lo publica.
 on:
   schedule:
@@ -43,18 +45,50 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
+      - name: Ver si es horario de sorteos
+        id: hora
+        env:
+          CADENA: ${{ (github.event_name != 'workflow_dispatch' || inputs.cadena) && '1' || '' }}
+        run: |
+          echo "inicio=$(date +%s)" >> $GITHUB_OUTPUT
+          AHORA=$(TZ=America/Argentina/Buenos_Aires date +%H:%M)
+          DIA=$(TZ=America/Argentina/Buenos_Aires date +%u)   # 1 = lunes ... 7 = domingo
+          M=$(( 10#${AHORA%:*}*60 + 10#${AHORA#*:} ))
+          INI=$(( 9*60+50 )); FIN=$(( 22*60+15 ))
+          if [ -z "$CADENA" ] || { [ "$DIA" -le 6 ] && [ $M -ge $INI ] && [ $M -lt $FIN ]; }; then
+            echo "dormir=0" >> $GITHUB_OUTPUT
+            echo "Horario de sorteos ($AHORA, día $DIA)"
+          else
+            # Fuera de horario: la cadena espera dormida hasta el próximo arranque (lun a sáb 9:50),
+            # así no depende de los horarios programados de GitHub, que a veces no se disparan.
+            if [ "$DIA" -le 6 ] && [ $M -lt $INI ]; then ESPERA=$(( INI - M ));
+            else
+              DIAS=1; [ "$DIA" -eq 6 ] && [ $M -ge $FIN ] && DIAS=2
+              ESPERA=$(( DIAS*1440 - M + INI ))
+            fi
+            [ $ESPERA -gt 340 ] && ESPERA=340
+            echo "dormir=$ESPERA" >> $GITHUB_OUTPUT
+            echo "Fuera de horario ($AHORA, día $DIA): espero $ESPERA minutos"
+          fi
+      - name: Esperar al horario de sorteos
+        if: ${{ steps.hora.outputs.dormir != '0' }}
+        run: sleep $(( ${{ steps.hora.outputs.dormir }} * 60 ))
       - uses: actions/checkout@v4
+        if: ${{ steps.hora.outputs.dormir == '0' }}
       - uses: actions/setup-node@v4
+        if: ${{ steps.hora.outputs.dormir == '0' }}
         with:
           node-version: 22
       - name: Instalar navegador para leer el IAFAS
+        if: ${{ steps.hora.outputs.dormir == '0' }}
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.49.1
           npx playwright install --with-deps chromium
       - name: Revisar la fuente oficial y publicar
+        if: ${{ steps.hora.outputs.dormir == '0' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          CADENA: ${{ (github.event_name == 'schedule' || inputs.cadena) && '1' || '' }}
+          CADENA: ${{ (github.event_name != 'workflow_dispatch' || inputs.cadena) && '1' || '' }}
           MINUTOS: ${{ inputs.minutos }}
           FECHA: ${{ inputs.fecha }}
         run: |
@@ -71,16 +105,19 @@ jobs:
           if [ -n "$FECHA" ]; then ARGS="$ARGS --fecha $FECHA"; fi
           node scripts/actualizar.js $ARGS
       - name: Arrancar la siguiente corrida
-        if: ${{ always() && (github.event_name == 'schedule' || inputs.cadena) }}
+        if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.cadena) }}
         env:
           GH_TOKEN: ${{ github.token }}
+          INICIO: ${{ steps.hora.outputs.inicio }}
+          ESTADO: ${{ job.status }}
         run: |
-          AHORA=$(TZ=America/Argentina/Buenos_Aires date +%H:%M)
-          DIA=$(TZ=America/Argentina/Buenos_Aires date +%u)   # 1 = lunes ... 7 = domingo
-          if [ "$DIA" -le 6 ] && [[ "$AHORA" < "22:10" ]]; then
-            gh api -X POST repos/${{ github.repository }}/actions/workflows/resultados.yml/dispatches \
-              -f ref=main -F 'inputs[cadena]=true'
-            echo "Siguiente corrida pedida ($AHORA)"
-          else
-            echo "Terminaron los sorteos de hoy ($AHORA), no encadeno"
+          # La cadena sigue siempre (también de noche y el domingo, durmiendo), así el robot
+          # arranca solo cada mañana. Si una corrida falló enseguida, no encadena (evita un bucle).
+          DURO=$(( $(date +%s) - ${INICIO:-0} ))
+          if [ "$ESTADO" != "success" ] && [ $DURO -lt 600 ]; then
+            echo "Falló a los $DURO s: no encadeno (quedan los horarios programados de respaldo)"
+            exit 0
           fi
+          gh api -X POST repos/${{ github.repository }}/actions/workflows/resultados.yml/dispatches \
+            -f ref=main -F 'inputs[cadena]=true'
+          echo "Siguiente corrida pedida ($(TZ=America/Argentina/Buenos_Aires date +%H:%M))"
