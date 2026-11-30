@@ -560,7 +560,7 @@ footer { color: #fff !important; }
 .tarjeta-top > span[id^="et-"] { position: absolute; left: 0; right: 0; bottom: 0; height: 0; }
 /* Punto verde: resultado oficial */
 .punto-oficial { display: none; position: absolute; right: 9px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #7dffa8; opacity: .75; box-shadow: 0 0 3px rgba(125, 255, 168, .6); }
-.punto-oficial.si { display: block; }
+/* (punto oculto a pedido) */
 @media (max-width: 760px) { .punto-oficial { right: 5px; width: 5px; height: 5px; margin-top: -2.5px; } }
 /* Con "En vivo", el nombre sube un poco y la etiqueta queda dentro del encabezado de color */
 .tarjeta-top.con-vivo h3 { -webkit-transform: translateY(-7px); transform: translateY(-7px); }
