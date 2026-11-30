@@ -175,7 +175,7 @@ function sorteoSugerido() {
 function renderSorteos() {
   $('#sorteos').innerHTML = SORTEOS.map((s) =>
     `<button class="sorteo ${s.id === sorteoActivo ? 'activo' : ''} ${haySorteo(s.id) ? '' : 'sin-datos'}" data-s="${s.id}">
-      ${enVivo(s.id) ? '<i class="vivo-dot"></i>' : ''}<span><b class="largo">${s.nombre}</b><b class="corto">${s.corto}</b></span>
+      <span><b class="largo">${s.nombre}</b><b class="corto">${s.corto}</b></span>
     </button>`).join('');
 }
 
