@@ -106,6 +106,9 @@ var DIAS = ['Domingo', 'Lunes', 'Martes', 'Mi&eacute;rcoles', 'Jueves', 'Viernes
 var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 var fecha = null, resultados = {}, sorteo = null, elegidoAMano = false;
+// Animaciones con JavaScript simple (sin CSS moderno), para que anden en televisores viejos:
+// los números nuevos se iluminan unos segundos y el número 1 late cambiando de color.
+var vistos = {}, vistosClave = '', nuevos = [];
 
 function dos(n) { return (n < 10 ? '0' : '') + n; }
 function el(id) { return document.getElementById(id); }
@@ -188,6 +191,43 @@ function dibujarPestanas() {
   }
 }
 
+// Id de cada número y aviso si es nuevo (no se anima lo que ya estaba al abrir o al cambiar de turno)
+function celda(jid, pos, valor) {
+  var id = 'c_' + jid + '_' + pos, k = jid + '_' + pos, clave = fecha + '|' + sorteo;
+  if (clave !== vistosClave) { vistos = {}; vistosClave = clave; vistos.__primera = true; }
+  if (valor && vistos[k] !== valor && !vistos.__primera) nuevos.push(id);
+  if (valor) vistos[k] = valor;
+  return ' id="' + id + '"';
+}
+var BRILLO = ['#ffc400', '#ffd54a', '#ffe17a', '#ffeca8', '#fff5d6'];
+function iluminar(id) {
+  var paso = 0;
+  function sig() {
+    var c = el(id);
+    if (!c) return;
+    if (paso < BRILLO.length * 2) {
+      // primero parpadea dos veces y después se va apagando
+      c.style.backgroundColor = paso < 4 ? (paso % 2 ? '' : BRILLO[0]) : BRILLO[Math.min(paso - 4, BRILLO.length - 1)];
+      paso++;
+      setTimeout(sig, paso < 4 ? 350 : 450);
+    } else {
+      c.style.backgroundColor = '';
+    }
+  }
+  sig();
+}
+// Latido del número 1: alterna el color cada 0,8 segundos
+var latidoRojo = false;
+function latir() {
+  latidoRojo = !latidoRojo;
+  var t = el('res');
+  if (!t) return;
+  var tds = t.getElementsByTagName('td');
+  for (var i = 0; i < tds.length; i++) {
+    if (tds[i].className.indexOf('n1 uno') >= 0 && tds[i].innerHTML !== '&nbsp;') tds[i].style.color = latidoRojo ? '#b91c1c' : '';
+  }
+}
+
 function dibujar() {
   if (!fecha) return;
   el('fecha').innerHTML = fechaLarga(fecha);
@@ -205,13 +245,16 @@ function dibujar() {
     h += '<td class="carta"><h3 style="background:' + jurs[j].color + '">' + jurs[j].nombre + '</h3><table class="nums">';
     for (var p = 0; p < 10; p++) {
       h += '<tr' + (p % 2 ? ' class="par"' : '') + '>' +
-        '<td class="p' + (p === 0 ? ' uno' : '') + '">' + (p + 1) + '</td><td class="n n1' + (p === 0 ? ' uno' : '') + '">' + (n[p] || '&nbsp;') + '</td>' +
-        '<td class="p">' + (p + 11) + '</td><td class="n">' + (n[p + 10] || '&nbsp;') + '</td></tr>';
+        '<td class="p' + (p === 0 ? ' uno' : '') + '">' + (p + 1) + '</td><td class="n n1' + (p === 0 ? ' uno' : '') + '"' + celda(jurs[j].id, p, n[p]) + '>' + (n[p] || '&nbsp;') + '</td>' +
+        '<td class="p">' + (p + 11) + '</td><td class="n"' + celda(jurs[j].id, p + 10, n[p + 10]) + '>' + (n[p + 10] || '&nbsp;') + '</td></tr>';
     }
     h += '</table></td>';
   }
   h += '</tr>';
   el('tabla').innerHTML = h + '</table>';
+  vistos.__primera = false;
+  for (var q = 0; q < nuevos.length; q++) iluminar(nuevos[q]);
+  nuevos = [];
   ajustar();
 }
 
@@ -297,6 +340,7 @@ setInterval(reloj, 15000);
 crono();
 setInterval(crono, 1000);
 cargar();
+setInterval(latir, 800);
 // Los domingos no hay sorteos: no vuelve a buscar (ya cargó el último día al abrir)
 setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30000);
 // Si eligieron un turno con el control, después de 5 minutos vuelve a mostrar el último solo
