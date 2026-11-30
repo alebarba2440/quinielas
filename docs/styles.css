@@ -547,3 +547,9 @@ footer { color: #fff !important; }
   .btn-imprimir { width: 46px; height: 46px; padding: 0; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
   .btn-imprimir svg { margin: 0; width: 22px; height: 22px; }
 }
+
+/* Números más claros para gente que ve poco (pedido 30/11): sin el trazo que los engrosaba
+   (hacía que las cifras se pegaran), un poco más grandes y con aire entre cifra y cifra */
+.pos .num { -webkit-text-stroke: 0 !important; text-shadow: none !important; font-weight: 800; letter-spacing: .04em; }
+@media (min-width: 1100px), (max-width: 760px) { .pos .num { font-size: 1.3rem; } }
+@media (min-width: 1100px) and (min-height: 900px) { .pos .num { font-size: 1.75rem; } }
