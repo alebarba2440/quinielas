@@ -68,6 +68,8 @@ const JURISDICCIONES = [
   { id: 'entrerios', codigo: 59, nombre: 'Entre Ríos', color: '#0e9f6e', texto: '#fff' },
   { id: 'cordoba', codigo: 55, nombre: 'Córdoba', color: '#1d5fd1', texto: '#fff' },
 ];
+// Logos (solo el dibujo, sin letras) en docs/img/loterias/. La Ciudad no tiene: su logo es solo texto.
+const LOGOS = { provincia: 1, santafe: 1, oro: 1, entrerios: 1, cordoba: 1 };
 const SORTEOS = [
   { id: 'previa', nombre: 'Previa', corto: 'Prev', hora: '10:15' },
   { id: 'primera', nombre: 'Primera', corto: 'Prim', hora: '12:00' },
@@ -210,7 +212,7 @@ function renderGrilla() {
       const pos = d.numeros.map((n, i) =>
         `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'}" id="p-${j.id}-${i}"><b>${i + 1}</b><span class="num">${n || '----'}</span></div>`).join('');
       return `<article class="tarjeta" style="${estiloLoteria(j)}">
-        <div class="tarjeta-top${etiqueta(d) ? ' con-vivo' : ''}"><h3>${j.nombre}</h3><span id="et-${j.id}">${etiqueta(d)}</span><i class="punto-oficial${esOficial(d) ? ' si' : ''}" id="ok-${j.id}" title="Resultado oficial"></i></div>
+        <div class="tarjeta-top${etiqueta(d) ? ' con-vivo' : ''}">${LOGOS[j.id] ? `<img class="logo-loteria${j.id === 'oro' ? ' oscuro' : ''}" src="img/loterias/${j.id}.png" alt="">` : ''}<h3>${j.nombre}</h3><span id="et-${j.id}">${etiqueta(d)}</span><i class="punto-oficial${esOficial(d) ? ' si' : ''}" id="ok-${j.id}" title="Resultado oficial"></i></div>
         <div class="posiciones">${pos}</div>
       </article>`;
     }).join('');
