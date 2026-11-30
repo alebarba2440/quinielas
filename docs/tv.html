@@ -385,9 +385,30 @@ setInterval(reloj, 15000);
 marca();
 setTimeout(marca, 1500);
 // Atajos de teclado: 1-5 (tambien teclado numerico) o F1/F2/F3/F4/F6 cambian de turno (F5 actualiza)
-var TECLAS_TURNO = { 49: 0, 50: 1, 51: 2, 52: 3, 53: 4, 97: 0, 98: 1, 99: 2, 100: 3, 101: 4, 112: 0, 113: 1, 114: 2, 115: 3, 117: 4 };
+var TECLAS_TURNO = { 49: 0, 50: 1, 51: 2, 52: 3, 53: 4, 97: 0, 98: 1, 99: 2, 100: 3, 101: 4, 112: 0, 113: 1, 114: 2, 115: 3, 117: 4, 403: 0, 404: 1, 405: 2, 406: 3 };
+// Modo de prueba (juntosapp.com.ar/tv?teclas): muestra en pantalla el código de cada botón que llega
+var PRUEBA_TECLAS = String(location.search).indexOf('teclas') >= 0;
+function verTecla(tipo, ev) {
+  if (!PRUEBA_TECLAS) return;
+  var c = el('pruebaTeclas');
+  if (!c) {
+    c = document.createElement('div'); c.id = 'pruebaTeclas';
+    c.style.cssText = 'position:absolute;left:10px;bottom:10px;z-index:99;background:#ffd35c;color:#000;font-size:28px;font-weight:bold;padding:10px 16px;';
+    document.body.appendChild(c);
+  }
+  var linea = tipo + ': ' + (ev.keyCode || 0) + ' / ' + (ev.which || 0) + ' / ' + (ev.charCode || 0);
+  c.innerHTML = linea + '<br>' + (c.innerHTML.split('<br>').slice(0, 5).join('<br>') || c.innerHTML);
+}
+function teclaTurno(i) { sorteo = SORTEOS[i].id; elegidoAMano = true; dibujar(); }
+document.onkeypress = function (ev) {
+  ev = ev || window.event;
+  verTecla('press', ev);
+  return true;
+};
+document.onkeyup = function (ev) { ev = ev || window.event; verTecla('up', ev); return true; };
 document.onkeydown = function (ev) {
   ev = ev || window.event;
+  verTecla('down', ev);
   if (ev.ctrlKey || ev.altKey || ev.metaKey) return true;
   var t = ev.target || ev.srcElement, tag = t && t.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return true;
