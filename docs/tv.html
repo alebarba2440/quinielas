@@ -188,7 +188,7 @@ function dibujar() {
   var h = '<table id="res"><tr>';
   for (var j = 0; j < jurs.length; j++) {
     var n = numeros(jurs[j].id, s.id) || [];
-    h += '<td class="carta"><h3 style="background:' + jurs[j].color + '">' + jurs[j].nombre + (oficial(jurs[j].id, s.id) ? '<span class="ok"></span>' : '') + '</h3><table class="nums">';
+    h += '<td class="carta"><h3 style="background:' + jurs[j].color + '">' + jurs[j].nombre + '</h3><table class="nums">';
     for (var p = 0; p < 10; p++) {
       h += '<tr' + (p % 2 ? ' class="par"' : '') + '>' +
         '<td class="p">' + (p + 1) + '</td><td class="n n1' + (p === 0 ? ' uno' : '') + '">' + (n[p] || '&nbsp;') + '</td>' +
