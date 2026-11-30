@@ -606,3 +606,5 @@ footer { color: #fff !important; }
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1024px) { .hora-turno { display: none !important; } }
 /* Sin el horario al lado del turno en ningún lado, más limpio (pedido 30/11) */
 .hora-turno { display: none !important; }
+/* Fondo de base negro (antes violeta): el celular pinta la barra de abajo con este color (pedido 30/11) */
+html, body { background-color: #0a0a0a !important; }
