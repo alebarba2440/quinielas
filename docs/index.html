@@ -587,5 +587,71 @@ traerIndice().then(cargar).then(leerDirecto);
   });
 })();
 </script>
+<script>
+// Como en la versión TV (pedido 30/11): en PC las tablas se estiran solas para llenar la pantalla,
+// sea cual sea la resolución. Solo agranda (nunca achica lo que ya entra) y solo si todas las
+// loterías están en una fila. En el celular queda como siempre. No toca datos ni la hoja impresa.
+(function () {
+  var est = document.createElement('style');
+  est.id = 'llenarPantalla';
+  document.head.appendChild(est);
+  var firma = '';
+  function ajustar(forzar) {
+    var g = document.getElementById('grilla');
+    if (!g) return;
+    var cartas = g.getElementsByClassName('tarjeta');
+    var f = [window.innerWidth, window.innerHeight, cartas.length, g.innerHTML.length > 0 && cartas[0] ? cartas[0].className + cartas[0].getAttribute('style') : ''].join('|');
+    if (!forzar && f === firma) return;
+    firma = f;
+    est.textContent = '';
+    if (window.innerWidth < 761 || cartas.length < 2) return;
+    var arriba = cartas[0].getBoundingClientRect().top, abajo = 0, i;
+    for (i = 0; i < cartas.length; i++) {
+      var r = cartas[i].getBoundingClientRect();
+      if (Math.abs(r.top - arriba) > 2) return; // no están todas en una fila
+      if (r.bottom > abajo) abajo = r.bottom;
+    }
+    var pie = document.querySelector('footer');
+    var limite = window.innerHeight - (pie ? pie.offsetHeight : 0) - 6;
+    var sobra = limite - abajo;
+    if (sobra < 20) return;
+    var pos = g.querySelector('.pos'), num = pos && pos.querySelector('.num'), b = pos && pos.querySelector('b');
+    if (!pos || !num) return;
+    var alto0 = pos.getBoundingClientRect().height;
+    var letra0 = parseFloat(getComputedStyle(num).fontSize), letraB0 = b ? parseFloat(getComputedStyle(b).fontSize) : 12;
+    // ancho que ocupan 4 números con la letra actual, para no pasarse del ancho de la columna
+    var anchoNum = 0, nums = g.querySelectorAll('.pos .num');
+    for (i = 0; i < nums.length; i++) if (nums[i].textContent.length >= 4) { anchoNum = Math.max(anchoNum, nums[i].getBoundingClientRect().width); }
+    if (!anchoNum) anchoNum = letra0 * 2.8;
+    var anchoB = b ? b.getBoundingClientRect().width + 14 : 30;
+    var alto = Math.min(Math.floor(alto0 + sobra / 10), Math.floor(alto0 * 2.4));
+    var letra = letra0 * Math.min(alto / alto0, 1.7);
+    var maxAncho = letra0 * (pos.clientWidth - anchoB * Math.min(alto / alto0, 1.4) - 10) / anchoNum;
+    if (letra > maxAncho) letra = maxAncho;
+    if (letra < letra0) letra = letra0;
+    var letraB = letraB0 * Math.min(letra / letra0, 1.4);
+    var css = function (h) {
+      return '@media screen{.pos{height:' + h + 'px;box-sizing:border-box;padding-top:0!important;padding-bottom:0!important;' +
+        '-webkit-box-align:center;-webkit-align-items:center;align-items:center}' +
+        '.pos .num{font-size:' + letra.toFixed(1) + 'px!important}.pos b{font-size:' + letraB.toFixed(1) + 'px!important}}';
+    };
+    est.textContent = css(alto);
+    // si por redondeos se pasó, se achica de a poco hasta que entre
+    for (var k = 0; k < 6; k++) {
+      var fondo = 0;
+      for (i = 0; i < cartas.length; i++) fondo = Math.max(fondo, cartas[i].getBoundingClientRect().bottom);
+      if (fondo <= limite) break;
+      alto = Math.max(Math.floor(alto0), alto - Math.ceil((fondo - limite) / 10));
+      est.textContent = css(alto);
+    }
+  }
+  window.addEventListener('resize', function () { ajustar(true); });
+  if (window.MutationObserver) new MutationObserver(function () { ajustar(false); }).observe(document.getElementById('grilla'), { childList: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ajustar(true); });
+  // cada 2 s se vuelve a medir (la letra, el logo o los datos pueden terminar de cargar después)
+  setInterval(function () { ajustar(true); }, 2000);
+  setTimeout(function () { ajustar(true); }, 300);
+})();
+</script>
 </body>
 </html>
