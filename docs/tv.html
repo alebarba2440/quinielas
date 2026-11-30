@@ -55,8 +55,8 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 @media (max-width: 1100px) { #titulo { letter-spacing: 3px !important; } }
 #titulo b.ola { display: inline-block; font-weight: bold; -webkit-transition: -webkit-transform .6s; transition: transform .6s; }
 .nums b.cab { display: inline-block; font-weight: 800; -webkit-transition: -webkit-transform .35s; transition: transform .35s; }
-#crono { position: absolute; right: 18px; top: 50%; margin-top: -17px; height: 34px; line-height: 34px; font-size: 26px; color: #ccc; white-space: nowrap; }
-#crono b { color: #ffd35c; font-weight: bold; letter-spacing: 1px; }
+#crono { position: absolute; right: 18px; top: 50%; margin-top: -31px; text-align: right; font-size: 18px; line-height: 20px; color: #ccc; white-space: nowrap; text-transform: uppercase; letter-spacing: 1px; }
+#crono b { display: block; color: #ffd35c; font-weight: bold; letter-spacing: 1px; font-size: 40px; line-height: 42px; }
 #crono.pronto b { color: #ff6b6b; }
 #pie { text-align: center; font-size: 13px; color: #888; padding: 4px 0 10px; }
 @media (max-height: 800px) {
@@ -71,7 +71,8 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
   #pestanas a { font-size: 14px; padding: 5px 1px; }
   #titulo { font-size: 52px; letter-spacing: 7px; margin: 10px 0 20px; height: 46px; line-height: 46px; }
   #titulo span { font-size: 18px; }
-  #crono { font-size: 18px; height: 24px; line-height: 24px; margin-top: -12px; right: 12px; }
+  #crono { font-size: 13px; line-height: 15px; margin-top: -22px; right: 12px; }
+  #crono b { font-size: 28px; line-height: 30px; }
   #pie { font-size: 11px; padding: 2px 0 4px; }
 }
 #pestanas a { -webkit-border-radius: 8px; -moz-border-radius: 8px; border-radius: 8px; }
@@ -376,7 +377,7 @@ function crono() {
   if (!p) { c.innerHTML = ''; return; }
   var seg = Math.floor(p.falta / 1000), h = Math.floor(seg / 3600), m = Math.floor(seg % 3600 / 60), x = seg % 60;
   c.className = seg < 300 ? 'pronto' : '';
-  c.innerHTML = 'Pr&oacute;ximo: ' + p.s.nombre + (p.dia >= 0 ? ' (' + DIAS_CORTOS[p.dia] + ')' : '') + ' <b>' + (h ? dos(h) + ':' : '') + dos(m) + ':' + dos(x) + '</b>';
+  c.innerHTML = 'Pr&oacute;ximo: ' + p.s.nombre + (p.dia >= 0 ? ' (' + DIAS_CORTOS[p.dia] + ')' : '') + ' <b>' + dos(h) + ':' + dos(m) + ':' + dos(x) + '</b>';
 }
 
 reloj();
