@@ -112,7 +112,11 @@ function el(id) { return document.getElementById(id); }
 function enLista(lista, x) { if (!lista) return false; for (var i = 0; i < lista.length; i++) if (lista[i] === x) return true; return false; }
 
 // Hora de Argentina (UTC-3, sin horario de verano)
-function ahoraAR() { return new Date(new Date().getTime() - 3 * 3600000); }
+// El reloj de la tele puede estar atrasado o adelantado: se corrige con la hora del servidor
+// (encabezado Date de cada pedido de datos), así la cuenta regresiva coincide con la página normal.
+var desfase = 0;
+function ahoraAR() { return new Date(new Date().getTime() + desfase - 3 * 3600000); }
+function horaAR() { var d = ahoraAR(); return dos(d.getUTCHours()) + ':' + dos(d.getUTCMinutes()); }
 function hoyAR() { var d = ahoraAR(); return d.getUTCFullYear() + '-' + dos(d.getUTCMonth() + 1) + '-' + dos(d.getUTCDate()); }
 function partes(f) { var p = f.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)); }
 function fechaLarga(f) { var d = partes(f); return DIAS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' de ' + MESES[d.getUTCMonth()]; }
@@ -151,6 +155,10 @@ function pedir(url, ok, mal) {
   var x = window.XMLHttpRequest ? new XMLHttpRequest() : new ActiveXObject('Microsoft.XMLHTTP');
   x.onreadystatechange = function () {
     if (x.readyState !== 4) return;
+    try {
+      var hd = x.getResponseHeader('Date'), t = hd ? Date.parse(hd) : NaN;
+      if (!isNaN(t)) desfase = t - new Date().getTime();
+    } catch (e) {}
     if (x.status === 200 || (x.status === 0 && x.responseText)) {
       var d = null;
       try { d = window.JSON ? JSON.parse(x.responseText) : eval('(' + x.responseText + ')'); } catch (e) { d = null; }
@@ -232,11 +240,12 @@ function ajustar() {
 }
 window.onresize = ajustar;
 
-// Turno a mostrar solo: el último que ya tiene números (o el primero del día)
+// Turno a mostrar solo, igual que la página normal: el último que ya tiene números
+// o cuya hora ya llegó hoy (a las 18:00 pasa a la Vespertina aunque todavía no haya números)
 function elegirSorteo() {
   if (elegidoAMano) return;
-  var ultimo = SORTEOS[0].id;
-  for (var i = 0; i < SORTEOS.length; i++) if (tieneDatos(SORTEOS[i].id)) ultimo = SORTEOS[i].id;
+  var ultimo = SORTEOS[0].id, h = horaAR(), esHoy = fecha === hoyAR();
+  for (var i = 0; i < SORTEOS.length; i++) if (tieneDatos(SORTEOS[i].id) || (esHoy && SORTEOS[i].hora <= h)) ultimo = SORTEOS[i].id;
   sorteo = ultimo;
 }
 
