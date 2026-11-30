@@ -292,10 +292,12 @@ function ajustar() {
 function marca() {
   var b = el('marcaNombre'), t = el('marcaTexto');
   if (!b || !t) return;
-  var esp = 1;
-  t.style.letterSpacing = esp + 'px';
-  for (var k = 0; k < 60 && t.offsetWidth < b.offsetWidth; k++) { esp += 0.5; t.style.letterSpacing = esp + 'px'; }
-  if (t.offsetWidth > b.offsetWidth && esp > 1) t.style.letterSpacing = (esp - 0.5) + 'px';
+  // se compara lo que se ve: sin el espacio que queda después de la última letra
+  var espB = parseFloat(b.currentStyle ? b.currentStyle.letterSpacing : window.getComputedStyle(b, null).letterSpacing) || 0;
+  var objetivo = b.offsetWidth - espB, esp = 0;
+  t.style.letterSpacing = '0px';
+  for (var k = 0; k < 120 && (t.offsetWidth - esp) < objetivo; k++) { esp += 0.25; t.style.letterSpacing = esp + 'px'; }
+  if ((t.offsetWidth - esp) > objetivo + 1 && esp > 0) { esp -= 0.25; t.style.letterSpacing = esp + 'px'; }
 }
 window.onresize = function () { marca(); ajustar(); };
 
