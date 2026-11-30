@@ -154,17 +154,28 @@ function sumarMin(hhmm, min) {
   return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 }
 
+// Identidad del robot para git: la necesita también el "pull --rebase" (si alguien subió algo
+// mientras el robot corría, el rebase crea commits y sin identidad falla; pasó el 30/11).
+const GIT_ENV = { ...process.env, GIT_AUTHOR_NAME: 'quinielas-bot', GIT_AUTHOR_EMAIL: 'quinielas-bot@users.noreply.github.com', GIT_COMMITTER_NAME: 'quinielas-bot', GIT_COMMITTER_EMAIL: 'quinielas-bot@users.noreply.github.com' };
+let publicarPendiente = false; // si falló una publicación, se reintenta en la próxima vuelta
+
 function publicar(fecha) {
+  const git = (c) => execSync(c, { stdio: 'inherit', env: GIT_ENV });
   try {
-    execSync('git add docs/data', { stdio: 'inherit' });
-    execSync(`git -c user.name="quinielas-bot" -c user.email="quinielas-bot@users.noreply.github.com" commit -q -m "Resultados ${fecha}"`, { stdio: 'inherit' });
-    execSync('git pull -q --rebase && git push -q', { stdio: 'inherit' });
+    git('git add docs/data');
+    try { git(`git commit -q -m "Resultados ${fecha}"`); } catch (e) { /* nada nuevo para commitear (reintento) */ }
+    let ok = false;
+    for (let i = 0; i < 3 && !ok; i++) {
+      try { git('git pull -q --rebase && git push -q'); ok = true; } catch (e) { console.warn(`  no pude subir (intento ${i + 1}):`, e.message); }
+    }
+    if (!ok) throw new Error('git push falló 3 veces');
+    publicarPendiente = false;
     // Pedirle a GitHub Pages que publique ya (si no hay permiso, Pages igual se actualiza solo).
     if (process.env.GITHUB_REPOSITORY) {
       try { execSync(`gh api -X POST repos/${process.env.GITHUB_REPOSITORY}/pages/builds`, { stdio: 'ignore' }); } catch {}
     }
     console.log('  publicado');
-  } catch (e) { console.warn('  no pude publicar:', e.message); }
+  } catch (e) { publicarPendiente = true; console.warn('  no pude publicar:', e.message); }
 }
 
 // Días anteriores (sin domingos), para que la web siempre tenga los últimos resultados.
@@ -204,7 +215,7 @@ function diasAnteriores(fecha, n) {
     let resIafas = { cambios: 0, terminado: true };
     try { resIafas = await pasadaIafas(fecha); } catch (e) { console.warn(new Date().toISOString(), 'iafas', e.message); }
     console.log(`${new Date().toISOString()} ${fecha}: ${res.cambios + resOro.cambios + resIafas.cambios} cambios`);
-    if ((res.cambios || resOro.cambios || resIafas.cambios) && USAR_GIT) publicar(fecha);
+    if ((res.cambios || resOro.cambios || resIafas.cambios || publicarPendiente) && USAR_GIT) publicar(fecha);
     if (!VIGILAR_MIN || (res.terminado && resOro.terminado && resIafas.terminado)) break;
     await new Promise((r) => setTimeout(r, INTERVALO_S * 1000));
   } while (Date.now() < fin);
