@@ -303,16 +303,17 @@ $('#sorteos').addEventListener('click', (e) => {
   sorteoActivo = b.dataset.s; sorteoElegidoAMano = true; renderSorteos(); renderGrilla();
 });
 // Atajos de teclado en PC: 1-5 o F1/F2/F3/F4/F6 cambian de turno (F5 sigue siendo actualizar)
-const TECLAS_TURNO = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, F1: 0, F2: 1, F3: 2, F4: 3, F6: 4 };
-document.addEventListener('keydown', (e) => {
+const TECLAS_TURNO = { 49: 0, 50: 1, 51: 2, 52: 3, 53: 4, 97: 0, 98: 1, 99: 2, 100: 3, 101: 4, 112: 0, 113: 1, 114: 2, 115: 3, 117: 4 };
+document.addEventListener('keydown', function (e) {
   if (e.ctrlKey || e.altKey || e.metaKey) return;
-  const t = e.target, tag = t && t.tagName;
-  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-  const i = TECLAS_TURNO[e.key];
+  var t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  var i = TECLAS_TURNO[e.keyCode || e.which];
   if (i === undefined) return;
   e.preventDefault();
+  if (tag === 'SELECT' && t.blur) t.blur();
   sorteoActivo = SORTEOS[i].id; sorteoElegidoAMano = true; renderSorteos(); renderGrilla();
-});
+}, true);
 setInterval(() => { if (!document.hidden && fecha === hoy() && !esDomingo(fecha)) { traerIndice(); cargar(); } }, INTERVALO_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && fecha === hoy()) cargar(); });
 
