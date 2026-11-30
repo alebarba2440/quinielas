@@ -573,4 +573,7 @@ footer { color: #fff !important; }
 .tarjeta-top { padding-left: 6px; padding-right: 6px; } .tarjeta-top h3 { white-space: nowrap; }
 @media (max-width: 900px) { .tarjeta-top h3 { letter-spacing: 0; } .tarjeta-top { padding-left: 4px; padding-right: 4px; } }
 .logo-loteria { margin-top: -6px; margin-bottom: -6px; }
-.logo-loteria.oscuro { background: #1b3d6e; }
+/* Logos sin círculo blanco: solo el dibujo sobre el encabezado. La Ciudad es el logo de letras (más ancho). */
+.logo-loteria { padding: 0; border-radius: 0; background: none; box-shadow: none; -webkit-filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45)); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45)); }
+.logo-loteria.ancho { width: auto; height: 18px; margin-top: 0; margin-bottom: 0; }
+@media (max-width: 1099px) { .logo-loteria.ancho { height: 13px; } }
