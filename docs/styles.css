@@ -602,3 +602,5 @@ footer { color: #fff !important; }
 
 /* Celular (también acostado): sin el reloj de la hora actual (pedido 30/11) */
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1024px) { .reloj-actual { display: none !important; } }
+/* Celular: sin el horario del sorteo al lado del turno, más limpio (pedido 30/11) */
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1024px) { .hora-turno { display: none !important; } }
