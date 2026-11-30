@@ -27,7 +27,8 @@ table { border-collapse: collapse; }
 #selFecha { font-family: inherit; font-size: inherit; font-weight: bold; color: #ffd35c; background: #2a0a0a; border: 2px solid #7f1d1d; padding: 2px 4px; -webkit-border-radius: 8px; border-radius: 8px; max-width: 100%; }
 #selFecha:focus { border-color: #ffd35c; outline: none; }
 #selFecha option { color: #111; background: #fff; }
-#reloj { text-align: right; font-size: 16px; color: #ccc; }
+#horaCaja { position: absolute; left: 18px; top: 50%; margin-top: -17px; height: 34px; line-height: 34px; font-size: 26px; color: #ccc; white-space: nowrap; }
+#horaCaja img { width: 26px; height: 26px; vertical-align: middle; margin: -4px 8px 0 0; }
 #pestanas { width: 100%; margin: 0; }
 #cab #celPestanas { padding: 4px 6px; }
 #pestanas td { padding: 0 3px; text-align: center; }
@@ -62,7 +63,8 @@ table { border-collapse: collapse; }
   .marca b { font-size: 26px; }
   .marca span { font-size: 11px; }
   #fecha { font-size: 18px; }
-  #reloj { font-size: 13px; }
+  #horaCaja { font-size: 18px; height: 24px; line-height: 24px; margin-top: -12px; left: 12px; }
+  #horaCaja img { width: 18px; height: 18px; margin-right: 6px; }
   #pestanas td { padding: 0 2px; }
   #pestanas a { font-size: 14px; padding: 5px 1px; }
   #titulo { font-size: 44px; letter-spacing: 7px; margin: 2px 0 3px; }
@@ -85,9 +87,9 @@ table { border-collapse: collapse; }
   <td style="width:80px"><img id="logo" src="logo-bertolini.png" alt=""></td>
   <td class="marca" style="width:300px"><b>BERTOLINI</b><span>AGENCIA OFICIAL 6310/000</span></td>
   <td id="celPestanas"><table id="pestanas"><tr><td></td></tr></table></td>
-  <td style="width:240px"><div id="fecha">&nbsp;</div><div id="reloj">&nbsp;</div></td>
+  <td style="width:240px"><div id="fecha">&nbsp;</div></td>
 </tr></table>
-<div id="tituloCaja"><div id="titulo">&nbsp;</div><div id="crono"></div></div>
+<div id="tituloCaja"><div id="horaCaja"><img src="data:image/png;base64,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" alt=""><span id="reloj"></span></div><div id="titulo">&nbsp;</div><div id="crono"></div></div>
 <div id="tabla"></div>
 <div id="pie">En caso de diferencia, vale el extracto oficial de cada loter&iacute;a.</div>
 
@@ -337,7 +339,7 @@ function cargar() {
 
 function reloj() {
   var d = ahoraAR();
-  el('reloj').innerHTML = dos(d.getUTCHours()) + ':' + dos(d.getUTCMinutes()) + ' hs';
+  el('reloj').innerHTML = dos(d.getUTCHours()) + ':' + dos(d.getUTCMinutes());
 }
 
 // Cuenta regresiva al próximo sorteo (lunes a sábado; el domingo no hay)
