@@ -242,7 +242,7 @@ function dibujar() {
   var s = null;
   for (var i = 0; i < SORTEOS.length; i++) if (SORTEOS[i].id === sorteo) s = SORTEOS[i];
   dibujarPestanas();
-  el('titulo').innerHTML = '<b class="ola" id="nombreTurno">' + s.nombre + '</b> <span>' + s.hora + ' hs</span>';
+  el('titulo').innerHTML = '<b class="ola" id="nombreTurno">' + s.nombre + '</b>';
   var jurs = jursDe(s.id);
   if (!tieneDatos(s.id)) { el('tabla').innerHTML = '<div id="vacio">Este sorteo a&uacute;n no se realiz&oacute;. Se sortea a las ' + s.hora + ' hs.</div>'; return; }
   // Cada lotería es una tarjeta con dos columnas de 10 (1 al 10 y 11 al 20), como en la página principal
