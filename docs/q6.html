@@ -104,12 +104,24 @@ table.premios td:last-child, table.premios th:last-child { text-align: right; }
 
 .jugadas { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 18px; }
 @media (min-width: 760px) { .jugadas { grid-template-columns: 1fr 1fr; } }
-.jugada { background: var(--tarjeta); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 12px; }
-.jugada.gano { border-color: #22c55e; box-shadow: 0 0 0 1px #22c55e, 0 12px 30px -12px rgba(34,197,94,.6); }
-.jugada-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-.jugada-cab b { font-weight: 900; }
+.jugadas { align-items: start; }
+/* Cada jugada es un acordeón: arriba nombre y bolillas; al abrir, los aciertos */
+.jugada { background: var(--tarjeta); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; overflow: hidden; }
+.jugada.gano { border-color: #22c55e; background: rgba(34,197,94,.16); box-shadow: 0 0 0 1px #22c55e, 0 12px 30px -12px rgba(34,197,94,.6); }
+.jugada > summary { list-style: none; cursor: pointer; padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; -webkit-user-select: none; user-select: none; }
+.jugada > summary::-webkit-details-marker { display: none; }
+.jugada.gano > summary { background: linear-gradient(135deg, rgba(22,163,74,.55), rgba(34,197,94,.25)); }
+.jugada-nom { font-weight: 900; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jugada-der { display: flex; align-items: center; gap: 8px; font-weight: 900; white-space: nowrap; }
+.jugada-der .total { color: #bbf7d0; font-size: .9rem; }
+.flecha { width: 22px; height: 22px; transition: transform .2s; opacity: .8; }
+.jugada[open] .flecha { transform: rotate(180deg); }
+.jugada > summary .bolillas { grid-column: 1 / -1; margin: 0; }
+.jugada-cuerpo { padding: 4px 12px 12px; }
+.jugada-pie { display: flex; justify-content: flex-end; margin-top: 8px; }
+.borrar-txt { border: 0; background: none; color: var(--suave); font-weight: 800; font-size: .85rem; padding: 4px 6px; }
 .borrar { border: 0; background: none; color: var(--suave); font-size: 1.3rem; line-height: 1; padding: 2px 6px; }
-.jugada .bolillas { justify-content: flex-start; gap: 10px; margin-bottom: 10px; }
+.jugada .bolillas { justify-content: flex-start; gap: 10px; }
 .aciertos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 @media (min-width: 420px) { .aciertos { grid-template-columns: repeat(4, 1fr); } }
 .ac { border-radius: 10px; padding: 6px 4px; text-align: center; background: rgba(255,255,255,.06); }
@@ -323,7 +335,7 @@ document.getElementById('jugadas').addEventListener('click', function (e) {
     lista.forEach(function (x) { if (String(x.id) === t.dataset.id) { x.juega = x.juega || {}; x.juega[t.dataset.m] = !juega(x, t.dataset.m); } });
     guardarJugadas(lista); pintarJugadas(); return;
   }
-  var b = e.target.closest('.borrar'); if (!b) return;
+  var b = e.target.closest('.borrar-txt'); if (!b) return;
   if (!confirm('¿Borrar esta jugada?')) return;
   guardarJugadas(leerJugadas().filter(function (x) { return String(x.id) !== b.dataset.id; }));
   pintarJugadas();
@@ -351,6 +363,10 @@ function premioSegunReglamento(id, md, ac) {
   return fila(md, ac) || { aciertos: ac, premio: null };
 }
 
+var abiertas = {};
+document.getElementById('jugadas').addEventListener('toggle', function (e) {
+  if (e.target.classList && e.target.classList.contains('jugada')) abiertas[e.target.dataset.id] = e.target.open;
+}, true);
 function pintarJugadas() {
   var cont = document.getElementById('jugadas'), j = leerJugadas();
   if (!j.length) { cont.innerHTML = '<p class="vacio" style="grid-column:1/-1">Elegí 6 números arriba y tocá «Guardar jugada» para controlarla con cada sorteo.</p>'; return; }
@@ -382,11 +398,16 @@ function pintarJugadas() {
       if (pe && pe.premio) total += pe.premio;
       ganos.push('Pozo Extra' + (pe && pe.premio ? ': ' + plata(pe.premio) : ''));
     }
-    return '<div class="jugada' + (ganos.length ? ' gano' : '') + '"><div class="jugada-cab"><b>' + esc(x.nombre) + '</b><button class="borrar" type="button" data-id="' + x.id + '" title="Borrar jugada" aria-label="Borrar jugada">×</button></div>' +
+    return '<details class="jugada' + (ganos.length ? ' gano' : '') + '" data-id="' + x.id + '"' + (abiertas[x.id] ? ' open' : '') + '><summary>' +
+      '<span class="jugada-nom">' + esc(x.nombre) + '</span>' +
+      '<span class="jugada-der">' + (ganos.length ? '<span class="total">' + (total ? plata(total) : '¡Premio!') + '</span>' : '') +
+      '<svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>' +
       '<div class="bolillas">' + x.numeros.map(function (n) { return bola(n, 'chica ' + (actual ? (salieron[n] ? 'acierto' : 'apagada') : '')); }).join('') + '</div>' +
+      '</summary><div class="jugada-cuerpo">' +
       '<div class="aciertos">' + cajas + '</div>' +
       (ganos.length ? '<div class="gano-txt">¡Tiene premio!' + (total ? ' Total ' + plata(total) : '') + '<small>' + ganos.join(' · ') + '</small></div>'
-        : (actual ? '<div class="gano-txt" style="color:var(--suave)">Sin premio en este sorteo</div>' : '')) + '</div>';
+        : (actual ? '<div class="gano-txt" style="color:var(--suave)">Sin premio en este sorteo</div>' : '')) +
+      '<div class="jugada-pie"><button class="borrar-txt" type="button" data-id="' + x.id + '">Borrar jugada</button></div></div></details>';
   }).join('');
 }
 
