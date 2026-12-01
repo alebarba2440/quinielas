@@ -362,6 +362,9 @@ function cargar() {
     listaFechas = fechas;
     var hoy = hoyAR(), f = fechas[0] || hoy;
     for (var i = 0; i < fechas.length; i++) if (fechas[i] === hoy) f = hoy;
+    /* si ya empezo un sorteo de hoy, mostrar hoy aunque todavia no haya numeros */
+    var hh = horaAR();
+    for (var k = 0; k < SORTEOS.length; k++) { var hs = horaDe(hoy, SORTEOS[k].id); if (hs && hs <= hh) f = hoy; }
     if (fechaElegida) f = fechaElegida;
     if (f !== fecha) { fecha = f; elegidoAMano = false; resultados = {}; }
     pedir('data/' + fecha + '.json', function (d) {
