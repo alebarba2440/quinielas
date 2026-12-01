@@ -295,30 +295,33 @@ function iluminar(id) {
   }
   sig();
 }
-// Las cabezas: ola cifra por cifra, todas a la vez, cada 3 segundos. Sin cambiar de color.
+// Las cabezas: ola cifra por cifra, una quiniela por vez. Sin cambiar de color.
+var cabIdx = 0;
+/* ola cifra por cifra, una quiniela por vez en orden; al llegar a la ultima empieza de nuevo (pedido 1/12) */
 function latir() {
-  var t = el('res');
-  if (!t) return;
-  var cs = [], bs = t.getElementsByTagName('b');
-  for (var i = 0; i < bs.length; i++) if (bs[i].className === 'cab') cs.push(bs[i]);
-  /* ola cifra por cifra, todas las cabezas a la vez (pedido 1/12) */
-  var cifras = [], k, c, sp, txt, m = 0;
-  for (k = 0; k < cs.length; k++) {
-    c = cs[k];
-    sp = c.getElementsByTagName('i');
+  var t = el('res'), cs = [], espera = 800;
+  if (t) {
+    var bs = t.getElementsByTagName('b');
+    for (var i = 0; i < bs.length; i++) if (bs[i].className === 'cab') cs.push(bs[i]);
+  }
+  if (cs.length) {
+    if (cabIdx >= cs.length) cabIdx = 0;
+    var c = cs[cabIdx], sp = c.getElementsByTagName('i');
     if (!sp.length) {
-      txt = c.innerHTML; var h = '';
+      var txt = c.innerHTML, h = '';
       for (var q = 0; q < txt.length; q++) h += '<i class="cf">' + txt.charAt(q) + '</i>';
       c.innerHTML = h; sp = c.getElementsByTagName('i');
     }
-    cifras.push(sp);
-    if (sp.length > m) m = sp.length;
+    for (var k = 0; k < sp.length; k++) olaCifra(sp[k], k);
+    espera = sp.length * 180 + 260 + 150;
+    cabIdx++;
+    if (cabIdx >= cs.length) { cabIdx = 0; espera += 600; }
   }
-  for (k = 0; k < m; k++) olaCifra(cifras, k);
+  setTimeout(latir, espera);
 }
-function olaCifra(cifras, k) {
-  setTimeout(function () { for (var a = 0; a < cifras.length; a++) if (cifras[a][k]) escala(cifras[a][k], 'scale(1.35)'); }, k * 180);
-  setTimeout(function () { for (var a = 0; a < cifras.length; a++) if (cifras[a][k]) escala(cifras[a][k], ''); }, k * 180 + 260);
+function olaCifra(x, k) {
+  setTimeout(function () { escala(x, 'scale(1.35)'); }, k * 180);
+  setTimeout(function () { escala(x, ''); }, k * 180 + 260);
 }
 function escala(x, tr) { x.style.webkitTransform = tr; x.style.MozTransform = tr; x.style.msTransform = tr; x.style.transform = tr; }
 
@@ -585,7 +588,7 @@ document.onhelp = function () { return false; };
 crono();
 setInterval(crono, 1000);
 cargar();
-setInterval(latir, 3000);
+setTimeout(latir, 1000);
 
 // El nombre del turno se agranda muy poco cada 4 segundos y vuelve (sin cambiar de color)
 function ola() {

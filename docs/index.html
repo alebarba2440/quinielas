@@ -923,25 +923,30 @@ setInterval(leerCalendario, 30 * 60000);
 })();
 </script>
 <script>
-/* Cabezas: ola cifra por cifra, todas a la vez, cada 3 s (pedido 1/12) */
+/* Cabezas: ola cifra por cifra, una quiniela por vez en orden; al terminar la ultima empieza de nuevo (pedido 1/12) */
 (function () {
+  var idx = 0;
   function ola() {
-    var nums = document.querySelectorAll('.grilla .pos.p1:not(.vacio) .num'), listas = [], m = 0, i, k;
-    for (i = 0; i < nums.length; i++) {
-      var n = nums[i], cs = n.querySelectorAll('i.cf');
+    var nums = document.querySelectorAll('.grilla .pos.p1:not(.vacio) .num'), espera = 800;
+    if (nums.length) {
+      if (idx >= nums.length) idx = 0;
+      var n = nums[idx], cs = n.querySelectorAll('i.cf'), k;
       if (!cs.length || n.textContent.length !== cs.length) {
         var t = n.textContent, h = '';
         for (k = 0; k < t.length; k++) h += '<i class="cf">' + t.charAt(k) + '</i>';
         n.innerHTML = h; cs = n.querySelectorAll('i.cf');
       }
-      listas.push(cs); if (cs.length > m) m = cs.length;
+      for (k = 0; k < cs.length; k++) (function (x, k) {
+        setTimeout(function () { x.style.transform = 'scale(1.35)'; }, k * 180);
+        setTimeout(function () { x.style.transform = ''; }, k * 180 + 260);
+      })(cs[k], k);
+      espera = cs.length * 180 + 260 + 150;
+      idx++;
+      if (idx >= nums.length) { idx = 0; espera += 600; }
     }
-    for (k = 0; k < m; k++) (function (k) {
-      setTimeout(function () { for (var a = 0; a < listas.length; a++) if (listas[a][k]) listas[a][k].style.transform = 'scale(1.35)'; }, k * 180);
-      setTimeout(function () { for (var a = 0; a < listas.length; a++) if (listas[a][k]) listas[a][k].style.transform = ''; }, k * 180 + 260);
-    })(k);
+    setTimeout(ola, espera);
   }
-  setInterval(ola, 3000);
+  setTimeout(ola, 1000);
 })();
 </script>
 </body>
