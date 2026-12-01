@@ -671,3 +671,12 @@ select, input, option { -webkit-user-select: auto; -moz-user-select: auto; -ms-u
 @media (min-width: 761px) { .titulo-sorteo .btn-imprimir { left: 276px !important; } }
 @media (min-width: 1100px) and (min-height: 900px) { .titulo-sorteo .btn-imprimir { left: 366px !important; } }
 @media (min-width: 761px) and (max-width: 1099px) { .titulo-sorteo .btn-imprimir { left: 180px !important; } }
+/* Sin sombra/fondo en el logo, botones de turno más chicos, marca centrada entre arriba y la tabla, imprimir al pie (pedido 1/12) */
+@media (min-width: 761px) {
+  html .linea .logo-barra.marca-logo { -webkit-filter: none !important; filter: none !important; top: 24px !important; }
+  html[data-tema] .sorteos .sorteo { padding-top: 5px !important; padding-bottom: 5px !important; }
+  html[data-tema] .sorteos .sorteo span { font-size: .8rem !important; }
+  footer .btn-imprimir { position: static !important; -webkit-transform: none !important; transform: none !important; display: inline-flex !important; vertical-align: middle; width: 30px !important; height: 30px !important; margin-left: 14px; background: none !important; border: 0 !important; }
+  footer .btn-imprimir svg { width: 18px !important; height: 18px !important; }
+}
+@media (min-width: 1100px) and (min-height: 900px) { html .linea .logo-barra.marca-logo { top: 30px !important; } }
