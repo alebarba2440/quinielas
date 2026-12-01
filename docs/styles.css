@@ -626,10 +626,11 @@ select, input, option { -webkit-user-select: auto; -moz-user-select: auto; -ms-u
 .lista-dias button.activo { color: #b91c1c; background: #fdecec; }
 /* Pestañas de turnos estilo B (pedido 1/12): botones separados con esquinas cruzadas, el activo blanco con letra roja. Solo PC/tele. */
 @media (min-width: 761px) {
-  html[data-tema] .linea .barra-filtros { background: none !important; border: 0 !important; box-shadow: none !important; }
+  /* fondo que agrupa todos los botones, bien visible (pedido 1/12) */
+  html[data-tema] .linea .barra-filtros { background: rgba(0, 0, 0, .45) !important; border: 1px solid rgba(255, 255, 255, .22) !important; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .08) !important; padding: 6px !important; border-radius: 24px 8px 24px 8px !important; }
   html[data-tema] .linea .sorteos { gap: 10px !important; }
-  html[data-tema] .sorteos .sorteo { background: rgba(255, 255, 255, .20) !important; border: 1px solid rgba(255, 255, 255, .38) !important; box-shadow: 0 4px 12px -6px rgba(0, 0, 0, .6) !important; border-radius: 18px 4px 18px 4px !important; }
-  html[data-tema] .sorteos .sorteo:hover { background: rgba(255, 255, 255, .30) !important; }
+  html[data-tema] .sorteos .sorteo { background: rgba(255, 255, 255, .08) !important; border: 1px solid rgba(255, 255, 255, .18) !important; border-radius: 18px 4px 18px 4px !important; }
+  html[data-tema] .sorteos .sorteo:hover { background: rgba(255, 255, 255, .16) !important; }
   html[data-tema] .sorteos .sorteo span { color: #fff !important; }
   html[data-tema] .sorteos .sorteo.activo { background: #fff !important; border-color: #fff !important; }
   html[data-tema] .sorteos .sorteo.activo span { color: #b00000 !important; }
