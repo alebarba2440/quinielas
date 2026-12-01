@@ -90,7 +90,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 #robotPunto{display:inline-block;width:12px;height:12px;margin-left:10px;border-radius:6px;vertical-align:middle;background:#888}
 /* Logo y BERTOLINI grandes ocupando encabezado + linea del turno; reloj abajo a la derecha (pedido 1/12) */
 #celMarca { width: 440px; }
-#marcaGrande { position: absolute; left: 0; top: 0; width: 440px; height: 164px; z-index: 5; background: #1a0505; border-right: 1px solid #d62020; border-bottom: 1px solid #d62020; overflow: hidden; }
+#marcaGrande { position: absolute; left: 0; top: 0; width: 440px; height: 164px; z-index: 5; background: #1a0505; overflow: hidden; }
 #marcaGrande table { border-collapse: collapse; }
 #marcaGrande td { padding: 0; vertical-align: top; }
 #mgLogo { padding: 8px 12px 0 14px !important; }
@@ -107,6 +107,8 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
   #marcaGrande .marca { padding-top: 10px !important; }
   #marcaGrande #horaCaja { right: 12px; bottom: 6px; margin-top: 0; }
 }
+#pie #horaCaja { position: static; display: inline; margin: 0 0 0 16px; padding-left: 16px; border-left: 1px solid #555; font-size: 16px; height: auto; line-height: normal; color: #ccc; }
+#pie #horaCaja img { width: 15px; height: 15px; margin: -3px 6px 0 0; }
 </style>
 <style type="text/css" id="ajuste"></style>
 </head>
@@ -305,7 +307,7 @@ function dibujar() {
 function posMarca() {
   var m = el('marcaGrande'), c = el('celMarca'), tc = el('tituloCaja'), h = el('horaCaja'), lg = el('logo');
   if (!m || !c || !tc) return;
-  if (h && h.parentNode !== m) m.appendChild(h);
+  var pie = el('pie'); if (h && pie && h.parentNode !== pie) pie.appendChild(h);
   var alto = tc.offsetTop + tc.offsetHeight;
   m.style.width = c.offsetWidth + 'px'; m.style.height = alto + 'px';
   if (lg) { lg.style.height = (alto - 22) + 'px'; lg.style.width = 'auto'; }

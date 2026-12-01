@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261201k">
+  <link rel="stylesheet" href="styles.css?v=20261201l">
   <link rel="stylesheet" href="temas.css">
   
 </head>
@@ -58,7 +58,7 @@
   <section class="grilla" id="grilla"></section>
 </main>
 
-<footer>En caso de diferencia, vale el extracto oficial de cada lotería.</footer>
+<footer>En caso de diferencia, vale el extracto oficial de cada lotería.<span class="reloj-pie" id="relojPie"></span></footer>
 
 <script>
 const JURISDICCIONES = [
@@ -645,7 +645,7 @@ $('#modalImp').addEventListener('click', (e) => { if (e.target === $('#modalImp'
 
 // Cronómetro: cuánto falta para el próximo sorteo (lunes a sábado, hora de Argentina).
 // Reloj con la hora actual de Argentina, al lado del botón de imprimir
-function relojActual() { const r = $('#relojHora'); if (r) r.textContent = ahora().hora; }
+function relojActual() { const r = $('#relojHora'); if (r) r.textContent = ahora().hora; const q = $('#relojPie'); if (q) q.textContent = ahora().hora; }
 relojActual(); setInterval(relojActual, 1000);
 
 function proximoSorteo() {
