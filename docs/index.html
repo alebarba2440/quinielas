@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261201s">
+  <link rel="stylesheet" href="styles.css?v=20261201t">
   <link rel="stylesheet" href="temas.css">
   
 </head>
@@ -920,6 +920,28 @@ setInterval(leerCalendario, 30 * 60000);
     function tocar() { try { x.currentTime = 0; var pr = x.play(); if (pr && pr.then) pr.then(null, function () {}); } catch (e) {} veces++; if (veces < 2) setTimeout(tocar, 2600); }
     tocar();
   };
+})();
+</script>
+<script>
+/* Cabezas: ola cifra por cifra, todas a la vez, cada 3 s (pedido 1/12) */
+(function () {
+  function ola() {
+    var nums = document.querySelectorAll('.grilla .pos.p1:not(.vacio) .num'), listas = [], m = 0, i, k;
+    for (i = 0; i < nums.length; i++) {
+      var n = nums[i], cs = n.querySelectorAll('i.cf');
+      if (!cs.length || n.textContent.length !== cs.length) {
+        var t = n.textContent, h = '';
+        for (k = 0; k < t.length; k++) h += '<i class="cf">' + t.charAt(k) + '</i>';
+        n.innerHTML = h; cs = n.querySelectorAll('i.cf');
+      }
+      listas.push(cs); if (cs.length > m) m = cs.length;
+    }
+    for (k = 0; k < m; k++) (function (k) {
+      setTimeout(function () { for (var a = 0; a < listas.length; a++) if (listas[a][k]) listas[a][k].style.transform = 'scale(1.35)'; }, k * 180);
+      setTimeout(function () { for (var a = 0; a < listas.length; a++) if (listas[a][k]) listas[a][k].style.transform = ''; }, k * 180 + 260);
+    })(k);
+  }
+  setInterval(ola, 3000);
 })();
 </script>
 </body>
