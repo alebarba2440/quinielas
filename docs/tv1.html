@@ -108,13 +108,20 @@ table { border-collapse: collapse; }
 .pie .pozo { font-size: 3.6em; font-weight: 900; color: #ffd35c; line-height: 1.1; }
 .pie .fechaprox { font-size: 2em; font-weight: 900; color: #fff; }
 .vacbajo { text-align: center; font-size: 1.6em; font-weight: 900; color: #ff6b6b; letter-spacing: .04em; padding-top: .25em; }
-/* Modelo C (elegido 1/12): Tradicional grande arriba, el resto más chico abajo, con aire entre sorteos */
-.grilla { border-spacing: 1.3em 1.1em; margin: 0 -1.3em; width: -webkit-calc(100% + 2.6em); width: calc(100% + 2.6em); }
-.grilla.abajo { margin-top: -.4em; margin-bottom: .5em; }
-.grilla td.caja.grande .bola { font-size: 4.4em; }
-.grilla td.caja.chica .bola { font-size: 1.95em; }
-.grilla td.caja.grande .nom { font-size: 2.2em; }
-.grilla td.caja.grande .vacbajo { font-size: 2.2em; }
+/* Modelo B (elegido 1/12): tablero en filas, nombre | bolillas | pozo vacante o premio, con aire entre sorteos */
+.tablero { width: 100%; border-collapse: separate; border-spacing: 0 1em; margin: -.3em 0 0; }
+.tablero td { background: #1c1c1c; vertical-align: middle; padding: .5em .8em; }
+.tablero td.n { width: 22%; -webkit-border-radius: .7em 0 0 .7em; border-radius: .7em 0 0 .7em; border-left: .35em solid #d62020; }
+.tablero td.n b { display: block; font-size: 1.9em; font-weight: 900; color: #fff; letter-spacing: .04em; text-transform: uppercase; line-height: 1.05; }
+.tablero td.b { text-align: center; white-space: nowrap; }
+.tablero td.b .bola { font-size: 2.5em; }
+.tablero td.r { width: 26%; text-align: right; -webkit-border-radius: 0 .7em .7em 0; border-radius: 0 .7em .7em 0; }
+.tablero td.r small { display: block; font-size: 1.2em; font-weight: 900; letter-spacing: .08em; color: #ff6b6b; }
+.tablero td.r big { display: block; font-size: 2.1em; font-weight: 900; color: #ffd35c; line-height: 1.1; }
+.tablero td.r em { display: block; font-style: normal; font-size: 1.1em; font-weight: bold; color: #ccc; margin-top: .15em; }
+/* El Brinco tiene 2 filas: más altas para llenar la pantalla igual que el Quini 6 */
+.tablero.dos { border-spacing: 0 1.6em; margin-top: .2em; }
+.tablero.dos td { padding-top: 1.3em; padding-bottom: 1.3em; }
 .pie2 { width: 100%; } .pie2 td { width: 50%; text-align: center; vertical-align: middle; }
 .vacbajo b { color: #ffd35c; }
 .extrabajo { text-align: center; font-size: 1.25em; font-weight: bold; color: #ccc; padding-top: .3em; }
@@ -269,21 +276,25 @@ function crono() {
   }
 }
 
+// Una fila del tablero: nombre | bolillas | pozo vacante o (aciertos, ganadores y premio)
+function fila(nombre, md, siempreSale, extra) {
+  var p = vacante(md), der = '';
+  if (p) der = '<small>POZO VACANTE</small><big>' + plata(p.premio) + '</big>';
+  else {
+    var g = siempreSale ? mayor(md && md.premios) : de6(md && md.premios);
+    if (g) der = '<small style="color:#7dffa8">' + g.aciertos + ' ACIERTOS &middot; ' + miles(g.ganadores) + ' GAN.</small><big>' + plata(g.premio) + '</big>';
+  }
+  return '<tr><td class="n"><b>' + nombre + '</b></td><td class="b">' + bolas(md && md.numeros) + '</td><td class="r">' + der + (extra || '') + '</td></tr>';
+}
+
 function dibujarQ6() {
   var s = Q6 && Q6.sorteos && Q6.sorteos[0];
   if (!s) return;
-  var m = s.modalidades, md = function (id) { return m[id] || { numeros: null, premios: [] }; };
+  var m = s.modalidades;
   var e = m.extra && m.extra.premios && m.extra.premios[0];
-  var ex = e ? '<div class="extrabajo">Pozo Extra: ' +
-    (e.ganadores ? '<span class="hay">' + miles(e.ganadores) + ' gan.</span> &middot; ' + plata(e.premio) : '<span class="vac">VACANTE</span>') + '</div>' : '';
-  var chica = function (id, nombre) {
-    var x = md(id);
-    return caja(nombre, x.numeros, '', vacBajo(x) || '<div class="extrabajo">' + ganadores(de6(x.premios)) + '</div>', 'chica');
-  };
-  var h = banda('q6', 'QUINI 6', s) +
-    '<table class="grilla"><tr>' + caja('Tradicional', md('tradicional').numeros, ganOVac(md('tradicional')), vacBajo(md('tradicional')), 'grande') + '</tr></table>' +
-    '<table class="grilla abajo"><tr>' + chica('segunda', 'La Segunda') + chica('revancha', 'Revancha') +
-    caja('Siempre Sale', md('siempresale').numeros, '', '<div class="extrabajo">' + ganadores(mayor(md('siempresale').premios)) + '</div>' + ex, 'chica') + '</tr></table>';
+  var ex = e ? '<em>Pozo Extra: ' + (e.ganadores ? miles(e.ganadores) + ' gan. &middot; ' + plata(e.premio) : '<span class="vac">VACANTE</span>') + '</em>' : '';
+  var h = banda('q6', 'QUINI 6', s) + '<table class="tablero">' + fila('Tradicional', m.tradicional) + fila('La Segunda', m.segunda) +
+    fila('Revancha', m.revancha) + fila('Siempre Sale', m.siempresale, true, ex) + '</table>';
 
   var pr = Q6.proximo, ph = '';
   if (pr && pr.fecha && pr.sorteo > s.sorteo) {
@@ -304,11 +315,8 @@ function pieDoble(cuando, pozo) {
 function dibujarBr() {
   var s = BR && BR.sorteos && BR.sorteos[0];
   if (!s) return;
-  var m = s.modalidades, t = m.tradicional || { numeros: null, premios: [] };
-  var j = m.junior || { numeros: null, premios: [] };
-  var h = banda('br', 'BRINCO', s) +
-    '<table class="grilla"><tr>' + caja('Tradicional', t.numeros, '', vacBajo(t), 'grande') + '</tr></table>' +
-    '<table class="grilla abajo"><tr>' + caja('Junior Siempre Sale', j.numeros, '', '<div class="extrabajo">' + ganadores(j.premios && j.premios[0]) + '</div>', 'chica') + '</tr></table>';
+  var m = s.modalidades;
+  var h = banda('br', 'BRINCO', s) + '<table class="tablero dos">' + fila('Tradicional', m.tradicional) + fila('Junior', m.junior, true) + '</table>';
 
   // El Brinco se sortea todos los domingos a las 21:00
   var prox = masDias(s.fecha, 7);
