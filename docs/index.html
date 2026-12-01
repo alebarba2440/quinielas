@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261201t">
+  <link rel="stylesheet" href="styles.css?v=20261201u">
   <link rel="stylesheet" href="temas.css">
   
 </head>
@@ -949,5 +949,46 @@ setInterval(leerCalendario, 30 * 60000);
   setTimeout(ola, 1000);
 })();
 </script>
+<script>
+/* Puntito rojo que recorre el borde del cartel del turno (pedido 1/12) */
+(function () {
+  var ID = 'tituloSorteo', VUELTA = 4500, inicio = new Date().getTime(), p = null;
+  function radio(c, prop, def) {
+    var v = '';
+    try { v = window.getComputedStyle ? getComputedStyle(c, null)[prop] : c.currentStyle[prop]; } catch (e) {}
+    var n = parseFloat(v);
+    return isNaN(n) ? def : n;
+  }
+  function mover() {
+    var c = document.getElementById(ID);
+    if (!c || !c.offsetWidth) return;
+    if (!p || p.parentNode !== c) {
+      p = document.createElement('i');
+      p.className = 'punto-turno';
+      c.appendChild(p);
+    }
+    var w = c.offsetWidth, h = c.offsetHeight;
+    var rt = Math.min(radio(c, 'borderTopLeftRadius', 6), h / 2), rb = Math.min(radio(c, 'borderBottomLeftRadius', 22), h / 2);
+    var arcT = Math.PI * rt / 2, arcB = Math.PI * rb / 2;
+    var seg = [w - 2 * rt, arcT, h - rt - rb, arcB, w - 2 * rb, arcB, h - rt - rb, arcT];
+    var tot = 0, i;
+    for (i = 0; i < 8; i++) tot += seg[i];
+    var d = ((new Date().getTime() - inicio) % VUELTA) / VUELTA * tot, x = 0, y = 0, a;
+    for (i = 0; i < 8; i++) { if (d <= seg[i]) break; d -= seg[i]; }
+    if (i === 0) { x = rt + d; y = 0; }
+    else if (i === 1) { a = d / rt; x = w - rt + Math.sin(a) * rt; y = rt - Math.cos(a) * rt; }
+    else if (i === 2) { x = w; y = rt + d; }
+    else if (i === 3) { a = d / rb; x = w - rb + Math.cos(a) * rb; y = h - rb + Math.sin(a) * rb; }
+    else if (i === 4) { x = w - rb - d; y = h; }
+    else if (i === 5) { a = d / rb; x = rb - Math.sin(a) * rb; y = h - rb + Math.cos(a) * rb; }
+    else if (i === 6) { x = 0; y = h - rb - d; }
+    else { a = (i === 7 ? d : 0) / rt; x = rt - Math.cos(a) * rt; y = rt - Math.sin(a) * rt; }
+    p.style.left = Math.round(x - 5) + 'px';
+    p.style.top = Math.round(y - 5) + 'px';
+  }
+  setInterval(mover, 30);
+})();
+</script>
 </body>
+
 </html>
