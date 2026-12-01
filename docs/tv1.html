@@ -108,6 +108,14 @@ table { border-collapse: collapse; }
 .pie .pozo { font-size: 3.6em; font-weight: 900; color: #ffd35c; line-height: 1.1; }
 .pie .fechaprox { font-size: 2em; font-weight: 900; color: #fff; }
 .vacbajo { text-align: center; font-size: 1.6em; font-weight: 900; color: #ff6b6b; letter-spacing: .04em; padding-top: .25em; }
+/* Modelo C (elegido 1/12): Tradicional grande arriba, el resto más chico abajo, con aire entre sorteos */
+.grilla { border-spacing: 1.3em 1.1em; margin: 0 -1.3em; width: -webkit-calc(100% + 2.6em); width: calc(100% + 2.6em); }
+.grilla.abajo { margin-top: -.4em; margin-bottom: .5em; }
+.grilla td.caja.grande .bola { font-size: 4.4em; }
+.grilla td.caja.chica .bola { font-size: 1.95em; }
+.grilla td.caja.grande .nom { font-size: 2.2em; }
+.grilla td.caja.grande .vacbajo { font-size: 2.2em; }
+.pie2 { width: 100%; } .pie2 td { width: 50%; text-align: center; vertical-align: middle; }
 .vacbajo b { color: #ffd35c; }
 .extrabajo { text-align: center; font-size: 1.25em; font-weight: bold; color: #ccc; padding-top: .3em; }
 .pie .cuando { font-size: 1.7em; font-weight: bold; }
@@ -200,8 +208,8 @@ function ganadores(p) {
   if (!p.ganadores) return p.aciertos + ' aciertos: <span class="vac">VACANTE</span>';
   return p.aciertos + ' aciertos: <span class="hay">' + miles(p.ganadores) + (p.ganadores === 1 ? ' ganador' : ' ganadores') + '</span> &middot; <b>' + plata(p.premio) + '</b>';
 }
-function caja(nombre, nums, gan, extra) {
-  return '<td class="caja"><table class="cabcaja"><tr><td class="nom">' + nombre + '</td><td class="der gan">' + (gan || '') + '</td></tr></table>' +
+function caja(nombre, nums, gan, extra, clase) {
+  return '<td class="caja' + (clase ? ' ' + clase : '') + '"><table class="cabcaja"><tr><td class="nom">' + nombre + '</td><td class="der gan">' + (gan || '') + '</td></tr></table>' +
     '<div class="bols">' + bolas(nums) + '</div>' + (extra || '') + '</td>';
 }
 function mayor(lista) {
@@ -267,41 +275,40 @@ function dibujarQ6() {
   var m = s.modalidades, md = function (id) { return m[id] || { numeros: null, premios: [] }; };
   var e = m.extra && m.extra.premios && m.extra.premios[0];
   var ex = e ? '<div class="extrabajo">Pozo Extra: ' +
-    (e.ganadores ? '<span class="hay">' + miles(e.ganadores) + ' ganadores</span> &middot; ' + plata(e.premio) : '<span class="vac">VACANTE</span>') + '</div>' : '';
-  var h = banda('q6', 'QUINI 6', s) + '<table class="grilla">' +
-    '<tr>' + caja('Tradicional', md('tradicional').numeros, ganOVac(md('tradicional')), vacBajo(md('tradicional'))) +
-             caja('La Segunda', md('segunda').numeros, ganOVac(md('segunda')), vacBajo(md('segunda'))) + '</tr>' +
-    '<tr>' + caja('Revancha', md('revancha').numeros, ganOVac(md('revancha')), vacBajo(md('revancha'))) +
-             caja('Siempre Sale', md('siempresale').numeros, ganadores(mayor(md('siempresale').premios)), ex) + '</tr></table>';
+    (e.ganadores ? '<span class="hay">' + miles(e.ganadores) + ' gan.</span> &middot; ' + plata(e.premio) : '<span class="vac">VACANTE</span>') + '</div>' : '';
+  var chica = function (id, nombre) {
+    var x = md(id);
+    return caja(nombre, x.numeros, '', vacBajo(x) || '<div class="extrabajo">' + ganadores(de6(x.premios)) + '</div>', 'chica');
+  };
+  var h = banda('q6', 'QUINI 6', s) +
+    '<table class="grilla"><tr>' + caja('Tradicional', md('tradicional').numeros, ganOVac(md('tradicional')), vacBajo(md('tradicional')), 'grande') + '</tr></table>' +
+    '<table class="grilla abajo"><tr>' + chica('segunda', 'La Segunda') + chica('revancha', 'Revancha') +
+    caja('Siempre Sale', md('siempresale').numeros, '', '<div class="extrabajo">' + ganadores(mayor(md('siempresale').premios)) + '</div>' + ex, 'chica') + '</tr></table>';
 
   var pr = Q6.proximo, ph = '';
   if (pr && pr.fecha && pr.sorteo > s.sorteo) {
     var falta = minutosHasta(pr.fecha, pr.hora || '21:15');
     if (falta <= 0 && falta > -240) ph = '<div class="vivo">SORTEANDO AHORA &middot; SORTEO ' + pr.sorteo + '</div>';
-    else ph = '<div class="etq">PR&Oacute;XIMO SORTEO</div><div class="fechaprox">' + fechaLarga(pr.fecha) + ' &middot; ' + (pr.hora || '21:15') + ' hs</div>' +
-      (pr.pozo ? '<div class="etq" style="margin-top:.3em">POZO ESTIMADO</div><div class="pozo">' + plata(pr.pozo) + '</div>' : '');
+    else ph = pieDoble(fechaLarga(pr.fecha) + ' &middot; ' + (pr.hora || '21:15') + ' hs', pr.pozo);
   }
   if (ph) h += '<div class="pie">' + ph + '</div>';
   el('vistaQ6').innerHTML = h;
   crono();
 }
 
+function pieDoble(cuando, pozo) {
+  return '<table class="pie2"><tr><td><div class="etq">PR&Oacute;XIMO SORTEO</div><div class="fechaprox">' + cuando + '</div></td>' +
+    (pozo ? '<td><div class="etq">POZO ESTIMADO</div><div class="pozo">' + plata(pozo) + '</div></td>' : '') + '</tr></table>';
+}
+
 function dibujarBr() {
   var s = BR && BR.sorteos && BR.sorteos[0];
   if (!s) return;
-  var m = s.modalidades, t = (m.tradicional && m.tradicional.premios) || [], tab = '';
-  if (t.length) {
-    tab = '<table class="premios"><tr><th class="a">ACIERTOS</th><th>GANADORES</th><th class="m">PREMIO</th></tr>';
-    for (var i = 0; i < t.length; i++) {
-      tab += '<tr' + (i % 2 ? ' class="par"' : '') + '><td class="a">' + t[i].aciertos + '</td><td class="g">' +
-        (t[i].ganadores ? miles(t[i].ganadores) : '<span class="vac">VACANTE</span>') + '</td><td class="m">' + plata(t[i].premio) + '</td></tr>';
-    }
-    tab += '</table>';
-  }
+  var m = s.modalidades, t = m.tradicional || { numeros: null, premios: [] };
   var j = m.junior || { numeros: null, premios: [] };
-  var h = banda('br', 'BRINCO', s) + '<table class="grilla">' +
-    '<tr>' + caja('Tradicional', m.tradicional && m.tradicional.numeros, '', vacBajo(m.tradicional) + tab) +
-             caja('Junior Siempre Sale', j.numeros, '', '<div class="gan" style="text-align:center;font-size:1.6em;margin-top:.6em">' + ganadores(j.premios && j.premios[0]) + '</div>') + '</tr></table>';
+  var h = banda('br', 'BRINCO', s) +
+    '<table class="grilla"><tr>' + caja('Tradicional', t.numeros, '', vacBajo(t), 'grande') + '</tr></table>' +
+    '<table class="grilla abajo"><tr>' + caja('Junior Siempre Sale', j.numeros, '', '<div class="extrabajo">' + ganadores(j.premios && j.premios[0]) + '</div>', 'chica') + '</tr></table>';
 
   // El Brinco se sortea todos los domingos a las 21:00
   var prox = masDias(s.fecha, 7);
@@ -309,8 +316,7 @@ function dibujarBr() {
   if (falta <= 0 && falta > -240) h += '<div class="pie"><div class="vivo">SORTEANDO AHORA &middot; SORTEO ' + (s.sorteo + 1) + '</div></div>';
   else {
     var bp = BR.proximo && BR.proximo.pozo && BR.proximo.fecha === prox ? BR.proximo.pozo : 0;
-    h += '<div class="pie"><div class="etq">PR&Oacute;XIMO SORTEO</div><div class="fechaprox">' + fechaLarga(prox) + ' &middot; 21:00 hs</div>' +
-      (bp ? '<div class="etq" style="margin-top:.3em">POZO ESTIMADO</div><div class="pozo">' + plata(bp) + '</div>' : '') + '</div>';
+    h += '<div class="pie">' + pieDoble(fechaLarga(prox) + ' &middot; 21:00 hs', bp) + '</div>';
   }
   el('vistaBr').innerHTML = h;
   crono();
@@ -338,7 +344,7 @@ function aparecer(v) {
 // Alguna fila de bolillas no entra a lo ancho
 function sobresale(v) {
   var c = el(v).getElementsByTagName('td');
-  for (var i = 0; i < c.length; i++) if (c[i].className === 'caja' && c[i].scrollWidth > c[i].clientWidth + 1) return true;
+  for (var i = 0; i < c.length; i++) if (/^caja/.test(c[i].className) && c[i].scrollWidth > c[i].clientWidth + 1) return true;
   var d = document.documentElement;
   return d.scrollWidth > (window.innerWidth || d.clientWidth) + 1;
 }
