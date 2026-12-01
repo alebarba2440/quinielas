@@ -328,7 +328,7 @@ function elegirSorteo() {
 
 // Menú de días (arriba a la derecha): el último día y los anteriores. Si se elige un día viejo,
 // a los 15 minutos vuelve solo al día de hoy, para que la tele no quede mostrando un sorteo pasado.
-var FECHAS_MENU = 6, listaFechas = [], fechaElegida = null, volverHoy = null, menuHecho = '';
+var FECHAS_MENU = 4, listaFechas = [], fechaElegida = null, volverHoy = null, menuHecho = '';
 function menuFechas() {
   var cel = el('fecha');
   var clave = listaFechas.join(',') + '|' + fecha;

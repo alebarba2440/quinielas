@@ -54,7 +54,10 @@ function leer(fecha) {
 function guardar(dia) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   fs.writeFileSync(path.join(DATA_DIR, `${dia.fecha}.json`), JSON.stringify(dia) + '\n');
-  const fechas = fs.readdirSync(DATA_DIR).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map((f) => f.slice(0, 10)).sort().reverse();
+  let fechas = fs.readdirSync(DATA_DIR).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map((f) => f.slice(0, 10)).sort().reverse();
+  // Solo se guardan los últimos 4 días con sorteos (hoy y 3 atrás); los más viejos se borran (pedido 30/11)
+  fechas.slice(4).forEach((f) => { try { fs.unlinkSync(path.join(DATA_DIR, `${f}.json`)); } catch {} });
+  fechas = fechas.slice(0, 4);
   fs.writeFileSync(path.join(DATA_DIR, 'indice.json'), JSON.stringify({ fechas, actualizado: new Date().toISOString() }) + '\n');
 }
 
