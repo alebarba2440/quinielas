@@ -122,6 +122,12 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 #marcaGrande td { vertical-align: middle; }
 #mgLogo, #marcaGrande .marca { padding-top: 0 !important; }
 @media (max-height: 800px) { #pestanas a { font-size: 13px; padding: 3px 1px; } }
+/* botones de turno no elegidos en gris y fecha en blanco (pedido 1/12: el rojo llamaba mucho la atencion) */
+#pestanas a { background: #3a3a3a; border-color: #555; color: #e5e5e5; }
+#pestanas a.activo { background: #fff; color: #7f1d1d; border-color: #fff; }
+#pestanas a:focus { border-color: #ffd35c; }
+#fecha, #selFecha { color: #fff; }
+#selFecha { background: #3a3a3a; border-color: #555; }
 </style>
 <style type="text/css" id="ajuste"></style>
 </head>
