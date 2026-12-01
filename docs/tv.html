@@ -429,7 +429,7 @@ function crono() {
   var CIERRE = 600000, abierto = p.falta > CIERRE;
   var seg = Math.floor((abierto ? p.falta - CIERRE : p.falta) / 1000), h = Math.floor(seg / 3600), m = Math.floor(seg % 3600 / 60), x = seg % 60;
   c.className = seg < 300 ? 'pronto' : '';
-  c.innerHTML = (abierto ? 'Cierra ' + p.s.nombre : 'Sorteo ' + p.s.nombre + ' empieza en') + (p.dia >= 0 ? ' (' + DIAS_CORTOS[p.dia] + ')' : '') + ' <b>' + dos(h) + ':' + dos(m) + ':' + dos(x) + '</b>';
+  c.innerHTML = (abierto ? 'Cierra ' + p.s.nombre : 'Sorteo ' + p.s.nombre + ' empieza en') + ' <b>' + dos(h) + ':' + dos(m) + ':' + dos(x) + '</b>';
 }
 
 reloj();
