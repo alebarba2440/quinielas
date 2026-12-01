@@ -19,7 +19,7 @@ html, body { margin: 0; padding: 0; }
 body { background: #0a0a0a; color: #fff; font-family: Nunito, Arial, Helvetica, sans-serif; font-size: 18px; }
 table { border-collapse: collapse; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-#cab { width: 100%; background: #1a0505; border-bottom: 1px solid #d62020; }
+#cab { width: 100%; background: transparent; }
 #cab td { padding: 6px 14px; vertical-align: middle; }
 #logo { height: 70px; display: block; }
 .marca b { display: inline-block; white-space: nowrap; font-size: 38px; letter-spacing: 3px; line-height: 1; }
@@ -90,7 +90,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 #robotPunto{display:inline-block;width:12px;height:12px;margin-left:10px;border-radius:6px;vertical-align:middle;background:#888}
 /* Logo y BERTOLINI grandes ocupando encabezado + linea del turno; reloj abajo a la derecha (pedido 1/12) */
 #celMarca { width: 440px; }
-#marcaGrande { position: absolute; left: 0; top: 0; width: 440px; height: 164px; z-index: 5; background: #1a0505; overflow: hidden; }
+#marcaGrande { position: absolute; left: 0; top: 0; width: 440px; height: 164px; z-index: 5; background: transparent; overflow: hidden; }
 #marcaGrande table { border-collapse: collapse; }
 #marcaGrande td { padding: 0; vertical-align: top; }
 #mgLogo { padding: 8px 12px 0 14px !important; }
@@ -109,6 +109,11 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 }
 #pie #horaCaja { position: static; display: inline; margin: 0 0 0 16px; padding-left: 16px; border-left: 1px solid #555; font-size: 16px; height: auto; line-height: normal; color: #ccc; }
 #pie #horaCaja img { width: 15px; height: 15px; margin: -3px 6px 0 0; }
+/* botones mas chicos y marca centrada (pedido 1/12) */
+#pestanas a { font-size: 15px; padding: 4px 2px; }
+#marcaGrande td { vertical-align: middle; }
+#mgLogo, #marcaGrande .marca { padding-top: 0 !important; }
+@media (max-height: 800px) { #pestanas a { font-size: 13px; padding: 3px 1px; } }
 </style>
 <style type="text/css" id="ajuste"></style>
 </head>
@@ -310,7 +315,8 @@ function posMarca() {
   var pie = el('pie'); if (h && pie && h.parentNode !== pie) pie.appendChild(h);
   var alto = tc.offsetTop + tc.offsetHeight;
   m.style.width = c.offsetWidth + 'px'; m.style.height = alto + 'px';
-  if (lg) { lg.style.height = (alto - 22) + 'px'; lg.style.width = 'auto'; }
+  var tb = m.getElementsByTagName('table')[0]; if (tb) tb.style.height = alto + 'px';
+  if (lg) { lg.style.height = (alto - 30) + 'px'; lg.style.width = 'auto'; }
 }
 function ajustar() {
   var alto = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
