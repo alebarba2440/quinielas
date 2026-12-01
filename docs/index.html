@@ -585,7 +585,7 @@ function turnoSorteando() {
 function renderCrono() {
   const c = $('#crono'), enJuego = turnoSorteando();
   if (enJuego) {
-    $('#cronoEtq').textContent = enJuego.nombre;
+    $('#cronoEtq').textContent = '';
     $('#cronoTiempo').textContent = 'Sorteando…';
     c.className = 'cronometro sorteando';
     c.hidden = false;
