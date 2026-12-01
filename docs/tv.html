@@ -156,6 +156,15 @@ function oficial(jid, s) {
   for (var k = 0; k < 20; k++) if (!b.numeros[k]) return false;
   return true;
 }
+// Calendario de excepciones (feriados sin sorteo y días con otros horarios): data/calendario.json
+var CAL = { sinSorteos: [], especiales: {} };
+function horaDe(f, id) {
+  for (var i = 0; i < CAL.sinSorteos.length; i++) if (CAL.sinSorteos[i] === f) return null;
+  var e = CAL.especiales && CAL.especiales[f];
+  if (e) return e[id] || null;
+  for (var k = 0; k < SORTEOS.length; k++) if (SORTEOS[k].id === id) return SORTEOS[k].hora;
+  return null;
+}
 function tieneDatos(s) {
   for (var i = 0; i < JURIS.length; i++) {
     var n = numeros(JURIS[i].id, s);
@@ -246,7 +255,7 @@ function dibujar() {
   dibujarPestanas();
   el('titulo').innerHTML = '<b class="ola" id="nombreTurno">' + s.nombre + '</b>';
   var jurs = jursDe(s.id);
-  if (!tieneDatos(s.id)) { el('tabla').innerHTML = '<div id="vacio">Este sorteo a&uacute;n no se realiz&oacute;. Se sortea a las ' + s.hora + ' hs.</div>'; return; }
+  if (!tieneDatos(s.id)) { el('tabla').innerHTML = '<div id="vacio">Este sorteo a&uacute;n no se realiz&oacute;. ' + (horaDe(fecha, s.id) ? 'Se sortea a las ' + horaDe(fecha, s.id) + ' hs.' : 'Hoy no hay sorteo de este turno.') + '</div>'; return; }
   // Cada lotería es una tarjeta con dos columnas de 10 (1 al 10 y 11 al 20), como en la página principal
   var h = '<table id="res"><tr>';
   for (var j = 0; j < jurs.length; j++) {
@@ -308,7 +317,7 @@ window.onresize = function () { marca(); ajustar(); };
 function elegirSorteo() {
   if (elegidoAMano) return;
   var ultimo = SORTEOS[0].id, h = horaAR(), esHoy = fecha === hoyAR();
-  for (var i = 0; i < SORTEOS.length; i++) if (tieneDatos(SORTEOS[i].id) || (esHoy && SORTEOS[i].hora <= h)) ultimo = SORTEOS[i].id;
+  for (var i = 0; i < SORTEOS.length; i++) if (tieneDatos(SORTEOS[i].id) || (esHoy && horaDe(fecha, SORTEOS[i].id) && horaDe(fecha, SORTEOS[i].id) <= h)) ultimo = SORTEOS[i].id;
   sorteo = ultimo;
 }
 
@@ -335,7 +344,14 @@ function menuFechas() {
   };
 }
 
+var calLeido = 0;
 function cargar() {
+  // el calendario se relee cada 30 minutos
+  if (new Date().getTime() - calLeido > 1800000) pedir('data/calendario.json', function (c) {
+    calLeido = new Date().getTime();
+    if (c && c.sinSorteos) CAL = c;
+    elegirSorteo(); dibujar();
+  }, function () {});
   pedir('data/indice.json', function (ind) {
     var fechas = ind.fechas || [];
     listaFechas = fechas;
@@ -363,8 +379,10 @@ function proximo() {
   for (var d = 0; d < 8; d++) {
     var dia = new Date(base + d * 86400000);
     if (dia.getUTCDay() === 0) continue;
+    var fd = dia.getUTCFullYear() + '-' + dos(dia.getUTCMonth() + 1) + '-' + dos(dia.getUTCDate());
     for (var i = 0; i < SORTEOS.length; i++) {
-      var hm = SORTEOS[i].hora.split(':');
+      if (!horaDe(fd, SORTEOS[i].id)) continue;
+      var hm = horaDe(fd, SORTEOS[i].id).split(':');
       var t = base + d * 86400000 + (+hm[0]) * 3600000 + (+hm[1]) * 60000;
       if (t > a.getTime()) return { s: SORTEOS[i], falta: t - a.getTime(), dia: d ? dia.getUTCDay() : -1 };
     }

@@ -90,7 +90,8 @@ function parsearListaSorteos(html) {
 // Sorteo conocido para estimar cuando la portada no trae la lista.
 const ANCLA = { numero: 53227, fecha: '2026-11-28', turno: 'previa' };
 
-function sorteosDeFecha(lista, fecha) {
+// turnosDia(f): turnos que se sortean ese día (por feriados o días especiales); por defecto todos.
+function sorteosDeFecha(lista, fecha, turnosDia = () => TURNOS) {
   if (fecha >= ANCLA.fecha && (!lista.length || lista[lista.length - 1].numero < ANCLA.numero)) lista = lista.concat([ANCLA]);
   const delDia = lista.filter((s) => s.fecha === fecha);
   const res = new Map(delDia.map((s) => [s.turno, s.numero]));
@@ -102,10 +103,13 @@ function sorteosDeFecha(lista, fecha) {
   let dia = new Date(ultimo.fecha + 'T12:00:00Z');
   let idx = TURNOS.indexOf(ultimo.turno);
   for (let guard = 0; guard < 60; guard++) {
-    idx++;
-    if (idx >= TURNOS.length) {
-      idx = 0;
-      do { dia = new Date(dia.getTime() + 86400000); } while (dia.getUTCDay() === 0);
+    for (let k = 0; k < 60; k++) {
+      idx++;
+      if (idx >= TURNOS.length) {
+        idx = 0;
+        do { dia = new Date(dia.getTime() + 86400000); } while (dia.getUTCDay() === 0);
+      }
+      if (turnosDia(dia.toISOString().slice(0, 10)).includes(TURNOS[idx])) break;
     }
     n++;
     const f = dia.toISOString().slice(0, 10);

@@ -18,6 +18,20 @@ const sandiego = require('./fuente-sandiego');
 const HORARIOS = { previa: '10:15', primera: '12:00', matutina: '15:00', vespertina: '18:00', nocturna: '21:00' };
 const DATA_DIR = path.join(__dirname, '..', 'docs', 'data');
 
+// Calendario de excepciones (docs/data/calendario.json): feriados sin sorteo y días con otros
+// turnos u horarios (por ejemplo 24 y 31 de diciembre). Se relee en cada vuelta.
+function calendario() {
+  try { return JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'calendario.json'), 'utf8')); }
+  catch { return { sinSorteos: [], especiales: {} }; }
+}
+// Horarios de los turnos de la quiniela argentina para una fecha: { turno: 'HH:MM' }
+function horariosDe(fecha) {
+  const c = calendario();
+  if ((c.sinSorteos || []).includes(fecha)) return {};
+  return (c.especiales && c.especiales[fecha]) || HORARIOS;
+}
+const turnosDia = (fecha) => fuente.TURNOS.filter((t) => horariosDe(fecha)[t]);
+
 const args = process.argv.slice(2);
 const arg = (n, def) => { const i = args.indexOf('--' + n); return i >= 0 ? (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true) : def; };
 const VIGILAR_MIN = Number(arg('vigilar', 0));
@@ -53,8 +67,9 @@ async function pasada(fecha) {
   const ahora = ahoraArgentina();
   const dia = leer(fecha);
   // Turnos que ya deberían haber empezado (con 5 minutos de margen) y que no están completos.
-  const pendientes = fuente.TURNOS.filter((t) => {
-    if (fecha === ahora.fecha && HORARIOS[t] > sumarMin(ahora.hora, 5)) return false;
+  const hs = horariosDe(fecha);
+  const pendientes = turnosDia(fecha).filter((t) => {
+    if (fecha === ahora.fecha && hs[t] > sumarMin(ahora.hora, 5)) return false;
     const r = dia.resultados;
     return !Object.keys(fuente.JURISDICCIONES).every((c) => oficial(r[fuente.JURISDICCIONES[c]]?.[t]));
   });
@@ -64,7 +79,7 @@ async function pasada(fecha) {
     lista = await fuente.listaSorteos();
     console.log(`  la portada lista ${lista.length} sorteos`);
   }
-  const numeros = fuente.sorteosDeFecha(lista, fecha);
+  const numeros = fuente.sorteosDeFecha(lista, fecha, turnosDia);
 
   let cambios = 0;
   for (const turno of pendientes) {
@@ -130,10 +145,11 @@ let iafasUltimo = 0;
 async function pasadaIafas(fecha) {
   const ahora = ahoraArgentina();
   const dia = leer(fecha);
-  const turnosDe = (jur) => (jur === 'oro' ? turnosOro(fecha) : fuente.TURNOS);
-  const empezo = (t) => !(fecha === ahora.fecha && HORARIOS[t] > sumarMin(ahora.hora, 1));
+  const turnosDe = (jur) => (jur === 'oro' ? turnosOro(fecha) : turnosDia(fecha));
+  const hs = horariosDe(fecha);
+  const empezo = (t, jur) => !(fecha === ahora.fecha && (jur === 'oro' ? oro.HORARIOS_ORO[t] : hs[t]) > sumarMin(ahora.hora, 1));
   const jurs = Object.values(iafas.LOTERIAS);
-  const pendiente = jurs.some((j) => turnosDe(j).some((t) => empezo(t) && !oficial(dia.resultados[j]?.[t])));
+  const pendiente = jurs.some((j) => turnosDe(j).some((t) => empezo(t, j) && !oficial(dia.resultados[j]?.[t])));
   const terminado = !pendiente || fecha !== ahora.fecha || ahora.hora > '22:10';
   if (!pendiente || fecha !== ahora.fecha || Date.now() - iafasUltimo < 40000) return { cambios: 0, terminado };
   iafasUltimo = Date.now();
@@ -143,7 +159,7 @@ async function pasadaIafas(fecha) {
   let cambios = 0;
   for (const [jur, turnos] of Object.entries(r)) {
     for (const [t, nums] of Object.entries(turnos)) {
-      if (!turnosDe(jur).includes(t) || !empezo(t)) continue;
+      if (!turnosDe(jur).includes(t) || !empezo(t, jur)) continue;
       const antes = dia.resultados[jur]?.[t] || {};
       const previo = antes.numeros || Array(20).fill(null);
       // Sobre números oficiales solo completa huecos; sobre provisorios de San Diego, IAFAS manda.
@@ -166,10 +182,12 @@ let sdUltimo = 0;
 async function pasadaSanDiego(fecha) {
   const ahora = ahoraArgentina();
   if (fecha !== ahora.fecha || Date.now() - sdUltimo < 20000) return { cambios: 0, terminado: true };
-  const turnosDe = (jur) => (jur === 'oro' ? turnosOro(fecha) : fuente.TURNOS);
+  const turnosDe = (jur) => (jur === 'oro' ? turnosOro(fecha) : turnosDia(fecha));
   const dia = leer(fecha);
-  // Turnos empezados hace menos de 90 minutos
-  const vigentes = fuente.TURNOS.filter((t) => HORARIOS[t] <= ahora.hora && sumarMin(HORARIOS[t], 90) > ahora.hora);
+  // Turnos empezados hace menos de 90 minutos (para Oro, con sus propios horarios)
+  const hs = horariosDe(fecha);
+  const hora = (t) => hs[t] || oro.HORARIOS_ORO[t];
+  const vigentes = fuente.TURNOS.filter((t) => hora(t) && hora(t) <= ahora.hora && sumarMin(hora(t), 90) > ahora.hora);
   const jurs = ['ciudad', 'provincia', 'santafe', 'cordoba', 'entrerios', 'oro'];
   if (!vigentes.some((t) => jurs.some((j) => turnosDe(j).includes(t) && !oficial(dia.resultados[j]?.[t])))) return { cambios: 0, terminado: true };
   sdUltimo = Date.now();
