@@ -680,3 +680,5 @@ select, input, option { -webkit-user-select: auto; -moz-user-select: auto; -ms-u
   footer .btn-imprimir svg { width: 18px !important; height: 18px !important; }
 }
 @media (min-width: 1100px) and (min-height: 900px) { html .linea .logo-barra.marca-logo { top: 30px !important; } }
+/* Turno en recuadro blanco con letra roja, esquinas chicas arriba y grandes abajo (pedido 1/12, modelo 2) */
+html[data-tema] body .titulo-sorteo h2 { box-shadow: 0 4px 14px rgba(0,0,0,.35); background: #fff !important; color: #b00000 !important; -webkit-text-fill-color: #b00000 !important; text-shadow: none !important; border-radius: .16em .16em .7em .7em; padding: .04em .7em .08em .84em; line-height: 1.15; }

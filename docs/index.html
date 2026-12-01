@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261201m">
+  <link rel="stylesheet" href="styles.css?v=20261201n">
   <link rel="stylesheet" href="temas.css">
   
 </head>
@@ -136,6 +136,8 @@ function estiloLoteria(j) {
 const vacios = () => { const a = []; for (let i = 0; i < 20; i++) a.push(null); return a; };
 const datos = (jur, s) => leer(resultados, jur, s) || { numeros: vacios(), actualizado: null };
 const cuenta = (d) => d.numeros.filter(Boolean).length;
+// La Oro (Montevideo) se juega a 3 cifras en Santa Fe: se muestran solo las últimas 3 (pedido 1/12)
+const ver = (jid, n) => (jid === 'oro' && n && n.length > 3 ? n.slice(-3) : n);
 // Loterías que tienen sorteo en ese turno (la Oro no está en todos)
 // Loterías de un turno en una fecha (por defecto, la que se está mostrando). La Oro no tiene matutina los sábados.
 const esSabado = (f) => !!f && new Date(f + 'T12:00:00Z').getUTCDay() === 6;
@@ -236,7 +238,7 @@ function renderGrilla() {
     $('#grilla').innerHTML = jursDe(sorteoActivo).map((j) => {
       const d = datos(j.id, sorteoActivo);
       const pos = d.numeros.map((n, i) =>
-        `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'}" id="p-${j.id}-${i}"><b>${i + 1}</b><span class="num">${n || '----'}</span></div>`).join('');
+        `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'}" id="p-${j.id}-${i}"><b>${i + 1}</b><span class="num">${ver(j.id, n) || '----'}</span></div>`).join('');
       return `<article class="tarjeta" style="${estiloLoteria(j)}">
         <div class="tarjeta-top${etiqueta(d) ? ' con-vivo' : ''}">${MOSTRAR_LOGOS && LOGOS[j.id] ? `<img class="logo-loteria${j.id === 'ciudad' ? ' ancho' : ''}" src="img/loterias/${j.id}.png" alt="">` : ''}<h3>${j.nombre}</h3><span id="et-${j.id}">${etiqueta(d)}</span><i class="punto-oficial${esOficial(d) ? ' si' : ''}" id="ok-${j.id}" title="Resultado oficial"></i></div>
         <div class="posiciones">${pos}</div>
@@ -251,7 +253,7 @@ function renderGrilla() {
       const el = document.getElementById(`p-${j.id}-${i}`);
       if (!el) return;
       const num = el.querySelector('.num');
-      const texto = n || '----';
+      const texto = ver(j.id, n) || '----';
       if (num.textContent === texto) return;
       num.textContent = texto;
       el.classList.toggle('vacio', !n);
@@ -566,7 +568,7 @@ function datosDia(f) {
 }
 function hojaTurno(res, f, s) {
   const jurs = jursDe(s.id, f);
-  const nums = jurs.map((j) => { const d = leer(res, j.id, s.id); return (d && d.numeros) || vacios(); });
+  const nums = jurs.map((j) => { const d = leer(res, j.id, s.id); return ((d && d.numeros) || vacios()).map((n) => ver(j.id, n)); });
   if (!nums.some((n) => n.some(Boolean))) return '';
   const fechaTxt = new Date(f + 'T12:00:00Z').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   let filas = '';
