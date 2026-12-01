@@ -690,3 +690,6 @@ html[data-tema] body .titulo-sorteo h2 { background: rgba(0,0,0,.35) !important;
 /* Turno elegido en rojo con letra blanca, como en la TV (pedido 1/12) */
 html[data-tema] body .sorteos .sorteo.activo { background: #c4161c !important; border-color: #c4161c !important; }
 html[data-tema] body .sorteos .sorteo.activo span { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+/* Punto de estado del robot abajo a la derecha, en la línea del reloj (pedido 1/12) */
+body > footer { position: relative; }
+body > footer .robot-punto { position: absolute; right: 18px; top: 50%; margin: -6px 0 0 0; width: 12px; height: 12px; }
