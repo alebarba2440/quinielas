@@ -624,3 +624,13 @@ select, input, option { -webkit-user-select: auto; -moz-user-select: auto; -ms-u
 .lista-dias button { display: block; width: 100%; text-align: left; white-space: nowrap; padding: 9px 14px; border: 0; border-radius: 8px; background: none; color: #1f1f1f; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; }
 .lista-dias button:hover, .lista-dias button:focus { background: #f1f1f1; outline: none; }
 .lista-dias button.activo { color: #b91c1c; background: #fdecec; }
+/* Pestañas de turnos estilo B (pedido 1/12): botones separados con esquinas cruzadas, el activo blanco con letra roja. Solo PC/tele. */
+@media (min-width: 761px) {
+  html[data-tema] .linea .barra-filtros { background: none !important; border: 0 !important; box-shadow: none !important; }
+  html[data-tema] .linea .sorteos { gap: 10px !important; }
+  html[data-tema] .sorteos .sorteo { background: rgba(255, 255, 255, .08) !important; border: 1px solid rgba(255, 255, 255, .18) !important; border-radius: 18px 4px 18px 4px !important; }
+  html[data-tema] .sorteos .sorteo:hover { background: rgba(255, 255, 255, .16) !important; }
+  html[data-tema] .sorteos .sorteo span { color: #fff !important; }
+  html[data-tema] .sorteos .sorteo.activo { background: #fff !important; border-color: #fff !important; }
+  html[data-tema] .sorteos .sorteo.activo span { color: #b00000 !important; }
+}
