@@ -87,13 +87,14 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 .nums tr:last-child td:last-child { -webkit-border-radius: 0 0 12px 0; border-radius: 0 0 12px 0; }
 .nums td.uno { -webkit-border-radius: 0 6px 6px 0; border-radius: 0 6px 6px 0; }
 .nums td.p.uno { -webkit-border-radius: 6px 0 0 6px; border-radius: 6px 0 0 6px; color: #7a5a00; }
+#robotPunto{display:inline-block;width:12px;height:12px;margin-left:10px;border-radius:6px;vertical-align:middle;background:#888}
 </style>
 <style type="text/css" id="ajuste"></style>
 </head>
 <body>
 <table id="cab"><tr>
   <td style="width:80px"><img id="logo" src="logo-bertolini.png" alt=""></td>
-  <td class="marca" style="width:300px"><b id="marcaNombre">BERTOLINI</b><br><span id="marcaTexto">AGENCIA OFICIAL 6310/000</span></td>
+  <td class="marca" style="width:300px"><b id="marcaNombre">BERTOLINI</b><span id="robotPunto" style="display:none"></span><br><span id="marcaTexto">AGENCIA OFICIAL 6310/000</span></td>
   <td id="celPestanas"><table id="pestanas"><tr><td></td></tr></table></td>
   <td style="width:240px"><div id="fecha">&nbsp;</div></td>
 </tr></table>
@@ -375,6 +376,17 @@ function cargar() {
   });
 }
 
+/* Punto de estado del robot (verde activo, amarillo pausa, rojo apagado), lee data/estado.json */
+function leerEstadoRobot() {
+  pedir('data/estado.json', function (e) {
+    var p = el('robotPunto'); if (!p) return;
+    if (!e || !e.latidoMs) { p.style.display = 'none'; return; }
+    var ahora = new Date().getTime() + desfase, lat = e.latidoMs, c = '#ef4444';
+    if (e.estado === 'activo' && ahora - lat <= 16 * 60000) c = '#22c55e';
+    else if (e.estado === 'pausado' && e.hastaMs && ahora < e.hastaMs + 20 * 60000) c = '#facc15';
+    p.style.background = c; p.style.display = 'inline-block';
+  }, function () { var p = el('robotPunto'); if (p) p.style.display = 'none'; });
+}
 function reloj() {
   var d = ahoraAR();
   el('reloj').innerHTML = dos(d.getUTCHours()) + ':' + dos(d.getUTCMinutes());
@@ -441,6 +453,7 @@ function crono() {
 
 reloj();
 setInterval(reloj, 15000);
+leerEstadoRobot(); setInterval(leerEstadoRobot, 60000);
 marca();
 setTimeout(marca, 1500);
 // Atajos de teclado: 1-5 (tambien teclado numerico) o F1/F2/F3/F4/F6 cambian de turno (F5 actualiza)
