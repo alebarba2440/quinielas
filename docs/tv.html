@@ -142,6 +142,9 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 #pestanas a:focus { border-color: #ffd35c; }
 /* esquinas cruzadas como los botones de la pagina normal (pedido 1/12) */
 #pestanas a { -webkit-border-radius: 14px 3px 14px 3px; -moz-border-radius: 14px 3px 14px 3px; border-radius: 14px 3px 14px 3px; }
+/* puntito rojo que recorre el borde del turno (pedido 1/12) */
+#titulo b.ola { position: relative; }
+#titulo b.ola i.punto-turno { position: absolute; width: 8px; height: 8px; overflow: hidden; background: #ff2a2a; -webkit-border-radius: 4px; border-radius: 4px; -webkit-box-shadow: 0 0 8px 2px #ff2a2a; box-shadow: 0 0 8px 2px rgba(255,42,42,.85); font-size: 0; line-height: 0; }
 </style>
 <style type="text/css" id="ajuste"></style>
 </head>
@@ -659,5 +662,46 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
   };
 })();
 </script>
+<script>
+/* Puntito rojo que recorre el borde del cartel del turno (pedido 1/12) */
+(function () {
+  var ID = 'nombreTurno', VUELTA = 4500, inicio = new Date().getTime(), p = null;
+  function radio(c, prop, def) {
+    var v = '';
+    try { v = window.getComputedStyle ? getComputedStyle(c, null)[prop] : c.currentStyle[prop]; } catch (e) {}
+    var n = parseFloat(v);
+    return isNaN(n) ? def : n;
+  }
+  function mover() {
+    var c = document.getElementById(ID);
+    if (!c || !c.offsetWidth) return;
+    if (!p || p.parentNode !== c) {
+      p = document.createElement('i');
+      p.className = 'punto-turno';
+      c.appendChild(p);
+    }
+    var w = c.offsetWidth, h = c.offsetHeight;
+    var rt = Math.min(radio(c, 'borderTopLeftRadius', 6), h / 2), rb = Math.min(radio(c, 'borderBottomLeftRadius', 22), h / 2);
+    var arcT = Math.PI * rt / 2, arcB = Math.PI * rb / 2;
+    var seg = [w - 2 * rt, arcT, h - rt - rb, arcB, w - 2 * rb, arcB, h - rt - rb, arcT];
+    var tot = 0, i;
+    for (i = 0; i < 8; i++) tot += seg[i];
+    var d = ((new Date().getTime() - inicio) % VUELTA) / VUELTA * tot, x = 0, y = 0, a;
+    for (i = 0; i < 8; i++) { if (d <= seg[i]) break; d -= seg[i]; }
+    if (i === 0) { x = rt + d; y = 0; }
+    else if (i === 1) { a = d / rt; x = w - rt + Math.sin(a) * rt; y = rt - Math.cos(a) * rt; }
+    else if (i === 2) { x = w; y = rt + d; }
+    else if (i === 3) { a = d / rb; x = w - rb + Math.cos(a) * rb; y = h - rb + Math.sin(a) * rb; }
+    else if (i === 4) { x = w - rb - d; y = h; }
+    else if (i === 5) { a = d / rb; x = rb - Math.sin(a) * rb; y = h - rb + Math.cos(a) * rb; }
+    else if (i === 6) { x = 0; y = h - rb - d; }
+    else { a = (i === 7 ? d : 0) / rt; x = rt - Math.cos(a) * rt; y = rt - Math.sin(a) * rt; }
+    p.style.left = Math.round(x - 5) + 'px';
+    p.style.top = Math.round(y - 5) + 'px';
+  }
+  setInterval(mover, 50);
+})();
+</script>
 </body>
+
 </html>
