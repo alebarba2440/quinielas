@@ -15,7 +15,11 @@ const { execSync } = require('node:child_process');
 const BASE = process.env.QUINI6_URL || 'https://www.quini-6-resultados.com.ar';
 // Extracto oficial de la Lotería de Santa Fe (segunda fuente: para verificar, y por si la primera falla).
 // Lo suben ~media hora después del sorteo.
-const SANTAFE = process.env.QUINI6_SF_URL || 'https://apps.loteriasantafe.gov.ar:8443/Extractos/paginas/mostrarQuini6.xhtml?display=0';
+// El servidor de Santa Fe no le responde a GitHub (EE.UU.), así que después se prueba por
+// juntosapp.com.ar/q6/santafe.php (hosting en Argentina, repo inventario-casa), que lo trae de ahí.
+const SANTAFE = process.env.QUINI6_SF_URL
+  ? [process.env.QUINI6_SF_URL]
+  : ['https://apps.loteriasantafe.gov.ar:8443/Extractos/paginas/mostrarQuini6.xhtml?display=0', 'https://juntosapp.com.ar/q6/santafe.php'];
 const ARCHIVO = path.join(__dirname, '..', 'docs', 'data', 'quini6.json');
 const GUARDAR = 10; // sorteos que se guardan (para controlar jugadas de sorteos anteriores)
 
@@ -26,7 +30,7 @@ const MODALIDADES = [
   { id: 'siempresale', nombre: 'Siempre Sale', re: /SIEMPRE\s+SALE/ },
 ];
 
-function pedirHtml(url, saltos = 0) {
+function pedirHtml(url, saltos = 0, espera = 25000) {
   return new Promise((ok, mal) => {
     const req = https.get(url, {
       agent: false,
@@ -34,11 +38,11 @@ function pedirHtml(url, saltos = 0) {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
         Accept: 'text/html,*/*', 'Accept-Language': 'es-AR,es;q=0.9', 'Cache-Control': 'no-cache', Connection: 'close',
       },
-      timeout: 25000,
+      timeout: espera,
     }, (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && saltos < 4) {
         res.resume();
-        return ok(pedirHtml(new URL(res.headers.location, url).href, saltos + 1));
+        return ok(pedirHtml(new URL(res.headers.location, url).href, saltos + 1, espera));
       }
       const partes = [];
       res.on('data', (c) => partes.push(c));
@@ -183,8 +187,12 @@ function parsearSantaFe(html) {
 }
 
 async function leerSantaFe() {
-  let html;
-  try { html = await pedirHtml(SANTAFE); } catch (e) { console.warn(`Santa Fe: no respondió (${e.message})`); return null; }
+  let html = null;
+  for (const url of SANTAFE) {
+    try { html = await pedirHtml(url, 0, 15000); console.log(`Santa Fe: leído de ${url}`); break; }
+    catch (e) { console.warn(`Santa Fe: ${url} no respondió (${e.message})`); }
+  }
+  if (!html) return null;
   const sf = parsearSantaFe(html);
   if (!sf) {
     console.warn('Santa Fe: no entendí el extracto. Texto (para ajustar el lector):');
