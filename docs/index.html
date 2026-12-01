@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261201a">
+  <link rel="stylesheet" href="styles.css?v=20261201b">
   <link rel="stylesheet" href="temas.css">
   
 </head>
@@ -569,8 +569,29 @@ function proximoSorteo() {
   }
   return null;
 }
+// Turno de hoy que ya empezó (hace menos de 2 h) y todavía no tiene el extracto oficial completo: "Sorteando"
+function turnoSorteando() {
+  const f = hoy(), [h, m] = ahora().hora.split(':').map(Number), min = h * 60 + m;
+  for (let i = SORTEOS.length - 1; i >= 0; i--) {
+    const hs = horaDe(f, SORTEOS[i].id); if (!hs) continue;
+    const [sh, sm] = hs.split(':').map(Number), ini = sh * 60 + sm;
+    if (min < ini) continue;
+    if (min >= ini + 120) return null;
+    if (mostrando !== f) return SORTEOS[i];
+    return jursDe(SORTEOS[i].id, f).every((j) => esOficial(datos(j.id, SORTEOS[i].id))) ? null : SORTEOS[i];
+  }
+  return null;
+}
 function renderCrono() {
-  const p = proximoSorteo(), c = $('#crono');
+  const c = $('#crono'), enJuego = turnoSorteando();
+  if (enJuego) {
+    $('#cronoEtq').textContent = enJuego.nombre;
+    $('#cronoTiempo').textContent = 'Sorteando…';
+    c.className = 'cronometro sorteando';
+    c.hidden = false;
+    return;
+  }
+  const p = proximoSorteo();
   if (!p) { c.hidden = true; return; }
   // Hasta 10 min antes: cuánto falta para que cierre la captura; después: cuánto falta para el sorteo
   const CIERRE = 10 * 60000, abierto = p.falta > CIERRE;
