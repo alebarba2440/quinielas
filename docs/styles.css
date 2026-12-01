@@ -642,3 +642,54 @@ select, input, option { -webkit-user-select: auto; -moz-user-select: auto; -ms-u
 .robot-punto.amarillo { background: #facc15; box-shadow: 0 0 0 2px rgba(0, 0, 0, .35), 0 0 8px #facc15; }
 .robot-punto.rojo { background: #ef4444; box-shadow: 0 0 0 2px rgba(0, 0, 0, .35), 0 0 8px #ef4444; }
 @media (max-width: 760px) { .robot-punto { width: 9px; height: 9px; margin-left: 6px; } }
+/* Logo y BERTOLINI grandes ocupando el encabezado y la línea del turno; imprimir y reloj abajo a la derecha del logo (pedido 1/12) */
+@media (min-width: 761px) {
+  .linea { position: relative; padding-left: 340px; min-height: 58px; }
+  html .linea .logo-barra.marca-logo { position: absolute !important; left: 0; top: 0; margin: 0 !important; height: 96px !important; font-size: 44px !important; -webkit-box-align: start; -webkit-align-items: flex-start; align-items: flex-start; }
+  html .linea .logo-barra.marca-logo img { height: 96px !important; }
+  .titulo-sorteo .btn-imprimir { left: 196px !important; }
+  .titulo-sorteo .reloj-actual { left: 236px !important; }
+}
+@media (min-width: 1100px) and (min-height: 900px) {
+  .linea { padding-left: 440px; min-height: 64px; }
+  html .linea .logo-barra.marca-logo { height: 110px !important; font-size: 52px !important; }
+  html .linea .logo-barra.marca-logo img { height: 110px !important; }
+  .titulo-sorteo .btn-imprimir { left: 282px !important; }
+  .titulo-sorteo .reloj-actual { left: 324px !important; }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  .linea { padding-left: 250px; }
+  html .linea .logo-barra.marca-logo { height: 76px !important; font-size: 30px !important; }
+  html .linea .logo-barra.marca-logo img { height: 76px !important; }
+  .titulo-sorteo .btn-imprimir { left: 96px !important; }
+  .titulo-sorteo .reloj-actual { left: 138px !important; }
+}
+/* Reloj abajo, en la línea de "En caso de diferencia..." (pedido 1/12); sale del bloque del logo */
+.titulo-sorteo .reloj-actual { display: none !important; }
+.reloj-pie { display: inline-block; margin-left: 18px; padding-left: 18px; border-left: 1px solid rgba(255, 255, 255, .35); font-weight: 800; font-size: 1.1em; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1024px) { .reloj-pie { display: none; } }
+@media (min-width: 761px) { .titulo-sorteo .btn-imprimir { left: 276px !important; } }
+@media (min-width: 1100px) and (min-height: 900px) { .titulo-sorteo .btn-imprimir { left: 366px !important; } }
+@media (min-width: 761px) and (max-width: 1099px) { .titulo-sorteo .btn-imprimir { left: 180px !important; } }
+/* Sin sombra/fondo en el logo, botones de turno más chicos, marca centrada entre arriba y la tabla, imprimir al pie (pedido 1/12) */
+@media (min-width: 761px) {
+  html .linea .logo-barra.marca-logo { -webkit-filter: none !important; filter: none !important; top: 24px !important; }
+  html[data-tema] .sorteos .sorteo { padding-top: 5px !important; padding-bottom: 5px !important; }
+  html[data-tema] .sorteos .sorteo span { font-size: .8rem !important; }
+  footer .btn-imprimir { position: static !important; -webkit-transform: none !important; transform: none !important; display: inline-flex !important; vertical-align: middle; width: 30px !important; height: 30px !important; margin-left: 14px; background: none !important; border: 0 !important; }
+  footer .btn-imprimir svg { width: 18px !important; height: 18px !important; }
+}
+@media (min-width: 1100px) and (min-height: 900px) { html .linea .logo-barra.marca-logo { top: 30px !important; } }
+/* Turno en recuadro blanco con letra roja, esquinas chicas arriba y grandes abajo (pedido 1/12, modelo 2) */
+html[data-tema] body .titulo-sorteo h2 { box-shadow: 0 4px 14px rgba(0,0,0,.35); background: #fff !important; color: #b00000 !important; -webkit-text-fill-color: #b00000 !important; text-shadow: none !important; border-radius: .16em .16em .7em .7em; padding: .04em .7em .08em .84em; line-height: 1.15; }
+/* Recuadro del turno más chico en PC (pedido 1/12: quedaba muy grande y tapaba filas) */
+@media (min-width: 761px) { html[data-tema] body .titulo-sorteo h2 { font-size: 1.7rem !important; padding: .06em .8em .1em .94em; } }
+/* Turno modelo 3 "vidrio oscuro": fondo negro transparente, borde fino, letra blanca; un poco más grande (pedido 1/12) */
+html[data-tema] body .titulo-sorteo h2 { background: rgba(0,0,0,.35) !important; border: 1px solid rgba(255,255,255,.22); color: #fff !important; -webkit-text-fill-color: #fff !important; box-shadow: none; }
+@media (min-width: 761px) { html[data-tema] body .titulo-sorteo h2 { font-size: 2.05rem !important; } }
+/* Turno elegido en rojo con letra blanca, como en la TV (pedido 1/12) */
+html[data-tema] body .sorteos .sorteo.activo { background: #c4161c !important; border-color: #c4161c !important; }
+html[data-tema] body .sorteos .sorteo.activo span { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+/* Punto de estado del robot abajo a la derecha, en la línea del reloj (pedido 1/12) */
+body > footer { position: relative; }
+body > footer .robot-punto { position: absolute; right: 18px; top: 50%; margin: -6px 0 0 0; width: 12px; height: 12px; }

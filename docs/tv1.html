@@ -28,6 +28,10 @@ table { border-collapse: collapse; }
 #fecha { text-align: right; font-size: 1.4em; font-weight: bold; color: #ffd35c; white-space: nowrap; }
 #reloj { text-align: right; font-size: 1.6em; color: #ccc; white-space: nowrap; }
 #pestanas { margin: 0 auto; }
+#punto { display: none; width: 1.1em; height: 1.1em; -webkit-border-radius: 50%; -moz-border-radius: 50%; border-radius: 50%; }
+#punto.verde { display: inline-block; background: #22c55e; -webkit-box-shadow: 0 0 .5em #22c55e; box-shadow: 0 0 .5em #22c55e; }
+#punto.amarillo { display: inline-block; background: #facc15; -webkit-box-shadow: 0 0 .5em #facc15; box-shadow: 0 0 .5em #facc15; }
+#punto.rojo { display: inline-block; background: #ef4444; -webkit-box-shadow: 0 0 .5em #ef4444; box-shadow: 0 0 .5em #ef4444; }
 #pestanas td { padding: 0 .3em; }
 #pestanas a { display: block; padding: .25em 1.1em; height: 2.6em; line-height: 2.6em; text-align: center; text-decoration: none; cursor: pointer;
   font-size: 1.2em; font-weight: 900; letter-spacing: .08em; color: #fff; background: #222; border: 2px solid #555;
@@ -43,15 +47,15 @@ table { border-collapse: collapse; }
   -webkit-border-radius: .7em; -moz-border-radius: .7em; border-radius: .7em; }
 .banda b { font-size: 4em; letter-spacing: .14em; font-weight: 900; line-height: 1.05; }
 .banda span { display: block; font-size: 1.5em; font-weight: bold; letter-spacing: .03em; }
-.banda.q6 { background: #141414; color: #fff; border: 2px solid #b91c1c; }
-.banda.q6 span { color: #ddd; }
+.banda.q6 { background: #fff; color: #111; border: 2px solid #b91c1c; }
+.banda.q6 span { color: #333; }
 .banda { position: relative; }
 .banda img.logo { height: 4.3em; display: inline-block; vertical-align: middle; }
 .cierre { position: absolute; right: 1.2em; top: 50%; margin-top: -2.2em; text-align: right; line-height: 1.1; }
 .cierre small { display: block; font-size: 1.25em; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; }
 .cierre b { display: block; font-size: 2.8em; font-weight: 900; letter-spacing: .04em; }
-.q6 .cierre { color: #ffd35c; }
-.q6 .cierre.pronto { color: #ff6b6b; }
+.q6 .cierre { color: #7f1d1d; }
+.q6 .cierre.pronto { color: #d62020; }
 .br .cierre { color: #7f1d1d; }
 .br .cierre.pronto { color: #d62020; }
 .pie .vacs { font-size: 1.5em; font-weight: bold; color: #ddd; }
@@ -62,7 +66,7 @@ table { border-collapse: collapse; }
 .grilla { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: .8em .7em; margin: 0 -.8em; width: -webkit-calc(100% + 1.6em); width: calc(100% + 1.6em); }
 .grilla td.caja { vertical-align: top; background: #1c1c1c; border: 1px solid #5a1515; padding: .4em .9em .6em;
   -webkit-border-radius: .8em; -moz-border-radius: .8em; border-radius: .8em; }
-.caja .nom { font-size: 1.7em; font-weight: 900; color: #fca5a5; letter-spacing: .06em; text-transform: uppercase; }
+.caja .nom { font-size: 1.7em; font-weight: 900; color: #fff; letter-spacing: .06em; text-transform: uppercase; }
 .caja .gan { font-size: 1.3em; font-weight: bold; color: #bbb; }
 .caja .gan b { color: #fff; }
 .vac { color: #ff6b6b; font-weight: 900; }
@@ -101,7 +105,26 @@ table { border-collapse: collapse; }
 .pie { text-align: center; background: #1a0505; border: 1px solid #5a1515; color: #fff; padding: .45em .6em; border-top: 2px solid #d62020;
   -webkit-border-radius: .7em; -moz-border-radius: .7em; border-radius: .7em; }
 .pie .etq { font-size: 1.15em; letter-spacing: .15em; text-transform: uppercase; color: #f2b8b8; font-weight: bold; }
-.pie .pozo { font-size: 2.6em; font-weight: 900; color: #ffd35c; line-height: 1.1; }
+.pie .pozo { font-size: 3.6em; font-weight: 900; color: #ffd35c; line-height: 1.1; }
+.pie .fechaprox { font-size: 2em; font-weight: 900; color: #fff; }
+.vacbajo { text-align: center; font-size: 1.6em; font-weight: 900; color: #ff6b6b; letter-spacing: .04em; padding-top: .25em; }
+/* Modelo B (elegido 1/12): tablero en filas, nombre | bolillas | pozo vacante o premio, con aire entre sorteos */
+.tablero { width: 100%; border-collapse: separate; border-spacing: 0 1em; margin: -.3em 0 0; }
+.tablero td { background: #1c1c1c; vertical-align: middle; padding: .5em .8em; }
+.tablero td.n { width: 22%; -webkit-border-radius: .7em 0 0 .7em; border-radius: .7em 0 0 .7em; border-left: .35em solid #d62020; }
+.tablero td.n b { display: block; font-size: 1.9em; font-weight: 900; color: #fff; letter-spacing: .04em; text-transform: uppercase; line-height: 1.05; }
+.tablero td.b { text-align: center; white-space: nowrap; }
+.tablero td.b .bola { font-size: 2.5em; }
+.tablero td.r { width: 26%; text-align: right; -webkit-border-radius: 0 .7em .7em 0; border-radius: 0 .7em .7em 0; }
+.tablero td.r small { display: block; font-size: 1.2em; font-weight: 900; letter-spacing: .08em; color: #ff6b6b; }
+.tablero td.r big { display: block; font-size: 2.1em; font-weight: 900; color: #ffd35c; line-height: 1.1; }
+.tablero td.r em { display: block; font-style: normal; font-size: 1.1em; font-weight: bold; color: #ccc; margin-top: .15em; }
+/* El Brinco tiene 2 filas: más altas para llenar la pantalla igual que el Quini 6 */
+.tablero.dos { border-spacing: 0 1.6em; margin-top: .2em; }
+.tablero.dos td { padding-top: 1.3em; padding-bottom: 1.3em; }
+.pie2 { width: 100%; } .pie2 td { width: 50%; text-align: center; vertical-align: middle; }
+.vacbajo b { color: #ffd35c; }
+.extrabajo { text-align: center; font-size: 1.25em; font-weight: bold; color: #ccc; padding-top: .3em; }
 .pie .cuando { font-size: 1.7em; font-weight: bold; }
 .pie .vivo { font-size: 2.2em; font-weight: 900; color: #ff6b6b; letter-spacing: .1em; }
 #aviso { text-align: center; font-size: .85em; color: #888; padding: .4em 0 0; }
@@ -111,6 +134,7 @@ table { border-collapse: collapse; }
 <table id="cab"><tr>
   <td style="width:5em"><img id="logo" src="logo-bertolini.png" alt=""></td>
   <td class="marca" style="width:18em"><b>BERTOLINI</b><br><span>AGENCIA OFICIAL 6310/000</span></td>
+  <td style="width:1.5em;text-align:center"><span id="punto"></span></td>
   <td><table id="pestanas"><tr>
     <td><a href="#" id="tabQ6" class="activo"><img src="https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Quini.png" alt="" onerror="this.style.display='none';this.nextSibling.style.display='inline'"><b style="display:none">QUINI 6</b></a></td>
     <td><a href="#" id="tabBr" class="br"><img src="https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Brinco-800x315.png" alt="" onerror="this.style.display='none';this.nextSibling.style.display='inline'"><b style="display:none">BRINCO</b></a></td>
@@ -191,8 +215,8 @@ function ganadores(p) {
   if (!p.ganadores) return p.aciertos + ' aciertos: <span class="vac">VACANTE</span>';
   return p.aciertos + ' aciertos: <span class="hay">' + miles(p.ganadores) + (p.ganadores === 1 ? ' ganador' : ' ganadores') + '</span> &middot; <b>' + plata(p.premio) + '</b>';
 }
-function caja(nombre, nums, gan, extra) {
-  return '<td class="caja"><table class="cabcaja"><tr><td class="nom">' + nombre + '</td><td class="der gan">' + (gan || '') + '</td></tr></table>' +
+function caja(nombre, nums, gan, extra, clase) {
+  return '<td class="caja' + (clase ? ' ' + clase : '') + '"><table class="cabcaja"><tr><td class="nom">' + nombre + '</td><td class="der gan">' + (gan || '') + '</td></tr></table>' +
     '<div class="bols">' + bolas(nums) + '</div>' + (extra || '') + '</td>';
 }
 function mayor(lista) {
@@ -217,15 +241,17 @@ function banda(clase, nombre, s) {
     '<b style="display:none">' + nombre + '</b><span>Sorteo ' + s.sorteo + ' &middot; ' + fechaLarga(s.fecha) + '</span>' +
     '<div class="cierre" id="cierre_' + clase + '"></div></div>';
 }
-// Pozos que quedaron vacantes (6 aciertos sin ganadores)
-function vacantes(lista) {
-  var r = [];
-  for (var i = 0; i < lista.length; i++) {
-    var p = lista[i].md && de6(lista[i].md.premios);
-    if (p && p.aciertos === 6 && !p.ganadores && p.premio) r.push(lista[i].nombre + ' <b>' + plata(p.premio) + '</b>');
-  }
-  return r.length ? '<div class="vacs">' + (r.length > 1 ? 'POZOS VACANTES: ' : 'POZO VACANTE: ') + r.join(' &middot; ') + '</div>' : '';
+// Pozo que quedó vacante (6 aciertos sin ganadores): va abajo de las bolillas de su modalidad
+function vacante(md) {
+  var p = md && de6(md.premios);
+  return p && p.aciertos === 6 && !p.ganadores ? p : null;
 }
+function vacBajo(md) {
+  var p = vacante(md);
+  return p ? '<div class="vacbajo">POZO VACANTE' + (p.premio ? ' <b>' + plata(p.premio) + '</b>' : '') + '</div>' : '';
+}
+// Arriba a la derecha: los ganadores; si quedó vacante no se repite (ya está abajo)
+function ganOVac(md) { return vacante(md) ? '' : ganadores(de6(md && md.premios)); }
 
 // Cuenta regresiva del cierre de apuestas: miércoles 19:45 (Quini 6) y sábados 20:45 (Quini 6 y Brinco)
 function cierreDe(clase) {
@@ -250,55 +276,56 @@ function crono() {
   }
 }
 
+// Una fila del tablero: nombre | bolillas | pozo vacante o (aciertos, ganadores y premio)
+function fila(nombre, md, siempreSale, extra) {
+  var p = vacante(md), der = '';
+  if (p) der = '<small>POZO VACANTE</small><big>' + plata(p.premio) + '</big>';
+  else {
+    var g = siempreSale ? mayor(md && md.premios) : de6(md && md.premios);
+    if (g) der = '<small style="color:#7dffa8">' + g.aciertos + ' ACIERTOS &middot; ' + miles(g.ganadores) + ' GAN.</small><big>' + plata(g.premio) + '</big>';
+  }
+  return '<tr><td class="n"><b>' + nombre + '</b></td><td class="b">' + bolas(md && md.numeros) + '</td><td class="r">' + der + (extra || '') + '</td></tr>';
+}
+
 function dibujarQ6() {
   var s = Q6 && Q6.sorteos && Q6.sorteos[0];
   if (!s) return;
-  var m = s.modalidades, md = function (id) { return m[id] || { numeros: null, premios: [] }; };
-  var h = banda('q6', 'QUINI 6', s) + '<table class="grilla">' +
-    '<tr>' + caja('Tradicional', md('tradicional').numeros, ganadores(de6(md('tradicional').premios))) +
-             caja('La Segunda', md('segunda').numeros, ganadores(de6(md('segunda').premios))) + '</tr>' +
-    '<tr>' + caja('Revancha', md('revancha').numeros, ganadores(de6(md('revancha').premios))) +
-             caja('Siempre Sale', md('siempresale').numeros, ganadores(mayor(md('siempresale').premios))) + '</tr></table>';
-
+  var m = s.modalidades;
   var e = m.extra && m.extra.premios && m.extra.premios[0];
+  var ex = e ? '<em>Pozo Extra: ' + (e.ganadores ? miles(e.ganadores) + ' gan. &middot; ' + plata(e.premio) : '<span class="vac">VACANTE</span>') + '</em>' : '';
+  var h = banda('q6', 'QUINI 6', s) + '<table class="tablero">' + fila('Tradicional', m.tradicional) + fila('La Segunda', m.segunda) +
+    fila('Revancha', m.revancha) + fila('Siempre Sale', m.siempresale, true, ex) + '</table>';
+
   var pr = Q6.proximo, ph = '';
   if (pr && pr.fecha && pr.sorteo > s.sorteo) {
     var falta = minutosHasta(pr.fecha, pr.hora || '21:15');
     if (falta <= 0 && falta > -240) ph = '<div class="vivo">SORTEANDO AHORA &middot; SORTEO ' + pr.sorteo + '</div>';
-    else ph = '<div class="etq">PR&Oacute;XIMO SORTEO &middot; ' + fechaLarga(pr.fecha) + ' &middot; ' + (pr.hora || '21:15') + ' hs</div>' +
-      (pr.pozo ? '<div class="pozo">POZO ESTIMADO ' + plata(pr.pozo) + '</div>' : '');
+    else ph = pieDoble(fechaLarga(pr.fecha) + ' &middot; ' + (pr.hora || '21:15') + ' hs', pr.pozo);
   }
-  ph += vacantes([{ nombre: 'Tradicional', md: m.tradicional }, { nombre: 'La Segunda', md: m.segunda }, { nombre: 'Revancha', md: m.revancha }]);
-  var ex = e ? '<div class="cuando" style="font-size:1.4em;color:#ddd">Pozo Extra: ' +
-    (e.ganadores ? '<span style="color:#7dffa8">' + miles(e.ganadores) + ' ganadores</span> &middot; ' + plata(e.premio) : '<span style="color:#ff6b6b">VACANTE</span>') + '</div>' : '';
-  if (ph || ex) h += '<div class="pie">' + ph + ex + '</div>';
+  if (ph) h += '<div class="pie">' + ph + '</div>';
   el('vistaQ6').innerHTML = h;
   crono();
+}
+
+function pieDoble(cuando, pozo) {
+  return '<table class="pie2"><tr><td><div class="etq">PR&Oacute;XIMO SORTEO</div><div class="fechaprox">' + cuando + '</div></td>' +
+    (pozo ? '<td><div class="etq">POZO ESTIMADO</div><div class="pozo">' + plata(pozo) + '</div></td>' : '') + '</tr></table>';
 }
 
 function dibujarBr() {
   var s = BR && BR.sorteos && BR.sorteos[0];
   if (!s) return;
-  var m = s.modalidades, t = (m.tradicional && m.tradicional.premios) || [], tab = '';
-  if (t.length) {
-    tab = '<table class="premios"><tr><th class="a">ACIERTOS</th><th>GANADORES</th><th class="m">PREMIO</th></tr>';
-    for (var i = 0; i < t.length; i++) {
-      tab += '<tr' + (i % 2 ? ' class="par"' : '') + '><td class="a">' + t[i].aciertos + '</td><td class="g">' +
-        (t[i].ganadores ? miles(t[i].ganadores) : '<span class="vac">VACANTE</span>') + '</td><td class="m">' + plata(t[i].premio) + '</td></tr>';
-    }
-    tab += '</table>';
-  }
-  var j = m.junior || { numeros: null, premios: [] };
-  var h = banda('br', 'BRINCO', s) + '<table class="grilla">' +
-    '<tr>' + caja('Tradicional', m.tradicional && m.tradicional.numeros, '', tab) +
-             caja('Junior Siempre Sale', j.numeros, '', '<div class="gan" style="text-align:center;font-size:1.6em;margin-top:.6em">' + ganadores(j.premios && j.premios[0]) + '</div>') + '</tr></table>';
+  var m = s.modalidades;
+  var h = banda('br', 'BRINCO', s) + '<table class="tablero dos">' + fila('Tradicional', m.tradicional) + fila('Junior', m.junior, true) + '</table>';
 
   // El Brinco se sortea todos los domingos a las 21:00
   var prox = masDias(s.fecha, 7);
   var falta = minutosHasta(prox, '21:00');
   if (falta <= 0 && falta > -240) h += '<div class="pie"><div class="vivo">SORTEANDO AHORA &middot; SORTEO ' + (s.sorteo + 1) + '</div></div>';
-  else h += '<div class="pie"><div class="etq">PR&Oacute;XIMO SORTEO</div><div class="cuando">' + fechaLarga(prox) + ' &middot; 21:00 hs</div>' +
-    vacantes([{ nombre: '6 aciertos', md: m.tradicional }]) + '</div>';
+  else {
+    var bp = BR.proximo && BR.proximo.pozo && BR.proximo.fecha === prox ? BR.proximo.pozo : 0;
+    h += '<div class="pie">' + pieDoble(fechaLarga(prox) + ' &middot; 21:00 hs', bp) + '</div>';
+  }
   el('vistaBr').innerHTML = h;
   crono();
 }
@@ -325,15 +352,16 @@ function aparecer(v) {
 // Alguna fila de bolillas no entra a lo ancho
 function sobresale(v) {
   var c = el(v).getElementsByTagName('td');
-  for (var i = 0; i < c.length; i++) if (c[i].className === 'caja' && c[i].scrollWidth > c[i].clientWidth + 1) return true;
+  for (var i = 0; i < c.length; i++) if (/^caja/.test(c[i].className) && c[i].scrollWidth > c[i].clientWidth + 1) return true;
   var d = document.documentElement;
   return d.scrollWidth > (window.innerWidth || d.clientWidth) + 1;
 }
 // Tamaño de letra según la pantalla: se arranca grande y se achica hasta que todo entra (alto y ancho)
-function ajustar() {
-  var v = vista === 0 ? 'vistaQ6' : 'vistaBr';
-  var w = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
-  var h = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+// El mismo tamaño para los dos juegos: se mide cada uno y se usa el menor, así no cambia al rotar
+function medir(v, w, h) {
+  var otra = v === 'vistaQ6' ? 'vistaBr' : 'vistaQ6';
+  var dv = el(v).style.display, dot = el(otra).style.display;
+  el(v).style.display = ''; el(otra).style.display = 'none';
   el(v).style.marginTop = '0px';
   var fs = Math.min(w / 1920 * 1.4, h / 1080 * 1.8) * 16;
   for (var i = 0; i < 70; i++) {
@@ -343,6 +371,16 @@ function ajustar() {
     if (fs < 6) break;
     fs = fs * 0.97;
   }
+  el(v).style.display = dv; el(otra).style.display = dot;
+  return fs;
+}
+function ajustar() {
+  var v = vista === 0 ? 'vistaQ6' : 'vistaBr';
+  var w = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+  var h = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+  var fs = medir('vistaQ6', w, h);
+  if (el('vistaBr').innerHTML) fs = Math.min(fs, medir('vistaBr', w, h));
+  document.body.style.fontSize = fs.toFixed(2) + 'px';
   // Si sobra lugar abajo, se baja un poco para que quede centrado
   el(v).style.marginTop = '0px';
   var sobra = h - (el('aviso').offsetTop + el('aviso').offsetHeight);
@@ -380,6 +418,26 @@ function cargar() {
   pedir('data/brinco.json', function (d) { BR = d; dibujar(); }, function () {});
 }
 
+// Punto de estado del robot (misma señal que la página normal y /tv): data/estado.json
+// verde = activo con latido de hace 16 min o menos; amarillo = pausado hasta 'hasta' (+20 min); rojo = cualquier otro caso.
+// Si el archivo no está, el punto no se muestra.
+var ESTADO = null;
+function punto() {
+  var p = el('punto');
+  if (!ESTADO) { p.className = ''; return; }
+  var lat = ESTADO.latidoMs, hasta = ESTADO.hastaMs;
+  if (typeof lat !== 'number') { p.className = ''; return; }
+  var ahora = new Date().getTime() + desfase, c = 'rojo';
+  if (ESTADO.estado === 'activo' && ahora - lat <= 16 * 60000) c = 'verde';
+  else if (ESTADO.estado === 'pausado' && typeof hasta === 'number' && ahora < hasta + 20 * 60000) c = 'amarillo';
+  p.className = c;
+}
+function leerEstado() {
+  pedir('data/estado.json', function (d) { ESTADO = d; punto(); }, function () { ESTADO = null; punto(); });
+}
+setInterval(leerEstado, 60000);
+setInterval(punto, 15000);
+
 function reloj() {
   var d = ahoraAR();
   el('fecha').innerHTML = fechaLarga(hoyAR());
@@ -405,9 +463,18 @@ setInterval(function () {
 function elegir(n) { proximoCambio = new Date().getTime() + 10000; if (n !== vista) mostrar(n); }
 el('tabQ6').onclick = function () { elegir(0); return false; };
 el('tabBr').onclick = function () { elegir(1); return false; };
+// Ir a otra pantalla de la tele: en juntosapp.com.ar /tv1 <-> /tv; en GitHub tv1.html <-> tv.html
+function irA(destino) {
+  var ruta = location.pathname;
+  if (/tv1?\.html$/.test(ruta)) location.href = ruta.replace(/tv1?\.html$/, destino + '.html');
+  else location.href = '/' + destino;
+}
+// Teclas: Q quinielas (/tv), P poceados (esta, vuelve al Quini 6), 1 Quini 6, 2 Brinco, flechas cambian
 document.onkeydown = function (ev) {
   ev = ev || window.event;
   var k = ev.keyCode;
+  if (k === 81) { irA('tv'); return false; }
+  if (k === 80) { elegir(0); return false; }
   if (k === 37 || k === 39) { elegir(vista === 0 ? 1 : 0); return false; }
   if (k === 49) { elegir(0); return false; }
   if (k === 50) { elegir(1); return false; }
@@ -417,6 +484,7 @@ window.onresize = ajustar;
 document.onhelp = function () { return false; };
 reloj();
 setInterval(reloj, 15000);
+leerEstado();
 setInterval(crono, 1000);
 cargar();
 // Recarga completa cada 6 horas por si la tele queda prendida días enteros
