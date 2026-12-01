@@ -635,3 +635,10 @@ select, input, option { -webkit-user-select: auto; -moz-user-select: auto; -ms-u
   html[data-tema] .sorteos .sorteo.activo { background: #fff !important; border-color: #fff !important; }
   html[data-tema] .sorteos .sorteo.activo span { color: #b00000 !important; }
 }
+/* Punto de estado del robot, a la derecha de BERTOLINI (pedido 1/12) */
+.robot-punto { -webkit-flex: none; flex: none; display: inline-block; width: 12px; height: 12px; margin-left: 10px; border-radius: 50%; background: #888; box-shadow: 0 0 0 2px rgba(0, 0, 0, .35); }
+.robot-punto[hidden] { display: none; }
+.robot-punto.verde { background: #22c55e; box-shadow: 0 0 0 2px rgba(0, 0, 0, .35), 0 0 8px #22c55e; }
+.robot-punto.amarillo { background: #facc15; box-shadow: 0 0 0 2px rgba(0, 0, 0, .35), 0 0 8px #facc15; }
+.robot-punto.rojo { background: #ef4444; box-shadow: 0 0 0 2px rgba(0, 0, 0, .35), 0 0 8px #ef4444; }
+@media (max-width: 760px) { .robot-punto { width: 9px; height: 9px; margin-left: 6px; } }
