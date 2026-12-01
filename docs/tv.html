@@ -596,14 +596,14 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
     for (gi = 0; gi < grupos.length; gi++) {
       sp = grupos[gi];
       for (j = 0; j < sp.length; j++) {
-        c = j === k ? '#ff3b3b' : (j === k - 1 || j === k + 1) ? '#ff9a9a' : 'inherit';
+        var dd = j > k ? j - k : k - j; c = dd === 0 ? '#ffb8b8' : dd === 1 ? '#ffd2d2' : dd === 2 ? '#ffe8e8' : 'inherit';
         pintar(sp[j], c);
       }
     }
-    if (k <= grupos[0].length + 1) setTimeout(function () { paso(k + 1); }, 70);
+    if (k <= grupos[0].length + 2) setTimeout(function () { paso(k + 1); }, 90);
   }
-  setInterval(function () { paso(-1); }, 7000);
-  setTimeout(function () { paso(-1); }, 1500);
+  setInterval(function () { paso(-2); }, 7000);
+  setTimeout(function () { paso(-2); }, 1500);
 })();
 </script>
 </body>
