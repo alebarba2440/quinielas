@@ -60,6 +60,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 /* turno en recuadro blanco con letra roja, esquinas chicas arriba y grandes abajo (pedido 1/12, modelo 2) */
 #titulo b.ola { background: #1b1b1b; background: rgba(255,255,255,.07); border: 1px solid #444; border: 1px solid rgba(255,255,255,.22); color: #fff; font-size: 58px; line-height: 67px; padding: 0 26px 0 36px; -webkit-border-radius: 8px 8px 30px 30px; border-radius: 8px 8px 30px 30px; }
 @media (max-height: 800px) { #titulo b.ola { font-size: 40px; line-height: 46px; padding: 0 20px 0 27px; -webkit-border-radius: 6px 6px 22px 22px; border-radius: 6px 6px 22px 22px; } }
+.nums b.cab i.cf { display: inline-block; font-style: normal; -webkit-transition: -webkit-transform .2s; transition: transform .2s; }
 .nums b.cab { display: inline-block; font-weight: 800; -webkit-transition: -webkit-transform .35s; transition: transform .35s; }
 #crono { position: absolute; right: 18px; top: 50%; margin-top: -31px; text-align: right; font-size: 18px; line-height: 20px; color: #ccc; white-space: nowrap; text-transform: uppercase; letter-spacing: 1px; }
 #crono b { display: block; color: #ffd35c; font-weight: bold; letter-spacing: 1px; font-size: 40px; line-height: 42px; }
@@ -294,18 +295,30 @@ function iluminar(id) {
   }
   sig();
 }
-// Las cabezas (número 1 de cada lotería) se agrandan una por una cada 3 segundos. Sin cambiar de color.
+// Las cabezas: ola cifra por cifra, todas a la vez, cada 3 segundos. Sin cambiar de color.
 function latir() {
   var t = el('res');
   if (!t) return;
   var cs = [], bs = t.getElementsByTagName('b');
   for (var i = 0; i < bs.length; i++) if (bs[i].className === 'cab') cs.push(bs[i]);
-  /* una por una, de izquierda a derecha (pedido 1/12) */
-  for (var k = 0; k < cs.length; k++) latirUna(cs[k], k * 300);
+  /* ola cifra por cifra, todas las cabezas a la vez (pedido 1/12) */
+  var cifras = [], k, c, sp, txt, m = 0;
+  for (k = 0; k < cs.length; k++) {
+    c = cs[k];
+    sp = c.getElementsByTagName('i');
+    if (!sp.length) {
+      txt = c.innerHTML; var h = '';
+      for (var q = 0; q < txt.length; q++) h += '<i class="cf">' + txt.charAt(q) + '</i>';
+      c.innerHTML = h; sp = c.getElementsByTagName('i');
+    }
+    cifras.push(sp);
+    if (sp.length > m) m = sp.length;
+  }
+  for (k = 0; k < m; k++) olaCifra(cifras, k);
 }
-function latirUna(x, d) {
-  setTimeout(function () { escala(x, 'scale(1.18)'); }, d);
-  setTimeout(function () { escala(x, ''); }, d + 450);
+function olaCifra(cifras, k) {
+  setTimeout(function () { for (var a = 0; a < cifras.length; a++) if (cifras[a][k]) escala(cifras[a][k], 'scale(1.35)'); }, k * 180);
+  setTimeout(function () { for (var a = 0; a < cifras.length; a++) if (cifras[a][k]) escala(cifras[a][k], ''); }, k * 180 + 260);
 }
 function escala(x, tr) { x.style.webkitTransform = tr; x.style.MozTransform = tr; x.style.msTransform = tr; x.style.transform = tr; }
 
