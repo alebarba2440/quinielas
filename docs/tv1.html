@@ -28,6 +28,10 @@ table { border-collapse: collapse; }
 #fecha { text-align: right; font-size: 1.4em; font-weight: bold; color: #ffd35c; white-space: nowrap; }
 #reloj { text-align: right; font-size: 1.6em; color: #ccc; white-space: nowrap; }
 #pestanas { margin: 0 auto; }
+#punto { display: none; width: 1.1em; height: 1.1em; -webkit-border-radius: 50%; -moz-border-radius: 50%; border-radius: 50%; }
+#punto.verde { display: inline-block; background: #22c55e; -webkit-box-shadow: 0 0 .5em #22c55e; box-shadow: 0 0 .5em #22c55e; }
+#punto.amarillo { display: inline-block; background: #facc15; -webkit-box-shadow: 0 0 .5em #facc15; box-shadow: 0 0 .5em #facc15; }
+#punto.rojo { display: inline-block; background: #ef4444; -webkit-box-shadow: 0 0 .5em #ef4444; box-shadow: 0 0 .5em #ef4444; }
 #pestanas td { padding: 0 .3em; }
 #pestanas a { display: block; padding: .25em 1.1em; height: 2.6em; line-height: 2.6em; text-align: center; text-decoration: none; cursor: pointer;
   font-size: 1.2em; font-weight: 900; letter-spacing: .08em; color: #fff; background: #222; border: 2px solid #555;
@@ -111,6 +115,7 @@ table { border-collapse: collapse; }
 <table id="cab"><tr>
   <td style="width:5em"><img id="logo" src="logo-bertolini.png" alt=""></td>
   <td class="marca" style="width:18em"><b>BERTOLINI</b><br><span>AGENCIA OFICIAL 6310/000</span></td>
+  <td style="width:1.5em;text-align:center"><span id="punto"></span></td>
   <td><table id="pestanas"><tr>
     <td><a href="#" id="tabQ6" class="activo"><img src="https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Quini.png" alt="" onerror="this.style.display='none';this.nextSibling.style.display='inline'"><b style="display:none">QUINI 6</b></a></td>
     <td><a href="#" id="tabBr" class="br"><img src="https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Brinco-800x315.png" alt="" onerror="this.style.display='none';this.nextSibling.style.display='inline'"><b style="display:none">BRINCO</b></a></td>
@@ -380,6 +385,28 @@ function cargar() {
   pedir('data/brinco.json', function (d) { BR = d; dibujar(); }, function () {});
 }
 
+// Punto de estado del robot (misma señal que la página normal y /tv): data/estado.json
+// verde = activo con latido de hace 16 min o menos; amarillo = pausado hasta 'hasta' (+20 min); rojo = cualquier otro caso.
+// Si el archivo no está, el punto no se muestra.
+var ESTADO = null;
+function fechaISO(x) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/.exec(x || '');
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : NaN;
+}
+function punto() {
+  var p = el('punto');
+  if (!ESTADO) { p.className = ''; return; }
+  var ahora = new Date().getTime() + desfase, lat = fechaISO(ESTADO.latido), hasta = fechaISO(ESTADO.hasta), c = 'rojo';
+  if (ESTADO.estado === 'activo' && !isNaN(lat) && ahora - lat <= 16 * 60000) c = 'verde';
+  else if (ESTADO.estado === 'pausado' && !isNaN(hasta) && ahora < hasta + 20 * 60000) c = 'amarillo';
+  p.className = c;
+}
+function leerEstado() {
+  pedir('data/estado.json', function (d) { ESTADO = d; punto(); }, function () { ESTADO = null; punto(); });
+}
+setInterval(leerEstado, 60000);
+setInterval(punto, 15000);
+
 function reloj() {
   var d = ahoraAR();
   el('fecha').innerHTML = fechaLarga(hoyAR());
@@ -417,6 +444,7 @@ window.onresize = ajustar;
 document.onhelp = function () { return false; };
 reloj();
 setInterval(reloj, 15000);
+leerEstado();
 setInterval(crono, 1000);
 cargar();
 // Recarga completa cada 6 horas por si la tele queda prendida días enteros
