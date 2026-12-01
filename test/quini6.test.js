@@ -1,0 +1,54 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const { parsearSorteo, enlacesAnteriores } = require('../scripts/fuente-quini6.js');
+
+// Imita la página de quini-6-resultados.com.ar (nombres en una fila y números en la siguiente).
+const HTML = `<html><body><h2>Último Sorteo</h2>
+<p><b>Sorteo del dia 29/11/2026&nbsp; Nro. Sorteo: 3430</b></p>
+<table><tr><td>TRADICIONAL</td><td>LA SEGUNDA</td></tr>
+<tr><td>22 - 30 - 33 - 36 - 37 - 44</td><td>08 - 14 - 21 - 22 - 27 - 31</td></tr></table>
+<table><tr><td>REVANCHA</td><td>SIEMPRE SALE</td></tr>
+<tr><td>00 - 07 - 08 - 17 - 38 - 41</td><td>03 - 06 - 08 - 38 - 39 - 43</td></tr></table>
+<h3>Detalle de Ganadores</h3>
+<table><tr><th colspan=3>TRADICIONAL</th></tr><tr><td>Aciertos</td><td>Ganadores</td><td>Premio</td></tr>
+<tr><td>6</td><td>Vacante</td><td>$ 1.808.489.088</td></tr><tr><td>5</td><td>8</td><td>$ 6.737.612,50</td></tr><tr><td>4</td><td>706</td><td>$ 22.904,06</td></tr>
+<tr><th colspan=3>LA SEGUNDA</th></tr><tr><td>6</td><td>Vacante</td><td>$ 1.100.000.000</td></tr><tr><td>5</td><td>122</td><td>$ 441.810,59</td></tr><tr><td>4</td><td>3399</td><td>$ 4.757,36</td></tr>
+<tr><th colspan=3>REVANCHA</th></tr><tr><td>6</td><td>Vacante</td><td>$ 4.721.980.018</td></tr>
+<tr><th colspan=3>SIEMPRE SALE</th></tr><tr><td>5</td><td>8</td><td>$ 60.444.225</td></tr>
+<tr><th colspan=3>POZO EXTRA</th></tr><tr><td>6</td><td>1407</td><td>$ 142.146,41</td></tr></table>
+<p>Próximo Sorteo el día Miércoles 02/12/2026 a las 21:15 hs POZO ACUMULADO: $9.000.000.000 Será el sorteo número 3431</p>
+<h3>Sorteos Anteriores</h3><a href="/quini6/sorteo-3430-del-dia-29-11-2026.htm">3430</a><a href="/quini6/sorteo-3429-del-dia-25-11-2026.htm">3429</a>
+</body></html>`;
+
+test('parsea el último sorteo del Quini 6', () => {
+  const s = parsearSorteo(HTML);
+  assert.equal(s.sorteo, 3430);
+  assert.equal(s.fecha, '2026-11-29');
+  assert.deepEqual(s.modalidades.tradicional.numeros, [22, 30, 33, 36, 37, 44]);
+  assert.deepEqual(s.modalidades.segunda.numeros, [8, 14, 21, 22, 27, 31]);
+  assert.deepEqual(s.modalidades.revancha.numeros, [0, 7, 8, 17, 38, 41]);
+  assert.deepEqual(s.modalidades.siempresale.numeros, [3, 6, 8, 38, 39, 43]);
+  assert.deepEqual(s.modalidades.tradicional.premios, [
+    { aciertos: 6, ganadores: 0, premio: 1808489088 },
+    { aciertos: 5, ganadores: 8, premio: 6737612.5 },
+    { aciertos: 4, ganadores: 706, premio: 22904.06 },
+  ]);
+  assert.equal(s.modalidades.segunda.premios[2].ganadores, 3399);
+  assert.deepEqual(s.modalidades.siempresale.premios, [{ aciertos: 5, ganadores: 8, premio: 60444225 }]);
+  assert.deepEqual(s.modalidades.extra.premios, [{ aciertos: 6, ganadores: 1407, premio: 142146.41 }]);
+  assert.deepEqual(s.proximo, { sorteo: 3431, fecha: '2026-12-02', hora: '21:15', pozo: 9000000000 });
+});
+
+test('también si cada nombre está pegado a sus números', () => {
+  const h = HTML.replace(/<table><tr><td>TRADICIONAL[\s\S]*?SIEMPRE SALE<\/td><\/tr>\s*<tr>[^\n]*<\/table>/,
+    'TRADICIONAL 22 - 30 - 33 - 36 - 37 - 44 LA SEGUNDA 08 - 14 - 21 - 22 - 27 - 31 REVANCHA 00 - 07 - 08 - 17 - 38 - 41 SIEMPRE SALE 03 - 06 - 08 - 38 - 39 - 43');
+  const s = parsearSorteo(h);
+  assert.deepEqual(s.modalidades.revancha.numeros, [0, 7, 8, 17, 38, 41]);
+});
+
+test('enlaces a sorteos anteriores', () => {
+  const e = enlacesAnteriores(HTML);
+  assert.equal(e.length, 2);
+  assert.equal(e[1].sorteo, 3429);
+  assert.match(e[1].url, /^https:\/\/www\.quini-6-resultados\.com\.ar\/quini6\/sorteo-3429/);
+});

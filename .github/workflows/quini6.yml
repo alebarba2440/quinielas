@@ -1,0 +1,35 @@
+name: Quini 6
+
+# Trae el último sorteo del Quini 6 (miércoles y domingos 21:15) y lo guarda en docs/data/quini6.json.
+# Corre varias veces la noche del sorteo (los premios se publican un rato después de las bolillas)
+# y una vez por día de respaldo. Horarios en UTC (Argentina = UTC-3).
+on:
+  schedule:
+    - cron: '*/15 0-3 * * 1,4'   # dom y mié de 21:00 a 0:45 (Argentina)
+    - cron: '0 11,15 * * *'      # 8:00 y 12:00 todos los días, respaldo
+  push:
+    branches: [main]
+    paths: ['scripts/fuente-quini6.js', '.github/workflows/quini6.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: quini6
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Leer el Quini 6 y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/fuente-quini6.js --git
