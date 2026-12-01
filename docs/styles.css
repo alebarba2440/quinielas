@@ -614,3 +614,7 @@ body { background-color: #0a0a0a !important; }
 select, input, option { -webkit-user-select: auto; -moz-user-select: auto; -ms-user-select: auto; user-select: auto; }
 .cronometro.sorteando .crono-tiempo { color: #f472b6; -webkit-animation: latidoCrono 1s ease-in-out infinite; animation: latidoCrono 1s ease-in-out infinite; }
 .cronometro.sorteando .crono-tiempo { font-size: 1.15rem; letter-spacing: .12em; }
+/* Imprimir y reloj sin recuadro: solo el ícono y la hora (pedido 30/11) */
+.btn-imprimir, .btn-imprimir:hover, .reloj-actual { background: none !important; border: 0 !important; box-shadow: none !important; }
+.btn-imprimir:hover { opacity: .75; }
+@media (min-width: 761px) { .btn-imprimir svg { width: 26px; height: 26px; } .reloj-actual { left: 52px; padding: 0 6px; } }
