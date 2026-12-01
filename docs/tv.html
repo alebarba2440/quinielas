@@ -292,6 +292,8 @@ function dibujar() {
   var h = '<table id="res"><tr>';
   for (var j = 0; j < jurs.length; j++) {
     var n = numeros(jurs[j].id, s.id) || [];
+    /* la Oro se juega a 3 cifras en Santa Fe: solo las ultimas 3 */
+    if (jurs[j].id === 'oro') { var n3 = []; for (var q3 = 0; q3 < n.length; q3++) n3[q3] = (n[q3] && n[q3].length > 3) ? n[q3].substring(n[q3].length - 3) : n[q3]; n = n3; }
     h += '<td class="carta"><h3 style="background:' + jurs[j].color + '">' + jurs[j].nombre + '</h3><table class="nums">';
     for (var p = 0; p < 10; p++) {
       h += '<tr' + (p % 2 ? ' class="par"' : '') + '>' +
