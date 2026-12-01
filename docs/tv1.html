@@ -29,18 +29,33 @@ table { border-collapse: collapse; }
 #reloj { text-align: right; font-size: 1.6em; color: #ccc; white-space: nowrap; }
 #pestanas { margin: 0 auto; }
 #pestanas td { padding: 0 .3em; }
-#pestanas span { display: block; padding: .3em 1.2em; font-size: 1.5em; font-weight: 900; letter-spacing: .08em; color: #fff; background: #3a0d0d; border: 2px solid #7f1d1d;
+#pestanas a { display: block; padding: .25em 1.1em; height: 2.6em; line-height: 2.6em; text-align: center; text-decoration: none; cursor: pointer;
+  font-size: 1.2em; font-weight: 900; letter-spacing: .08em; color: #fff; background: #222; border: 2px solid #555;
   -webkit-border-radius: .45em; -moz-border-radius: .45em; border-radius: .45em; white-space: nowrap; }
-#pestanas span.activo { background: #fff; color: #b91c1c; border-color: #fff; }
-#pestanas span.activo.br { color: #111; background: #f5c518; border-color: #f5c518; }
+#pestanas a img { height: 2.6em; vertical-align: middle; border: 0; }
+#pestanas a b { font-size: 1.25em; }
+#pestanas a:focus { outline: none; border-color: #ffd35c; }
+#pestanas a.activo { background: #fff; color: #b91c1c; border-color: #fff; }
+#pestanas a.activo.br { color: #111; background: #f5c518; border-color: #f5c518; }
 
 .vista { width: 96%; margin: 0 auto; }
 .banda { text-align: center; padding: .25em .5em .35em; margin-top: .8em;
   -webkit-border-radius: .7em; -moz-border-radius: .7em; border-radius: .7em; }
 .banda b { font-size: 4em; letter-spacing: .14em; font-weight: 900; line-height: 1.05; }
 .banda span { display: block; font-size: 1.5em; font-weight: bold; letter-spacing: .03em; }
-.banda.q6 { background: #b91c1c; color: #fff; }
-.banda.q6 span { color: #ffe0e0; }
+.banda.q6 { background: #141414; color: #fff; border: 2px solid #b91c1c; }
+.banda.q6 span { color: #ddd; }
+.banda { position: relative; }
+.banda img.logo { height: 4.3em; display: inline-block; vertical-align: middle; }
+.cierre { position: absolute; right: 1.2em; top: 50%; margin-top: -2.2em; text-align: right; line-height: 1.1; }
+.cierre small { display: block; font-size: 1.25em; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; }
+.cierre b { display: block; font-size: 2.8em; font-weight: 900; letter-spacing: .04em; }
+.q6 .cierre { color: #ffd35c; }
+.q6 .cierre.pronto { color: #ff6b6b; }
+.br .cierre { color: #7f1d1d; }
+.br .cierre.pronto { color: #d62020; }
+.pie .vacs { font-size: 1.5em; font-weight: bold; color: #ddd; }
+.pie .vacs b { color: #ffd35c; }
 .banda.br { background: #f5c518; color: #111; }
 .banda.br span { color: #3a2a00; }
 
@@ -96,7 +111,10 @@ table { border-collapse: collapse; }
 <table id="cab"><tr>
   <td style="width:5em"><img id="logo" src="logo-bertolini.png" alt=""></td>
   <td class="marca" style="width:18em"><b>BERTOLINI</b><br><span>AGENCIA OFICIAL 6310/000</span></td>
-  <td><table id="pestanas"><tr><td><span id="tabQ6" class="activo">QUINI 6</span></td><td><span id="tabBr" class="br">BRINCO</span></td></tr></table></td>
+  <td><table id="pestanas"><tr>
+    <td><a href="#" id="tabQ6" class="activo"><img src="https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Quini.png" alt="" onerror="this.style.display='none';this.nextSibling.style.display='inline'"><b style="display:none">QUINI 6</b></a></td>
+    <td><a href="#" id="tabBr" class="br"><img src="https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Brinco-800x315.png" alt="" onerror="this.style.display='none';this.nextSibling.style.display='inline'"><b style="display:none">BRINCO</b></a></td>
+  </tr></table></td>
   <td style="width:18em"><div id="fecha">&nbsp;</div><div id="reloj">&nbsp;</div></td>
 </tr></table>
 
@@ -188,8 +206,48 @@ function de6(lista) {
   for (var i = 0; i < lista.length; i++) if (lista[i].aciertos === 6) return lista[i];
   return lista[0] || null;
 }
+// Logos oficiales (Lotería de Santa Fe). En juntosapp.com.ar/tv1 se sirven por http desde ahí mismo.
+// Si no cargan, queda el nombre en letras.
+var LOGOS = {
+  q6: 'https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Quini.png',
+  br: 'https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Brinco-800x315.png'
+};
 function banda(clase, nombre, s) {
-  return '<div class="banda ' + clase + '"><b>' + nombre + '</b><span>Sorteo ' + s.sorteo + ' &middot; ' + fechaLarga(s.fecha) + '</span></div>';
+  return '<div class="banda ' + clase + '"><img class="logo" src="' + LOGOS[clase] + '" alt="" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'inline\'">' +
+    '<b style="display:none">' + nombre + '</b><span>Sorteo ' + s.sorteo + ' &middot; ' + fechaLarga(s.fecha) + '</span>' +
+    '<div class="cierre" id="cierre_' + clase + '"></div></div>';
+}
+// Pozos que quedaron vacantes (6 aciertos sin ganadores)
+function vacantes(lista) {
+  var r = [];
+  for (var i = 0; i < lista.length; i++) {
+    var p = lista[i].md && de6(lista[i].md.premios);
+    if (p && p.aciertos === 6 && !p.ganadores && p.premio) r.push(lista[i].nombre + ' <b>' + plata(p.premio) + '</b>');
+  }
+  return r.length ? '<div class="vacs">' + (r.length > 1 ? 'POZOS VACANTES: ' : 'POZO VACANTE: ') + r.join(' &middot; ') + '</div>' : '';
+}
+
+// Cuenta regresiva del cierre de apuestas: miércoles 19:45 (Quini 6) y sábados 20:45 (Quini 6 y Brinco)
+function cierreDe(clase) {
+  var d = ahoraAR(), dia = d.getUTCDay(), h = null;
+  if (dia === 3 && clase === 'q6') h = '19:45';
+  if (dia === 6) h = '20:45';
+  if (!h) return null;
+  var q = h.split(':');
+  var falta = Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), +q[0], +q[1]) - d.getTime()) / 1000);
+  return falta > 0 ? { hora: h, falta: falta } : null;
+}
+function crono() {
+  var cl = ['q6', 'br'];
+  for (var i = 0; i < cl.length; i++) {
+    var c = el('cierre_' + cl[i]);
+    if (!c) continue;
+    var x = cierreDe(cl[i]);
+    if (!x) { c.innerHTML = ''; continue; }
+    var hh = Math.floor(x.falta / 3600), mm = Math.floor(x.falta % 3600 / 60), ss = x.falta % 60;
+    c.className = 'cierre' + (x.falta < 600 ? ' pronto' : '');
+    c.innerHTML = '<small>Cierra hoy ' + x.hora + ' hs</small><b>' + dos(hh) + ':' + dos(mm) + ':' + dos(ss) + '</b>';
+  }
 }
 
 function dibujarQ6() {
@@ -210,10 +268,12 @@ function dibujarQ6() {
     else ph = '<div class="etq">PR&Oacute;XIMO SORTEO &middot; ' + fechaLarga(pr.fecha) + ' &middot; ' + (pr.hora || '21:15') + ' hs</div>' +
       (pr.pozo ? '<div class="pozo">POZO ESTIMADO ' + plata(pr.pozo) + '</div>' : '');
   }
+  ph += vacantes([{ nombre: 'Tradicional', md: m.tradicional }, { nombre: 'La Segunda', md: m.segunda }, { nombre: 'Revancha', md: m.revancha }]);
   var ex = e ? '<div class="cuando" style="font-size:1.4em;color:#ddd">Pozo Extra: ' +
     (e.ganadores ? '<span style="color:#7dffa8">' + miles(e.ganadores) + ' ganadores</span> &middot; ' + plata(e.premio) : '<span style="color:#ff6b6b">VACANTE</span>') + '</div>' : '';
   if (ph || ex) h += '<div class="pie">' + ph + ex + '</div>';
   el('vistaQ6').innerHTML = h;
+  crono();
 }
 
 function dibujarBr() {
@@ -237,8 +297,10 @@ function dibujarBr() {
   var prox = masDias(s.fecha, 7);
   var falta = minutosHasta(prox, '21:00');
   if (falta <= 0 && falta > -240) h += '<div class="pie"><div class="vivo">SORTEANDO AHORA &middot; SORTEO ' + (s.sorteo + 1) + '</div></div>';
-  else h += '<div class="pie"><div class="etq">PR&Oacute;XIMO SORTEO</div><div class="cuando">' + fechaLarga(prox) + ' &middot; 21:00 hs</div></div>';
+  else h += '<div class="pie"><div class="etq">PR&Oacute;XIMO SORTEO</div><div class="cuando">' + fechaLarga(prox) + ' &middot; 21:00 hs</div>' +
+    vacantes([{ nombre: '6 aciertos', md: m.tradicional }]) + '</div>';
   el('vistaBr').innerHTML = h;
+  crono();
 }
 
 function escala(x, tr) { x.style.webkitTransform = tr; x.style.MozTransform = tr; x.style.msTransform = tr; x.style.transform = tr; }
@@ -330,18 +392,32 @@ function nocheDeSorteo() {
   return ((dia === 0 || dia === 3) && h >= 21) || ((dia === 1 || dia === 4) && h < 1);
 }
 // Cada 10 segundos cambia de juego; los datos se piden cada 5 minutos (cada 30 s la noche del sorteo)
-var ultimaCarga = new Date().getTime();
+var ultimaCarga = new Date().getTime(), proximoCambio = new Date().getTime() + 10000;
 setInterval(function () {
   var t = new Date().getTime();
+  if (t < proximoCambio) return;
+  proximoCambio = t + 10000;
   if (t - ultimaCarga >= (nocheDeSorteo() ? 30000 : 300000)) { ultimaCarga = t; cargar(); }
   else { dibujarQ6(); dibujarBr(); }
   rotar();
-}, 10000);
+}, 1000);
+// Tocando una pestaña (o con las flechas del teclado/control) se cambia a mano; sigue rotando 10 s después
+function elegir(n) { proximoCambio = new Date().getTime() + 10000; if (n !== vista) mostrar(n); }
+el('tabQ6').onclick = function () { elegir(0); return false; };
+el('tabBr').onclick = function () { elegir(1); return false; };
+document.onkeydown = function (ev) {
+  ev = ev || window.event;
+  var k = ev.keyCode;
+  if (k === 37 || k === 39) { elegir(vista === 0 ? 1 : 0); return false; }
+  if (k === 49) { elegir(0); return false; }
+  if (k === 50) { elegir(1); return false; }
+};
 
 window.onresize = ajustar;
 document.onhelp = function () { return false; };
 reloj();
 setInterval(reloj, 15000);
+setInterval(crono, 1000);
 cargar();
 // Recarga completa cada 6 horas por si la tele queda prendida días enteros
 setTimeout(function () { location.reload(); }, 6 * 3600000);
