@@ -613,3 +613,4 @@ body { background-color: #0a0a0a !important; }
 /* Los menús y campos siguen seleccionables (el bloqueo de selección es solo para el texto) */
 select, input, option { -webkit-user-select: auto; -moz-user-select: auto; -ms-user-select: auto; user-select: auto; }
 .cronometro.sorteando .crono-tiempo { color: #f472b6; -webkit-animation: latidoCrono 1s ease-in-out infinite; animation: latidoCrono 1s ease-in-out infinite; }
+.cronometro.sorteando .crono-tiempo { font-size: 1.15rem; letter-spacing: .12em; }
