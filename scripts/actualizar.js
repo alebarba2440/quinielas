@@ -247,6 +247,30 @@ function publicar(fecha, forzar) {
   } catch (e) { publicarPendiente = true; console.warn('  no pude publicar:', e.message); }
 }
 
+// Estado del robot para el punto de la web (verde activo, amarillo pausado, rojo apagado), pedido 1/12.
+// docs/data/estado.json: { estado: 'activo'|'pausado', latido, latidoMs, hasta?, hastaMs? }
+const LATIDO_MS = 10 * 60000;
+let ultimoLatido = 0;
+function escribirEstado(estado, hastaMs) {
+  const ahora = Date.now();
+  const e = { estado, latido: new Date(ahora).toISOString(), latidoMs: ahora };
+  if (hastaMs) { e.hasta = new Date(hastaMs).toISOString(); e.hastaMs = hastaMs; }
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(path.join(DATA_DIR, 'estado.json'), JSON.stringify(e) + '\n');
+  ultimoLatido = ahora;
+}
+// Próximo arranque del robot: lunes a sábado 9:50 de Argentina (12:50 UTC)
+function proximoArranque() {
+  let d = new Date();
+  for (let i = 0; i < 8; i++) {
+    const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12, 50);
+    const dia = new Date(t - 3 * 3600000).getUTCDay();
+    if (t > Date.now() && dia !== 0) return t;
+    d = new Date(d.getTime() + 86400000);
+  }
+  return Date.now() + 86400000;
+}
+
 // Días anteriores (sin domingos), para que la web siempre tenga los últimos resultados.
 function diasAnteriores(fecha, n) {
   const out = [];
@@ -286,10 +310,13 @@ function diasAnteriores(fecha, n) {
     let resSD = { cambios: 0 };
     try { resSD = await pasadaSanDiego(fecha); } catch (e) { console.warn(new Date().toISOString(), 'san diego', e.message); }
     console.log(`${new Date().toISOString()} ${fecha}: ${res.cambios + resOro.cambios + resIafas.cambios + resSD.cambios} cambios`);
+    if (!fechaFija && Date.now() - ultimoLatido >= LATIDO_MS) { escribirEstado('activo'); publicarPendiente = true; }
     if ((res.cambios || resOro.cambios || resIafas.cambios || resSD.cambios || publicarPendiente) && USAR_GIT) publicar(fecha);
     if (!VIGILAR_MIN || (res.terminado && resOro.terminado && resIafas.terminado)) break;
     await new Promise((r) => setTimeout(r, INTERVALO_S * 1000));
   } while (Date.now() < fin);
+  // Fin del día de sorteos (22:15): queda en pausa hasta el próximo arranque
+  if (!fechaFija && ahoraArgentina().hora >= '22:10') { escribirEstado('pausado', proximoArranque()); publicarPendiente = true; }
   if (publicarPendiente && USAR_GIT) publicar(fechaFija || ahoraArgentina().fecha, true);
   await iafas.cerrarNavegador();
 })();
