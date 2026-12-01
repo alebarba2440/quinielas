@@ -699,6 +699,6 @@ html body .grilla .pos.p1:not(.vacio) .num { animation: none; }
 html body .grilla .pos.p1.nuevo .num { animation: nuevoNum .7s cubic-bezier(.2, .8, .2, 1.2); }
 .pos.p1 .num i.cf { display: inline-block; font-style: normal; transition: transform .2s ease-out; }
 
-/* Puntito rojo que recorre el borde del cartel del turno (pedido 1/12) */
-html[data-tema] body .titulo-sorteo h2 { position: relative; overflow: visible; }
-.titulo-sorteo h2 i.punto-turno { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #ff2a2a; box-shadow: 0 0 8px 2px rgba(255,42,42,.85); pointer-events: none; }
+/* Borde del cartel del turno que se prende en rojo (pedido 1/12) */
+@keyframes bordeTurno { 0%, 100% { border-color: rgba(255,255,255,.22); box-shadow: none; } 50% { border-color: #ff2a2a; box-shadow: 0 0 14px rgba(255,42,42,.75), inset 0 0 8px rgba(196,22,28,.5); } }
+html[data-tema] body .titulo-sorteo h2 { animation: latidoTitulo 2.4s ease-in-out infinite, bordeTurno 3s ease-in-out infinite; }
