@@ -107,3 +107,48 @@ test('extracto oficial de Santa Fe (formato desconocido: números sueltos en cel
 test('Santa Fe a medias no se usa', () => {
   assert.equal(parsearSantaFe('<p>Sorteo 3430 Tradicional 22 30 33</p>'), null);
 });
+
+// Formato real del extracto de Santa Fe (visto por juntosapp.com.ar/q6/santafe.php el 1/12/2026)
+const SANTAFE_REAL = `<title>Extracto Quini6</title><div>Procesando...</div><h2>Quini 6</h2>
+<ul><li>Noviembre 2026</li><li>Octubre 2026</li></ul><ul><li>Domingo 29 - 3430</li><li>Miércoles 25 - 3429</li><li>Domingo 22 - 3428</li></ul>
+<a href="https://jasper2.loteriasantafe.gov.ar/visualizaExtracto.php?param_ID_sor=4003430">Ver extracto oficial</a>
+<h3>Tradicional Primer Sorteo</h3><b>22</b><b>30</b><b>33</b><b>36</b><b>37</b><b>44</b>
+<table><tr><th>Premio</th><th>POZO $</th><th>Ganadores</th><th>Premios $</th></tr>
+<tr><td>1&deg; Premio</td><td>1.808.489.088,00</td><td>VACANTE* </td><td></td></tr>
+<tr><td>2&deg; Premio</td><td>53.900.892,00</td><td>8</td><td>6.737.611,50</td></tr>
+<tr><td>3&deg; Premio</td><td>16.170.267,60</td><td>706</td><td>22.904,06</td></tr>
+<tr><td>Estímulo</td><td>19.675.094,04</td><td>VACANTE</td><td></td></tr></table><p>*El pozo se acumula para el primer premio del concurso siguiente según artículo 23° del reglamento</p>
+<h3>Tradicional La Segunda del Quini</h3><b>08</b><b>14</b><b>21</b><b>22</b><b>27</b><b>31</b>
+<table><tr><td>1° Premio</td><td>1.100.000.000,00</td><td>VACANTE* </td><td></td></tr>
+<tr><td>2° Premio</td><td>53.900.892,00</td><td>122</td><td>441.810,59</td></tr>
+<tr><td>3° Premio</td><td>16.170.267,60</td><td>3.399</td><td>5.547,85</td></tr>
+<tr><td>Estímulo</td><td>11.000.000,00</td><td>VACANTE</td><td></td></tr></table><p>*El pozo se acumula según artículo 23° del reglamento</p>
+<h3>Revancha</h3><b>00</b><b>07</b><b>08</b><b>17</b><b>38</b><b>41</b>
+<table><tr><td>1° Premio</td><td>4.721.980.017,60</td><td>VACANTE*</td><td></td></tr><tr><td>Estímulo</td><td>51.748.575,84</td><td>VACANTE</td><td></td></tr></table><p>*El pozo se acumula</p>
+<h3>Siempre Sale</h3><b>03</b><b>06</b><b>08</b><b>38</b><b>39</b><b>43</b>
+<table><tr><th>Premio</th><th>POZO $</th><th>ACIERTOS</th><th>Ganadores</th><th>Premios $</th></tr>
+<tr><td>1° Premio</td><td>483.553.800,00</td><td>5</td><td>8</td><td>60.444.225,00</td></tr><tr><td>Estímulo</td><td>4.835.538,00</td><td>0</td><td>0</td><td>0,00</td></tr></table>
+<h3>Premio Extra</h3><b>00</b><b>07</b><b>08</b><b>08</b><b>14</b><b>17</b><b>21</b><b>22</b><b>22</b><b>27</b><b>30</b><b>31</b><b>33</b><b>36</b><b>37</b><b>38</b><b>41</b><b>44</b>
+<table><tr><th>POZO $</th><th>Ganadores</th><th>Premios $</th></tr><tr><td>200.000.000,00</td><td>1.407</td><td>142.146,41</td></tr></table>`;
+
+test('extracto real de Santa Fe: números y premios oficiales', () => {
+  const sf = parsearSantaFe(SANTAFE_REAL);
+  assert.equal(sf.sorteo, 3430);
+  assert.deepEqual(sf.modalidades.tradicional, [22, 30, 33, 36, 37, 44]);
+  assert.deepEqual(sf.modalidades.segunda, [8, 14, 21, 22, 27, 31]);
+  assert.deepEqual(sf.modalidades.revancha, [0, 7, 8, 17, 38, 41]);
+  assert.deepEqual(sf.modalidades.siempresale, [3, 6, 8, 38, 39, 43]);
+  assert.deepEqual(sf.premios.tradicional, [
+    { aciertos: 6, ganadores: 0, premio: 1808489088 },
+    { aciertos: 5, ganadores: 8, premio: 6737611.5 },
+    { aciertos: 4, ganadores: 706, premio: 22904.06 },
+  ]);
+  assert.deepEqual(sf.premios.segunda[2], { aciertos: 4, ganadores: 3399, premio: 5547.85 });
+  assert.deepEqual(sf.premios.revancha, [{ aciertos: 6, ganadores: 0, premio: 4721980017.6 }]);
+  assert.deepEqual(sf.premios.siempresale, [{ aciertos: 5, ganadores: 8, premio: 60444225 }]);
+  assert.deepEqual(sf.premios.extra, [{ aciertos: 6, ganadores: 1407, premio: 142146.41 }]);
+  const s = parsearSorteo(HTML);
+  verificar(s, sf);
+  assert.deepEqual(s.oficial, { estado: 'ok', premios: true });
+  assert.equal(s.modalidades.segunda.premios[2].premio, 5547.85);
+});
