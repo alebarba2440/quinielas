@@ -58,6 +58,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 #crono { position: absolute; right: 18px; top: 50%; margin-top: -31px; text-align: right; font-size: 18px; line-height: 20px; color: #ccc; white-space: nowrap; text-transform: uppercase; letter-spacing: 1px; }
 #crono b { display: block; color: #ffd35c; font-weight: bold; letter-spacing: 1px; font-size: 40px; line-height: 42px; }
 #crono.pronto b { color: #ff6b6b; }
+#crono.sorteando { margin-top: -21px; }
 #crono.sorteando b { color: #ff6b6b; }
 #pie { text-align: center; font-size: 13px; color: #888; padding: 4px 0 10px; }
 @media (max-height: 800px) {
@@ -74,6 +75,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
   #titulo span { font-size: 18px; }
   #crono { font-size: 13px; line-height: 15px; margin-top: -22px; right: 12px; }
   #crono b { font-size: 28px; line-height: 30px; }
+  #crono.sorteando { margin-top: -15px; }
   #pie { font-size: 11px; padding: 2px 0 4px; }
 }
 #pestanas a { -webkit-border-radius: 8px; -moz-border-radius: 8px; border-radius: 8px; }
@@ -409,7 +411,7 @@ function crono() {
   var c = el('crono');
   if (!c) return;
   var enJuego = turnoSorteando();
-  if (enJuego) { c.className = 'sorteando'; c.innerHTML = enJuego.nombre + ' <b>SORTEANDO</b>'; return; }
+  if (enJuego) { c.className = 'sorteando'; c.innerHTML = '<b>SORTEANDO</b>'; return; }
   var p = proximo();
   if (!p) { c.innerHTML = ''; return; }
   // Hasta 10 min antes: cuanto falta para que cierre la captura; despues: cuanto falta para el sorteo
