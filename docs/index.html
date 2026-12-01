@@ -172,10 +172,23 @@ function renderDias() {
   $('#otraFecha').max = hoy();
 }
 
+// Calendario de excepciones (feriados sin sorteo y días con otros horarios): data/calendario.json
+let CAL = { sinSorteos: [], especiales: {} };
+function horaDe(f, id) {
+  if ((CAL.sinSorteos || []).includes(f)) return null;
+  const e = CAL.especiales && CAL.especiales[f];
+  if (e) return e[id] || null;
+  const s = SORTEOS.find((x) => x.id === id);
+  return s ? s.hora : null;
+}
+function leerCalendario() {
+  return fetch('data/calendario.json?t=' + Date.now()).then((r) => r.json()).then((c) => { if (c && c.sinSorteos) CAL = c; }).catch(() => {});
+}
+
 function sorteoSugerido() {
   let elegido = SORTEOS[0].id;
   const h = ahora().hora;
-  for (const s of SORTEOS) if (haySorteo(s.id) || (mostrando === hoy() && s.hora <= h)) elegido = s.id;
+  for (const s of SORTEOS) if (haySorteo(s.id) || (mostrando === hoy() && horaDe(mostrando, s.id) && horaDe(mostrando, s.id) <= h)) elegido = s.id;
   return elegido;
 }
 
@@ -205,7 +218,7 @@ const esOficial = (d) => !d.provisorio && cuenta(d) === 20;
 function renderGrilla() {
   const s = SORTEOS.find((x) => x.id === sorteoActivo);
   $('#tituloSorteo').textContent = s.nombre.toUpperCase();
-  $('#horaTurno').textContent = `${s.hora} hs`;
+  $('#horaTurno').textContent = `${horaDe(mostrando, s.id) || s.hora} hs`;
   const clave = `${mostrando}|${sorteoActivo}`;
 
   if (clave !== grillaClave || !$('#grilla').children.length) {
@@ -330,7 +343,7 @@ let directoPausaHasta = 0; // si la fuente falla, esperar un rato antes de reint
 let directoPidiendo = false;
 
 // Número de sorteo de un turno de hoy: el que ya figura en los datos, o contando
-// turnos (5 por día, lunes a sábado) desde el último número conocido.
+// turnos (5 por día, lunes a sábado, salvo feriados y días especiales del calendario) desde el último número conocido.
 function numeroSorteo(f, idx) {
   for (const j of JURISDICCIONES) { const d = leer(resultados, j.id, SORTEOS[idx].id); if (d && d.sorteo && mostrando === f) return d.sorteo; }
   let base = ANCLA;
@@ -343,8 +356,13 @@ function numeroSorteo(f, idx) {
   for (let guard = 0; guard < 400; guard++) {
     if (dia.getTime() === fin.getTime() && t === idx) return n;
     if (dia > fin) return null;
-    t++; n++;
-    if (t >= SORTEOS.length) { t = 0; do { dia = new Date(dia.getTime() + 86400000); } while (dia.getUTCDay() === 0); }
+    // siguiente turno que se sortea de verdad (saltea domingos, feriados y turnos que ese día no hay)
+    for (let k = 0; k < 60; k++) {
+      t++;
+      if (t >= SORTEOS.length) { t = 0; do { dia = new Date(dia.getTime() + 86400000); } while (dia.getUTCDay() === 0); }
+      if (horaDe(dia.toISOString().slice(0, 10), SORTEOS[t].id)) break;
+    }
+    n++;
   }
   return null;
 }
@@ -360,7 +378,9 @@ function sorteoEnCurso() {
   const pasados = [];
   let enCurso = null;
   for (let i = SORTEOS.length - 1; i >= 0; i--) {
-    const [sh, sm] = SORTEOS[i].hora.split(':').map(Number), ini = sh * 60 + sm;
+    const hs = horaDe(hoy(), SORTEOS[i].id);
+    if (!hs) continue;
+    const [sh, sm] = hs.split(':').map(Number), ini = sh * 60 + sm;
     if (min < ini - 1) continue;
     if (min <= ini + 45) { if (incompleto(i) && enCurso === null) enCurso = i; continue; }
     if (incompleto(i)) pasados.push(i);
@@ -536,8 +556,10 @@ function proximoSorteo() {
   for (let dia = 0; dia < 8; dia++) {
     const base = d0.getTime() + dia * 86400000;
     if (new Date(base).getUTCDay() === 0) continue;    // domingo no hay sorteos
+    const fd = new Date(base).toISOString().slice(0, 10);
     for (const s of SORTEOS) {
-      const hm = s.hora.split(':').map(Number);
+      if (!horaDe(fd, s.id)) continue;                 // feriado o turno que ese día no se sortea
+      const hm = horaDe(fd, s.id).split(':').map(Number);
       const t = base + (hm[0] * 60 + hm[1]) * 60000;
       if (t > ar) return { sorteo: s, falta: t - ar, otroDia: dia > 0 };
     }
@@ -561,7 +583,8 @@ renderCrono();
 setInterval(renderCrono, 1000);
 
 fecha = hoy();
-traerIndice().then(cargar).then(leerDirecto);
+leerCalendario().then(traerIndice).then(cargar).then(leerDirecto);
+setInterval(leerCalendario, 30 * 60000);
 </script>
 
 <script>
