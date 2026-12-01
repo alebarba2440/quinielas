@@ -707,5 +707,29 @@ setInterval(leerCalendario, 30 * 60000);
   setTimeout(function () { ajustar(true); }, 300);
 })();
 </script>
+<script>
+// BERTOLINI y "AGENCIA OFICIAL 6310/000" del mismo largo (como en la TV): se ajusta el espacio entre letras del texto de abajo
+(function () {
+  function igualar() {
+    var cajas = document.querySelectorAll('.marca-txt');
+    for (var i = 0; i < cajas.length; i++) {
+      var b = cajas[i].querySelector('b'), t = cajas[i].querySelector('span');
+      if (!b || !t || !b.offsetWidth) continue;
+      var espB = parseFloat(getComputedStyle(b).letterSpacing) || 0;
+      var objetivo = b.getBoundingClientRect().width - espB;
+      t.style.letterSpacing = '0px';
+      t.style.marginRight = '0px';
+      var n = t.textContent.length, ancho0 = t.getBoundingClientRect().width;
+      var esp = n > 1 ? (objetivo - ancho0) / (n - 1) : 0;
+      t.style.letterSpacing = esp + 'px';
+      t.style.marginRight = (-esp) + 'px'; // el espacio después de la última letra no cuenta
+    }
+  }
+  igualar();
+  window.addEventListener('resize', igualar);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(igualar);
+  setTimeout(igualar, 1500);
+})();
+</script>
 </body>
 </html>
