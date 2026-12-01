@@ -1,6 +1,8 @@
-name: Quini 6
+name: Quini 6 y Brinco
 
-# Trae el último sorteo del Quini 6 (miércoles y domingos 21:15) y lo guarda en docs/data/quini6.json.
+# Trae el último sorteo del Quini 6 (miércoles y domingos 21:15) y lo guarda en docs/data/quini6.json,
+# y el del Brinco (domingos 21:00) en docs/data/brinco.json (brinco/fuente-brinco.js, fuera de scripts/
+# para no reiniciar el robot de las quinielas).
 # Corre varias veces la noche del sorteo (los premios se publican un rato después de las bolillas)
 # y una vez por día de respaldo. Horarios en UTC (Argentina = UTC-3).
 on:
@@ -9,7 +11,7 @@ on:
     - cron: '0 11,15 * * *'      # 8:00 y 12:00 todos los días, respaldo
   push:
     branches: [main]
-    paths: ['scripts/fuente-quini6.js', '.github/workflows/quini6.yml']
+    paths: ['scripts/fuente-quini6.js', 'brinco/**', '.github/workflows/quini6.yml']
   workflow_dispatch:
 
 permissions:
@@ -33,3 +35,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/fuente-quini6.js --git
+      - name: Leer el Brinco y publicar
+        if: always()
+        run: node brinco/fuente-brinco.js --git
