@@ -16,6 +16,11 @@ const { textoPlano } = require('../scripts/fuente-quini6.js');
 const https = require('node:https');
 
 const URL_BRINCO = process.env.BRINCO_URL || 'https://www.quini-6-resultados.com.ar/brinco/brincoresultados.aspx';
+// Pozo estimado del próximo Brinco: portada de la Lotería de Santa Fe ("PRÓXIMO POZO $900 MILLONES Sortea 06/12"
+// en el bloque con fondo Fondo-Banner-Slider-Brinco). Si no le responde a GitHub, se pide por juntosapp.com.ar/tv1/pozos.php.
+const PORTADA = process.env.BRINCO_POZO_URL
+  ? [process.env.BRINCO_POZO_URL]
+  : ['https://www.loteriasantafe.gov.ar/', 'https://juntosapp.com.ar/tv1/pozos.php'];
 const ARCHIVO = path.join(__dirname, '..', 'docs', 'data', 'brinco.json');
 const GUARDAR = 10;
 
@@ -97,13 +102,47 @@ function parsearBrinco(html) {
   return { sorteo, fecha, modalidades: { tradicional, junior } };
 }
 
+// Devuelve { fecha: 'AAAA-MM-DD', pozo } del Brinco, o null
+function parsearPozo(html, hoy = new Date()) {
+  const re = /PR(?:Ó|O|&Oacute;)XIMO\s+POZO/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    const antes = html.slice(Math.max(0, m.index - 8000), m.index);
+    const fondos = antes.match(/Fondo-Banner-Slider[^"' )]*/gi) || [];
+    if (!fondos.length || !/brinco/i.test(fondos[fondos.length - 1])) continue;
+    const t = textoPlano(html.slice(m.index, m.index + 1500));
+    const x = t.match(/POZO\s*\$\s*([\d.,]+)\s*(MILLONES)?\s*Sortea\s*(\d{1,2})\/(\d{1,2})/i);
+    if (!x) continue;
+    let pozo = plata(x[1]);
+    if (x[2]) pozo *= 1000000;
+    const mes = Number(x[4]), dia = Number(x[3]);
+    let anio = hoy.getUTCFullYear();
+    if (mes < hoy.getUTCMonth() + 1 - 6) anio++; // diciembre → enero
+    return { fecha: `${anio}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`, pozo, hora: '21:00' };
+  }
+  return null;
+}
+
+async function leerPozo() {
+  for (const url of PORTADA) {
+    try {
+      const p = parsearPozo(await pedirHtml(url));
+      if (p) { console.log(`Pozo del Brinco (${url}): ${JSON.stringify(p)}`); return p; }
+      console.warn(`${url}: no encontré el pozo del Brinco`);
+    } catch (e) { console.warn(`${url}: ${e.message}`); }
+  }
+  return null;
+}
+
 function leerArchivo() {
   try { return JSON.parse(fs.readFileSync(ARCHIVO, 'utf8')); } catch { return { sorteos: [] }; }
 }
 
 async function actualizar() {
   const datos = leerArchivo();
-  const antes = JSON.stringify(datos.sorteos || []);
+  const antes = JSON.stringify([datos.sorteos || [], datos.proximo || null]);
+  const pozo = await leerPozo();
+  if (pozo) datos.proximo = pozo;
   const html = await pedirHtml(URL_BRINCO);
   const s = parsearBrinco(html);
   if (!s) {
@@ -120,7 +159,7 @@ async function actualizar() {
   });
   porNro.set(s.sorteo, s);
   datos.sorteos = [...porNro.values()].sort((a, b) => b.sorteo - a.sorteo).slice(0, GUARDAR);
-  if (JSON.stringify(datos.sorteos) === antes) return false;
+  if (JSON.stringify([datos.sorteos, datos.proximo || null]) === antes) return false;
   datos.actualizado = new Date().toISOString();
   fs.writeFileSync(ARCHIVO, JSON.stringify(datos, null, 1) + '\n');
   return true;
@@ -146,4 +185,4 @@ if (require.main === module) {
     .catch((e) => { console.error(e.message); process.exit(1); });
 }
 
-module.exports = { parsearBrinco };
+module.exports = { parsearBrinco, parsearPozo };
