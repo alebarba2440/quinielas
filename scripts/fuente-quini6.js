@@ -13,6 +13,9 @@ const path = require('node:path');
 const { execSync } = require('node:child_process');
 
 const BASE = process.env.QUINI6_URL || 'https://www.quini-6-resultados.com.ar';
+// Extracto oficial de la Lotería de Santa Fe (segunda fuente: para verificar, y por si la primera falla).
+// Lo suben ~media hora después del sorteo.
+const SANTAFE = process.env.QUINI6_SF_URL || 'https://apps.loteriasantafe.gov.ar:8443/Extractos/paginas/mostrarQuini6.xhtml?display=0';
 const ARCHIVO = path.join(__dirname, '..', 'docs', 'data', 'quini6.json');
 const GUARDAR = 10; // sorteos que se guardan (para controlar jugadas de sorteos anteriores)
 
@@ -147,6 +150,63 @@ function parsearSorteo(html) {
   return out;
 }
 
+// Lee el extracto oficial de Santa Fe. Devuelve { sorteo, fecha, modalidades } solo si entendió
+// las 4 modalidades con 6 números cada una (si no, null: nunca se compara con algo a medias).
+// Los nombres pueden venir en mayúsculas o no, y los números con o sin guiones.
+function parsearSantaFe(html) {
+  const t = textoPlano(html);
+  const mNro = t.match(/Sorteo\s*(?:N[°ºro.]*|Nro\.?|n[uú]mero)?\s*:?\s*(\d{4})\b/i) || t.match(/\b(3[4-9]\d\d)\b/);
+  if (!mNro) return null;
+  const mFecha = t.match(/(\d{1,2})[\/-](\d{1,2})[\/-](20\d{2})/);
+  const etiquetas = [
+    { id: 'tradicional', re: /TRADICIONAL|PRIMER\s+SORTEO/i },
+    { id: 'segunda', re: /LA\s+SEGUNDA|SEGUNDO\s+SORTEO/i },
+    { id: 'revancha', re: /REVANCHA/i },
+    { id: 'siempresale', re: /SIEMPRE\s+SALE/i },
+  ];
+  const pos = etiquetas.map((e) => ({ e, i: t.search(e.re) })).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i);
+  if (pos.length < 4) return null;
+  const modalidades = {};
+  pos.forEach((x, k) => {
+    const hasta = k + 1 < pos.length ? pos[k + 1].i : x.i + 600;
+    const trozo = t.slice(x.i, hasta).replace(x.e.re, ' ');
+    const nums = (trozo.match(/\b\d{1,2}\b/g) || []).map(Number).filter((n) => n <= 45).slice(0, 6);
+    const distintos = new Set(nums).size === 6;
+    if (nums.length === 6 && distintos) modalidades[x.e.id] = nums.slice().sort((a, b) => a - b);
+  });
+  if (Object.keys(modalidades).length < 4) return null;
+  return {
+    sorteo: Number(mNro[1]),
+    fecha: mFecha ? `${mFecha[3]}-${mFecha[2].padStart(2, '0')}-${mFecha[1].padStart(2, '0')}` : null,
+    modalidades,
+  };
+}
+
+async function leerSantaFe() {
+  let html;
+  try { html = await pedirHtml(SANTAFE); } catch (e) { console.warn(`Santa Fe: no respondió (${e.message})`); return null; }
+  const sf = parsearSantaFe(html);
+  if (!sf) {
+    console.warn('Santa Fe: no entendí el extracto. Texto (para ajustar el lector):');
+    console.warn(textoPlano(html).slice(0, 2500));
+    return null;
+  }
+  console.log(`Santa Fe oficial: sorteo ${sf.sorteo} ${JSON.stringify(sf.modalidades)}`);
+  return sf;
+}
+
+// Marca el sorteo como verificado ('ok') o con diferencias ('distinto') según el extracto oficial.
+function verificar(s, sf) {
+  if (!s || !sf || s.sorteo !== sf.sorteo) return;
+  const distintas = [];
+  ['tradicional', 'segunda', 'revancha', 'siempresale'].forEach((id) => {
+    const a = s.modalidades[id] && s.modalidades[id].numeros;
+    if (!a || a.slice().sort((x, y) => x - y).join() !== sf.modalidades[id].join()) distintas.push(id);
+  });
+  s.oficial = distintas.length ? { estado: 'distinto', modalidades: distintas, numeros: sf.modalidades } : { estado: 'ok' };
+  console.log(`  verificación ${s.sorteo}: ${distintas.length ? 'DISTINTO en ' + distintas.join(', ') : 'coincide'}`);
+}
+
 function enlacesAnteriores(html) {
   const out = [];
   const re = /href=["']([^"']*sorteo-(\d{4})-del-dia-[\d-]+\.htm)["']/gi;
@@ -165,14 +225,28 @@ function leerArchivo() {
 async function actualizar() {
   const datos = leerArchivo();
   const antes = JSON.stringify(datos.sorteos);
-  const html = await pedirHtml(BASE + '/');
-  const ultimo = parsearSorteo(html);
+  const sf = await leerSantaFe();
+  let html = '', ultimo = null;
+  try { html = await pedirHtml(BASE + '/'); ultimo = parsearSorteo(html); } catch (e) { console.warn(`${BASE}: ${e.message}`); }
+  if (!ultimo && sf) {
+    // La primera fuente falló: uso los números oficiales de Santa Fe (sin premios hasta que vuelva la otra)
+    const ya = (datos.sorteos || []).find((x) => x.sorteo === sf.sorteo);
+    ultimo = ya || {
+      sorteo: sf.sorteo, fecha: sf.fecha,
+      modalidades: Object.fromEntries(MODALIDADES.map((m) => [m.id, { nombre: m.nombre, numeros: sf.modalidades[m.id], premios: [] }])),
+    };
+    console.warn('Uso el extracto oficial de Santa Fe');
+  }
   if (!ultimo) throw new Error('No pude entender la página del último sorteo (¿cambió el formato?)');
   console.log(`Último sorteo: ${ultimo.sorteo} del ${ultimo.fecha} (${Object.keys(ultimo.modalidades).join(', ')})`);
 
   const porNro = new Map((datos.sorteos || []).map((s) => [s.sorteo, s]));
   const { proximo } = ultimo;
   delete ultimo.proximo;
+  // Conservar la verificación que ya tenía (Santa Fe muestra solo el último sorteo)
+  const viejo = porNro.get(ultimo.sorteo);
+  if (viejo && viejo.oficial && !ultimo.oficial) ultimo.oficial = viejo.oficial;
+  verificar(ultimo, sf);
   porNro.set(ultimo.sorteo, ultimo);
 
   // Sorteos anteriores que falten
@@ -218,4 +292,4 @@ if (require.main === module) {
     .catch((e) => { console.error(e.message); process.exit(1); });
 }
 
-module.exports = { parsearSorteo, enlacesAnteriores, textoPlano };
+module.exports = { parsearSorteo, parsearSantaFe, verificar, enlacesAnteriores, textoPlano };

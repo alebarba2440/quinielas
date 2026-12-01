@@ -82,3 +82,28 @@ test('parsea la página de un sorteo anterior', () => {
   assert.deepEqual(s.modalidades.siempresale.premios, [{ aciertos: 5, ganadores: 10, premio: 35595806.4 }]);
   assert.deepEqual(s.modalidades.extra.premios, [{ aciertos: 6, ganadores: 531, premio: 376647.83 }]);
 });
+
+const { parsearSantaFe, verificar } = require('../scripts/fuente-quini6.js');
+
+test('extracto oficial de Santa Fe (formato desconocido: números sueltos en celdas)', () => {
+  const sf = parsearSantaFe(`<h2>QUINI 6 - Sorteo Nro: 3430 - Fecha: 29/11/2026</h2>
+    <table><tr><td>Tradicional Primer Sorteo</td><td>22</td><td>30</td><td>33</td><td>36</td><td>37</td><td>44</td></tr>
+    <tr><td>Tradicional La Segunda</td><td>08</td><td>14</td><td>21</td><td>22</td><td>27</td><td>31</td></tr>
+    <tr><td>Revancha</td><td>00</td><td>07</td><td>08</td><td>17</td><td>38</td><td>41</td></tr>
+    <tr><td>Siempre Sale</td><td>03</td><td>06</td><td>08</td><td>38</td><td>39</td><td>43</td></tr></table>`);
+  assert.equal(sf.sorteo, 3430);
+  assert.equal(sf.fecha, '2026-11-29');
+  assert.deepEqual(sf.modalidades.segunda, [8, 14, 21, 22, 27, 31]);
+  assert.deepEqual(sf.modalidades.revancha, [0, 7, 8, 17, 38, 41]);
+  const s = parsearSorteo(HTML);
+  verificar(s, sf);
+  assert.deepEqual(s.oficial, { estado: 'ok' });
+  sf.modalidades.revancha = [1, 7, 8, 17, 38, 41];
+  verificar(s, sf);
+  assert.equal(s.oficial.estado, 'distinto');
+  assert.deepEqual(s.oficial.modalidades, ['revancha']);
+});
+
+test('Santa Fe a medias no se usa', () => {
+  assert.equal(parsearSantaFe('<p>Sorteo 3430 Tradicional 22 30 33</p>'), null);
+});

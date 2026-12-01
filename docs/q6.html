@@ -131,6 +131,11 @@ table.premios td:last-child, table.premios th:last-child { text-align: right; }
 .ac.premio { background: rgba(34,197,94,.22); }
 .ac.premio b { color: #86efac; }
 .plata { white-space: nowrap; }
+.oficial { margin: 8px auto 0; font-size: .85rem; font-weight: 500; color: #86efac; }
+.oficial.distinto { max-width: 640px; padding: 10px 14px; border-radius: 14px; background: rgba(234,179,8,.15); border: 1px solid rgba(234,179,8,.6); color: #fde68a; }
+.oficial b { font-weight: 900; }
+.dif-oficial { margin: -4px 0 12px; text-align: center; font-size: .82rem; color: #fde68a; }
+.dif-oficial .bolillas { margin: 6px 0 0; }
 .juega { margin-top: 10px; text-align: center; color: var(--suave); font-weight: 700; font-size: .9rem; }
 .juega label { display: inline-flex; align-items: center; gap: 5px; margin: 4px 6px; color: #fff; font-weight: 800; cursor: pointer; }
 .juega input { width: 18px; height: 18px; accent-color: var(--rojo); }
@@ -169,6 +174,7 @@ footer { text-align: center; color: var(--suave); font-size: .8rem; margin-top: 
   <div class="titulo">
     <h1>QUINI 6</h1>
     <div class="sub"><select id="selSorteo" aria-label="Elegir sorteo"></select></div>
+    <div class="oficial" id="oficial" hidden></div>
   </div>
 
   <div class="proximo" id="proximo" hidden></div>
@@ -248,7 +254,10 @@ function pintar() {
     if (!md) return;
     html += '<article class="tarjeta"><h2>' + m.nombre + (m.id === 'tradicional' ? ' <small>Primer sorteo</small>' : '') + '</h2>';
     if (md.numeros) html += '<div class="bolillas">' + md.numeros.map(function (n) { return bola(n, 'grande'); }).join('') + '</div>';
-    else html += '<p class="nota-extra">Ganan quienes tengan sus 6 números entre los de Tradicional, La Segunda y Revancha.</p>';
+    var of = actual.oficial;
+    if (of && of.estado === 'distinto' && of.modalidades.indexOf(m.id) >= 0 && of.numeros && of.numeros[m.id])
+      html += '<div class="dif-oficial">Extracto oficial de Santa Fe:<div class="bolillas">' + of.numeros[m.id].map(function (n) { return bola(n, 'chica'); }).join('') + '</div></div>';
+    if (!md.numeros) html += '<p class="nota-extra">Ganan quienes tengan sus 6 números entre los de Tradicional, La Segunda y Revancha.</p>';
     if (md.premios && md.premios.length) {
       html += '<table class="premios"><tr><th>Aciertos</th><th>Ganadores</th><th>Premio</th></tr>';
       md.premios.forEach(function (p) {
@@ -259,6 +268,12 @@ function pintar() {
     html += '</article>';
   });
   g.innerHTML = html;
+  var ofi = document.getElementById('oficial'), o = actual.oficial;
+  ofi.className = 'oficial' + (o && o.estado === 'distinto' ? ' distinto' : '');
+  ofi.hidden = !o;
+  if (o) ofi.innerHTML = o.estado === 'ok' ? '✓ Verificado con el extracto oficial de Santa Fe'
+    : '<b>Atención:</b> los números de ' + o.modalidades.map(function (id) { return MODS.filter(function (m) { return m.id === id; })[0].nombre; }).join(', ') +
+      ' no coinciden con el extracto oficial de Santa Fe. Verificá con el extracto antes de pagar.';
   pintarProximo();
   pintarJugadas();
 }
