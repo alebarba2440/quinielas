@@ -226,7 +226,13 @@ function sumarMin(hhmm, min) {
 const GIT_ENV = { ...process.env, GIT_AUTHOR_NAME: 'quinielas-bot', GIT_AUTHOR_EMAIL: 'quinielas-bot@users.noreply.github.com', GIT_COMMITTER_NAME: 'quinielas-bot', GIT_COMMITTER_EMAIL: 'quinielas-bot@users.noreply.github.com' };
 let publicarPendiente = false; // si falló una publicación, se reintenta en la próxima vuelta
 
-function publicar(fecha) {
+// GitHub Pages tarda ~45 s en publicar y cada push nuevo cancela la publicación anterior:
+// con un push cada 20 s no llegaba a publicarse nada durante el sorteo (1/12). Se sube como mucho cada 70 s.
+const PUBLICAR_CADA_MS = 70000;
+let ultimaPublicacion = 0;
+function publicar(fecha, forzar) {
+  if (!forzar && Date.now() - ultimaPublicacion < PUBLICAR_CADA_MS) { publicarPendiente = true; return; }
+  ultimaPublicacion = Date.now();
   const git = (c) => execSync(c, { stdio: 'inherit', env: GIT_ENV });
   try {
     git('git add docs/data');
@@ -237,10 +243,6 @@ function publicar(fecha) {
     }
     if (!ok) throw new Error('git push falló 3 veces');
     publicarPendiente = false;
-    // Pedirle a GitHub Pages que publique ya (si no hay permiso, Pages igual se actualiza solo).
-    if (process.env.GITHUB_REPOSITORY) {
-      try { execSync(`gh api -X POST repos/${process.env.GITHUB_REPOSITORY}/pages/builds`, { stdio: 'ignore' }); } catch {}
-    }
     console.log('  publicado');
   } catch (e) { publicarPendiente = true; console.warn('  no pude publicar:', e.message); }
 }
@@ -288,5 +290,6 @@ function diasAnteriores(fecha, n) {
     if (!VIGILAR_MIN || (res.terminado && resOro.terminado && resIafas.terminado)) break;
     await new Promise((r) => setTimeout(r, INTERVALO_S * 1000));
   } while (Date.now() < fin);
+  if (publicarPendiente && USAR_GIT) publicar(fechaFija || ahoraArgentina().fecha, true);
   await iafas.cerrarNavegador();
 })();
