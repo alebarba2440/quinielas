@@ -63,7 +63,7 @@ function textoPlano(html) {
   return html
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&oacute;/gi, 'ó').replace(/&iacute;/gi, 'í')
+    .replace(/&nbsp;/gi, ' ').replace(/&deg;|&ordm;/gi, '°').replace(/&amp;/gi, '&').replace(/&oacute;/gi, 'ó').replace(/&iacute;/gi, 'í')
     .replace(/&aacute;/gi, 'á').replace(/&eacute;/gi, 'é').replace(/&uacute;/gi, 'ú').replace(/&ntilde;/gi, 'ñ')
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
     .replace(/\s+/g, ' ');
@@ -159,7 +159,8 @@ function parsearSorteo(html) {
 // Los nombres pueden venir en mayúsculas o no, y los números con o sin guiones.
 function parsearSantaFe(html) {
   const t = textoPlano(html);
-  const mNro = t.match(/Sorteo\s*(?:N[°ºro.]*|Nro\.?|n[uú]mero)?\s*:?\s*(\d{4})\b/i) || t.match(/\b(3[4-9]\d\d)\b/);
+  // El enlace "Ver extracto oficial" lleva el número: ...visualizaExtracto.php?param_ID_sor=4003430
+  const mNro = html.match(/param_ID_sor=\d*?(\d{4})\b/) || t.match(/Sorteo\s*(?:N[°ºro.]*|Nro\.?|n[uú]mero)?\s*:?\s*(\d{4})\b/i) || t.match(/\b(3[4-9]\d\d)\b/);
   if (!mNro) return null;
   const mFecha = t.match(/(\d{1,2})[\/-](\d{1,2})[\/-](20\d{2})/);
   const etiquetas = [
@@ -183,7 +184,46 @@ function parsearSantaFe(html) {
     sorteo: Number(mNro[1]),
     fecha: mFecha ? `${mFecha[3]}-${mFecha[2].padStart(2, '0')}-${mFecha[1].padStart(2, '0')}` : null,
     modalidades,
+    premios: premiosSantaFe(t),
   };
+}
+
+// Tablas de premios del extracto de Santa Fe, en orden: Tradicional, La Segunda, Revancha, Siempre Sale.
+// Filas "1° Premio  POZO  Ganadores|VACANTE  Premio" (1° = 6 aciertos, 2° = 5, 3° = 4);
+// Siempre Sale trae además la columna ACIERTOS: "1° Premio  POZO  5  8  60.444.225,00".
+// Al final "Premio Extra": "POZO  Ganadores  Premio". Si algo no cierra, devuelve null y se usan los de la otra fuente.
+function premiosSantaFe(t) {
+  const ids = ['tradicional', 'segunda', 'revancha', 'siempresale'];
+  const out = {};
+  let tabla = -1;
+  const re = /([123])\s*[°º]\s*Premio\s+(.*?)(?=[123]\s*[°º]\s*Premio|Est[ií]mulo|\*|Premio\s+Extra|Tradicional|Revancha|Siempre\s+Sale|$)/gi;
+  let f;
+  while ((f = re.exec(t))) {
+    const n = Number(f[1]);
+    if (n === 1) tabla++;
+    const id = ids[tabla];
+    if (!id) break;
+    const tk = f[2].trim().split(/\s+/).filter(Boolean);
+    const conAciertos = id === 'siempresale';
+    const aciertos = conAciertos ? Number(tk[1]) : 7 - n;
+    const gan = tk[conAciertos ? 2 : 1];
+    const prem = tk[conAciertos ? 3 : 2];
+    if (!tk[0] || !gan || !(aciertos >= 4 && aciertos <= 6)) return null;
+    const vacante = /vacante/i.test(gan);
+    const fila = { aciertos, ganadores: vacante ? 0 : entero(gan), premio: vacante ? plata(tk[0]) : plata(prem) };
+    if (Number.isNaN(fila.ganadores) || Number.isNaN(fila.premio)) return null;
+    (out[id] = out[id] || []).push(fila);
+  }
+  if (ids.some((id) => !out[id])) return null;
+  const iExtra = t.search(/Premio\s+Extra[^\d]*(\d{2}\s+){6}/i);
+  if (iExtra >= 0) {
+    const m = t.slice(iExtra).match(/([\d.]+,\d{2})\s+(VACANTE\*?|[\d.]+)\s+([\d.]+,\d{2})?/i);
+    if (m) {
+      const vac = /vacante/i.test(m[2]);
+      out.extra = [{ aciertos: 6, ganadores: vac ? 0 : entero(m[2]), premio: vac ? plata(m[1]) : plata(m[3]) }];
+    }
+  }
+  return out;
 }
 
 async function leerSantaFe() {
@@ -212,6 +252,11 @@ function verificar(s, sf) {
     if (!a || a.slice().sort((x, y) => x - y).join() !== sf.modalidades[id].join()) distintas.push(id);
   });
   s.oficial = distintas.length ? { estado: 'distinto', modalidades: distintas, numeros: sf.modalidades } : { estado: 'ok' };
+  // Si los números coinciden, los premios oficiales mandan (la otra fuente a veces tiene diferencias de centavos o de categoría)
+  if (!distintas.length && sf.premios) {
+    Object.keys(sf.premios).forEach((id) => { if (s.modalidades[id]) s.modalidades[id].premios = sf.premios[id]; });
+    s.oficial.premios = true;
+  }
   console.log(`  verificación ${s.sorteo}: ${distintas.length ? 'DISTINTO en ' + distintas.join(', ') : 'coincide'}`);
 }
 
@@ -253,7 +298,11 @@ async function actualizar() {
   delete ultimo.proximo;
   // Conservar la verificación que ya tenía (Santa Fe muestra solo el último sorteo)
   const viejo = porNro.get(ultimo.sorteo);
-  if (viejo && viejo.oficial && !ultimo.oficial) ultimo.oficial = viejo.oficial;
+  if (viejo && viejo.oficial && !ultimo.oficial) {
+    ultimo.oficial = viejo.oficial;
+    // y los premios oficiales que ya se habían copiado
+    if (viejo.oficial.premios) Object.keys(viejo.modalidades).forEach((id) => { if (ultimo.modalidades[id]) ultimo.modalidades[id].premios = viejo.modalidades[id].premios; });
+  }
   verificar(ultimo, sf);
   porNro.set(ultimo.sorteo, ultimo);
 
