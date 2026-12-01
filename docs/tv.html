@@ -395,6 +395,7 @@ function proximo() {
   return null;
 }
 // Turno de hoy que ya empezo (hace menos de 2 h) y todavia le faltan numeros en alguna loteria: "Sorteando"
+var estadoHoy = {};
 function turnoSorteando() {
   var f = hoyAR(), h = horaAR(), hm = h.split(':'), min = (+hm[0]) * 60 + (+hm[1]);
   for (var i = SORTEOS.length - 1; i >= 0; i--) {
@@ -402,13 +403,16 @@ function turnoSorteando() {
     var p = hs.split(':'), ini = (+p[0]) * 60 + (+p[1]);
     if (min < ini) continue;
     if (min >= ini + 120) return null;
-    if (fecha !== f) return SORTEOS[i];
+    var clave = f + ' ' + SORTEOS[i].id;
+    /* mirando otro dia: se usa lo ultimo que se vio de hoy */
+    if (fecha !== f) return estadoHoy[clave] === true ? null : SORTEOS[i];
     var js = jursDe(SORTEOS[i].id);
     for (var k = 0; k < js.length; k++) {
       var n = numeros(js[k].id, SORTEOS[i].id), c = 0;
       if (n) for (var q = 0; q < 20; q++) if (n[q]) c++;
-      if (c < 20) return SORTEOS[i];
+      if (c < 20) { estadoHoy[clave] = false; return SORTEOS[i]; }
     }
+    estadoHoy[clave] = true;
     return null;
   }
   return null;

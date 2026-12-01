@@ -606,6 +606,7 @@ function proximoSorteo() {
   return null;
 }
 // Turno de hoy que ya empezó (hace menos de 2 h) y al que todavía le faltan números en alguna lotería: "Sorteando"
+const estadoHoy = {};
 function turnoSorteando() {
   const f = hoy(), [h, m] = ahora().hora.split(':').map(Number), min = h * 60 + m;
   for (let i = SORTEOS.length - 1; i >= 0; i--) {
@@ -613,8 +614,12 @@ function turnoSorteando() {
     const [sh, sm] = hs.split(':').map(Number), ini = sh * 60 + sm;
     if (min < ini) continue;
     if (min >= ini + 120) return null;
-    if (mostrando !== f) return SORTEOS[i];
-    return jursDe(SORTEOS[i].id, f).every((j) => cuenta(datos(j.id, SORTEOS[i].id)) === 20) ? null : SORTEOS[i];
+    const clave = f + ' ' + SORTEOS[i].id;
+    // Mirando otro día: se usa lo último que se vio de hoy (si ya estaba completo, no hay "Sorteando")
+    if (mostrando !== f) return estadoHoy[clave] === true ? null : SORTEOS[i];
+    const completo = jursDe(SORTEOS[i].id, f).every((j) => cuenta(datos(j.id, SORTEOS[i].id)) === 20);
+    estadoHoy[clave] = completo;
+    return completo ? null : SORTEOS[i];
   }
   return null;
 }
