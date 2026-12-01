@@ -271,6 +271,9 @@ function cargar() {
   return traer(pedida).then((nuevo) => {
     // Si hoy todavía no salió nada, mostrar el último día con resultados.
     if (pedida !== hoy() || fechaElegidaAMano || hayAlgo(nuevo)) return nuevo;
+    // Si ya empezó un sorteo de hoy, se muestra hoy (vacío) para que pase a ese turno y lea los números en vivo (pedido 1/12)
+    const hAhora = ahora().hora;
+    if (SORTEOS.some((s) => horaDe(pedida, s.id) && horaDe(pedida, s.id) <= hAhora)) return nuevo;
     const anteriores = fechas.filter((x) => x < pedida).slice(0, 5);
     const probar = (i) => {
       if (i >= anteriores.length) return nuevo;
