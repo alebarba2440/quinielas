@@ -585,7 +585,8 @@ function turnoSorteando() {
 function renderCrono() {
   const c = $('#crono'), enJuego = turnoSorteando();
   if (enJuego) {
-    $('#cronoEtq').textContent = '';
+    // el turno arriba solo si se está mirando otra pestaña u otro día
+    $('#cronoEtq').textContent = (sorteoActivo === enJuego.id && mostrando === hoy()) ? '' : enJuego.nombre;
     $('#cronoTiempo').textContent = 'Sorteando…';
     c.className = 'cronometro sorteando';
     c.hidden = false;
