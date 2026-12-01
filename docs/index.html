@@ -59,7 +59,11 @@
 </main>
 
 <footer>En caso de diferencia, vale el extracto oficial de cada lotería.<span class="reloj-pie" id="relojPie"></span></footer>
-<script>(function(){var b=document.getElementById('btnImprimir'),f=document.querySelector('footer');if(b&&f&&window.matchMedia&&matchMedia('(min-width: 761px)').matches)f.appendChild(b);})();</script>
+<script>(function(){var b=document.getElementById('btnImprimir'),f=document.querySelector('footer');if(b&&f&&window.matchMedia&&matchMedia('(min-width: 761px)').matches)f.appendChild(b);
+/* que los botones de turno empiecen después de BERTOLINI (pedido 1/12: se pisaban) */
+function anchoMarca(){var l=document.querySelector('.linea'),m=document.querySelector('.linea .logo-barra.marca-logo');if(!l||!m)return;if(!(window.matchMedia&&matchMedia('(min-width: 761px)').matches)){l.style.paddingLeft='';return;}l.style.paddingLeft=(m.offsetWidth+28)+'px';}
+anchoMarca();window.addEventListener('resize',anchoMarca);window.addEventListener('load',anchoMarca);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(anchoMarca);setTimeout(anchoMarca,1500);
+})();</script>
 
 <script>
 const JURISDICCIONES = [
