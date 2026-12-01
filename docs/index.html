@@ -369,6 +369,21 @@ document.addEventListener('keydown', function (e) {
   if (tag === 'SELECT' && t.blur) t.blur();
   sorteoActivo = SORTEOS[i].id; sorteoElegidoAMano = true; renderSorteos(); renderGrilla();
 }, true);
+// Letras en PC (pedido 1/12): H = hoy, A = ayer, Z = antes de ayer, X = el día anterior (días con sorteo)
+var TECLAS_DIA = { 72: 0, 65: 1, 90: 2, 88: 3 };
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  var i = TECLAS_DIA[e.keyCode || e.which]; if (i === undefined) return;
+  var t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (document.querySelector('.modal:not([hidden])')) return;
+  e.preventDefault();
+  if (tag === 'SELECT' && t.blur) t.blur();
+  var lista = document.querySelector('.lista-dias'); if (lista) lista.hidden = true;
+  var ops = Array.prototype.slice.call($('#selDia').options).map(function (o) { return o.value; }).filter(function (v) { return v !== 'otra'; });
+  var f = ops[i]; if (!f || f === (mostrando || fecha)) return;
+  $('#selDia').value = f; elegirFecha(f);
+}, true);
 // Flechas en PC (pedido 1/12): arriba = día más nuevo, abajo = día anterior; izquierda/derecha = turno anterior/siguiente
 document.addEventListener('keydown', function (e) {
   if (e.ctrlKey || e.altKey || e.metaKey) return;
