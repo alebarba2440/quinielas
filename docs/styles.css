@@ -687,3 +687,6 @@ html[data-tema] body .titulo-sorteo h2 { box-shadow: 0 4px 14px rgba(0,0,0,.35);
 /* Turno modelo 3 "vidrio oscuro": fondo negro transparente, borde fino, letra blanca; un poco más grande (pedido 1/12) */
 html[data-tema] body .titulo-sorteo h2 { background: rgba(0,0,0,.35) !important; border: 1px solid rgba(255,255,255,.22); color: #fff !important; -webkit-text-fill-color: #fff !important; box-shadow: none; }
 @media (min-width: 761px) { html[data-tema] body .titulo-sorteo h2 { font-size: 2.05rem !important; } }
+/* Turno elegido en rojo con letra blanca, como en la TV (pedido 1/12) */
+html[data-tema] body .sorteos .sorteo.activo { background: #c4161c !important; border-color: #c4161c !important; }
+html[data-tema] body .sorteos .sorteo.activo span { color: #fff !important; -webkit-text-fill-color: #fff !important; }
