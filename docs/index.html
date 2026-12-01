@@ -729,6 +729,8 @@ setInterval(leerCalendario, 30 * 60000);
   window.addEventListener('resize', igualar);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(igualar);
   setTimeout(igualar, 1500);
+  window.addEventListener("load", igualar);
+  setInterval(igualar, 3000); // por si la letra tarda en cargar (navegadores de TV)
 })();
 </script>
 </body>
