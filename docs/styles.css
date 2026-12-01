@@ -703,3 +703,6 @@ html body .grilla .pos.p1.nuevo .num { animation: nuevoNum .7s cubic-bezier(.2, 
 @keyframes bordeTurno { 0%, 100% { border-color: rgba(255,255,255,.22); box-shadow: none; } 50% { border-color: #ff2a2a; box-shadow: 0 0 14px rgba(255,42,42,.75), inset 0 0 8px rgba(196,22,28,.5); } }
 /* sin agrandarse (pedido 1/12): solo el borde rojo */
 html[data-tema] body .titulo-sorteo h2 { -webkit-animation: bordeTurno 3s ease-in-out infinite; animation: bordeTurno 3s ease-in-out infinite; transform: none; }
+
+/* BERTOLINI sin reflejo, con sombra roja más marcada (pedido 1/12) */
+html body .marca-txt b { text-shadow: 0 0 22px rgba(224,27,34,.95), 0 0 10px rgba(196,22,28,.85), 0 0 3px rgba(122,10,14,.9) !important; }

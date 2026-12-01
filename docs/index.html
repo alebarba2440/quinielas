@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261201w">
+  <link rel="stylesheet" href="styles.css?v=20261201x">
   <link rel="stylesheet" href="temas.css">
   
 </head>
@@ -864,41 +864,6 @@ setInterval(leerCalendario, 30 * 60000);
   setTimeout(igualar, 1500);
   window.addEventListener("load", igualar);
   setInterval(igualar, 3000); // por si la letra tarda en cargar (navegadores de TV)
-})();
-</script>
-<style>b span.rf { display: inline !important; font-size: 1em !important; letter-spacing: inherit !important; font-weight: inherit !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; line-height: inherit !important; text-transform: none !important; opacity: 1 !important; }</style>
-<script>
-/* reflejo rojo que recorre BERTOLINI cada 7 s (pedido 1/12); ES3, sirve en navegadores viejos */
-(function () {
-  function partir(b) {
-    var t = b.innerHTML, h = '', i;
-    if (t.indexOf('<') >= 0) return null;
-    for (i = 0; i < t.length; i++) h += '<span class="rf">' + t.charAt(i) + '</span>';
-    b.innerHTML = h;
-    return b.getElementsByTagName('span');
-  }
-  function pintar(s, c) { s.style.color = c; try { s.style.webkitTextFillColor = c; } catch (e) {} }
-  var grupos = [], i, bs = document.getElementsByTagName('b');
-  for (i = 0; i < bs.length; i++) {
-    if (bs[i].innerHTML === 'BERTOLINI' && (bs[i].id === 'marcaNombre' || (bs[i].parentNode && bs[i].parentNode.className === 'marca-txt'))) {
-      var g = partir(bs[i]); if (g) grupos.push(g);
-    }
-  }
-  if (!grupos.length) return;
-  for (i = 0; i < grupos.length; i++) for (var q = 0; q < grupos[i].length; q++) pintar(grupos[i][q], 'inherit');
-  function paso(k) {
-    var gi, j, sp, c;
-    for (gi = 0; gi < grupos.length; gi++) {
-      sp = grupos[gi];
-      for (j = 0; j < sp.length; j++) {
-        var dd = j > k ? j - k : k - j; c = dd === 0 ? '#ffd9d9' : dd === 1 ? '#fff0f0' : 'inherit';
-        pintar(sp[j], c);
-      }
-    }
-    if (k <= grupos[0].length + 2) setTimeout(function () { paso(k + 1); }, 90);
-  }
-  setInterval(function () { paso(-2); }, 7000);
-  setTimeout(function () { paso(-2); }, 1500);
 })();
 </script>
 <script>
