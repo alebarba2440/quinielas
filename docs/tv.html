@@ -375,9 +375,11 @@ function crono() {
   var p = proximo(), c = el('crono');
   if (!c) return;
   if (!p) { c.innerHTML = ''; return; }
-  var seg = Math.floor(p.falta / 1000), h = Math.floor(seg / 3600), m = Math.floor(seg % 3600 / 60), x = seg % 60;
+  // Hasta 10 min antes: cuanto falta para que cierre la captura; despues: cuanto falta para el sorteo
+  var CIERRE = 600000, abierto = p.falta > CIERRE;
+  var seg = Math.floor((abierto ? p.falta - CIERRE : p.falta) / 1000), h = Math.floor(seg / 3600), m = Math.floor(seg % 3600 / 60), x = seg % 60;
   c.className = seg < 300 ? 'pronto' : '';
-  c.innerHTML = 'Pr&oacute;ximo: ' + p.s.nombre + (p.dia >= 0 ? ' (' + DIAS_CORTOS[p.dia] + ')' : '') + ' <b>' + dos(h) + ':' + dos(m) + ':' + dos(x) + '</b>';
+  c.innerHTML = (abierto ? 'Cierra ' + p.s.nombre : 'Sorteo ' + p.s.nombre + ' empieza en') + (p.dia >= 0 ? ' (' + DIAS_CORTOS[p.dia] + ')' : '') + ' <b>' + dos(h) + ':' + dos(m) + ':' + dos(x) + '</b>';
 }
 
 reloj();
