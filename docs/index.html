@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130g">
+  <link rel="stylesheet" href="styles.css?v=20261201a">
   <link rel="stylesheet" href="temas.css">
   
 </head>
@@ -158,17 +158,20 @@ const traer = (f) => pedirJSON('data/' + f + '.json').then((j) => (j && j.result
 const traerIndice = () => pedirJSON('data/indice.json').then((j) => { if (j && j.fechas) fechas = j.fechas; }, () => {});
 
 // ---------- Render ----------
+let ultimoDiasHtml = '';
 function renderDias() {
   // Los domingos no hay sorteos: no aparecen en la lista (ni "Hoy" si hoy es domingo)
   const lista = [hoy()].concat(fechas).filter((f, i, arr) => arr.indexOf(f) === i && !esDomingo(f)).sort().reverse().slice(0, 14);
   const activo = mostrando || fecha;
   if (lista.indexOf(activo) < 0 && !esDomingo(activo)) lista.push(activo);
-  $('#selDia').innerHTML = lista.map((f) => {
+  const html = lista.map((f) => {
     const d = new Date(f + 'T12:00:00Z');
     const dia = f === hoy() ? 'Hoy' : d.toLocaleDateString('es-AR', { weekday: 'short', timeZone: 'UTC' }).replace('.', '');
     const etiqueta = `${dia.charAt(0).toUpperCase() + dia.slice(1)} ${dos(d.getUTCDate())}/${dos(d.getUTCMonth() + 1)}`;
     return `<option value="${f}" ${f === activo ? 'selected' : ''}>${etiqueta}</option>`;
   }).join('') + '<option value="otra">Otra fecha…</option>';
+  // Solo se rehace si cambió: rehacerlo cerraba el menú abierto (cada 5 s durante un sorteo, en la TV no llegaba a abrir)
+  if (html !== ultimoDiasHtml) { ultimoDiasHtml = html; $('#selDia').innerHTML = html; }
   $('#otraFecha').max = hoy();
 }
 
