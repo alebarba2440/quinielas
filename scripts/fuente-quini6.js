@@ -17,10 +17,10 @@ const ARCHIVO = path.join(__dirname, '..', 'docs', 'data', 'quini6.json');
 const GUARDAR = 10; // sorteos que se guardan (para controlar jugadas de sorteos anteriores)
 
 const MODALIDADES = [
-  { id: 'tradicional', nombre: 'Tradicional', re: /TRADICIONAL/i },
-  { id: 'segunda', nombre: 'La Segunda', re: /LA\s+SEGUNDA/i },
-  { id: 'revancha', nombre: 'Revancha', re: /REVANCHA/i },
-  { id: 'siempresale', nombre: 'Siempre Sale', re: /SIEMPRE\s+SALE/i },
+  { id: 'tradicional', nombre: 'Tradicional', re: /TRADICIONAL/ },
+  { id: 'segunda', nombre: 'La Segunda', re: /LA\s+SEGUNDA/ },
+  { id: 'revancha', nombre: 'Revancha', re: /REVANCHA/ },
+  { id: 'siempresale', nombre: 'Siempre Sale', re: /SIEMPRE\s+SALE/ },
 ];
 
 function pedirHtml(url, saltos = 0) {
@@ -70,16 +70,17 @@ function entero(s) {
   return Number(String(s).replace(/\./g, ''));
 }
 
+// Los nombres van en MAYÚSCULAS a propósito: en el texto común ("ganador en La Segunda...") no cuentan.
 // Toma el texto de una página de sorteo y devuelve el sorteo, o null si no se entiende.
 function parsearSorteo(html) {
   const t = textoPlano(html);
-  const mNro = t.match(/Nro\.?\s*(?:de\s*)?Sorteo:?\s*(\d{4})/i) || t.match(/Sorteo\s*(?:N[°ºro.]*\s*)?(\d{4})/i);
-  const mFecha = t.match(/Sorteo\s+del\s+d[ií]a\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/i) || t.match(/(\d{1,2})\/(\d{1,2})\/(20\d{2})/);
+  const mNro = t.match(/Nro\.?\s*(?:de\s*)?Sorteo:?\s*(\d{4})/i) || t.match(/Sorteo\s+Nro\.?\s*(\d{4})/i) || t.match(/Sorteo\s*(?:N[°ºro.]*\s*)?(\d{4})/i);
+  const mFecha = t.match(/Sorteo\s+del\s+d[ií]a\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/i) || t.match(/Sorteo\s+Nro\.?\s*\d{4}\s+del\s+d[ií]a\s+\S+\s+(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/i) || t.match(/(\d{1,2})[-\/](\d{1,2})[-\/](20\d{2})/);
   if (!mNro || !mFecha) return null;
   const fecha = `${mFecha[3]}-${mFecha[2].padStart(2, '0')}-${mFecha[1].padStart(2, '0')}`;
 
   // Desde el número de sorteo hasta el detalle de ganadores están las bolillas de cada modalidad.
-  const iIni = Math.max(0, t.search(/Sorteo\s+del\s+d[ií]a/i));
+  const iIni = Math.max(0, t.search(/Sorteo\s+(?:del\s+d[ií]a|Nro\.?\s*\d{4}\s+del)/i));
   let iDet = t.search(/Detalle\s+de\s+Ganadores/i);
   if (iDet < iIni) iDet = -1;
   const zonaNums = t.slice(iIni, iDet > 0 ? iDet : iIni + 3000);
@@ -115,11 +116,11 @@ function parsearSorteo(html) {
     marcas.forEach((mk, k) => {
       const trozo = det.slice(mk.fin, k + 1 < marcas.length ? marcas[k + 1].i : det.length);
       const filas = [];
-      const rf = /\b([3-6])\s+(Vacante|[\d.]+)\s+\$\s*([\d.]+(?:,\d+)?)/gi;
+      const rf = /(?:\b([3-6])|(?:^|\s)(-))\s+(Vacante|[\d.]+)\s+\$\s*([\d.]+(?:,\d+)?)/gi;
       let f;
       while ((f = rf.exec(trozo))) {
-        const vac = /vacante/i.test(f[2]);
-        filas.push({ aciertos: Number(f[1]), ganadores: vac ? 0 : entero(f[2]), premio: plata(f[3]) });
+        const vac = /vacante/i.test(f[3]);
+        filas.push({ aciertos: f[1] ? Number(f[1]) : 6, ganadores: vac ? 0 : entero(f[3]), premio: plata(f[4]) });
       }
       if (!filas.length) return;
       if (mk.s.id === 'extra') {

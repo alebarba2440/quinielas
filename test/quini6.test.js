@@ -52,3 +52,33 @@ test('enlaces a sorteos anteriores', () => {
   assert.equal(e[1].sorteo, 3429);
   assert.match(e[1].url, /^https:\/\/www\.quini-6-resultados\.com\.ar\/quini6\/sorteo-3429/);
 });
+
+// Página de un sorteo anterior (/quini6/sorteo-3429-del-dia-25-11-2026.htm): otro formato.
+const ANTERIOR = `<title>QUINI 6 Sorteo: 3429 del miércoles 25-11-2026</title><h1>Quini 6 Resultados</h1>
+<h2>Sorteo Nro. 3429 del dia miércoles 25-11-2026</h2>
+<p>Un único ganador en La Segunda del Quini 6 se llevó un premio de 1.100 millones de pesos.</p>
+<h3>SORTEO TRADICIONAL</h3><p>07 - 10 - 16 - 34 - 38 - 39</p>
+<h3>LA SEGUNDA DEL QUINI</h3><p>01 - 09 - 25 - 32 - 40 - 45</p>
+<h3>SORTEO REVANCHA</h3><p>03 - 06 - 07 - 10 - 36 - 37</p>
+<h3>QUINI QUE SIEMPRE SALE</h3><p>21 - 24 - 25 - 32 - 33 - 43</p>
+<h3>POZO EXTRA (55 millones de pesos)</h3><p>Se reparte entre los que tengan seis aciertos.</p>
+<table><tr><td>Detalle de Ganadores</td><td></td><td></td></tr><tr><td>Aciertos</td><td>Ganadores</td><td>Premio</td></tr>
+<tr><td>SORTEO TRADICIONAL</td><td></td><td></td></tr><tr><td>6</td><td>Vacante</td><td>$ 1.458.955.663</td></tr><tr><td>5</td><td>6</td><td>$ 6.612.576</td></tr><tr><td>4</td><td>596</td><td>$ 19.970,87</td></tr>
+<tr><td>LA SEGUNDA DEL QUINI 6</td><td></td><td></td></tr><tr><td>6</td><td>1</td><td>$ 1.100.000.000</td></tr><tr><td>5</td><td>41</td><td>$ 967.694,05</td></tr><tr><td>4</td><td>1185</td><td>$ 10.044,42</td></tr>
+<tr><td>LA SEGUNDA DEL QUINI 6 REVANCHA</td><td></td><td></td></tr><tr><td>6</td><td>Vacante</td><td>$ 4.123.453.651</td></tr>
+<tr><td>EL QUINI QUE SIEMPRE SALE</td><td></td><td></td></tr><tr><td>5</td><td>10</td><td>$ 35.595.806,40</td></tr>
+<tr><td>QUINI 6 POZO EXTRA</td><td></td><td></td></tr><tr><td>-</td><td>531</td><td>$ 376.647,83</td></tr></table>`;
+
+test('parsea la página de un sorteo anterior', () => {
+  const s = parsearSorteo(ANTERIOR);
+  assert.equal(s.sorteo, 3429);
+  assert.equal(s.fecha, '2026-11-25');
+  assert.deepEqual(s.modalidades.tradicional.numeros, [7, 10, 16, 34, 38, 39]);
+  assert.deepEqual(s.modalidades.segunda.numeros, [1, 9, 25, 32, 40, 45]);
+  assert.deepEqual(s.modalidades.revancha.numeros, [3, 6, 7, 10, 36, 37]);
+  assert.deepEqual(s.modalidades.siempresale.numeros, [21, 24, 25, 32, 33, 43]);
+  assert.deepEqual(s.modalidades.segunda.premios[0], { aciertos: 6, ganadores: 1, premio: 1100000000 });
+  assert.deepEqual(s.modalidades.revancha.premios, [{ aciertos: 6, ganadores: 0, premio: 4123453651 }]);
+  assert.deepEqual(s.modalidades.siempresale.premios, [{ aciertos: 5, ganadores: 10, premio: 35595806.4 }]);
+  assert.deepEqual(s.modalidades.extra.premios, [{ aciertos: 6, ganadores: 531, premio: 376647.83 }]);
+});
