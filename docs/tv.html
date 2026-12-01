@@ -88,13 +88,32 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 .nums td.uno { -webkit-border-radius: 0 6px 6px 0; border-radius: 0 6px 6px 0; }
 .nums td.p.uno { -webkit-border-radius: 6px 0 0 6px; border-radius: 6px 0 0 6px; color: #7a5a00; }
 #robotPunto{display:inline-block;width:12px;height:12px;margin-left:10px;border-radius:6px;vertical-align:middle;background:#888}
+/* Logo y BERTOLINI grandes ocupando encabezado + linea del turno; reloj abajo a la derecha (pedido 1/12) */
+#celMarca { width: 440px; }
+#marcaGrande { position: absolute; left: 0; top: 0; width: 440px; height: 164px; z-index: 5; background: #1a0505; border-right: 1px solid #d62020; border-bottom: 1px solid #d62020; overflow: hidden; }
+#marcaGrande table { border-collapse: collapse; }
+#marcaGrande td { padding: 0; vertical-align: top; }
+#mgLogo { padding: 8px 12px 0 14px !important; }
+#marcaGrande .marca { padding-top: 14px !important; }
+#marcaGrande .marca b { font-size: 50px; }
+#marcaGrande .marca span { font-size: 13px; }
+#marcaGrande #horaCaja { left: auto; top: auto; right: 16px; bottom: 10px; margin-top: 0; }
+@media (max-height: 800px) {
+  #celMarca { width: 400px; }
+  #marcaGrande { width: 400px; }
+  #marcaGrande .marca b { font-size: 40px; }
+  #marcaGrande .marca span { font-size: 11px; }
+  #mgLogo { padding: 6px 10px 0 10px !important; }
+  #marcaGrande .marca { padding-top: 10px !important; }
+  #marcaGrande #horaCaja { right: 12px; bottom: 6px; margin-top: 0; }
+}
 </style>
 <style type="text/css" id="ajuste"></style>
 </head>
 <body>
+<div id="marcaGrande"><table><tr><td id="mgLogo"><img id="logo" src="logo-bertolini.png" alt=""></td><td class="marca"><b id="marcaNombre">BERTOLINI</b><span id="robotPunto" style="display:none"></span><br><span id="marcaTexto">AGENCIA OFICIAL 6310/000</span></td></tr></table></div>
 <table id="cab"><tr>
-  <td style="width:80px"><img id="logo" src="logo-bertolini.png" alt=""></td>
-  <td class="marca" style="width:300px"><b id="marcaNombre">BERTOLINI</b><span id="robotPunto" style="display:none"></span><br><span id="marcaTexto">AGENCIA OFICIAL 6310/000</span></td>
+  <td id="celMarca">&nbsp;</td>
   <td id="celPestanas"><table id="pestanas"><tr><td></td></tr></table></td>
   <td style="width:240px"><div id="fecha">&nbsp;</div></td>
 </tr></table>
@@ -283,6 +302,14 @@ function dibujar() {
 }
 
 // Achica o agranda las filas para que los 20 números entren justo en la pantalla del televisor
+function posMarca() {
+  var m = el('marcaGrande'), c = el('celMarca'), tc = el('tituloCaja'), h = el('horaCaja'), lg = el('logo');
+  if (!m || !c || !tc) return;
+  if (h && h.parentNode !== m) m.appendChild(h);
+  var alto = tc.offsetTop + tc.offsetHeight;
+  m.style.width = c.offsetWidth + 'px'; m.style.height = alto + 'px';
+  if (lg) { lg.style.height = (alto - 22) + 'px'; lg.style.width = 'auto'; }
+}
 function ajustar() {
   var alto = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
   var t = el('tabla');
@@ -453,6 +480,7 @@ function crono() {
 
 reloj();
 setInterval(reloj, 15000);
+posMarca(); setInterval(posMarca, 2000); window.onresize = (function (prev) { return function () { if (prev) prev(); posMarca(); }; })(window.onresize);
 leerEstadoRobot(); setInterval(leerEstadoRobot, 60000);
 marca();
 setTimeout(marca, 1500);

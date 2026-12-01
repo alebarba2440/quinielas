@@ -642,3 +642,25 @@ select, input, option { -webkit-user-select: auto; -moz-user-select: auto; -ms-u
 .robot-punto.amarillo { background: #facc15; box-shadow: 0 0 0 2px rgba(0, 0, 0, .35), 0 0 8px #facc15; }
 .robot-punto.rojo { background: #ef4444; box-shadow: 0 0 0 2px rgba(0, 0, 0, .35), 0 0 8px #ef4444; }
 @media (max-width: 760px) { .robot-punto { width: 9px; height: 9px; margin-left: 6px; } }
+/* Logo y BERTOLINI grandes ocupando el encabezado y la línea del turno; imprimir y reloj abajo a la derecha del logo (pedido 1/12) */
+@media (min-width: 761px) {
+  .linea { position: relative; padding-left: 340px; min-height: 58px; }
+  html .linea .logo-barra.marca-logo { position: absolute !important; left: 0; top: 0; margin: 0 !important; height: 96px !important; font-size: 44px !important; -webkit-box-align: start; -webkit-align-items: flex-start; align-items: flex-start; }
+  html .linea .logo-barra.marca-logo img { height: 96px !important; }
+  .titulo-sorteo .btn-imprimir { left: 196px !important; }
+  .titulo-sorteo .reloj-actual { left: 236px !important; }
+}
+@media (min-width: 1100px) and (min-height: 900px) {
+  .linea { padding-left: 440px; min-height: 64px; }
+  html .linea .logo-barra.marca-logo { height: 110px !important; font-size: 52px !important; }
+  html .linea .logo-barra.marca-logo img { height: 110px !important; }
+  .titulo-sorteo .btn-imprimir { left: 282px !important; }
+  .titulo-sorteo .reloj-actual { left: 324px !important; }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  .linea { padding-left: 250px; }
+  html .linea .logo-barra.marca-logo { height: 76px !important; font-size: 30px !important; }
+  html .linea .logo-barra.marca-logo img { height: 76px !important; }
+  .titulo-sorteo .btn-imprimir { left: 96px !important; }
+  .titulo-sorteo .reloj-actual { left: 138px !important; }
+}
