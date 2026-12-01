@@ -684,3 +684,6 @@ select, input, option { -webkit-user-select: auto; -moz-user-select: auto; -ms-u
 html[data-tema] body .titulo-sorteo h2 { box-shadow: 0 4px 14px rgba(0,0,0,.35); background: #fff !important; color: #b00000 !important; -webkit-text-fill-color: #b00000 !important; text-shadow: none !important; border-radius: .16em .16em .7em .7em; padding: .04em .7em .08em .84em; line-height: 1.15; }
 /* Recuadro del turno más chico en PC (pedido 1/12: quedaba muy grande y tapaba filas) */
 @media (min-width: 761px) { html[data-tema] body .titulo-sorteo h2 { font-size: 1.7rem !important; padding: .06em .8em .1em .94em; } }
+/* Turno modelo 3 "vidrio oscuro": fondo negro transparente, borde fino, letra blanca; un poco más grande (pedido 1/12) */
+html[data-tema] body .titulo-sorteo h2 { background: rgba(0,0,0,.35) !important; border: 1px solid rgba(255,255,255,.22); color: #fff !important; -webkit-text-fill-color: #fff !important; box-shadow: none; }
+@media (min-width: 761px) { html[data-tema] body .titulo-sorteo h2 { font-size: 2.05rem !important; } }
