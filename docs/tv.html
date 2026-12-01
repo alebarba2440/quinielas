@@ -392,7 +392,7 @@ function proximo() {
   }
   return null;
 }
-// Turno de hoy que ya empezo (hace menos de 2 h) y todavia no tiene el extracto oficial completo: "Sorteando"
+// Turno de hoy que ya empezo (hace menos de 2 h) y todavia le faltan numeros en alguna loteria: "Sorteando"
 function turnoSorteando() {
   var f = hoyAR(), h = horaAR(), hm = h.split(':'), min = (+hm[0]) * 60 + (+hm[1]);
   for (var i = SORTEOS.length - 1; i >= 0; i--) {
@@ -402,7 +402,11 @@ function turnoSorteando() {
     if (min >= ini + 120) return null;
     if (fecha !== f) return SORTEOS[i];
     var js = jursDe(SORTEOS[i].id);
-    for (var k = 0; k < js.length; k++) if (!oficial(js[k].id, SORTEOS[i].id)) return SORTEOS[i];
+    for (var k = 0; k < js.length; k++) {
+      var n = numeros(js[k].id, SORTEOS[i].id), c = 0;
+      if (n) for (var q = 0; q < 20; q++) if (n[q]) c++;
+      if (c < 20) return SORTEOS[i];
+    }
     return null;
   }
   return null;
