@@ -405,14 +405,6 @@ document.addEventListener('keydown', function (e) {
     sorteoActivo = SORTEOS[m].id; sorteoElegidoAMano = true; renderSorteos(); renderGrilla();
   }
 }, true);
-// Si se eligió otro día u otro turno, a los 5 minutos sin tocar nada vuelve solo a hoy y al turno actual (pedido 1/12)
-let ultimoToque = Date.now();
-['keydown', 'mousedown', 'touchstart', 'change'].forEach((ev) => document.addEventListener(ev, () => { ultimoToque = Date.now(); }, true));
-setInterval(() => {
-  if (Date.now() - ultimoToque < 5 * 60000) return;
-  if (fechaElegidaAMano) { const l = document.querySelector('.lista-dias'); if (l) l.hidden = true; $('#selDia').value = hoy(); elegirFecha(hoy()); return; }
-  if (sorteoElegidoAMano) { sorteoElegidoAMano = false; const s = sorteoSugerido(); if (s !== sorteoActivo) { sorteoActivo = s; renderSorteos(); renderGrilla(); } }
-}, 30000);
 // Punto de estado del robot al lado de BERTOLINI (pedido 1/12): verde = activo, amarillo = pausado, rojo = apagado.
 // Lee data/estado.json (lo escribe el robot). Si el archivo no está, el punto no se muestra.
 function colorRobot(e, ahoraMs) {
