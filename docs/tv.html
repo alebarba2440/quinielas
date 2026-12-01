@@ -445,14 +445,29 @@ marca();
 setTimeout(marca, 1500);
 // Atajos de teclado: 1-5 (tambien teclado numerico) o F1/F2/F3/F4/F6 cambian de turno (F5 actualiza)
 var TECLAS_TURNO = { 49: 0, 50: 1, 51: 2, 52: 3, 53: 4, 97: 0, 98: 1, 99: 2, 100: 3, 101: 4, 112: 0, 113: 1, 114: 2, 115: 3, 117: 4 };
+var TECLAS_DIA = { 72: 0, 65: 1, 90: 2, 88: 3 };
 document.onkeydown = function (ev) {
   ev = ev || window.event;
   if (ev.ctrlKey || ev.altKey || ev.metaKey) return true;
   var t = ev.target || ev.srcElement, tag = t && t.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return true;
-  var i = TECLAS_TURNO[ev.keyCode];
-  if (i === undefined) return true;
-  sorteo = SORTEOS[i].id; elegidoAMano = true; dibujar();
+  var d = TECLAS_DIA[ev.keyCode];
+  if (d !== undefined) {
+    /* H hoy, A ayer, Z antes de ayer, X el anterior (dias con sorteo) */
+    var hoy = hoyAR(), dias = [hoy];
+    for (var q = 0; q < listaFechas.length; q++) if (listaFechas[q] !== hoy) dias.push(listaFechas[q]);
+    var dest = dias[d];
+    if (dest) {
+      fechaElegida = (dest === hoy) ? null : dest;
+      if (volverHoy) clearTimeout(volverHoy);
+      if (fechaElegida) volverHoy = setTimeout(function () { fechaElegida = null; cargar(); }, 15 * 60000);
+      cargar();
+    }
+  } else {
+    var i = TECLAS_TURNO[ev.keyCode];
+    if (i === undefined) return true;
+    sorteo = SORTEOS[i].id; elegidoAMano = true; dibujar();
+  }
   try { ev.keyCode = 0; } catch (e) {}
   if (ev.preventDefault) ev.preventDefault();
   ev.returnValue = false;
