@@ -4,7 +4,7 @@
   "description": "Resultados de quiniela en vivo, leídos automáticamente de la fuente oficial",
   "scripts": {
     "actualizar": "node scripts/actualizar.js",
-    "test": "node --test test/fuente.test.js test/iafas.test.js"
+    "test": "node --test test/fuente.test.js test/iafas.test.js test/quini6.test.js"
   },
   "engines": { "node": ">=18" },
   "license": "MIT"

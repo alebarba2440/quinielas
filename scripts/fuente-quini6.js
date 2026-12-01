@@ -1,0 +1,220 @@
+// Lector del Quini 6 (Lotería de Santa Fe). Sorteos miércoles y domingos 21:15.
+// Fuente: https://www.quini-6-resultados.com.ar/ (último sorteo + premios + pozo del próximo)
+// y sus páginas de sorteos anteriores (/quini6/sorteo-NNNN-del-dia-DD-MM-AAAA.htm).
+// No es la fuente oficial (vale el extracto oficial), pero publica todo junto y enseguida.
+// Se lee como texto plano (sin depender de clases del HTML) para que un cambio de diseño no lo rompa.
+//
+//   node scripts/fuente-quini6.js          → actualiza docs/data/quini6.json
+//   node scripts/fuente-quini6.js --git    → además commitea y sube
+
+const https = require('node:https');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execSync } = require('node:child_process');
+
+const BASE = process.env.QUINI6_URL || 'https://www.quini-6-resultados.com.ar';
+const ARCHIVO = path.join(__dirname, '..', 'docs', 'data', 'quini6.json');
+const GUARDAR = 10; // sorteos que se guardan (para controlar jugadas de sorteos anteriores)
+
+const MODALIDADES = [
+  { id: 'tradicional', nombre: 'Tradicional', re: /TRADICIONAL/i },
+  { id: 'segunda', nombre: 'La Segunda', re: /LA\s+SEGUNDA/i },
+  { id: 'revancha', nombre: 'Revancha', re: /REVANCHA/i },
+  { id: 'siempresale', nombre: 'Siempre Sale', re: /SIEMPRE\s+SALE/i },
+];
+
+function pedirHtml(url, saltos = 0) {
+  return new Promise((ok, mal) => {
+    const req = https.get(url, {
+      agent: false,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+        Accept: 'text/html,*/*', 'Accept-Language': 'es-AR,es;q=0.9', 'Cache-Control': 'no-cache', Connection: 'close',
+      },
+      timeout: 25000,
+    }, (res) => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && saltos < 4) {
+        res.resume();
+        return ok(pedirHtml(new URL(res.headers.location, url).href, saltos + 1));
+      }
+      const partes = [];
+      res.on('data', (c) => partes.push(c));
+      res.on('end', () => {
+        if (res.statusCode < 200 || res.statusCode >= 300) return mal(new Error(`${url} respondió ${res.statusCode}`));
+        const buf = Buffer.concat(partes);
+        let html = buf.toString('utf8');
+        if (html.includes('�')) html = buf.toString('latin1');
+        ok(html);
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error('tardó demasiado')));
+    req.on('error', mal);
+  });
+}
+
+function textoPlano(html) {
+  return html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&oacute;/gi, 'ó').replace(/&iacute;/gi, 'í')
+    .replace(/&aacute;/gi, 'á').replace(/&eacute;/gi, 'é').replace(/&uacute;/gi, 'ú').replace(/&ntilde;/gi, 'ñ')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/\s+/g, ' ');
+}
+
+// "1.808.489.088" → 1808489088 ; "6.737.612,50" → 6737612.5
+function plata(s) {
+  return Number(String(s).replace(/\./g, '').replace(',', '.'));
+}
+function entero(s) {
+  return Number(String(s).replace(/\./g, ''));
+}
+
+// Toma el texto de una página de sorteo y devuelve el sorteo, o null si no se entiende.
+function parsearSorteo(html) {
+  const t = textoPlano(html);
+  const mNro = t.match(/Nro\.?\s*(?:de\s*)?Sorteo:?\s*(\d{4})/i) || t.match(/Sorteo\s*(?:N[°ºro.]*\s*)?(\d{4})/i);
+  const mFecha = t.match(/Sorteo\s+del\s+d[ií]a\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/i) || t.match(/(\d{1,2})\/(\d{1,2})\/(20\d{2})/);
+  if (!mNro || !mFecha) return null;
+  const fecha = `${mFecha[3]}-${mFecha[2].padStart(2, '0')}-${mFecha[1].padStart(2, '0')}`;
+
+  // Desde el número de sorteo hasta el detalle de ganadores están las bolillas de cada modalidad.
+  const iIni = Math.max(0, t.search(/Sorteo\s+del\s+d[ií]a/i));
+  let iDet = t.search(/Detalle\s+de\s+Ganadores/i);
+  if (iDet < iIni) iDet = -1;
+  const zonaNums = t.slice(iIni, iDet > 0 ? iDet : iIni + 3000);
+  const grupos = [];
+  const reSeis = /\b(\d{2})\s*-\s*(\d{2})\s*-\s*(\d{2})\s*-\s*(\d{2})\s*-\s*(\d{2})\s*-\s*(\d{2})\b/g;
+  let g;
+  while ((g = reSeis.exec(zonaNums))) grupos.push(g.slice(1, 7).map(Number));
+  // Orden de los nombres en la página (pueden estar en una fila y los números en la siguiente).
+  const orden = MODALIDADES
+    .map((m) => ({ m, i: zonaNums.search(m.re) }))
+    .filter((x) => x.i >= 0)
+    .sort((a, b) => a.i - b.i)
+    .map((x) => x.m);
+  const modalidades = {};
+  orden.forEach((m, k) => {
+    const nums = grupos[k];
+    if (nums && nums.every((n) => n >= 0 && n <= 45)) modalidades[m.id] = { nombre: m.nombre, numeros: nums, premios: [] };
+  });
+  if (!modalidades.tradicional) return null;
+
+  // Detalle de ganadores: por modalidad, filas "aciertos  ganadores|Vacante  $ premio".
+  if (iDet > 0) {
+    let fin = t.slice(iDet).search(/Pr[oó]ximo\s+Sorteo|Sorteos\s+Anteriores/i);
+    const det = t.slice(iDet, fin > 0 ? iDet + fin : iDet + 4000);
+    const secciones = [...MODALIDADES, { id: 'extra', nombre: 'Pozo Extra', re: /(POZO|PREMIO)\s+EXTRA/i }];
+    const marcas = [];
+    secciones.forEach((s) => {
+      const re = new RegExp(s.re.source, 'gi');
+      let x;
+      while ((x = re.exec(det))) marcas.push({ s, i: x.index, fin: x.index + x[0].length });
+    });
+    marcas.sort((a, b) => a.i - b.i);
+    marcas.forEach((mk, k) => {
+      const trozo = det.slice(mk.fin, k + 1 < marcas.length ? marcas[k + 1].i : det.length);
+      const filas = [];
+      const rf = /\b([3-6])\s+(Vacante|[\d.]+)\s+\$\s*([\d.]+(?:,\d+)?)/gi;
+      let f;
+      while ((f = rf.exec(trozo))) {
+        const vac = /vacante/i.test(f[2]);
+        filas.push({ aciertos: Number(f[1]), ganadores: vac ? 0 : entero(f[2]), premio: plata(f[3]) });
+      }
+      if (!filas.length) return;
+      if (mk.s.id === 'extra') {
+        modalidades.extra = { nombre: 'Pozo Extra', numeros: null, premios: filas };
+      } else if (modalidades[mk.s.id] && !modalidades[mk.s.id].premios.length) {
+        modalidades[mk.s.id].premios = filas;
+      }
+    });
+  }
+
+  const out = { sorteo: Number(mNro[1]), fecha, modalidades };
+  // Próximo sorteo y pozo
+  const mProx = t.match(/Pr[oó]ximo\s+Sorteo[^0-9]{0,40}(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s*a\s*las\s*(\d{1,2}:\d{2}))?/i);
+  const mPozo = t.match(/POZO\s+(?:ACUMULADO|ESTIMADO)\s*:?\s*\$\s*([\d.]+)/i);
+  const mProxN = t.match(/ser[aá]\s+el\s+sorteo\s+(?:n[uú]mero\s+)?(\d{4})/i);
+  if (mProx || mPozo) {
+    out.proximo = {
+      sorteo: mProxN ? Number(mProxN[1]) : out.sorteo + 1,
+      fecha: mProx ? `${mProx[3]}-${mProx[2].padStart(2, '0')}-${mProx[1].padStart(2, '0')}` : null,
+      hora: mProx && mProx[4] ? mProx[4] : '21:15',
+      pozo: mPozo ? plata(mPozo[1]) : null,
+    };
+  }
+  return out;
+}
+
+function enlacesAnteriores(html) {
+  const out = [];
+  const re = /href=["']([^"']*sorteo-(\d{4})-del-dia-[\d-]+\.htm)["']/gi;
+  let x;
+  while ((x = re.exec(html))) {
+    const n = Number(x[2]);
+    if (!out.some((o) => o.sorteo === n)) out.push({ sorteo: n, url: new URL(x[1], BASE + '/').href });
+  }
+  return out;
+}
+
+function leerArchivo() {
+  try { return JSON.parse(fs.readFileSync(ARCHIVO, 'utf8')); } catch { return { sorteos: [] }; }
+}
+
+async function actualizar() {
+  const datos = leerArchivo();
+  const antes = JSON.stringify(datos.sorteos);
+  const html = await pedirHtml(BASE + '/');
+  const ultimo = parsearSorteo(html);
+  if (!ultimo) throw new Error('No pude entender la página del último sorteo (¿cambió el formato?)');
+  console.log(`Último sorteo: ${ultimo.sorteo} del ${ultimo.fecha} (${Object.keys(ultimo.modalidades).join(', ')})`);
+
+  const porNro = new Map((datos.sorteos || []).map((s) => [s.sorteo, s]));
+  const { proximo } = ultimo;
+  delete ultimo.proximo;
+  porNro.set(ultimo.sorteo, ultimo);
+
+  // Sorteos anteriores que falten
+  for (const e of enlacesAnteriores(html).sort((a, b) => b.sorteo - a.sorteo).slice(0, GUARDAR)) {
+    if (porNro.has(e.sorteo)) continue;
+    try {
+      const s = parsearSorteo(await pedirHtml(e.url));
+      if (s && s.sorteo === e.sorteo) { delete s.proximo; porNro.set(s.sorteo, s); console.log(`  anterior ${s.sorteo} del ${s.fecha}`); }
+      else console.warn(`  no entendí ${e.url}`);
+    } catch (err) { console.warn(`  ${e.url}: ${err.message}`); }
+  }
+
+  datos.sorteos = [...porNro.values()].sort((a, b) => b.sorteo - a.sorteo).slice(0, GUARDAR);
+  if (proximo) datos.proximo = proximo;
+  const cambio = JSON.stringify(datos.sorteos) !== antes || JSON.stringify(proximo) !== JSON.stringify(leerArchivo().proximo);
+  if (cambio) {
+    datos.actualizado = new Date().toISOString();
+    fs.writeFileSync(ARCHIVO, JSON.stringify(datos, null, 1) + '\n');
+  }
+  return cambio;
+}
+
+function publicar() {
+  const env = { ...process.env, GIT_AUTHOR_NAME: 'quinielas-bot', GIT_AUTHOR_EMAIL: 'quinielas-bot@users.noreply.github.com', GIT_COMMITTER_NAME: 'quinielas-bot', GIT_COMMITTER_EMAIL: 'quinielas-bot@users.noreply.github.com' };
+  const git = (c) => execSync(c, { stdio: 'inherit', env });
+  git('git add docs/data/quini6.json');
+  git('git commit -q -m "Quini 6: resultados"');
+  for (let i = 0; i < 5; i++) {
+    try { git('git pull -q --rebase && git push -q'); break; } catch (e) { if (i === 4) throw e; }
+  }
+  if (process.env.GITHUB_REPOSITORY) {
+    try { execSync(`gh api -X POST repos/${process.env.GITHUB_REPOSITORY}/pages/builds`, { stdio: 'ignore' }); } catch {}
+  }
+  console.log('Publicado');
+}
+
+if (require.main === module) {
+  actualizar()
+    .then((cambio) => {
+      if (!cambio) return console.log('Sin cambios');
+      if (process.argv.includes('--git')) publicar();
+    })
+    .catch((e) => { console.error(e.message); process.exit(1); });
+}
+
+module.exports = { parsearSorteo, enlacesAnteriores, textoPlano };
