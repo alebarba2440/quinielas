@@ -307,7 +307,11 @@ function dibujarBr() {
   var prox = masDias(s.fecha, 7);
   var falta = minutosHasta(prox, '21:00');
   if (falta <= 0 && falta > -240) h += '<div class="pie"><div class="vivo">SORTEANDO AHORA &middot; SORTEO ' + (s.sorteo + 1) + '</div></div>';
-  else h += '<div class="pie"><div class="etq">PR&Oacute;XIMO SORTEO</div><div class="fechaprox">' + fechaLarga(prox) + ' &middot; 21:00 hs</div></div>';
+  else {
+    var bp = BR.proximo && BR.proximo.pozo && BR.proximo.fecha === prox ? BR.proximo.pozo : 0;
+    h += '<div class="pie"><div class="etq">PR&Oacute;XIMO SORTEO</div><div class="fechaprox">' + fechaLarga(prox) + ' &middot; 21:00 hs</div>' +
+      (bp ? '<div class="etq" style="margin-top:.3em">POZO ESTIMADO</div><div class="pozo">' + plata(bp) + '</div>' : '') + '</div>';
+  }
   el('vistaBr').innerHTML = h;
   crono();
 }
@@ -339,10 +343,11 @@ function sobresale(v) {
   return d.scrollWidth > (window.innerWidth || d.clientWidth) + 1;
 }
 // Tamaño de letra según la pantalla: se arranca grande y se achica hasta que todo entra (alto y ancho)
-function ajustar() {
-  var v = vista === 0 ? 'vistaQ6' : 'vistaBr';
-  var w = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
-  var h = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+// El mismo tamaño para los dos juegos: se mide cada uno y se usa el menor, así no cambia al rotar
+function medir(v, w, h) {
+  var otra = v === 'vistaQ6' ? 'vistaBr' : 'vistaQ6';
+  var dv = el(v).style.display, dot = el(otra).style.display;
+  el(v).style.display = ''; el(otra).style.display = 'none';
   el(v).style.marginTop = '0px';
   var fs = Math.min(w / 1920 * 1.4, h / 1080 * 1.8) * 16;
   for (var i = 0; i < 70; i++) {
@@ -352,6 +357,16 @@ function ajustar() {
     if (fs < 6) break;
     fs = fs * 0.97;
   }
+  el(v).style.display = dv; el(otra).style.display = dot;
+  return fs;
+}
+function ajustar() {
+  var v = vista === 0 ? 'vistaQ6' : 'vistaBr';
+  var w = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+  var h = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+  var fs = medir('vistaQ6', w, h);
+  if (el('vistaBr').innerHTML) fs = Math.min(fs, medir('vistaBr', w, h));
+  document.body.style.fontSize = fs.toFixed(2) + 'px';
   // Si sobra lugar abajo, se baja un poco para que quede centrado
   el(v).style.marginTop = '0px';
   var sobra = h - (el('aviso').offsetTop + el('aviso').offsetHeight);
