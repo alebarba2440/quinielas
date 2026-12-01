@@ -118,6 +118,15 @@ table.premios td:last-child, table.premios th:last-child { text-align: right; }
 .ac.premio { background: rgba(34,197,94,.22); }
 .ac.premio b { color: #86efac; }
 .plata { white-space: nowrap; }
+.juega { margin-top: 10px; text-align: center; color: var(--suave); font-weight: 700; font-size: .9rem; }
+.juega label { display: inline-flex; align-items: center; gap: 5px; margin: 4px 6px; color: #fff; font-weight: 800; cursor: pointer; }
+.juega input { width: 18px; height: 18px; accent-color: var(--rojo); }
+.regla { max-width: 760px; margin: 14px auto 0; text-align: center; color: var(--suave); font-size: .82rem; font-weight: 600; line-height: 1.45; }
+button.ac { border: 0; color: #fff; font: inherit; cursor: pointer; }
+.ac.nojuega { opacity: .45; }
+.ac .monto { display: block; font-size: .78rem; font-weight: 900; color: #86efac; white-space: nowrap; }
+.ac .monto.no { color: var(--suave); font-weight: 700; }
+.gano-txt small { display: block; font-weight: 700; color: var(--suave); font-size: .8rem; margin-top: 2px; }
 .gano-txt { margin-top: 8px; font-weight: 900; color: #86efac; text-align: center; }
 .vacio { text-align: center; color: var(--suave); font-weight: 700; }
 footer { text-align: center; color: var(--suave); font-size: .8rem; margin-top: 30px; }
@@ -161,8 +170,13 @@ footer { text-align: center; color: var(--suave); font-size: .8rem; margin-top: 
       <button class="btn" id="btnLimpiar" type="button">Borrar</button>
       <button class="btn pri" id="btnGuardar" type="button" disabled>Guardar jugada</button>
     </div>
+    <div class="juega">Tradicional y La Segunda van siempre. También juego:
+      <label><input type="checkbox" id="chkRevancha" checked> Revancha</label>
+      <label><input type="checkbox" id="chkSiempre" checked> Siempre Sale</label>
+    </div>
   </div>
   <section class="jugadas" id="jugadas"></section>
+  <p class="regla">Cómo se controla (reglamento): Tradicional y La Segunda pagan 6, 5 y 4 aciertos · Revancha solo 6 · Siempre Sale paga a la mayor cantidad de aciertos que tuvo ganadores en ese sorteo (6, si no 5, si no 4) · Pozo Extra: tus 6 números entre los 18 que salieron en Tradicional, La Segunda y Revancha. Los montos son por ganador. Tocá Revancha o Siempre Sale en una jugada para marcar si la jugaste.</p>
 
   <footer>Las jugadas quedan guardadas solo en este celular o computadora. En caso de diferencia, vale el extracto oficial de la Lotería de Santa Fe.</footer>
 </div>
@@ -296,47 +310,83 @@ document.getElementById('btnAzar').onclick = function () {
 document.getElementById('btnGuardar').onclick = function () {
   if (elegidas.length !== 6) return;
   var j = leerJugadas(), nom = document.getElementById('nombreJugada').value.trim();
-  j.unshift({ id: Date.now(), nombre: nom || 'Jugada ' + (j.length + 1), numeros: elegidas.slice().sort(function (a, b) { return a - b; }) });
+  j.unshift({ id: Date.now(), nombre: nom || 'Jugada ' + (j.length + 1), numeros: elegidas.slice().sort(function (a, b) { return a - b; }),
+    juega: { revancha: document.getElementById('chkRevancha').checked, siempresale: document.getElementById('chkSiempre').checked } });
   guardarJugadas(j);
   elegidas = []; document.getElementById('nombreJugada').value = '';
   pintarElegidas(); pintarJugadas();
 };
 document.getElementById('jugadas').addEventListener('click', function (e) {
+  var t = e.target.closest('button.ac');
+  if (t) {
+    var lista = leerJugadas();
+    lista.forEach(function (x) { if (String(x.id) === t.dataset.id) { x.juega = x.juega || {}; x.juega[t.dataset.m] = !juega(x, t.dataset.m); } });
+    guardarJugadas(lista); pintarJugadas(); return;
+  }
   var b = e.target.closest('.borrar'); if (!b) return;
   if (!confirm('¿Borrar esta jugada?')) return;
   guardarJugadas(leerJugadas().filter(function (x) { return String(x.id) !== b.dataset.id; }));
   pintarJugadas();
 });
 
-// Premio que corresponde a una cantidad de aciertos en una modalidad (si esa categoría existe)
-function premioDe(md, ac) {
+// ¿La jugada participa de esta modalidad? (Tradicional y La Segunda siempre; Revancha y Siempre Sale si se marcaron)
+function juega(x, m) { return !(m === 'revancha' || m === 'siempresale') || !x.juega || x.juega[m] !== false; }
+function fila(md, ac) {
   if (!md || !md.premios) return null;
   for (var i = 0; i < md.premios.length; i++) if (md.premios[i].aciertos === ac) return md.premios[i];
   return null;
+}
+// Según el reglamento: cuántos aciertos hacen falta en cada modalidad para cobrar
+function premioSegunReglamento(id, md, ac) {
+  if (id === 'tradicional' || id === 'segunda') {
+    if (ac < 4) return null;
+  } else if (id === 'revancha') {
+    if (ac < 6) return null;
+  } else if (id === 'siempresale') {
+    // Paga a la mayor cantidad de aciertos que tuvo ganadores (6, si no 5, si no 4)
+    var nivel = 0;
+    (md.premios || []).forEach(function (p) { if (p.aciertos > nivel) nivel = p.aciertos; });
+    if (!nivel || ac < Math.max(nivel, 4)) return null;
+  }
+  return fila(md, ac) || { aciertos: ac, premio: null };
 }
 
 function pintarJugadas() {
   var cont = document.getElementById('jugadas'), j = leerJugadas();
   if (!j.length) { cont.innerHTML = '<p class="vacio" style="grid-column:1/-1">Elegí 6 números arriba y tocá «Guardar jugada» para controlarla con cada sorteo.</p>'; return; }
   var mods = actual ? actual.modalidades : {};
-  var todos = {};
-  ['tradicional', 'segunda', 'revancha'].forEach(function (id) { (mods[id] && mods[id].numeros || []).forEach(function (n) { todos[n] = 1; }); });
+  var los18 = {};
+  ['tradicional', 'segunda', 'revancha'].forEach(function (id) { (mods[id] && mods[id].numeros || []).forEach(function (n) { los18[n] = 1; }); });
   cont.innerHTML = j.map(function (x) {
-    var salieron = {}, ganos = [], cajas = '';
+    var salieron = {}, ganos = [], total = 0, cajas = '';
     MODS.forEach(function (m) {
       var md = mods[m.id]; if (!md || !md.numeros) return;
+      var participa = juega(x, m.id);
       var ac = x.numeros.filter(function (n) { return md.numeros.indexOf(n) >= 0; });
-      ac.forEach(function (n) { salieron[n] = 1; });
-      var p = premioDe(md, ac.length);
-      if (p) ganos.push(m.nombre + ' (' + ac.length + ' aciertos)' + (p.premio ? ': ' + plata(p.premio) : ''));
-      cajas += '<div class="ac' + (p ? ' premio' : '') + '"><small>' + m.nombre + '</small><b>' + ac.length + '</b></div>';
+      if (participa) ac.forEach(function (n) { salieron[n] = 1; });
+      var p = participa ? premioSegunReglamento(m.id, md, ac.length) : null;
+      var monto = '';
+      if (p) {
+        var pozo = p.ganadores === 0; // estaba vacante: el premio sería el pozo entero
+        if (p.premio) total += p.premio;
+        ganos.push(m.nombre + ' con ' + ac.length + ' aciertos' + (p.premio ? ': ' + plata(p.premio) + (pozo ? ' (el pozo entero)' : '') : ''));
+        monto = '<span class="monto">' + (p.premio ? plata(p.premio) : '¡premio!') + '</span>';
+      } else if (!participa) monto = '<span class="monto no">no jugada</span>';
+      var opcional = m.id === 'revancha' || m.id === 'siempresale';
+      var tag = opcional ? 'button type="button" data-id="' + x.id + '" data-m="' + m.id + '" title="Tocá para marcar si la jugaste"' : 'div';
+      cajas += '<' + tag + ' class="ac' + (p ? ' premio' : '') + (participa ? '' : ' nojuega') + '"><small>' + m.nombre + '</small><b>' + (participa ? ac.length : '–') + '</b>' + monto + '</' + (opcional ? 'button' : 'div') + '>';
     });
-    var extra = actual && mods.extra && x.numeros.every(function (n) { return todos[n]; });
-    if (extra) ganos.push('Pozo Extra' + (mods.extra.premios[0] ? ': ' + plata(mods.extra.premios[0].premio) : ''));
+    // Pozo Extra: los 6 números entre los 18 de Tradicional, La Segunda y Revancha
+    if (actual && mods.extra && x.numeros.every(function (n) { return los18[n]; })) {
+      var pe = mods.extra.premios && mods.extra.premios[0];
+      if (pe && pe.premio) total += pe.premio;
+      ganos.push('Pozo Extra' + (pe && pe.premio ? ': ' + plata(pe.premio) : ''));
+    }
     return '<div class="jugada' + (ganos.length ? ' gano' : '') + '"><div class="jugada-cab"><b>' + esc(x.nombre) + '</b><button class="borrar" type="button" data-id="' + x.id + '" title="Borrar jugada" aria-label="Borrar jugada">×</button></div>' +
       '<div class="bolillas">' + x.numeros.map(function (n) { return bola(n, 'chica ' + (actual ? (salieron[n] ? 'acierto' : 'apagada') : '')); }).join('') + '</div>' +
       '<div class="aciertos">' + cajas + '</div>' +
-      (ganos.length ? '<div class="gano-txt">¡Premio! ' + ganos.join(' · ') + '</div>' : '') + '</div>';
+      (ganos.length ? '<div class="gano-txt">¡Tiene premio!' + (total ? ' Total ' + plata(total) : '') + '<small>' + ganos.join(' · ') + '</small></div>'
+        : (actual ? '<div class="gano-txt" style="color:var(--suave)">Sin premio en este sorteo</div>' : '')) + '</div>';
   }).join('');
 }
 
