@@ -628,8 +628,8 @@ select, input, option { -webkit-user-select: auto; -moz-user-select: auto; -ms-u
 @media (min-width: 761px) {
   html[data-tema] .linea .barra-filtros { background: none !important; border: 0 !important; box-shadow: none !important; }
   html[data-tema] .linea .sorteos { gap: 10px !important; }
-  html[data-tema] .sorteos .sorteo { background: rgba(255, 255, 255, .08) !important; border: 1px solid rgba(255, 255, 255, .18) !important; border-radius: 18px 4px 18px 4px !important; }
-  html[data-tema] .sorteos .sorteo:hover { background: rgba(255, 255, 255, .16) !important; }
+  html[data-tema] .sorteos .sorteo { background: rgba(255, 255, 255, .20) !important; border: 1px solid rgba(255, 255, 255, .38) !important; box-shadow: 0 4px 12px -6px rgba(0, 0, 0, .6) !important; border-radius: 18px 4px 18px 4px !important; }
+  html[data-tema] .sorteos .sorteo:hover { background: rgba(255, 255, 255, .30) !important; }
   html[data-tema] .sorteos .sorteo span { color: #fff !important; }
   html[data-tema] .sorteos .sorteo.activo { background: #fff !important; border-color: #fff !important; }
   html[data-tema] .sorteos .sorteo.activo span { color: #b00000 !important; }
