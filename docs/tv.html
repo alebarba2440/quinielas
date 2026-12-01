@@ -294,14 +294,18 @@ function iluminar(id) {
   }
   sig();
 }
-// Las cabezas (número 1 de cada lotería) se agrandan apenas todas juntas cada 2 segundos. Sin cambiar de color.
+// Las cabezas (número 1 de cada lotería) se agrandan una por una cada 3 segundos. Sin cambiar de color.
 function latir() {
   var t = el('res');
   if (!t) return;
   var cs = [], bs = t.getElementsByTagName('b');
   for (var i = 0; i < bs.length; i++) if (bs[i].className === 'cab') cs.push(bs[i]);
-  for (var k = 0; k < cs.length; k++) escala(cs[k], 'scale(1.15)');
-  setTimeout(function () { for (var k = 0; k < cs.length; k++) escala(cs[k], ''); }, 700);
+  /* una por una, de izquierda a derecha (pedido 1/12) */
+  for (var k = 0; k < cs.length; k++) latirUna(cs[k], k * 300);
+}
+function latirUna(x, d) {
+  setTimeout(function () { escala(x, 'scale(1.18)'); }, d);
+  setTimeout(function () { escala(x, ''); }, d + 450);
 }
 function escala(x, tr) { x.style.webkitTransform = tr; x.style.MozTransform = tr; x.style.msTransform = tr; x.style.transform = tr; }
 
@@ -568,7 +572,7 @@ document.onhelp = function () { return false; };
 crono();
 setInterval(crono, 1000);
 cargar();
-setInterval(latir, 2000);
+setInterval(latir, 3000);
 
 // El nombre del turno se agranda muy poco cada 4 segundos y vuelve (sin cambiar de color)
 function ola() {
