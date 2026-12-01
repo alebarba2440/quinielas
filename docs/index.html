@@ -547,9 +547,12 @@ function proximoSorteo() {
 function renderCrono() {
   const p = proximoSorteo(), c = $('#crono');
   if (!p) { c.hidden = true; return; }
-  const seg = Math.floor(p.falta / 1000);
+  // Hasta 10 min antes: cuánto falta para que cierre la captura; después: cuánto falta para el sorteo
+  const CIERRE = 10 * 60000, abierto = p.falta > CIERRE;
+  const seg = Math.floor((abierto ? p.falta - CIERRE : p.falta) / 1000);
   const h = Math.floor(seg / 3600), m = Math.floor(seg / 60) % 60, x = seg % 60;
-  $('#cronoEtq').textContent = 'Próximo: ' + p.sorteo.nombre + (p.otroDia ? ' · ' + ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(Date.now() - 3 * 3600000 + p.falta).getUTCDay()] : '');
+  const dia = p.otroDia ? ' · ' + ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(Date.now() - 3 * 3600000 + p.falta).getUTCDay()] : '';
+  $('#cronoEtq').textContent = (abierto ? 'Cierra ' + p.sorteo.nombre : 'Sorteo ' + p.sorteo.nombre + ' empieza en') + dia;
   $('#cronoTiempo').textContent = (h ? dos(h) + ':' : '') + dos(m) + ':' + dos(x);
   c.className = 'cronometro' + (seg < 300 ? ' pronto' : '');
   c.hidden = false;
