@@ -105,7 +105,11 @@ table { border-collapse: collapse; }
 .pie { text-align: center; background: #1a0505; border: 1px solid #5a1515; color: #fff; padding: .45em .6em; border-top: 2px solid #d62020;
   -webkit-border-radius: .7em; -moz-border-radius: .7em; border-radius: .7em; }
 .pie .etq { font-size: 1.15em; letter-spacing: .15em; text-transform: uppercase; color: #f2b8b8; font-weight: bold; }
-.pie .pozo { font-size: 2.6em; font-weight: 900; color: #ffd35c; line-height: 1.1; }
+.pie .pozo { font-size: 3.6em; font-weight: 900; color: #ffd35c; line-height: 1.1; }
+.pie .fechaprox { font-size: 2em; font-weight: 900; color: #fff; }
+.vacbajo { text-align: center; font-size: 1.6em; font-weight: 900; color: #ff6b6b; letter-spacing: .04em; padding-top: .25em; }
+.vacbajo b { color: #ffd35c; }
+.extrabajo { text-align: center; font-size: 1.25em; font-weight: bold; color: #ccc; padding-top: .3em; }
 .pie .cuando { font-size: 1.7em; font-weight: bold; }
 .pie .vivo { font-size: 2.2em; font-weight: 900; color: #ff6b6b; letter-spacing: .1em; }
 #aviso { text-align: center; font-size: .85em; color: #888; padding: .4em 0 0; }
@@ -222,15 +226,17 @@ function banda(clase, nombre, s) {
     '<b style="display:none">' + nombre + '</b><span>Sorteo ' + s.sorteo + ' &middot; ' + fechaLarga(s.fecha) + '</span>' +
     '<div class="cierre" id="cierre_' + clase + '"></div></div>';
 }
-// Pozos que quedaron vacantes (6 aciertos sin ganadores)
-function vacantes(lista) {
-  var r = [];
-  for (var i = 0; i < lista.length; i++) {
-    var p = lista[i].md && de6(lista[i].md.premios);
-    if (p && p.aciertos === 6 && !p.ganadores && p.premio) r.push(lista[i].nombre + ' <b>' + plata(p.premio) + '</b>');
-  }
-  return r.length ? '<div class="vacs">' + (r.length > 1 ? 'POZOS VACANTES: ' : 'POZO VACANTE: ') + r.join(' &middot; ') + '</div>' : '';
+// Pozo que quedó vacante (6 aciertos sin ganadores): va abajo de las bolillas de su modalidad
+function vacante(md) {
+  var p = md && de6(md.premios);
+  return p && p.aciertos === 6 && !p.ganadores ? p : null;
 }
+function vacBajo(md) {
+  var p = vacante(md);
+  return p ? '<div class="vacbajo">POZO VACANTE' + (p.premio ? ' <b>' + plata(p.premio) + '</b>' : '') + '</div>' : '';
+}
+// Arriba a la derecha: los ganadores; si quedó vacante no se repite (ya está abajo)
+function ganOVac(md) { return vacante(md) ? '' : ganadores(de6(md && md.premios)); }
 
 // Cuenta regresiva del cierre de apuestas: miércoles 19:45 (Quini 6) y sábados 20:45 (Quini 6 y Brinco)
 function cierreDe(clase) {
@@ -259,24 +265,23 @@ function dibujarQ6() {
   var s = Q6 && Q6.sorteos && Q6.sorteos[0];
   if (!s) return;
   var m = s.modalidades, md = function (id) { return m[id] || { numeros: null, premios: [] }; };
-  var h = banda('q6', 'QUINI 6', s) + '<table class="grilla">' +
-    '<tr>' + caja('Tradicional', md('tradicional').numeros, ganadores(de6(md('tradicional').premios))) +
-             caja('La Segunda', md('segunda').numeros, ganadores(de6(md('segunda').premios))) + '</tr>' +
-    '<tr>' + caja('Revancha', md('revancha').numeros, ganadores(de6(md('revancha').premios))) +
-             caja('Siempre Sale', md('siempresale').numeros, ganadores(mayor(md('siempresale').premios))) + '</tr></table>';
-
   var e = m.extra && m.extra.premios && m.extra.premios[0];
+  var ex = e ? '<div class="extrabajo">Pozo Extra: ' +
+    (e.ganadores ? '<span class="hay">' + miles(e.ganadores) + ' ganadores</span> &middot; ' + plata(e.premio) : '<span class="vac">VACANTE</span>') + '</div>' : '';
+  var h = banda('q6', 'QUINI 6', s) + '<table class="grilla">' +
+    '<tr>' + caja('Tradicional', md('tradicional').numeros, ganOVac(md('tradicional')), vacBajo(md('tradicional'))) +
+             caja('La Segunda', md('segunda').numeros, ganOVac(md('segunda')), vacBajo(md('segunda'))) + '</tr>' +
+    '<tr>' + caja('Revancha', md('revancha').numeros, ganOVac(md('revancha')), vacBajo(md('revancha'))) +
+             caja('Siempre Sale', md('siempresale').numeros, ganadores(mayor(md('siempresale').premios)), ex) + '</tr></table>';
+
   var pr = Q6.proximo, ph = '';
   if (pr && pr.fecha && pr.sorteo > s.sorteo) {
     var falta = minutosHasta(pr.fecha, pr.hora || '21:15');
     if (falta <= 0 && falta > -240) ph = '<div class="vivo">SORTEANDO AHORA &middot; SORTEO ' + pr.sorteo + '</div>';
-    else ph = '<div class="etq">PR&Oacute;XIMO SORTEO &middot; ' + fechaLarga(pr.fecha) + ' &middot; ' + (pr.hora || '21:15') + ' hs</div>' +
-      (pr.pozo ? '<div class="pozo">POZO ESTIMADO ' + plata(pr.pozo) + '</div>' : '');
+    else ph = '<div class="etq">PR&Oacute;XIMO SORTEO</div><div class="fechaprox">' + fechaLarga(pr.fecha) + ' &middot; ' + (pr.hora || '21:15') + ' hs</div>' +
+      (pr.pozo ? '<div class="etq" style="margin-top:.3em">POZO ESTIMADO</div><div class="pozo">' + plata(pr.pozo) + '</div>' : '');
   }
-  ph += vacantes([{ nombre: 'Tradicional', md: m.tradicional }, { nombre: 'La Segunda', md: m.segunda }, { nombre: 'Revancha', md: m.revancha }]);
-  var ex = e ? '<div class="cuando" style="font-size:1.4em;color:#ddd">Pozo Extra: ' +
-    (e.ganadores ? '<span style="color:#7dffa8">' + miles(e.ganadores) + ' ganadores</span> &middot; ' + plata(e.premio) : '<span style="color:#ff6b6b">VACANTE</span>') + '</div>' : '';
-  if (ph || ex) h += '<div class="pie">' + ph + ex + '</div>';
+  if (ph) h += '<div class="pie">' + ph + '</div>';
   el('vistaQ6').innerHTML = h;
   crono();
 }
@@ -295,15 +300,14 @@ function dibujarBr() {
   }
   var j = m.junior || { numeros: null, premios: [] };
   var h = banda('br', 'BRINCO', s) + '<table class="grilla">' +
-    '<tr>' + caja('Tradicional', m.tradicional && m.tradicional.numeros, '', tab) +
+    '<tr>' + caja('Tradicional', m.tradicional && m.tradicional.numeros, '', vacBajo(m.tradicional) + tab) +
              caja('Junior Siempre Sale', j.numeros, '', '<div class="gan" style="text-align:center;font-size:1.6em;margin-top:.6em">' + ganadores(j.premios && j.premios[0]) + '</div>') + '</tr></table>';
 
   // El Brinco se sortea todos los domingos a las 21:00
   var prox = masDias(s.fecha, 7);
   var falta = minutosHasta(prox, '21:00');
   if (falta <= 0 && falta > -240) h += '<div class="pie"><div class="vivo">SORTEANDO AHORA &middot; SORTEO ' + (s.sorteo + 1) + '</div></div>';
-  else h += '<div class="pie"><div class="etq">PR&Oacute;XIMO SORTEO</div><div class="cuando">' + fechaLarga(prox) + ' &middot; 21:00 hs</div>' +
-    vacantes([{ nombre: '6 aciertos', md: m.tradicional }]) + '</div>';
+  else h += '<div class="pie"><div class="etq">PR&Oacute;XIMO SORTEO</div><div class="fechaprox">' + fechaLarga(prox) + ' &middot; 21:00 hs</div></div>';
   el('vistaBr').innerHTML = h;
   crono();
 }
@@ -389,16 +393,14 @@ function cargar() {
 // verde = activo con latido de hace 16 min o menos; amarillo = pausado hasta 'hasta' (+20 min); rojo = cualquier otro caso.
 // Si el archivo no está, el punto no se muestra.
 var ESTADO = null;
-function fechaISO(x) {
-  var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/.exec(x || '');
-  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : NaN;
-}
 function punto() {
   var p = el('punto');
   if (!ESTADO) { p.className = ''; return; }
-  var ahora = new Date().getTime() + desfase, lat = fechaISO(ESTADO.latido), hasta = fechaISO(ESTADO.hasta), c = 'rojo';
-  if (ESTADO.estado === 'activo' && !isNaN(lat) && ahora - lat <= 16 * 60000) c = 'verde';
-  else if (ESTADO.estado === 'pausado' && !isNaN(hasta) && ahora < hasta + 20 * 60000) c = 'amarillo';
+  var lat = ESTADO.latidoMs, hasta = ESTADO.hastaMs;
+  if (typeof lat !== 'number') { p.className = ''; return; }
+  var ahora = new Date().getTime() + desfase, c = 'rojo';
+  if (ESTADO.estado === 'activo' && ahora - lat <= 16 * 60000) c = 'verde';
+  else if (ESTADO.estado === 'pausado' && typeof hasta === 'number' && ahora < hasta + 20 * 60000) c = 'amarillo';
   p.className = c;
 }
 function leerEstado() {
