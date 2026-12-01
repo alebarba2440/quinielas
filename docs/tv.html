@@ -607,7 +607,7 @@ function ola() {
   escala(n, 'scale(1.05)');
   setTimeout(function () { var m = el('nombreTurno'); if (m) escala(m, ''); }, 800);
 }
-setInterval(ola, 4000);
+/* el turno ya no se agranda (pedido 1/12) */
 // Los domingos no hay sorteos: no vuelve a buscar (ya cargó el último día al abrir)
 setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30000);
 // Si eligieron un turno con el control, después de 5 minutos vuelve a mostrar el último solo
