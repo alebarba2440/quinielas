@@ -457,6 +457,12 @@ leerEstadoRobot(); setInterval(leerEstadoRobot, 60000);
 marca();
 setTimeout(marca, 1500);
 // Atajos de teclado: 1-5 (tambien teclado numerico) o F1/F2/F3/F4/F6 cambian de turno (F5 actualiza)
+// Ir a otra pantalla de la tele: en juntosapp.com.ar /tv <-> /tv1; en GitHub tv.html <-> tv1.html
+function irA(destino) {
+  var ruta = location.pathname;
+  if (/tv1?\.html$/.test(ruta)) location.href = ruta.replace(/tv1?\.html$/, destino + '.html');
+  else location.href = '/' + destino;
+}
 var TECLAS_TURNO = { 49: 0, 50: 1, 51: 2, 52: 3, 53: 4, 97: 0, 98: 1, 99: 2, 100: 3, 101: 4, 112: 0, 113: 1, 114: 2, 115: 3, 117: 4 };
 var TECLAS_DIA = { 72: 0, 65: 1, 90: 2, 88: 3 };
 document.onkeydown = function (ev) {
@@ -464,6 +470,8 @@ document.onkeydown = function (ev) {
   if (ev.ctrlKey || ev.altKey || ev.metaKey) return true;
   var t = ev.target || ev.srcElement, tag = t && t.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return true;
+  /* P: Quini 6 y Brinco (tv1); Q: quinielas (esta) */
+  if (ev.keyCode === 80) { irA('tv1'); return false; }
   var d = TECLAS_DIA[ev.keyCode];
   if (d !== undefined) {
     /* H hoy, A ayer, Z antes de ayer, X el anterior (dias con sorteo) */

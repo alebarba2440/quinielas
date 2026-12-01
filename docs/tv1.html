@@ -449,9 +449,18 @@ setInterval(function () {
 function elegir(n) { proximoCambio = new Date().getTime() + 10000; if (n !== vista) mostrar(n); }
 el('tabQ6').onclick = function () { elegir(0); return false; };
 el('tabBr').onclick = function () { elegir(1); return false; };
+// Ir a otra pantalla de la tele: en juntosapp.com.ar /tv1 <-> /tv; en GitHub tv1.html <-> tv.html
+function irA(destino) {
+  var ruta = location.pathname;
+  if (/tv1?\.html$/.test(ruta)) location.href = ruta.replace(/tv1?\.html$/, destino + '.html');
+  else location.href = '/' + destino;
+}
+// Teclas: Q quinielas (/tv), P poceados (esta, vuelve al Quini 6), 1 Quini 6, 2 Brinco, flechas cambian
 document.onkeydown = function (ev) {
   ev = ev || window.event;
   var k = ev.keyCode;
+  if (k === 81) { irA('tv'); return false; }
+  if (k === 80) { elegir(0); return false; }
   if (k === 37 || k === 39) { elegir(vista === 0 ? 1 : 0); return false; }
   if (k === 49) { elegir(0); return false; }
   if (k === 50) { elegir(1); return false; }
