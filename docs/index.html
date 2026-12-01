@@ -369,6 +369,27 @@ document.addEventListener('keydown', function (e) {
   if (tag === 'SELECT' && t.blur) t.blur();
   sorteoActivo = SORTEOS[i].id; sorteoElegidoAMano = true; renderSorteos(); renderGrilla();
 }, true);
+// Flechas en PC (pedido 1/12): arriba = día más nuevo, abajo = día anterior; izquierda/derecha = turno anterior/siguiente
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  var k = e.keyCode || e.which; if (k < 37 || k > 40) return;
+  var t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  var lista = document.querySelector('.lista-dias');
+  if (lista && !lista.hidden) return;
+  if (document.querySelector('.modal:not([hidden])')) return;
+  e.preventDefault();
+  if (k === 38 || k === 40) {
+    var ops = Array.prototype.slice.call($('#selDia').options).map(function (o) { return o.value; }).filter(function (v) { return v !== 'otra'; });
+    var i = ops.indexOf(mostrando || fecha), j = k === 38 ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= ops.length) return;
+    $('#selDia').value = ops[j]; elegirFecha(ops[j]);
+  } else {
+    var n = SORTEOS.map(function (s) { return s.id; }).indexOf(sorteoActivo), m = k === 37 ? n - 1 : n + 1;
+    if (m < 0 || m >= SORTEOS.length) return;
+    sorteoActivo = SORTEOS[m].id; sorteoElegidoAMano = true; renderSorteos(); renderGrilla();
+  }
+}, true);
 setInterval(() => { if (!document.hidden && fecha === hoy() && !esDomingo(fecha)) { traerIndice(); cargar(); } }, INTERVALO_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && fecha === hoy()) cargar(); });
 
