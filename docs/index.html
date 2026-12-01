@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261201d">
+  <link rel="stylesheet" href="styles.css?v=20261201e">
   <link rel="stylesheet" href="temas.css">
   
 </head>
@@ -307,6 +307,42 @@ $('#selDia').addEventListener('change', (e) => {
   }
   elegirFecha(e.target.value);
 });
+// Menú de días propio en PC y teles (pedido 30/11): en algunos navegadores de tele la lista
+// nativa no se abría. En celular sigue la lista del teléfono.
+(function () {
+  const sel = $('#selDia');
+  const tactil = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  if (tactil) return;
+  const lista = document.createElement('div');
+  lista.className = 'lista-dias'; lista.hidden = true;
+  sel.parentNode.appendChild(lista);
+  function cerrar() { lista.hidden = true; }
+  function abrir() {
+    lista.innerHTML = '';
+    Array.prototype.forEach.call(sel.options, (o) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = o.textContent;
+      if (o.value === sel.value) b.className = 'activo';
+      b.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation(); cerrar();
+        sel.value = o.value; sel.dispatchEvent(new Event('change'));
+      });
+      lista.appendChild(b);
+    });
+    lista.hidden = false;
+    const a = lista.querySelector('.activo') || lista.firstChild; if (a) a.focus();
+  }
+  sel.addEventListener('mousedown', (e) => { e.preventDefault(); if (lista.hidden) abrir(); else cerrar(); });
+  sel.addEventListener('keydown', (e) => { if (e.keyCode === 13 || e.keyCode === 32) { e.preventDefault(); abrir(); } });
+  sel.parentNode.addEventListener('click', (e) => { if (e.target !== sel && !lista.contains(e.target)) e.preventDefault(); });
+  lista.addEventListener('keydown', (e) => {
+    const bs = Array.prototype.slice.call(lista.children), i = bs.indexOf(document.activeElement);
+    if (e.keyCode === 40 && i < bs.length - 1) { e.preventDefault(); bs[i + 1].focus(); }
+    else if (e.keyCode === 38 && i > 0) { e.preventDefault(); bs[i - 1].focus(); }
+    else if (e.keyCode === 27 || e.keyCode === 8 || e.keyCode === 461) { e.preventDefault(); cerrar(); sel.focus(); }
+  });
+  document.addEventListener('mousedown', (e) => { if (!lista.hidden && e.target !== sel && !lista.contains(e.target)) cerrar(); });
+})();
 $('#otraFecha').addEventListener('change', (e) => {
   let f = e.target.value;
   if (!f) return;
