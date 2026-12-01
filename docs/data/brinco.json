@@ -1,0 +1,62 @@
+{
+ "sorteos": [
+  {
+   "sorteo": 1382,
+   "fecha": "2026-11-29",
+   "modalidades": {
+    "tradicional": {
+     "nombre": "Tradicional",
+     "numeros": [
+      1,
+      3,
+      8,
+      10,
+      26,
+      35
+     ],
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 801596709
+      },
+      {
+       "aciertos": 5,
+       "ganadores": 7,
+       "premio": 960644.89
+      },
+      {
+       "aciertos": 4,
+       "ganadores": 311,
+       "premio": 7135.34
+      },
+      {
+       "aciertos": 3,
+       "ganadores": 4686,
+       "premio": 1500
+      }
+     ]
+    },
+    "junior": {
+     "nombre": "Junior",
+     "numeros": [
+      1,
+      10,
+      13,
+      14,
+      26,
+      35
+     ],
+     "premios": [
+      {
+       "aciertos": 5,
+       "ganadores": 6,
+       "premio": 5602003.54
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "actualizado": "2026-12-01T16:59:11.606Z"
+}
