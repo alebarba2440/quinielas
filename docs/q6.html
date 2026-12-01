@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root {
   --rojo: #ef4444; --rojo-osc: #b91c1c; --rosa: #fca5a5;
@@ -134,12 +134,14 @@ table.premios td:last-child, table.premios th:last-child { text-align: right; }
 .juega { margin-top: 10px; text-align: center; color: var(--suave); font-weight: 700; font-size: .9rem; }
 .juega label { display: inline-flex; align-items: center; gap: 5px; margin: 4px 6px; color: #fff; font-weight: 800; cursor: pointer; }
 .juega input { width: 18px; height: 18px; accent-color: var(--rojo); }
-.regla { max-width: 760px; margin: 14px auto 0; text-align: center; color: var(--suave); font-size: .82rem; font-weight: 600; line-height: 1.45; }
+.regla { max-width: 760px; margin: 14px auto 0; text-align: center; color: var(--suave); font-size: .82rem; font-weight: 400; line-height: 1.45; }
 button.ac { border: 0; color: #fff; font: inherit; cursor: pointer; }
 .ac.nojuega { opacity: .45; }
 .ac .monto { display: block; font-size: .78rem; font-weight: 900; color: #86efac; white-space: nowrap; }
 .ac .monto.no { color: var(--suave); font-weight: 700; }
-.gano-txt small { display: block; font-weight: 700; color: var(--suave); font-size: .8rem; margin-top: 2px; }
+.gano-txt small { display: block; font-weight: 400; color: var(--suave); font-size: .8rem; margin-top: 2px; }
+.gano-txt small b { font-weight: 900; color: #fff; }
+.gano-txt .retencion { display: block; margin-top: 6px; font-size: .78rem; font-weight: 400; color: #fde68a; }
 .gano-txt { margin-top: 8px; font-weight: 900; color: #86efac; text-align: center; }
 .vacio { text-align: center; color: var(--suave); font-weight: 700; }
 footer { text-align: center; color: var(--suave); font-size: .8rem; margin-top: 30px; }
@@ -189,7 +191,7 @@ footer { text-align: center; color: var(--suave); font-size: .8rem; margin-top: 
     </div>
   </div>
   <section class="jugadas" id="jugadas"></section>
-  <p class="regla">Cómo se controla (reglamento): Tradicional y La Segunda pagan 6, 5 y 4 aciertos · Revancha solo 6 · Siempre Sale paga a la mayor cantidad de aciertos que tuvo ganadores en ese sorteo (6, si no 5, si no 4) · Pozo Extra: tus 6 números entre los 18 que salieron en Tradicional, La Segunda y Revancha. Los montos son por ganador. Tocá Revancha o Siempre Sale en una jugada para marcar si la jugaste.</p>
+  <p class="regla">Cómo se controla (reglamento): Tradicional y La Segunda pagan 6, 5 y 4 aciertos · Revancha solo 6 · Siempre Sale paga a la mayor cantidad de aciertos que tuvo ganadores en ese sorteo (6, si no 5, si no 4) · Pozo Extra: tus 6 números entre los 18 que salieron en Tradicional, La Segunda y Revancha. Los montos son por ganador y antes de la retención del impuesto a los premios. Tocá Revancha o Siempre Sale en una jugada para marcar si la jugaste.</p>
 
   <footer>Las jugadas quedan guardadas solo en este celular o computadora. En caso de diferencia, vale el extracto oficial de la Lotería de Santa Fe.</footer>
 </div>
@@ -386,7 +388,7 @@ function pintarJugadas() {
       if (p) {
         var pozo = p.ganadores === 0; // estaba vacante: el premio sería el pozo entero
         if (p.premio) total += p.premio;
-        ganos.push(m.nombre + ' con ' + ac.length + ' aciertos' + (p.premio ? ': ' + plata(p.premio) + (pozo ? ' (el pozo entero)' : '') : ''));
+        ganos.push(m.nombre + ' con <b>' + ac.length + ' aciertos</b>' + (p.premio ? ': <b>' + plata(p.premio) + '</b>' + (pozo ? ' (el pozo entero)' : '') : ''));
         monto = '<span class="monto">' + (p.premio ? plata(p.premio) : '¡premio!') + '</span>';
       } else if (!participa) monto = '<span class="monto no">no jugada</span>';
       var opcional = m.id === 'revancha' || m.id === 'siempresale';
@@ -397,7 +399,7 @@ function pintarJugadas() {
     if (actual && mods.extra && x.numeros.every(function (n) { return los18[n]; })) {
       var pe = mods.extra.premios && mods.extra.premios[0];
       if (pe && pe.premio) total += pe.premio;
-      ganos.push('Pozo Extra' + (pe && pe.premio ? ': ' + plata(pe.premio) : ''));
+      ganos.push('Pozo Extra' + (pe && pe.premio ? ': <b>' + plata(pe.premio) + '</b>' : ''));
     }
     return '<details class="jugada' + (ganos.length ? ' gano' : '') + '" data-id="' + x.id + '"' + (abiertas[x.id] ? ' open' : '') + '><summary>' +
       '<span class="jugada-nom">' + esc(x.nombre) + '</span>' +
@@ -406,7 +408,8 @@ function pintarJugadas() {
       '<div class="bolillas">' + x.numeros.map(function (n) { return bola(n, 'chica ' + (actual ? (salieron[n] ? 'acierto' : 'apagada') : '')); }).join('') + '</div>' +
       '</summary><div class="jugada-cuerpo">' +
       '<div class="aciertos">' + cajas + '</div>' +
-      (ganos.length ? '<div class="gano-txt">¡Tiene premio!' + (total ? ' Total ' + plata(total) : '') + '<small>' + ganos.join(' · ') + '</small></div>'
+      (ganos.length ? '<div class="gano-txt">¡Tiene premio!' + (total ? ' Total ' + plata(total) : '') + '<small>' + ganos.join(' · ') + '</small>' +
+          '<span class="retencion">Importe antes de la retención: al cobrar se descuenta el impuesto a los premios.</span></div>'
         : (actual ? '<div class="gano-txt" style="color:var(--suave)">Sin premio en este sorteo</div>' : '')) +
       '<div class="jugada-pie"><button class="borrar-txt" type="button" data-id="' + x.id + '" title="Borrar jugada" aria-label="Borrar jugada">' +
       '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></div></div></details>';
