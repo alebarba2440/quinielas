@@ -664,3 +664,10 @@ select, input, option { -webkit-user-select: auto; -moz-user-select: auto; -ms-u
   .titulo-sorteo .btn-imprimir { left: 96px !important; }
   .titulo-sorteo .reloj-actual { left: 138px !important; }
 }
+/* Reloj abajo, en la línea de "En caso de diferencia..." (pedido 1/12); sale del bloque del logo */
+.titulo-sorteo .reloj-actual { display: none !important; }
+.reloj-pie { display: inline-block; margin-left: 18px; padding-left: 18px; border-left: 1px solid rgba(255, 255, 255, .35); font-weight: 800; font-size: 1.1em; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1024px) { .reloj-pie { display: none; } }
+@media (min-width: 761px) { .titulo-sorteo .btn-imprimir { left: 276px !important; } }
+@media (min-width: 1100px) and (min-height: 900px) { .titulo-sorteo .btn-imprimir { left: 366px !important; } }
+@media (min-width: 761px) and (max-width: 1099px) { .titulo-sorteo .btn-imprimir { left: 180px !important; } }
