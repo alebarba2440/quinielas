@@ -463,7 +463,7 @@ setInterval(cargar, 120000);
 (function () {
   var ACTIVO = true; /* false = pausado */
   if (!ACTIVO) return;
-  var CADA = 120000, DURA = 4000, PRIMERO = 10000;
+  var CADA = 60000, DURA = 4000, PRIMERO = 10000;
   /* turnos de quiniela: inicio (min) para la ventana "sorteando" en paginas sin datos de quiniela */
   var TURNOS = [615, 720, 900, 1080, 1260];
   function ar() { return window.ahoraAR ? window.ahoraAR() : new Date(new Date().getTime() - 3 * 3600000); }
