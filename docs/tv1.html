@@ -512,6 +512,8 @@ function ajustar() {
   var sobra = h - (el('aviso').offsetTop + el('aviso').offsetHeight);
   el(v).style.marginTop = Math.max(0, Math.floor(sobra / 2) - 4) + 'px';
   ubicarLogo();
+  // el bolillero y la fecha se ubican enseguida (antes esperaban hasta 2 s y se veía el salto)
+  if (window.logoH) logoH();
 }
 
 // Un juego por pantalla: Quini 6 y a los 10 segundos Brinco, y así
@@ -859,7 +861,8 @@ function logoH() {
   for (var j = 0; j < tbs.length; j++) if (tbs[j].className === 'tablero' && tbs[j].offsetHeight > 0) { t = tbs[j]; break; }
   if (!lg || !m) return;
   var fs = parseFloat(document.body.style.fontSize) || 16, cl = cajaDe(lg), cm = cajaDe(m);
-  var abajo = t ? cajaDe(t).t - 6 : cm.b + fs * 4;
+  if (!t) return; // sin tablas todavía no se muestra (así no aparece de un tamaño y después cambia)
+  var abajo = cajaDe(t).t - 6;
   ubicarLogoH(cl.l, cm.l + fs * 21.1, 4, abajo);
   // La fecha a la altura del medio del logo del juego (pedido 2/12); se corre con top relativo, no mueve nada más
   var f = el('fecha'), hu = el('humo');
