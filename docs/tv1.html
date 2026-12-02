@@ -115,6 +115,7 @@ table { border-collapse: collapse; }
 .tablero td.n b { display: block; font-size: 1.9em; font-weight: 900; color: #fff; letter-spacing: .04em; text-transform: uppercase; line-height: 1.05; }
 .tablero td.b { text-align: center; white-space: nowrap; }
 .tablero td.b .bola { font-size: 2.5em; }
+.bola img.foto { position: absolute; left: -2%; top: -2%; width: 104%; height: 104%; border: 0; }
 .tablero td.r { width: 26%; text-align: right; -webkit-border-radius: 0 .7em .7em 0; border-radius: 0 .7em .7em 0; }
 .tablero td.r small { display: block; font-size: 1.2em; font-weight: 900; letter-spacing: .08em; color: #ff6b6b; }
 .tablero td.r big { display: block; font-size: 2.1em; font-weight: 900; color: #ffd35c; line-height: 1.1; }
@@ -227,10 +228,13 @@ function pedir(url, ok, mal) {
 
 // Colores del bolillero del Quini 6: 0-10 amarillas, 11-21 azules, 22-32 rojas, 33-45 verdes (igual para el Brinco)
 function color(n) { return n <= 10 ? 'b-am' : n <= 21 ? 'b-az' : n <= 32 ? 'b-ro' : 'b-ve'; }
+// Bolillas con la imagen que pasó Alejandro (2/12): docs/img/bolas/NN.png; si no carga, queda la bolilla dibujada
+var BOLAS = 'img/bolas/';
 function bolas(nums) {
   var h = '';
   if (!nums) return '&nbsp;';
-  for (var i = 0; i < nums.length; i++) h += '<span class="bola ' + color(nums[i]) + '"><span>' + dos(nums[i]) + '</span></span>';
+  for (var i = 0; i < nums.length; i++) h += '<span class="bola ' + color(nums[i]) + '"><span>' + dos(nums[i]) + '</span>' +
+    '<img class="foto" src="' + BOLAS + dos(nums[i]) + '.png" alt="" onerror="this.style.display=\'none\'"></span>';
   return h;
 }
 // Texto corto de ganadores
