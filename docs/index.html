@@ -914,22 +914,37 @@ setInterval(leerCalendario, 30 * 60000);
   setTimeout(ola, 1000);
 })();
 </script>
-<!-- Aviso Quini 6 (pedido 2/12): miercoles hasta 19:45 y sabados hasta 20:45, 4 s cada 1 min, salvo mientras se sortea una quiniela -->
+<!-- Carteles (pedido 2/12): Quini 6 miercoles/sabado y carteles propios del panel (juntosapp.com.ar/panel).
+     Cada uno con sus dias, cada cuanto sale y cuanto dura; nunca mientras se sortea una quiniela. -->
 <style type="text/css">
 #avisoQ6 { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 9999; background: rgba(0,0,0,.45); opacity: 0; -webkit-transition: opacity .4s; transition: opacity .4s; }
 #avisoQ6.ver { opacity: 1; }
-#avisoQ6 img { position: absolute; border-radius: 22px; -webkit-border-radius: 22px; box-shadow: 0 10px 50px rgba(0,0,0,.7); }
+#avisoQ6 img, #avisoNum { position: absolute; border-radius: 22px; -webkit-border-radius: 22px; box-shadow: 0 10px 50px rgba(0,0,0,.7); }
+#avisoNum { overflow: hidden; text-align: center; color: #fff; font-family: Nunito, Arial, sans-serif; background: #111; background: radial-gradient(ellipse at 50% 0%, #b3141a, #3a0507 55%, #0b0b0d); border: 3px solid #c4161c; }
+#avisoNum .t { font-weight: 900; letter-spacing: .06em; text-shadow: 0 0 .4em #ff2a31; }
+#avisoNum .pe, #avisoNum .ce { position: absolute; border-radius: 50%; -webkit-border-radius: 50%; text-align: center; font-weight: 900; }
+#avisoNum .pe { background: #fff; color: #111; border: 4px solid #c4161c; box-shadow: 0 4px 14px rgba(0,0,0,.6); }
+#avisoNum .ce { background: #c4161c; color: #fff; border: 5px solid #fff; box-shadow: 0 0 30px rgba(255,42,49,.8), 0 6px 18px rgba(0,0,0,.7); z-index: 2; }
+#avisoNum .p { font-weight: 800; color: #ffd9d9; }
+#avisoNum .m { font-weight: 900; letter-spacing: .12em; color: #fff; opacity: .85; }
 @media print { #avisoQ6 { display: none !important; } }
 </style>
-<div id="avisoQ6"><img id="avisoQ6m" src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"><img id="avisoQ6s" src="img/quini6-sabado.jpg" alt="Juga y gana Quini 6 - Cierra hoy"></div>
+<div id="avisoQ6"><img id="avisoQ6m" src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"><img id="avisoQ6s" src="img/quini6-sabado.jpg" alt="Juga y gana Quini 6 - Cierra hoy"><img id="avisoFoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div id="avisoNum"></div></div>
 <script type="text/javascript">
 (function () {
-  var ACTIVO = true; /* false = pausado del todo (ademas del panel) */
-  /* Panel (juntosapp.com.ar/panel): sus ajustes dice si cada cartel esta prendido y pide recargar las paginas */
-  var PANEL = { mie: true, sab: true }, recargaVista = null;
+  var ACTIVO = true; /* false = sin carteles en esta pagina */
+  var PRIMERO = 10000;
+  /* Ajustes del panel; si no responde, quedan estos (los carteles del Quini 6 como estaban) */
+  var P = { avisoMiercoles: true, avisoSabado: true, q6: { mie: { cada: 1, dura: 4 }, sab: { cada: 1, dura: 4 } }, carteles: [] };
+  var recargaVista = null, proximo = {}, mostrando = false;
+  /* la tele entra por el proxy de juntosapp: esta cadena la reescribe el proxy igual que los datos */
+  var PX = "pedir('data/".substring(7);
+  function fotoURL(id) { return PX === 'data/' ? 'https://juntosapp.com.ar/panel/api.php?foto=' + id : PX + id; }
   function aplicarPanel(p) {
     if (!p) return;
-    PANEL.mie = p.avisoMiercoles !== false; PANEL.sab = p.avisoSabado !== false;
+    P = p;
+    if (!P.q6) P.q6 = { mie: { cada: 1, dura: 4 }, sab: { cada: 1, dura: 4 } };
+    if (!P.carteles) P.carteles = [];
     if (p.recargar !== undefined) {
       if (recargaVista === null) recargaVista = p.recargar;
       else if (p.recargar !== recargaVista) location.reload();
@@ -945,7 +960,6 @@ setInterval(leerCalendario, 30 * 60000);
     x.send(null);
   }
   leerPanel(); setInterval(leerPanel, 60000);
-  var CADA = 60000, DURA = 4000, PRIMERO = 10000;
   /* turnos de quiniela: inicio (min) para la ventana "sorteando" en paginas sin datos de quiniela */
   var TURNOS = [615, 720, 900, 1080, 1260];
   function ar() { return window.ahoraAR ? window.ahoraAR() : new Date(new Date().getTime() - 3 * 3600000); }
@@ -955,36 +969,90 @@ setInterval(leerCalendario, 30 * 60000);
     for (var i = 0; i < TURNOS.length; i++) if (m >= TURNOS[i] && m < TURNOS[i] + 45) return true;
     return false;
   }
-  /* que imagen toca hoy: miercoles cierra 19:45, sabados 20:45 (Quini 6 + Brinco) */
-  function toca() {
-    var d = ar(), m = d.getUTCHours() * 60 + d.getUTCMinutes(), dia = d.getUTCDay();
-    if (!ACTIVO || sorteando()) return null;
-    if (dia === 3 && PANEL.mie && m < 19 * 60 + 45) return 'avisoQ6m';
-    if (dia === 6 && PANEL.sab && m < 20 * 60 + 45) return 'avisoQ6s';
-    return null;
+  function tiene(lista, x) { if (!lista) return false; for (var i = 0; i < lista.length; i++) if (lista[i] === x) return true; return false; }
+  /* carteles que tocan hoy y a esta hora */
+  function deHoy() {
+    var d = ar(), m = d.getUTCHours() * 60 + d.getUTCMinutes(), dia = d.getUTCDay(), r = [];
+    if (dia === 3 && P.avisoMiercoles !== false && m < 19 * 60 + 45) r.push({ id: 'q6m', img: 'avisoQ6m', cada: P.q6.mie.cada, dura: P.q6.mie.dura });
+    if (dia === 6 && P.avisoSabado !== false && m < 20 * 60 + 45) r.push({ id: 'q6s', img: 'avisoQ6s', cada: P.q6.sab.cada, dura: P.q6.sab.dura });
+    for (var i = 0; i < P.carteles.length; i++) {
+      var c = P.carteles[i];
+      if (!c.on || !tiene(c.dias, dia)) continue;
+      if (c.tipo === 'foto' && !c.foto) continue;
+      if (c.tipo === 'numeros' && (!c.numeros || !c.numeros.length)) continue;
+      r.push({ id: c.id, c: c, cada: c.cada, dura: c.dura });
+    }
+    return r;
   }
-  function medir(img) {
+  function tamano(ratio) {
     var W = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
     var H = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
-    var w = Math.round(W * (W < 700 ? 0.8 : 0.55)), h = Math.round(w * 768 / 1376);
-    if (h > H * 0.57) { h = Math.round(H * 0.57); w = Math.round(h * 1376 / 768); }
-    img.style.width = w + 'px'; img.style.height = h + 'px';
-    img.style.left = Math.round((W - w) / 2) + 'px'; img.style.top = Math.round((H - h) / 2) + 'px';
+    var w = Math.round(W * (W < 700 ? 0.8 : 0.55)), h = Math.round(w / ratio);
+    if (h > H * (W < 700 ? 0.7 : 0.57)) { h = Math.round(H * (W < 700 ? 0.7 : 0.57)); w = Math.round(h * ratio); }
+    return { w: w, h: h, x: Math.round((W - w) / 2), y: Math.round((H - h) / 2) };
   }
-  function mostrar() {
-    var c = document.getElementById('avisoQ6');
-    var cual = c ? toca() : null;
-    if (!cual) return;
-    var imgs = c.getElementsByTagName('img');
-    for (var i = 0; i < imgs.length; i++) imgs[i].style.display = imgs[i].id === cual ? 'block' : 'none';
-    medir(document.getElementById(cual));
-    c.style.display = 'block';
-    setTimeout(function () { c.className = 'ver'; }, 30);
-    setTimeout(function () { c.className = ''; setTimeout(function () { c.style.display = 'none'; }, 450); }, DURA);
+  function ubicar(el, t) { el.style.width = t.w + 'px'; el.style.height = t.h + 'px'; el.style.left = t.x + 'px'; el.style.top = t.y + 'px'; el.style.display = 'block'; }
+  function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  /* cartel de numeros cargados a mano en el panel: flor con el numero principal al centro y las combinaciones en los petalos */
+  function armarNumeros(el, c, t) {
+    var n = c.numeros, u = t.w / 100, h = '';
+    var tit = Math.round(Math.min(t.h * 0.13, t.w * 0.085)), D = Math.round(Math.min(t.h * 0.7, t.w * 0.9)), cx = Math.round(t.w / 2), cy = Math.round(t.h * 0.17 + D / 2);
+    if (c.pie) { D = Math.round(Math.min(t.h * 0.64, t.w * 0.9)); cy = Math.round(t.h * 0.16 + D / 2); }
+    h += '<div class="t" style="font-size:' + Math.round(tit * 0.72) + 'px;padding-top:' + Math.round(t.h * 0.035) + 'px">' + esc(c.titulo || 'LOS NUMERAZOS') + '</div>';
+    var pet = n.length - 1, rc = Math.round(D * (pet ? 0.165 : 0.32)), rp = Math.round(D * 0.2), d = Math.round(D / 2 - rp);
+    if (pet > 6) { rp = Math.round(D * 0.16); d = Math.round(D / 2 - rp); }
+    for (var i = 1; i < n.length; i++) {
+      var a = (-90 + (i - 1) * 360 / pet) * Math.PI / 180, px = Math.round(cx + d * Math.cos(a) - rp), py = Math.round(cy + d * Math.sin(a) - rp);
+      h += '<div class="pe" style="left:' + px + 'px;top:' + py + 'px;width:' + (2 * rp) + 'px;height:' + (2 * rp) + 'px;line-height:' + (2 * rp) + 'px;font-size:' + Math.round(rp * (n[i].length > 3 ? 0.5 : 0.62)) + 'px">' + esc(n[i]) + '</div>';
+    }
+    h += '<div class="ce" style="left:' + (cx - rc) + 'px;top:' + (cy - rc) + 'px;width:' + (2 * rc) + 'px;height:' + (2 * rc) + 'px;line-height:' + (2 * rc) + 'px;font-size:' + Math.round(rc * (n[0].length > 3 ? 0.66 : 0.84)) + 'px">' + esc(n[0]) + '</div>';
+    if (c.pie) h += '<div class="p" style="position:absolute;left:0;right:0;top:' + Math.round(t.h * 0.85) + 'px;font-size:' + Math.max(12, Math.round(u * 3.4)) + 'px">' + esc(c.pie) + '</div>';
+    h += '<div class="m" style="position:absolute;right:' + Math.round(u * 2.5) + 'px;bottom:' + Math.round(t.h * 0.035) + 'px;font-size:' + Math.round(u * 1.9) + 'px">BERTOLINI · 6310/000</div>';
+    el.innerHTML = h;
+  }
+  function mostrar(it) {
+    var cont = document.getElementById('avisoQ6');
+    if (!cont) return;
+    var hijos = cont.childNodes;
+    for (var i = 0; i < hijos.length; i++) if (hijos[i].style) hijos[i].style.display = 'none';
+    if (it.img) {
+      ubicar(document.getElementById(it.img), tamano(1376 / 768));
+    } else if (it.c.tipo === 'numeros') {
+      var t = tamano((window.innerWidth || 1000) < 700 ? 1 : 16 / 9), el = document.getElementById('avisoNum');
+      ubicar(el, t); armarNumeros(el, it.c, t);
+    } else {
+      var f = document.getElementById('avisoFoto');
+      if (!f.complete || !f.naturalWidth || f.getAttribute('data-id') !== it.c.foto) {
+        /* la foto todavia no esta cargada: se pide y sale en la proxima vuelta */
+        if (f.getAttribute('data-id') !== it.c.foto) { f.setAttribute('data-id', it.c.foto); f.src = fotoURL(it.c.foto); }
+        proximo[it.id] = new Date().getTime() + 5000;
+        return;
+      }
+      ubicar(f, tamano(f.naturalWidth / f.naturalHeight));
+    }
+    mostrando = true;
+    cont.style.display = 'block';
+    setTimeout(function () { cont.className = 'ver'; }, 30);
+    setTimeout(function () { cont.className = ''; setTimeout(function () { cont.style.display = 'none'; mostrando = false; }, 450); }, Math.max(2, it.dura || 4) * 1000);
+  }
+  var inicio = new Date().getTime();
+  function tick() {
+    if (!ACTIVO || mostrando) return;
+    var ahora = new Date().getTime(), lista = deHoy();
+    if (!lista.length || sorteando()) return;
+    for (var i = 0; i < lista.length; i++) {
+      var it = lista[i];
+      if (proximo[it.id] === undefined) proximo[it.id] = Math.max(ahora, inicio + PRIMERO) + i * 15000;
+      if (ahora >= proximo[it.id]) {
+        proximo[it.id] = ahora + Math.max(0.5, it.cada || 1) * 60000;
+        mostrar(it);
+        return;
+      }
+    }
   }
   var c0 = document.getElementById('avisoQ6');
-  if (c0) c0.onclick = function () { c0.className = ''; c0.style.display = 'none'; };
-  setTimeout(function () { mostrar(); setInterval(mostrar, CADA); }, PRIMERO);
+  if (c0) c0.onclick = function () { c0.className = ''; c0.style.display = 'none'; mostrando = false; };
+  setInterval(tick, 1000);
 })();
 </script>
 </body>
