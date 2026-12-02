@@ -941,8 +941,8 @@ setInterval(leerCalendario, 30 * 60000);
   function medir(img) {
     var W = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
     var H = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
-    var w = Math.round(W * (W < 700 ? 0.94 : 0.78)), h = Math.round(w * 768 / 1376);
-    if (h > H * 0.82) { h = Math.round(H * 0.82); w = Math.round(h * 1376 / 768); }
+    var w = Math.round(W * (W < 700 ? 0.8 : 0.55)), h = Math.round(w * 768 / 1376);
+    if (h > H * 0.57) { h = Math.round(H * 0.57); w = Math.round(h * 1376 / 768); }
     img.style.width = w + 'px'; img.style.height = h + 'px';
     img.style.left = Math.round((W - w) / 2) + 'px'; img.style.top = Math.round((H - h) / 2) + 'px';
   }
