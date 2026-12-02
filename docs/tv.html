@@ -642,7 +642,8 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
 #avisoQ6 img, #avisoNum { position: absolute; border-radius: 22px; -webkit-border-radius: 22px; box-shadow: 0 10px 50px rgba(0,0,0,.7); }
 #avisoNum { overflow: hidden; text-align: center; color: #fff; font-family: Nunito, Arial, sans-serif; background: #111; background: radial-gradient(ellipse at 50% 0%, #b3141a, #3a0507 55%, #0b0b0d); border: 3px solid #c4161c; }
 #avisoNum .t { font-weight: 900; letter-spacing: .06em; text-shadow: 0 0 .4em #ff2a31; }
-#avisoNum .pe, #avisoNum .ce { position: absolute; border-radius: 50%; -webkit-border-radius: 50%; text-align: center; font-weight: 900; }
+#avisoNum .pe, #avisoNum .ce, #avisoNum .pt { position: absolute; border-radius: 50%; -webkit-border-radius: 50%; text-align: center; font-weight: 900; -webkit-box-sizing: border-box; box-sizing: border-box; }
+#avisoNum .pt { color: #111; z-index: 1; }
 #avisoNum .pe { background: #fff; color: #111; border: 4px solid #c4161c; box-shadow: 0 4px 14px rgba(0,0,0,.6); }
 #avisoNum .ce { background: #c4161c; color: #fff; border: 5px solid #fff; box-shadow: 0 0 30px rgba(255,42,49,.8), 0 6px 18px rgba(0,0,0,.7); z-index: 2; }
 #avisoNum .p { font-weight: 800; color: #ffd9d9; }
@@ -656,7 +657,7 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
   var PRIMERO = 10000;
   /* Ajustes del panel; si no responde, quedan estos (los carteles del Quini 6 como estaban) */
   var P = { avisoMiercoles: true, avisoSabado: true, q6: { mie: { cada: 1, dura: 4 }, sab: { cada: 1, dura: 4 } }, carteles: [] };
-  var recargaVista = null, proximo = {}, mostrando = false;
+  var recargaVista = null, proximo = {}, mostrando = false, libreDesde = 0, PAUSA = 20000; /* entre un cartel y otro, al menos 20 s */
   /* la tele entra por el proxy de juntosapp: esta cadena la reescribe el proxy igual que los datos */
   var PX = "pedir('data/".substring(7);
   function fotoURL(id) { return PX === 'data/' ? 'https://juntosapp.com.ar/panel/api.php?foto=' + id : PX + id; }
@@ -711,13 +712,15 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
     var tit = Math.round(Math.min(t.h * 0.13, t.w * 0.085)), D = Math.round(Math.min(t.h * 0.7, t.w * 0.9)), cx = Math.round(t.w / 2), cy = Math.round(t.h * 0.17 + D / 2);
     if (c.pie) { D = Math.round(Math.min(t.h * 0.64, t.w * 0.9)); cy = Math.round(t.h * 0.16 + D / 2); }
     h += '<div class="t" style="font-size:' + Math.round(tit * 0.72) + 'px;padding-top:' + Math.round(t.h * 0.035) + 'px">' + esc(c.titulo || 'FAVORITOS') + '</div>';
-    var pet = n.length - 1, rc = Math.round(D * (pet ? 0.165 : 0.32)), rp = Math.round(D * 0.2), d = Math.round(D / 2 - rp);
-    if (pet > 6) { rp = Math.round(D * 0.16); d = Math.round(D / 2 - rp); }
+    var pet = n.length - 1, rc = Math.round(D * (pet ? 0.22 : 0.32)), rp = Math.round(D * 0.2), d = Math.round(D / 2 - rp), dt = Math.round(d + rp * 0.28), bp = Math.max(2, Math.round(rp * 0.05)), bc = Math.max(3, Math.round(rc * 0.06));
+    if (pet > 6) { rp = Math.round(D * 0.16); d = Math.round(D / 2 - rp); dt = Math.round(d + rp * 0.28); }
     for (var i = 1; i < n.length; i++) {
       var a = (-90 + (i - 1) * 360 / pet) * Math.PI / 180, px = Math.round(cx + d * Math.cos(a) - rp), py = Math.round(cy + d * Math.sin(a) - rp);
-      h += '<div class="pe" style="left:' + px + 'px;top:' + py + 'px;width:' + (2 * rp) + 'px;height:' + (2 * rp) + 'px;line-height:' + (2 * rp) + 'px;font-size:' + Math.round(rp * (n[i].length > 3 ? 0.5 : 0.62)) + 'px">' + esc(n[i]) + '</div>';
+      var tx = Math.round(cx + dt * Math.cos(a) - rp), ty = Math.round(cy + dt * Math.sin(a) - rp);
+      h += '<div class="pe" style="left:' + px + 'px;top:' + py + 'px;width:' + (2 * rp) + 'px;height:' + (2 * rp) + 'px;border-width:' + bp + 'px"></div>';
+      h += '<div class="pt" style="left:' + tx + 'px;top:' + ty + 'px;width:' + (2 * rp) + 'px;height:' + (2 * rp) + 'px;line-height:' + (2 * rp) + 'px;font-size:' + Math.round(rp * (n[i].length > 3 ? 0.48 : 0.58)) + 'px">' + esc(n[i]) + '</div>';
     }
-    h += '<div class="ce" style="left:' + (cx - rc) + 'px;top:' + (cy - rc) + 'px;width:' + (2 * rc) + 'px;height:' + (2 * rc) + 'px;line-height:' + (2 * rc) + 'px;font-size:' + Math.round(rc * (n[0].length > 3 ? 0.66 : 0.84)) + 'px">' + esc(n[0]) + '</div>';
+    h += '<div class="ce" style="left:' + (cx - rc) + 'px;top:' + (cy - rc) + 'px;width:' + (2 * rc) + 'px;height:' + (2 * rc) + 'px;line-height:' + (2 * rc - 2 * bc) + 'px;border-width:' + bc + 'px;font-size:' + Math.round(rc * (n[0].length > 3 ? 0.6 : 0.78)) + 'px">' + esc(n[0]) + '</div>';
     if (c.pie) h += '<div class="p" style="position:absolute;left:0;right:0;top:' + Math.round(t.h * 0.85) + 'px;font-size:' + Math.max(12, Math.round(u * 3.4)) + 'px">' + esc(c.pie) + '</div>';
     h += '<div class="m" style="position:absolute;right:' + Math.round(u * 2.5) + 'px;bottom:' + Math.round(t.h * 0.035) + 'px;font-size:' + Math.round(u * 1.9) + 'px">BERTOLINI · 6310/000</div>';
     el.innerHTML = h;
@@ -745,16 +748,17 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
     mostrando = true;
     cont.style.display = 'block';
     setTimeout(function () { cont.className = 'ver'; }, 30);
-    setTimeout(function () { cont.className = ''; setTimeout(function () { cont.style.display = 'none'; mostrando = false; }, 450); }, Math.max(2, it.dura || 4) * 1000);
+    setTimeout(function () { cont.className = ''; setTimeout(function () { cont.style.display = 'none'; mostrando = false; libreDesde = new Date().getTime() + PAUSA; }, 450); }, Math.max(2, it.dura || 4) * 1000);
   }
   var inicio = new Date().getTime();
   function tick() {
     if (!ACTIVO || mostrando) return;
     var ahora = new Date().getTime(), lista = deHoy();
+    if (ahora < libreDesde) return;
     if (!lista.length || sorteando()) return;
     for (var i = 0; i < lista.length; i++) {
       var it = lista[i];
-      if (proximo[it.id] === undefined) proximo[it.id] = Math.max(ahora, inicio + PRIMERO) + i * 15000;
+      if (proximo[it.id] === undefined) proximo[it.id] = Math.max(ahora, inicio + PRIMERO) + i * 30000;
       if (ahora >= proximo[it.id]) {
         proximo[it.id] = ahora + Math.max(0.5, it.cada || 1) * 60000;
         mostrar(it);
@@ -763,7 +767,7 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
     }
   }
   var c0 = document.getElementById('avisoQ6');
-  if (c0) c0.onclick = function () { c0.className = ''; c0.style.display = 'none'; mostrando = false; };
+  if (c0) c0.onclick = function () { c0.className = ''; c0.style.display = 'none'; mostrando = false; libreDesde = new Date().getTime() + PAUSA; };
   setInterval(tick, 1000);
 })();
 </script>
