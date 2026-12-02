@@ -162,10 +162,7 @@ body { background: transparent; }
 <table id="cab"><tr>
   <td style="width:5em"><img id="logo" src="logo-bertolini.png" alt=""></td>
   <td class="marca" style="width:18em"><b>BERTOLINI</b><br><span>AGENCIA OFICIAL 6310/000</span></td>
-  <td><table id="pestanas"><tr>
-    <td><a href="#" id="tabQ6" class="activo"><img src="https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Quini.png" alt="" onerror="this.style.display='none';this.nextSibling.style.display='inline'"><b style="display:none">QUINI 6</b></a></td>
-    <td><a href="#" id="tabBr" class="br"><img src="https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Brinco-800x315.png" alt="" onerror="this.style.display='none';this.nextSibling.style.display='inline'"><b style="display:none">BRINCO</b></a></td>
-  </tr></table></td>
+  <td>&nbsp;</td>
   <td style="width:18em"><div id="fecha">&nbsp;</div><div id="reloj">&nbsp;</div></td>
 </tr></table>
 
@@ -420,8 +417,6 @@ function mostrar(n) {
   vista = n;
   el('vistaQ6').style.display = n === 0 ? '' : 'none';
   el('vistaBr').style.display = n === 1 ? '' : 'none';
-  el('tabQ6').className = n === 0 ? 'activo' : '';
-  el('tabBr').className = 'br' + (n === 1 ? ' activo' : '');
   ajustar();
   aparecer(n === 0 ? 'vistaQ6' : 'vistaBr');
 }
@@ -476,20 +471,21 @@ function nocheDeSorteo() {
   var d = ahoraAR(), dia = d.getUTCDay(), h = d.getUTCHours();
   return ((dia === 0 || dia === 3) && h >= 21) || ((dia === 1 || dia === 4) && h < 1);
 }
-// Cada 10 segundos cambia de juego; los datos se piden cada 5 minutos (cada 30 s la noche del sorteo)
+// Cuánto tiempo se ve cada juego: lo elige el panel (juntosapp.com.ar/panel, "tv1": {q6, br} en segundos); si no, 10 s
+var TIEMPOS = { q6: 10, br: 10 };
+function tiempoDe(n) { var x = n === 1 ? TIEMPOS.br : TIEMPOS.q6; x = +x; return (x >= 3 && x <= 600 ? x : 10) * 1000; }
+// Los datos se piden cada 5 minutos (cada 30 s la noche del sorteo)
 var ultimaCarga = new Date().getTime(), proximoCambio = new Date().getTime() + 10000;
 setInterval(function () {
   var t = new Date().getTime();
   if (t < proximoCambio) return;
-  proximoCambio = t + 10000;
+  proximoCambio = t + tiempoDe(vista === 0 ? 1 : 0);
   if (t - ultimaCarga >= (nocheDeSorteo() ? 30000 : 300000)) { ultimaCarga = t; cargar(); }
   else { dibujarQ6(); dibujarBr(); }
   rotar();
 }, 1000);
-// Tocando una pestaña (o con las flechas del teclado/control) se cambia a mano; sigue rotando 10 s después
-function elegir(n) { proximoCambio = new Date().getTime() + 10000; if (n !== vista) mostrar(n); }
-el('tabQ6').onclick = function () { elegir(0); return false; };
-el('tabBr').onclick = function () { elegir(1); return false; };
+// Con el teclado/control (1, 2, flechas) se cambia a mano; después sigue rotando
+function elegir(n) { proximoCambio = new Date().getTime() + tiempoDe(n); if (n !== vista) mostrar(n); }
 // Ir a otra pantalla de la tele: en juntosapp.com.ar /tv1 <-> /tv; en GitHub tv1.html <-> tv.html
 function irA(destino) {
   var ruta = location.pathname;
@@ -547,6 +543,7 @@ setTimeout(function () { location.reload(); }, 6 * 3600000);
   function aplicarPanel(p) {
     if (!p) return;
     P = p;
+    if (p.tv1 && window.TIEMPOS) { TIEMPOS.q6 = p.tv1.q6 || 10; TIEMPOS.br = p.tv1.br || 10; }
     if (!P.q6) P.q6 = { mie: { cada: 1, dura: 4 }, sab: { cada: 1, dura: 4 } };
     if (!P.carteles) P.carteles = [];
     if (p.recargar !== undefined) {
