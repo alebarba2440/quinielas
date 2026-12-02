@@ -528,6 +528,29 @@ function turnoSorteando() {
   }
   return null;
 }
+/* Mirando otro dia: cada 30 s se lee el archivo de hoy para saber si el turno en juego ya esta completo
+   (antes quedaba "Matutina SORTEANDO" trabado hasta 2 h porque nunca se miraba hoy) */
+function revisarHoy() {
+  var f = hoyAR();
+  if (fecha === f) return;
+  pedir('data/' + f + '.json', function (d) {
+    var res = (d && d.resultados) || {};
+    for (var i = 0; i < SORTEOS.length; i++) {
+      var s = SORTEOS[i].id; if (!horaDe(f, s)) continue;
+      var completo = true;
+      for (var k = 0; k < JURIS.length; k++) {
+        var j = JURIS[k];
+        if (j.turnos && !enLista(j.turnos, s)) continue;
+        if (j.sinSabado && enLista(j.sinSabado, s) && esSabado(f)) continue;
+        var a = res[j.id], b = a && a[s], n = b && b.numeros, c = 0;
+        if (n) for (var q = 0; q < 20; q++) if (n[q]) c++;
+        if (c < 20) { completo = false; break; }
+      }
+      estadoHoy[f + ' ' + s] = completo;
+    }
+  }, function () {});
+}
+setInterval(revisarHoy, 30000); setTimeout(revisarHoy, 3000);
 function crono() {
   var c = el('crono');
   if (!c) return;
