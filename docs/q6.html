@@ -463,11 +463,19 @@ setInterval(cargar, 120000);
 #avisoNum .pt { color: #111; z-index: 1; }
 #avisoNum .pe { background: #fff; color: #111; border: 4px solid #c4161c; box-shadow: 0 4px 14px rgba(0,0,0,.6); }
 #avisoNum .ce { background: #c4161c; color: #fff; border: 5px solid #fff; box-shadow: 0 0 30px rgba(255,42,49,.8), 0 6px 18px rgba(0,0,0,.7); z-index: 2; }
+#avisoNum .cn, #avisoNum .pn { text-align: center; font-weight: 900; white-space: nowrap; }
+#avisoNum .cn { color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,.45); }
+#avisoNum .pn { color: #8f0d12; }
+#avisoReloj { display: none; position: absolute; border-radius: 50%; -webkit-border-radius: 50%; background: rgba(0,0,0,.55); z-index: 3; }
+#avisoReloj i { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 50%; -webkit-border-radius: 50%; border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; -webkit-animation: avisoGira 1s linear infinite; animation: avisoGira 1s linear infinite; }
+#avisoReloj b { position: absolute; left: 0; right: 0; top: 0; text-align: center; color: #fff; font-weight: 900; font-family: Nunito, Arial, sans-serif; }
+@-webkit-keyframes avisoGira { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
+@keyframes avisoGira { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 #avisoNum .p { font-weight: 800; color: #ffd9d9; }
 #avisoNum .m { font-weight: 900; letter-spacing: .12em; color: #fff; opacity: .85; }
 @media print { #avisoQ6 { display: none !important; } }
 </style>
-<div id="avisoQ6"><img id="avisoQ6m" src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"><img id="avisoQ6s" src="img/quini6-sabado.jpg" alt="Juga y gana Quini 6 - Cierra hoy"><img id="avisoFoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div id="avisoNum"></div></div>
+<div id="avisoQ6"><img id="avisoQ6m" src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"><img id="avisoQ6s" src="img/quini6-sabado.jpg" alt="Juga y gana Quini 6 - Cierra hoy"><img id="avisoFoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div id="avisoNum"></div><div id="avisoReloj"><i></i><b></b></div></div>
 <script type="text/javascript">
 (function () {
   var ACTIVO = true; /* false = sin carteles en esta pagina */
@@ -476,6 +484,7 @@ setInterval(cargar, 120000);
   var P = { avisoMiercoles: true, avisoSabado: true, q6: { mie: { cada: 1, dura: 4 }, sab: { cada: 1, dura: 4 } }, carteles: [] };
   var recargaVista = null, proximo = {}, mostrando = false, libreDesde = 0, PAUSA = 20000; /* entre un cartel y otro, al menos 20 s */
   /* la tele entra por el proxy de juntosapp: esta cadena la reescribe el proxy igual que los datos */
+  var FLOR = ['img/flor-16x9.jpg', 'img/flor-1x1.jpg'];
   var PX = "pedir('data/".substring(7);
   function fotoURL(id) { return PX === 'data/' ? 'https://juntosapp.com.ar/panel/api.php?foto=' + id : PX + id; }
   function aplicarPanel(p) {
@@ -531,8 +540,50 @@ setInterval(cargar, 120000);
   }
   function ubicar(el, t) { el.style.width = t.w + 'px'; el.style.height = t.h + 'px'; el.style.left = t.x + 'px'; el.style.top = t.y + 'px'; el.style.display = 'block'; }
   function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  /* cartel de numeros cargados a mano en el panel: flor con el numero principal al centro y las combinaciones en los petalos */
+  /* cartel de numeros (pedido 2/12 tarde): fondo con la flor de Alejandro y cada numero centrado en su circulo; con mas de 6 numeros, la flor dibujada de antes */
   function armarNumeros(el, c, t) {
+    var n = c.numeros;
+    if (n.length > 6 || !FLOR[0]) { florVieja(el, c, t); return; }
+    var cuad = t.w / t.h < 1.3 && FLOR[1], k = (cuad ? 0.00082 : 0.000507) * t.w, cx = t.w / 2, cy = t.h * (cuad ? 0.5 : 0.52), u = t.w / 100;
+    var arriba = cy - 387 * k, abajo = cy + 345 * k, h = '', fs, i;
+    h += '<img src="' + (cuad ? FLOR[1] : FLOR[0]) + '" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0;box-shadow:none">';
+    fs = Math.round(Math.min(arriba * 0.55, t.w * 0.075));
+    h += '<div class="t" style="position:absolute;left:0;right:0;top:' + Math.round((arriba - fs) / 2) + 'px;line-height:' + fs + 'px;font-size:' + fs + 'px">' + esc(c.titulo || 'FAVORITOS') + '</div>';
+    function circ(x, y, w, f, cls, txt) {
+      return '<div class="' + cls + '" style="position:absolute;left:' + Math.round(x - w / 2) + 'px;top:' + Math.round(y - w / 2) + 'px;width:' + Math.round(w) + 'px;height:' + Math.round(w) + 'px;line-height:' + Math.round(w) + 'px;font-size:' + Math.round(f) + 'px">' + esc(txt) + '</div>';
+    }
+    var fc = [0, 165, 165, 140, 118, 96], fp = [0, 104, 104, 80, 60, 50];
+    if (n.length) h += circ(cx, cy, 330 * k, fc[Math.min(5, n[0].length)] * k, 'cn', n[0]);
+    for (i = 1; i < n.length; i++) {
+      var a = (-90 + (i - 1) * 72) * Math.PI / 180;
+      h += circ(cx + 285 * k * Math.cos(a), cy + 285 * k * Math.sin(a), 210 * k, fp[Math.min(5, n[i].length)] * k, 'pn', n[i]);
+    }
+    if (c.pie) {
+      fs = Math.round(Math.min((t.h - abajo) * 0.45, t.w * 0.045));
+      h += '<div class="p" style="position:absolute;left:0;right:0;top:' + Math.round(abajo + (t.h - abajo - fs) / 2) + 'px;line-height:' + fs + 'px;font-size:' + fs + 'px">' + esc(c.pie) + '</div>';
+    }
+    h += '<div class="m" style="position:absolute;right:' + Math.round(u * 2.5) + 'px;bottom:' + Math.round(t.h * 0.035) + 'px;font-size:' + Math.round(u * 1.9) + 'px">BERTOLINI · 6310/000</div>';
+    el.innerHTML = h;
+  }
+  /* loader arriba a la derecha de cada cartel: ruedita que gira y los segundos que faltan para que se vaya solo */
+  var relojT = null;
+  function ponerReloj(dura) {
+    var r = document.getElementById('avisoReloj'), cont = document.getElementById('avisoQ6'), hijos = cont.childNodes, el = null, i;
+    if (!r) return;
+    for (i = 0; i < hijos.length; i++) if (hijos[i].style && hijos[i].style.display === 'block' && hijos[i] !== r) el = hijos[i];
+    if (!el) return;
+    var x = parseInt(el.style.left, 10), y = parseInt(el.style.top, 10), w = parseInt(el.style.width, 10);
+    var S = Math.max(30, Math.min(64, Math.round(w * 0.06))), m = Math.round(S * 0.3), seg = dura;
+    r.style.width = S + 'px'; r.style.height = S + 'px'; r.style.left = (x + w - S - m) + 'px'; r.style.top = (y + m) + 'px';
+    var b = r.getElementsByTagName('b')[0];
+    b.style.lineHeight = S + 'px'; b.style.fontSize = Math.round(S * 0.42) + 'px'; b.innerHTML = seg;
+    r.style.display = 'block';
+    if (relojT) clearInterval(relojT);
+    relojT = setInterval(function () { seg--; if (seg <= 0) { clearInterval(relojT); relojT = null; seg = 0; } b.innerHTML = seg; }, 1000);
+  }
+  /* la flor dibujada de antes (mas de 6 numeros) */
+  /* cartel de numeros cargados a mano en el panel: flor con el numero principal al centro y las combinaciones en los petalos */
+  function florVieja(el, c, t) {
     var n = c.numeros, u = t.w / 100, h = '';
     var tit = Math.round(Math.min(t.h * 0.13, t.w * 0.085)), D = Math.round(Math.min(t.h * 0.7, t.w * 0.9)), cx = Math.round(t.w / 2), cy = Math.round(t.h * 0.17 + D / 2);
     if (c.pie) { D = Math.round(Math.min(t.h * 0.64, t.w * 0.9)); cy = Math.round(t.h * 0.16 + D / 2); }
@@ -572,6 +623,7 @@ setInterval(cargar, 120000);
     }
     mostrando = true;
     cont.style.display = 'block';
+    ponerReloj(Math.max(2, it.dura || 4));
     setTimeout(function () { cont.className = 'ver'; }, 30);
     setTimeout(function () { cont.className = ''; setTimeout(function () { cont.style.display = 'none'; mostrando = false; libreDesde = new Date().getTime() + PAUSA; }, 450); }, Math.max(2, it.dura || 4) * 1000);
   }
