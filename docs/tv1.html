@@ -860,6 +860,14 @@ function logoH() {
   var fs = parseFloat(document.body.style.fontSize) || 16, cl = cajaDe(lg), cm = cajaDe(m);
   var abajo = t ? cajaDe(t).t - 6 : cm.b + fs * 4;
   ubicarLogoH(cl.l, cm.l + fs * 21.1, 4, abajo);
+  // La fecha a la altura del medio del logo del juego (pedido 2/12); se corre con top relativo, no mueve nada más
+  var f = el('fecha'), hu = el('humo');
+  if (f && hu && hu.offsetHeight) {
+    var ya = parseFloat(f.style.top) || 0, ch = cajaDe(hu), cf = cajaDe(f);
+    var nat = cf.t - ya, top = Math.round((ch.t + ch.b) / 2 - (cf.b - cf.t) / 2 - nat);
+    if (top < 0) top = 0;
+    f.style.position = 'relative'; f.style.top = top + 'px';
+  }
 }
 logoH(); setInterval(logoH, 2000); window.onresize = (function (prev) { return function () { if (prev) prev(); logoH(); }; })(window.onresize);
 </script>
