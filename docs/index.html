@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261202e">
+  <link rel="stylesheet" href="styles.css?v=20261202f">
   <link rel="stylesheet" href="temas.css">
   
 </head>
@@ -1141,14 +1141,14 @@ setInterval(leerCalendario, 30 * 60000);
   setInterval(tick, 1000);
 })();
 </script>
-<div id="logoH" class="logo-h" hidden><img src="logo-completo3.png" alt="Bertolini, Agencia Oficial 6310/000"></div>
+<div id="logoH" class="logo-h" hidden><img src="logo-bertolini.png" alt="Bertolini, Agencia Oficial 6310/000"></div>
 <script>
 // Logo completo (modelo H, pedido 2/12): en PC va centrado en el rectángulo del logo + texto, hasta las tablas; pestañas y tablas no se mueven
 (function () {
-  var R = 890 / 302;
+  var R = 400 / 388;
   function ubicar() {
     var c = document.getElementById('logoH'), m = document.querySelector('.linea .logo-barra.marca-logo'), t = m && m.querySelector('.marca-txt');
-    if (!c || !m || !t || !m.offsetWidth) { if (c) c.hidden = true; document.documentElement.classList.remove('con-logo-h'); return; }
+    if (!c || !m || !t || !m.offsetWidth) { if (c) c.hidden = true; document.documentElement.classList.remove('con-logo-h'); var nv = document.getElementById('sorteos'); if (nv) nv.style.left = ''; return; }
     var tj = document.querySelector('.grilla .tarjeta');
     var sy = window.pageYOffset || 0, rm = m.getBoundingClientRect(), rt = t.getBoundingClientRect();
     var L = rm.left, Rr = rt.right, T = 4, B = tj ? tj.getBoundingClientRect().top + sy - 6 : rm.bottom + sy + 10;
@@ -1157,6 +1157,12 @@ setInterval(leerCalendario, 30 * 60000);
     c.style.left = Math.round(L) + 'px'; c.style.top = Math.round(T + (al - h) / 2) + 'px'; c.style.width = Math.round(an) + 'px';
     var im = c.firstChild; im.style.width = w + 'px'; im.style.height = h + 'px';
     c.hidden = false; document.documentElement.classList.add('con-logo-h');
+    // pestañas centradas sobre el nombre del turno (pedido 2/12), con left relativo: no mueve nada más
+    var h2 = document.getElementById('tituloSorteo'), nav = document.getElementById('sorteos');
+    if (h2 && nav && h2.offsetWidth) {
+      var dx = parseFloat(nav.style.left) || 0, rh = h2.getBoundingClientRect(), rn = nav.getBoundingClientRect();
+      nav.style.position = 'relative'; nav.style.left = Math.round((rh.left + rh.right) / 2 - ((rn.left + rn.right) / 2 - dx)) + 'px';
+    }
   }
   ubicar(); window.addEventListener('resize', ubicar); window.addEventListener('load', ubicar); setInterval(ubicar, 2000);
 })();

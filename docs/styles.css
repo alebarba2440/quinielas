@@ -757,7 +757,7 @@ html[data-tema] body > footer .reloj-pie::before { content: ""; display: inline-
 @media (max-height: 800px) { html[data-tema] body > footer .reloj-pie { font-size: 19px; right: 38px; } html[data-tema] body > footer .reloj-pie::before { width: 18px; height: 18px; } }
 
 /* Logo completo, modelo H (pedido 2/12): capa encima; el logo y texto de antes quedan invisibles ocupando su lugar */
-.logo-h { position: absolute; z-index: 20; text-align: center; line-height: 0; pointer-events: none; }
+.logo-h { position: absolute; z-index: 20; text-align: left; line-height: 0; pointer-events: none; }
 .logo-h[hidden] { display: none; }
 .logo-h img { display: inline-block; }
 html.con-logo-h .linea .logo-barra.marca-logo { visibility: hidden; }
