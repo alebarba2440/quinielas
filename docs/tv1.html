@@ -137,7 +137,15 @@ body { background: transparent; }
 .marca b { text-shadow: 0 0 22px #e01b22, 0 0 10px #c4161c, 0 0 3px #7a0a0e; }
 #fecha { color: #fff; }
 #pestanas a { background: #1b1b1b; background: rgba(0,0,0,.45); border-color: #444; border-color: rgba(255,255,255,.22); }
-.banda { -webkit-box-shadow: 0 .3em 1.2em rgba(0,0,0,.55); box-shadow: 0 .3em 1.2em rgba(0,0,0,.55); }
+.banda, .banda.q6, .banda.br { background: transparent; border: 0; color: #fff; padding: .1em .5em .2em; margin-top: .5em; }
+/* Sin franja (2/12): solo el logo sobre el fondo, con un brillo suave detrás para que se lea */
+.banda img.logo { height: 4.8em; padding: .1em 1.4em;
+  background-image: -webkit-radial-gradient(center, ellipse, rgba(255,255,255,.22), rgba(255,255,255,0) 70%);
+  background-image: radial-gradient(ellipse at center, rgba(255,255,255,.22), rgba(255,255,255,0) 70%); }
+.banda span, .banda.q6 span, .banda.br span { color: #fff; text-shadow: 0 .06em .2em rgba(0,0,0,.8); }
+.q6 .cierre, .br .cierre { color: #fff; }
+.cierre b { color: #ffd35c; }
+.q6 .cierre.pronto b, .br .cierre.pronto b { color: #ff6b6b; }
 .tablero td { background: #141414; background: rgba(0,0,0,.5); border-top: 1px solid #333; border-top: 1px solid rgba(255,255,255,.12); border-bottom: 1px solid #222; border-bottom: 1px solid rgba(0,0,0,.6); }
 .tablero td.n { border-left: .35em solid #e01b22; background: rgba(120,8,12,.35); }
 .tablero td.n b { text-shadow: 0 .06em .2em rgba(0,0,0,.8); }
@@ -145,14 +153,15 @@ body { background: transparent; }
 .pie { background: #140404; background: rgba(0,0,0,.55); border: 1px solid #5a1515; border: 1px solid rgba(255,255,255,.14); border-top: 2px solid #e01b22;
   -webkit-box-shadow: 0 .3em 1.2em rgba(0,0,0,.5); box-shadow: 0 .3em 1.2em rgba(0,0,0,.5); }
 .pie .pozo { text-shadow: 0 0 .35em rgba(255,200,60,.45), 0 .05em .1em rgba(0,0,0,.8); }
-#aviso { color: #bbb; }
+#aviso { color: #bbb; position: relative; }
+/* Punto del robot abajo a la derecha, como en /tv (2/12) */
+#aviso #punto { position: absolute; right: 1.2em; top: 50%; width: 1.1em; height: 1.1em; margin-top: -.4em; }
 </style>
 </head>
 <body>
 <table id="cab"><tr>
   <td style="width:5em"><img id="logo" src="logo-bertolini.png" alt=""></td>
   <td class="marca" style="width:18em"><b>BERTOLINI</b><br><span>AGENCIA OFICIAL 6310/000</span></td>
-  <td style="width:1.5em;text-align:center"><span id="punto"></span></td>
   <td><table id="pestanas"><tr>
     <td><a href="#" id="tabQ6" class="activo"><img src="https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Quini.png" alt="" onerror="this.style.display='none';this.nextSibling.style.display='inline'"><b style="display:none">QUINI 6</b></a></td>
     <td><a href="#" id="tabBr" class="br"><img src="https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Brinco-800x315.png" alt="" onerror="this.style.display='none';this.nextSibling.style.display='inline'"><b style="display:none">BRINCO</b></a></td>
@@ -162,7 +171,7 @@ body { background: transparent; }
 
 <div class="vista" id="vistaQ6"></div>
 <div class="vista" id="vistaBr" style="display:none"></div>
-<div id="aviso">En caso de diferencia, vale el extracto oficial de la Loter&iacute;a de Santa Fe.</div>
+<div id="aviso">En caso de diferencia, vale el extracto oficial de la Loter&iacute;a de Santa Fe.<span id="punto"></span></div>
 
 <script type="text/javascript">
 var DIAS = ['Domingo', 'Lunes', 'Martes', 'Mi&eacute;rcoles', 'Jueves', 'Viernes', 'S&aacute;bado'];
@@ -193,7 +202,7 @@ function miles(n) {
 }
 function plata(n) {
   if (n === null || n === undefined || isNaN(n)) return '';
-  if (n >= 100000000) return '$ ' + miles(Math.round(n / 1000000)) + ' millones';
+  if (n >= 100000000) return '$ ' + miles(Math.round(n / 1000000)) + ' MILLONES';
   var c = Math.round((n - Math.floor(n)) * 100);
   return '$ ' + miles(n) + (c ? ',' + dos(c) : '');
 }
