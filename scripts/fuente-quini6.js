@@ -138,6 +138,7 @@ function parsearSorteo(html) {
     });
   }
 
+  localidades(t, modalidades);
   const out = { sorteo: Number(mNro[1]), fecha, modalidades };
   // Próximo sorteo y pozo
   const mProx = t.match(/Pr[oó]ximo\s+Sorteo[^0-9]{0,40}(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s*a\s*las\s*(\d{1,2}:\d{2}))?/i);
@@ -152,6 +153,32 @@ function parsearSorteo(html) {
     };
   }
   return out;
+}
+
+// Dónde se jugó la boleta ganadora del pozo (pedido 2/12). La página lo cuenta en el texto de arriba:
+// "Un único ganador en La Segunda del Quini 6 se llevó ... La boleta ganadora fue jugada en la localidad
+// de Carcarañá, provincia de Santa Fe." (a veces "en la ciudad de"). La modalidad se busca en el texto
+// justo antes; si no se nombra, va a la única modalidad con ganadores de 6 aciertos. Queda en
+// modalidades[id].localidad, p. ej. "Carcarañá (Santa Fe)". Si no se entiende, no se pone nada.
+function localidades(t, modalidades) {
+  const nombres = [
+    { id: 'tradicional', re: /tradicional/gi }, { id: 'segunda', re: /la\s+segunda/gi },
+    { id: 'revancha', re: /revancha/gi }, { id: 'siempresale', re: /siempre\s+sale/gi },
+  ];
+  const conPozo = Object.keys(modalidades).filter((id) => (modalidades[id].premios || []).some((p) => p.aciertos === 6 && p.ganadores > 0));
+  const re = /jugadas?\s+en\s+(?:la|las)\s+(?:localidad(?:es)?|ciudad(?:es)?)\s+de\s+([^.]{2,120}?)\s*\./gi;
+  let x;
+  while ((x = re.exec(t))) {
+    const antes = t.slice(Math.max(0, x.index - 300), x.index);
+    let id = null, mejor = -1;
+    nombres.forEach((n) => { let y; n.re.lastIndex = 0; while ((y = n.re.exec(antes))) if (y.index > mejor) { mejor = y.index; id = n.id; } });
+    if (!id && conPozo.length === 1) id = conPozo[0];
+    if (!id || !modalidades[id] || modalidades[id].localidad) continue;
+    const lugar = x[1].trim()
+      .replace(/,?\s+(?:en\s+la\s+)?provincia\s+de\s+([^,]+)/gi, ' ($1)')
+      .replace(/\s+/g, ' ');
+    if (lugar.length <= 70) modalidades[id].localidad = lugar;
+  }
 }
 
 // Lee el extracto oficial de Santa Fe. Devuelve { sorteo, fecha, modalidades } solo si entendió

@@ -152,3 +152,14 @@ test('extracto real de Santa Fe: números y premios oficiales', () => {
   assert.deepEqual(s.oficial, { estado: 'ok', premios: true });
   assert.equal(s.modalidades.segunda.premios[2].premio, 5547.85);
 });
+
+test('toma la localidad de la boleta ganadora del pozo', () => {
+  const html = HTML.replace('<p><b>Sorteo del dia', '<p>Un único ganador en La Segunda del Quini 6 se llevó un premio de 1.100 millones de pesos. La boleta ganadora fue jugada en la localidad de Carcarañá, provincia de Santa Fe.</p><p><b>Sorteo del dia')
+    .replace('<tr><th colspan=3>LA SEGUNDA</th></tr><tr><td>6</td><td>Vacante</td>', '<tr><th colspan=3>LA SEGUNDA</th></tr><tr><td>6</td><td>1</td>');
+  const s = parsearSorteo(html);
+  assert.equal(s.modalidades.segunda.localidad, 'Carcarañá (Santa Fe)');
+  assert.equal(s.modalidades.tradicional.localidad, undefined);
+  const otra = parsearSorteo(HTML.replace('<p><b>Sorteo del dia', '<p>Un único ganador acertó los seis números de la Segunda del Quini 6. La boleta ganadora fue jugada en la ciudad de Victoria, provincia de Buenos Aires.</p><p><b>Sorteo del dia'));
+  assert.equal(otra.modalidades.segunda.localidad, 'Victoria (Buenos Aires)');
+  assert.equal(parsearSorteo(HTML).modalidades.segunda.localidad, undefined);
+});

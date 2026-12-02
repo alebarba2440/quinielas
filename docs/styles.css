@@ -706,3 +706,23 @@ html[data-tema] body .titulo-sorteo h2 { -webkit-animation: bordeTurno 3s ease-i
 
 /* BERTOLINI sin reflejo, con sombra roja más marcada (pedido 1/12) */
 html body .marca-txt b { text-shadow: 0 0 22px rgba(224,27,34,.95), 0 0 10px rgba(196,22,28,.85), 0 0 3px rgba(122,10,14,.9) !important; }
+
+/* PC: títulos, tablas y botones del mismo tamaño que /tv1 (pedido 2/12). Solo PC (>=1100px de ancho); celular igual */
+@media (min-width: 1100px) {
+  html[data-tema] body .sorteos .sorteo { padding-top: 9px !important; padding-bottom: 9px !important; }
+  html[data-tema] body .sorteos .sorteo span { font-size: 1.05rem !important; letter-spacing: .03em; }
+  html[data-tema] body .dia-select select { font-size: 1.05rem !important; }
+  html[data-tema] body .tarjeta-top h3 { font-size: 1.35rem !important; }
+  html[data-tema] body .crono-etq { font-size: .95rem !important; }
+  html[data-tema] body .crono-tiempo { font-size: 1.5rem !important; }
+  html[data-tema] body > footer { font-size: .9rem !important; }
+}
+@media (min-width: 1100px) and (min-height: 900px) {
+  html[data-tema] body .sorteos .sorteo { padding-top: 11px !important; padding-bottom: 11px !important; }
+  html[data-tema] body .sorteos .sorteo span { font-size: 1.15rem !important; }
+  html[data-tema] body .dia-select select { font-size: 1.15rem !important; }
+  html[data-tema] body .tarjeta-top h3 { font-size: 1.8rem !important; }
+  html[data-tema] body .crono-tiempo { font-size: 1.9rem !important; }
+  html[data-tema] body .linea .logo-barra.marca-logo { height: 124px !important; font-size: 60px !important; }
+  html[data-tema] body .linea .logo-barra.marca-logo img { height: 124px !important; }
+}
