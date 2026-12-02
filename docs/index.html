@@ -914,6 +914,51 @@ setInterval(leerCalendario, 30 * 60000);
   setTimeout(ola, 1000);
 })();
 </script>
+<!-- Aviso Quini 6 de los miercoles (pedido 2/12): aparece 4 s cada 2 min hasta el cierre 19:45, salvo mientras se sortea una quiniela -->
+<style type="text/css">
+#avisoQ6 { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 9999; background: rgba(0,0,0,.45); opacity: 0; -webkit-transition: opacity .4s; transition: opacity .4s; }
+#avisoQ6.ver { opacity: 1; }
+#avisoQ6 img { position: absolute; border-radius: 22px; -webkit-border-radius: 22px; box-shadow: 0 10px 50px rgba(0,0,0,.7); }
+@media print { #avisoQ6 { display: none !important; } }
+</style>
+<div id="avisoQ6"><img src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"></div>
+<script type="text/javascript">
+(function () {
+  var CADA = 120000, DURA = 4000, PRIMERO = 10000;
+  /* turnos de quiniela: inicio (min) para la ventana "sorteando" en paginas sin datos de quiniela */
+  var TURNOS = [615, 720, 900, 1080, 1260];
+  function ar() { return window.ahoraAR ? window.ahoraAR() : new Date(new Date().getTime() - 3 * 3600000); }
+  function sorteando() {
+    try { if (typeof turnoSorteando === 'function') return !!turnoSorteando(); } catch (e) {}
+    var d = ar(), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    for (var i = 0; i < TURNOS.length; i++) if (m >= TURNOS[i] && m < TURNOS[i] + 45) return true;
+    return false;
+  }
+  function toca() {
+    var d = ar(), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    return d.getUTCDay() === 3 && m < 19 * 60 + 45 && !sorteando();
+  }
+  function medir(img) {
+    var W = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+    var H = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+    var w = Math.round(W * (W < 700 ? 0.94 : 0.78)), h = Math.round(w * 768 / 1376);
+    if (h > H * 0.82) { h = Math.round(H * 0.82); w = Math.round(h * 1376 / 768); }
+    img.style.width = w + 'px'; img.style.height = h + 'px';
+    img.style.left = Math.round((W - w) / 2) + 'px'; img.style.top = Math.round((H - h) / 2) + 'px';
+  }
+  function mostrar() {
+    var c = document.getElementById('avisoQ6');
+    if (!c || !toca()) return;
+    medir(c.getElementsByTagName('img')[0]);
+    c.style.display = 'block';
+    setTimeout(function () { c.className = 'ver'; }, 30);
+    setTimeout(function () { c.className = ''; setTimeout(function () { c.style.display = 'none'; }, 450); }, DURA);
+  }
+  var c0 = document.getElementById('avisoQ6');
+  if (c0) c0.onclick = function () { c0.className = ''; c0.style.display = 'none'; };
+  setTimeout(function () { mostrar(); setInterval(mostrar, CADA); }, PRIMERO);
+})();
+</script>
 </body>
 
 </html>
