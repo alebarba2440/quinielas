@@ -456,6 +456,7 @@ function rotar() {
   // si un juego todavía no tiene datos se queda en el otro
   var hayQ6 = Q6 && Q6.sorteos && Q6.sorteos[0], hayBr = BR && BR.sorteos && BR.sorteos[0];
   var n = vista === 0 ? 1 : 0;
+  if (apagado(n) && !apagado(1 - n)) n = 1 - n;
   if (n === 1 && !hayBr) n = 0;
   if (n === 0 && !hayQ6) n = 1;
   mostrar(n);
@@ -506,6 +507,8 @@ function nocheDeSorteo() {
 // Cuánto tiempo se ve cada juego: lo elige el panel (juntosapp.com.ar/panel, "tv1": {q6, br} en segundos); si no, 10 s
 var TIEMPOS = { q6: 10, br: 10 };
 function tiempoDe(n) { var x = n === 1 ? TIEMPOS.br : TIEMPOS.q6; x = +x; return (x >= 3 && x <= 600 ? x : 10) * 1000; }
+// 0 = "Nunca" en el panel: ese juego no se muestra (salvo que el otro también esté en Nunca)
+function apagado(n) { var x = n === 1 ? TIEMPOS.br : TIEMPOS.q6; return x !== undefined && x !== null && +x === 0; }
 // Los datos se piden cada 5 minutos (cada 30 s la noche del sorteo)
 var ultimaCarga = new Date().getTime(), proximoCambio = new Date().getTime() + 10000;
 setInterval(function () {
@@ -584,7 +587,10 @@ setTimeout(function () { location.reload(); }, 6 * 3600000);
   function aplicarPanel(p) {
     if (!p) return;
     P = p;
-    if (p.tv1 && window.TIEMPOS) { TIEMPOS.q6 = p.tv1.q6 || 10; TIEMPOS.br = p.tv1.br || 10; }
+    if (p.tv1 && window.TIEMPOS) {
+      TIEMPOS.q6 = p.tv1.q6 === 0 ? 0 : (p.tv1.q6 || 10); TIEMPOS.br = p.tv1.br === 0 ? 0 : (p.tv1.br || 10);
+      if (apagado(vista) && !apagado(1 - vista)) elegir(1 - vista);
+    }
     if (!P.q6) P.q6 = { mie: { cada: 1, dura: 4 }, sab: { cada: 1, dura: 4 } };
     if (!P.carteles) P.carteles = [];
     if (p.recargar !== undefined) {
