@@ -712,6 +712,7 @@ html body .marca-txt b { text-shadow: 0 0 22px rgba(224,27,34,.95), 0 0 10px rgb
 @media (min-width: 1100px) {
   html[data-tema] body main.contenedor { margin-left: 0 !important; margin-right: 0 !important; max-width: none !important; padding-left: 16px !important; padding-right: 16px !important; }
   html[data-tema] body .grilla { gap: 6px !important; }
+  html[data-tema] body .tarjeta { -webkit-animation: none !important; animation: none !important; } /* sin el deslizado al entrar, como la TV */
   html[data-tema] body .linea { margin-top: 6px !important; margin-bottom: 0 !important; min-height: 32px !important; }
   html[data-tema] body .sorteos { gap: 6px !important; }
   html[data-tema] body .sorteos .sorteo { padding-top: 4px !important; padding-bottom: 4px !important; }

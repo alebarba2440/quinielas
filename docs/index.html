@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261202b">
+  <link rel="stylesheet" href="styles.css?v=20261202c">
   <link rel="stylesheet" href="temas.css">
   
 </head>
@@ -781,12 +781,15 @@ setInterval(leerCalendario, 30 * 60000);
     var f = [window.innerWidth, window.innerHeight, cartas.length, g.innerHTML.length > 0 && cartas[0] ? cartas[0].className + cartas[0].getAttribute('style') : ''].join('|');
     if (!forzar && f === firma) return;
     firma = f;
+    var antes = est.textContent;
     est.textContent = '';
     if (window.innerWidth < 761 || cartas.length < 2) return;
     var arriba = cartas[0].getBoundingClientRect().top, abajo = 0, i;
     for (i = 0; i < cartas.length; i++) {
       var r = cartas[i].getBoundingClientRect();
-      if (Math.abs(r.top - arriba) > 2) return; // no están todas en una fila
+      // no están todas en una fila (o se están acomodando al entrar): se deja el tamaño que ya tenía,
+      // así los números no se achican y agrandan al cargar (pedido 2/12)
+      if (Math.abs(r.top - arriba) > 2) { est.textContent = antes; firma = ''; return; }
       if (r.bottom > abajo) abajo = r.bottom;
     }
     // pie compacto (como en la TV) para dejarle más lugar a las tablas
