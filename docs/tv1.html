@@ -157,13 +157,30 @@ body { background: transparent; }
 #aviso { color: #bbb; position: relative; }
 /* Punto del robot abajo a la derecha, como en /tv (2/12) */
 #aviso #punto { position: absolute; right: 1.2em; top: 50%; width: 1.1em; height: 1.1em; margin-top: -.4em; }
+
+/* Encabezado grande (2/12): sin línea roja, BERTOLINI grande como /tv y el logo del juego al medio con humo atrás */
+#cab { background: transparent; border-bottom: 0; }
+#cab td { padding: .5em .9em .2em; }
+#logo { height: 6.6em; }
+.marca b { font-size: 3.5em; }
+.marca span { font-size: .95em; }
+#juego { text-align: center; }
+.humo { display: inline-block; padding: .5em 3.2em; line-height: 0;
+  background-image: -webkit-radial-gradient(center, ellipse, rgba(255,255,255,.42), rgba(255,255,255,.16) 42%, rgba(255,255,255,0) 70%);
+  background-image: radial-gradient(closest-side at 50% 50%, rgba(255,255,255,.42) 0%, rgba(255,255,255,.18) 50%, rgba(255,255,255,0) 100%),
+    radial-gradient(28% 42% at 24% 58%, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 100%),
+    radial-gradient(28% 42% at 76% 42%, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 100%); }
+.humo img { height: 6em; vertical-align: middle; }
+.humo b { line-height: 1.2; font-size: 3em; font-weight: 900; letter-spacing: .1em; }
+.banda, .banda.q6, .banda.br { margin-top: 0; padding-top: 0; }
+.banda span { font-size: 1.7em; }
 </style>
 </head>
 <body>
 <table id="cab"><tr>
-  <td style="width:5em"><img id="logo" src="logo-bertolini.png" alt=""></td>
-  <td class="marca" style="width:18em"><b>BERTOLINI</b><br><span>AGENCIA OFICIAL 6310/000</span></td>
-  <td>&nbsp;</td>
+  <td style="width:7em"><img id="logo" src="logo-bertolini.png" alt=""></td>
+  <td class="marca" style="width:22em"><b>BERTOLINI</b><br><span>AGENCIA OFICIAL 6310/000</span></td>
+  <td id="juego"><span class="humo"><img id="logoQ6" src="https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Quini.png" alt="" onerror="this.setAttribute('data-mal','1');this.style.display='none';if(vista===0)el('txtQ6').style.display='inline'"><b id="txtQ6" style="display:none">QUINI 6</b><img id="logoBr" style="display:none" src="https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Brinco-800x315.png" alt="" onerror="this.setAttribute('data-mal','1');this.style.display='none';if(vista===1)el('txtBr').style.display='inline'"><b id="txtBr" style="display:none">BRINCO</b></span></td>
   <td style="width:18em"><div id="fecha">&nbsp;</div><div id="reloj">&nbsp;</div></td>
 </tr></table>
 
@@ -265,8 +282,7 @@ var LOGOS = {
   br: 'https://www.loteriasantafe.gov.ar/wp-content/uploads/2026/09/Brinco-800x315.png'
 };
 function banda(clase, nombre, s) {
-  return '<div class="banda ' + clase + '"><img class="logo" src="' + LOGOS[clase] + '" alt="" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'inline\'">' +
-    '<b style="display:none">' + nombre + '</b><span>Sorteo ' + s.sorteo + ' &middot; ' + fechaLarga(s.fecha) + '</span>' +
+  return '<div class="banda ' + clase + '"><span>Sorteo ' + s.sorteo + ' &middot; ' + fechaLarga(s.fecha) + '</span>' +
     '<div class="cierre" id="cierre_' + clase + '"></div></div>';
 }
 // Pozo que quedó vacante (6 aciertos sin ganadores): va abajo de las bolillas de su modalidad
@@ -421,6 +437,12 @@ function mostrar(n) {
   vista = n;
   el('vistaQ6').style.display = n === 0 ? '' : 'none';
   el('vistaBr').style.display = n === 1 ? '' : 'none';
+  // el logo del juego va grande en el encabezado
+  var lq = el('logoQ6'), lb = el('logoBr');
+  lq.style.display = n === 0 && !lq.getAttribute('data-mal') ? '' : 'none';
+  lb.style.display = n === 1 && !lb.getAttribute('data-mal') ? '' : 'none';
+  el('txtQ6').style.display = n === 0 && lq.getAttribute('data-mal') ? 'inline' : 'none';
+  el('txtBr').style.display = n === 1 && lb.getAttribute('data-mal') ? 'inline' : 'none';
   ajustar();
   aparecer(n === 0 ? 'vistaQ6' : 'vistaBr');
 }
