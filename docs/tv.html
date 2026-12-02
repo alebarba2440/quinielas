@@ -585,6 +585,35 @@ function irA(destino) {
   if (/tv1?\.html$/.test(ruta)) location.href = ruta.replace(/tv1?\.html$/, destino + '.html');
   else location.href = '/' + destino;
 }
+/* H hoy, A ayer, Z antes de ayer, X el anterior (dias con sorteo) */
+function irDia(d) {
+  var hoy = hoyAR(), dias = [hoy];
+  for (var q = 0; q < listaFechas.length; q++) if (listaFechas[q] !== hoy) dias.push(listaFechas[q]);
+  var dest = dias[d];
+  if (!dest) return false;
+  fechaElegida = (dest === hoy) ? null : dest;
+  if (volverHoy) clearTimeout(volverHoy);
+  /* queda en el dia elegido hasta recargar (pedido 1/12) */
+  cargar();
+  return true;
+}
+function cortar(ev) {
+  try { ev.keyCode = 0; } catch (e) {}
+  if (ev.preventDefault) ev.preventDefault();
+  ev.returnValue = false;
+  return false;
+}
+/* Si viene de /tv1 con una tecla (#t=N turno, #d=1 ayer), se aplica cuando ya cargaron las fechas */
+(function () {
+  var h = location.hash || '', mt = h.match(/t=(\d)/), md = h.match(/d=(\d)/), veces = 0;
+  if (!mt && !md) return;
+  function aplicar() {
+    if (!listaFechas.length && veces++ < 40) { setTimeout(aplicar, 250); return; }
+    if (mt && SORTEOS[+mt[1]]) { sorteo = SORTEOS[+mt[1]].id; elegidoAMano = true; }
+    if (md && +md[1] > 0) irDia(+md[1]); else dibujar();
+  }
+  setTimeout(aplicar, 300);
+})();
 var TECLAS_TURNO = { 49: 0, 50: 1, 51: 2, 52: 3, 53: 4, 97: 0, 98: 1, 99: 2, 100: 3, 101: 4, 112: 0, 113: 1, 114: 2, 115: 3, 117: 4 };
 var TECLAS_DIA = { 72: 0, 65: 1, 90: 2, 88: 3 };
 document.onkeydown = function (ev) {
@@ -594,18 +623,14 @@ document.onkeydown = function (ev) {
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return true;
   /* P: Quini 6 y Brinco (tv1); Q: quinielas (esta) */
   if (ev.keyCode === 80) { irA('tv1'); return false; }
+  /* control remoto o teclado (pedido 2/12): 9 poceados (tv1), 7 vuelve a hoy y al turno del momento, 0 ayer (otra vez 0: hoy) */
+  var k = ev.keyCode;
+  if (k === 57 || k === 105) { irA('tv1'); return false; }
+  if (k === 55 || k === 103) { fechaElegida = null; elegidoAMano = false; cargar(); return cortar(ev); }
+  if (k === 48 || k === 96) { irDia(fechaElegida ? 0 : 1); return cortar(ev); }
   var d = TECLAS_DIA[ev.keyCode];
   if (d !== undefined) {
-    /* H hoy, A ayer, Z antes de ayer, X el anterior (dias con sorteo) */
-    var hoy = hoyAR(), dias = [hoy];
-    for (var q = 0; q < listaFechas.length; q++) if (listaFechas[q] !== hoy) dias.push(listaFechas[q]);
-    var dest = dias[d];
-    if (dest) {
-      fechaElegida = (dest === hoy) ? null : dest;
-      if (volverHoy) clearTimeout(volverHoy);
-      /* queda en el dia elegido hasta recargar (pedido 1/12) */
-      cargar();
-    }
+    irDia(d);
   } else {
     var i = TECLAS_TURNO[ev.keyCode];
     if (i === undefined) return true;
