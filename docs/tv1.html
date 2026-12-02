@@ -121,6 +121,14 @@ table { border-collapse: collapse; }
 .tablero td.r big { display: block; font-size: 2.1em; font-weight: 900; color: #ffd35c; line-height: 1.1; }
 .tablero td.r em { display: block; font-style: normal; font-size: 1.1em; font-weight: bold; color: #ccc; margin-top: .15em; }
 /* El Brinco tiene 2 filas: más altas para llenar la pantalla igual que el Quini 6 */
+/* Fila del Pozo Extra: como las modalidades pero más chica */
+.tablero tr.extra td { padding-top: .25em; padding-bottom: .25em; }
+.tablero tr.extra td.n b { font-size: 1.3em; }
+.tablero tr.extra td.b .nota { font-size: 1.1em; font-weight: bold; color: #ccc; white-space: normal; }
+.tablero tr.extra td.r small { font-size: 1em; }
+.tablero tr.extra td.r big { font-size: 1.5em; }
+.tablero td.r em.loc { color: #fff; font-size: 1.15em; }
+.tablero tr.extra td.r big .cu { font-size: .7em; color: #fff; }
 .tablero.dos { border-spacing: 0 1.6em; margin-top: .2em; }
 .tablero.dos td { padding-top: 1.3em; padding-bottom: 1.3em; }
 .pie2 { width: 100%; } .pie2 td { width: 50%; text-align: center; vertical-align: middle; }
@@ -339,7 +347,9 @@ function fila(nombre, md, siempreSale, extra) {
   if (p) der = '<small>POZO VACANTE</small><big>' + plata(p.premio) + '</big>';
   else {
     var g = siempreSale ? mayor(md && md.premios) : de6(md && md.premios);
-    if (g) der = '<small style="color:#7dffa8">' + g.aciertos + ' ACIERTOS &middot; ' + miles(g.ganadores) + ' GAN.</small><big>' + plata(g.premio) + '</big>';
+    if (g) der = '<small style="color:#7dffa8">' + g.aciertos + ' ACIERTOS &middot; ' + miles(g.ganadores) + (g.ganadores === 1 ? ' GANADOR' : ' GANADORES') + '</small><big>' + plata(g.premio) + '</big>';
+    // Dónde se jugó la boleta del pozo (si la fuente lo dice)
+    if (g && g.aciertos === 6 && md.localidad) der += '<em class="loc">' + md.localidad + '</em>';
   }
   return '<tr><td class="n"><b>' + nombre + '</b></td><td class="b">' + bolas(md && md.numeros) + '</td><td class="r">' + der + (extra || '') + '</td></tr>';
 }
@@ -349,9 +359,11 @@ function dibujarQ6() {
   if (!s) return;
   var m = s.modalidades;
   var e = m.extra && m.extra.premios && m.extra.premios[0];
-  var ex = e ? '<em>Pozo Extra: ' + (e.ganadores ? miles(e.ganadores) + ' gan. &middot; ' + plata(e.premio) : '<span class="vac">VACANTE</span>') + '</em>' : '';
+  // Pozo Extra en su propia fila, más chica, abajo de las modalidades (pedido 2/12)
+  var ex = e ? '<tr class="extra"><td class="n"><b>Pozo Extra</b></td><td class="b"><span class="nota">6 aciertos entre Tradicional, La Segunda y Revancha</span></td><td class="r">' +
+    (e.ganadores ? '<small style="color:#7dffa8">' + miles(e.ganadores) + (e.ganadores === 1 ? ' GANADOR' : ' GANADORES') + '</small><big>' + plata(e.premio) + (e.ganadores > 1 ? ' <span class="cu">C/U</span>' : '') + '</big>' : '<small>POZO VACANTE</small>' + (e.premio ? '<big>' + plata(e.premio) + '</big>' : '')) + '</td></tr>' : '';
   var h = banda('q6', 'QUINI 6', s) + '<table class="tablero">' + fila('Tradicional', m.tradicional) + fila('La Segunda', m.segunda) +
-    fila('Revancha', m.revancha) + fila('Siempre Sale', m.siempresale, true, ex) + '</table>';
+    fila('Revancha', m.revancha) + fila('Siempre Sale', m.siempresale, true) + ex + '</table>';
 
   var pr = Q6.proximo, ph = '';
   if (pr && pr.fecha && pr.sorteo > s.sorteo) {
