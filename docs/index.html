@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261202d">
+  <link rel="stylesheet" href="styles.css?v=20261202e">
   <link rel="stylesheet" href="temas.css">
   
 </head>
@@ -1139,6 +1139,26 @@ setInterval(leerCalendario, 30 * 60000);
   var c0 = document.getElementById('avisoQ6');
   if (c0) c0.onclick = function () { c0.className = ''; c0.style.display = 'none'; mostrando = false; libreDesde = new Date().getTime() + PAUSA; };
   setInterval(tick, 1000);
+})();
+</script>
+<div id="logoH" class="logo-h" hidden><img src="logo-completo.png" alt="Bertolini, Agencia Oficial 6310/000"></div>
+<script>
+// Logo completo (modelo H, pedido 2/12): en PC va centrado en el rectángulo del logo + texto, hasta las tablas; pestañas y tablas no se mueven
+(function () {
+  var R = 1044 / 388;
+  function ubicar() {
+    var c = document.getElementById('logoH'), m = document.querySelector('.linea .logo-barra.marca-logo'), t = m && m.querySelector('.marca-txt');
+    if (!c || !m || !t || !m.offsetWidth) { if (c) c.hidden = true; document.documentElement.classList.remove('con-logo-h'); return; }
+    var tj = document.querySelector('.grilla .tarjeta');
+    var sy = window.pageYOffset || 0, rm = m.getBoundingClientRect(), rt = t.getBoundingClientRect();
+    var L = rm.left, Rr = rt.right, T = 4, B = tj ? tj.getBoundingClientRect().top + sy - 6 : rm.bottom + sy + 10;
+    var an = Rr - L, al = B - T; if (!(an > 0) || !(al > 0)) return;
+    var h = al, w = Math.round(h * R); if (w > an) { w = an; h = Math.round(w / R); }
+    c.style.left = Math.round(L) + 'px'; c.style.top = Math.round(T + (al - h) / 2) + 'px'; c.style.width = Math.round(an) + 'px';
+    var im = c.firstChild; im.style.width = w + 'px'; im.style.height = h + 'px';
+    c.hidden = false; document.documentElement.classList.add('con-logo-h');
+  }
+  ubicar(); window.addEventListener('resize', ubicar); window.addEventListener('load', ubicar); setInterval(ubicar, 2000);
 })();
 </script>
 </body>
