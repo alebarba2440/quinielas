@@ -566,7 +566,7 @@ setTimeout(function () { location.reload(); }, 6 * 3600000);
     var n = c.numeros, u = t.w / 100, h = '';
     var tit = Math.round(Math.min(t.h * 0.13, t.w * 0.085)), D = Math.round(Math.min(t.h * 0.7, t.w * 0.9)), cx = Math.round(t.w / 2), cy = Math.round(t.h * 0.17 + D / 2);
     if (c.pie) { D = Math.round(Math.min(t.h * 0.64, t.w * 0.9)); cy = Math.round(t.h * 0.16 + D / 2); }
-    h += '<div class="t" style="font-size:' + Math.round(tit * 0.72) + 'px;padding-top:' + Math.round(t.h * 0.035) + 'px">' + esc(c.titulo || 'LOS NUMERAZOS') + '</div>';
+    h += '<div class="t" style="font-size:' + Math.round(tit * 0.72) + 'px;padding-top:' + Math.round(t.h * 0.035) + 'px">' + esc(c.titulo || 'FAVORITOS') + '</div>';
     var pet = n.length - 1, rc = Math.round(D * (pet ? 0.165 : 0.32)), rp = Math.round(D * 0.2), d = Math.round(D / 2 - rp);
     if (pet > 6) { rp = Math.round(D * 0.16); d = Math.round(D / 2 - rp); }
     for (var i = 1; i < n.length; i++) {
