@@ -376,6 +376,15 @@ document.addEventListener('keydown', function (e) {
   if (tag === 'SELECT' && t.blur) t.blur();
   sorteoActivo = SORTEOS[i].id; sorteoElegidoAMano = true; renderSorteos(); renderGrilla();
 }, true);
+// P = Quini 6 y Brinco (tv1), como en /tv (pedido 2/12)
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if ((e.keyCode || e.which) !== 80) return;
+  var t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  e.preventDefault();
+  location.href = /juntosapp/.test(location.hostname) ? '/tv1' : 'tv1.html';
+}, true);
 // Letras en PC (pedido 1/12): H = hoy, A = ayer, Z = antes de ayer, X = el día anterior (días con sorteo)
 var TECLAS_DIA = { 72: 0, 65: 1, 90: 2, 88: 3 };
 document.addEventListener('keydown', function (e) {
