@@ -575,10 +575,11 @@ setInterval(function () {
 // Con el teclado/control (1, 2, flechas) se cambia a mano; después sigue rotando
 function elegir(n) { proximoCambio = new Date().getTime() + tiempoDe(n); if (n !== vista) mostrar(n); }
 // Ir a otra pantalla de la tele: en juntosapp.com.ar /tv1 <-> /tv; en GitHub tv1.html <-> tv.html
-function irA(destino) {
+function irA(destino, extra) {
   var ruta = location.pathname;
-  if (/tv1?\.html$/.test(ruta)) location.href = ruta.replace(/tv1?\.html$/, destino + '.html');
-  else location.href = '/' + destino;
+  extra = extra || '';
+  if (/tv1?\.html$/.test(ruta)) location.href = ruta.replace(/tv1?\.html$/, destino + '.html') + extra;
+  else location.href = '/' + destino + extra;
 }
 // Teclas: Q quinielas (/tv), P poceados (esta, vuelve al Quini 6), 1 Quini 6, 2 Brinco, flechas cambian
 document.onkeydown = function (ev) {
@@ -587,8 +588,14 @@ document.onkeydown = function (ev) {
   if (k === 81) { irA('tv'); return false; }
   if (k === 80) { elegir(0); return false; }
   if (k === 37 || k === 39) { elegir(vista === 0 ? 1 : 0); return false; }
-  if (k === 49) { elegir(0); return false; }
-  if (k === 50) { elegir(1); return false; }
+  /* control remoto (pedido 2/12): 1 Quini 6 y 2 Brinco como antes; 3-5 turno de quinielas, 0 quinielas de ayer, 7 quinielas, 9 cambia Quini 6 / Brinco */
+  if (k === 57 || k === 105) { elegir(vista === 0 ? 1 : 0); return false; }
+  if (k === 55 || k === 103) { irA('tv'); return false; }
+  if (k === 48 || k === 96) { irA('tv', '#d=1'); return false; }
+  if (k === 49 || k === 97) { elegir(0); return false; }
+  if (k === 50 || k === 98) { elegir(1); return false; }
+  if (k >= 51 && k <= 53) { irA('tv', '#t=' + (k - 49)); return false; }
+  if (k >= 99 && k <= 101) { irA('tv', '#t=' + (k - 97)); return false; }
 };
 
 window.onresize = ajustar;
