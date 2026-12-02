@@ -461,8 +461,27 @@ setInterval(cargar, 120000);
 <div id="avisoQ6"><img id="avisoQ6m" src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"><img id="avisoQ6s" src="img/quini6-sabado.jpg" alt="Juga y gana Quini 6 - Cierra hoy"></div>
 <script type="text/javascript">
 (function () {
-  var ACTIVO = true; /* false = pausado */
-  if (!ACTIVO) return;
+  var ACTIVO = true; /* false = pausado del todo (ademas del panel) */
+  /* Panel (juntosapp.com.ar/panel): sus ajustes dice si cada cartel esta prendido y pide recargar las paginas */
+  var PANEL = { mie: true, sab: true }, recargaVista = null;
+  function aplicarPanel(p) {
+    if (!p) return;
+    PANEL.mie = p.avisoMiercoles !== false; PANEL.sab = p.avisoSabado !== false;
+    if (p.recargar !== undefined) {
+      if (recargaVista === null) recargaVista = p.recargar;
+      else if (p.recargar !== recargaVista) location.reload();
+    }
+  }
+  function leerPanel() {
+    var x = new XMLHttpRequest();
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4 || x.status !== 200) return;
+      try { aplicarPanel(JSON.parse(x.responseText)); } catch (e) {}
+    };
+    x.open('GET', 'https://juntosapp.com.ar/panel/api.php?t=' + new Date().getTime(), true);
+    x.send(null);
+  }
+  leerPanel(); setInterval(leerPanel, 60000);
   var CADA = 60000, DURA = 4000, PRIMERO = 10000;
   /* turnos de quiniela: inicio (min) para la ventana "sorteando" en paginas sin datos de quiniela */
   var TURNOS = [615, 720, 900, 1080, 1260];
@@ -476,9 +495,9 @@ setInterval(cargar, 120000);
   /* que imagen toca hoy: miercoles cierra 19:45, sabados 20:45 (Quini 6 + Brinco) */
   function toca() {
     var d = ar(), m = d.getUTCHours() * 60 + d.getUTCMinutes(), dia = d.getUTCDay();
-    if (sorteando()) return null;
-    if (dia === 3 && m < 19 * 60 + 45) return 'avisoQ6m';
-    if (dia === 6 && m < 20 * 60 + 45) return 'avisoQ6s';
+    if (!ACTIVO || sorteando()) return null;
+    if (dia === 3 && PANEL.mie && m < 19 * 60 + 45) return 'avisoQ6m';
+    if (dia === 6 && PANEL.sab && m < 20 * 60 + 45) return 'avisoQ6s';
     return null;
   }
   function medir(img) {
