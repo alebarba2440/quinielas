@@ -165,14 +165,20 @@ body { background: transparent; }
 .marca b { font-size: 3.5em; }
 .marca span { font-size: .95em; }
 #juego { text-align: center; }
-.humo { display: inline-block; padding: .5em 3.2em; line-height: 0;
+.humo { display: inline-block; padding: .9em 6em; margin: -.6em 0 -.4em; line-height: 0;
   background-image: -webkit-radial-gradient(center, ellipse, rgba(255,255,255,.42), rgba(255,255,255,.16) 42%, rgba(255,255,255,0) 70%);
-  background-image: radial-gradient(closest-side at 50% 50%, rgba(255,255,255,.42) 0%, rgba(255,255,255,.18) 50%, rgba(255,255,255,0) 100%),
-    radial-gradient(28% 42% at 24% 58%, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 100%),
-    radial-gradient(28% 42% at 76% 42%, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 100%); }
+  background-image: radial-gradient(closest-side at 50% 50%, rgba(255,255,255,.85) 0%, rgba(255,255,255,.7) 35%, rgba(255,255,255,.35) 65%, rgba(255,255,255,.1) 85%, rgba(255,255,255,0) 100%),
+    radial-gradient(22% 40% at 27% 55%, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 100%),
+    radial-gradient(22% 40% at 73% 45%, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 100%); }
 .humo img { height: 6em; vertical-align: middle; }
 .humo b { line-height: 1.2; font-size: 3em; font-weight: 900; letter-spacing: .1em; }
-.banda, .banda.q6, .banda.br { margin-top: 0; padding-top: 0; }
+.banda, .banda.q6, .banda.br { margin-top: 0; padding-top: 0; padding-bottom: .3em; min-height: 4.6em; }
+.banda span { padding-top: 1.2em; }
+.banda .cierre { margin-top: -2.4em; }
+.tablero { margin-top: .2em; }
+/* logo y fecha más arriba (2/12) */
+#cab td { padding-top: .2em; padding-bottom: 0; vertical-align: top; }
+#cab td#juego { vertical-align: middle; }
 .banda span { font-size: 1.7em; }
 </style>
 </head>
