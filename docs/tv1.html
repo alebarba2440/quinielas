@@ -180,6 +180,13 @@ body { background: transparent; }
 #cab td { padding-top: .2em; padding-bottom: 0; vertical-align: top; }
 #cab td#juego { vertical-align: middle; }
 .banda span { font-size: 1.7em; }
+
+/* Pozo estimado en un badge blanco con letra negra (2/12) */
+.pie .badge { display: inline-block; background: #fff; color: #111; padding: .2em 1.1em .3em; border: .12em solid #e01b22;
+  -webkit-border-radius: .7em; -moz-border-radius: .7em; border-radius: .7em;
+  -webkit-box-shadow: 0 0 1.2em rgba(255,255,255,.35), 0 .2em .6em rgba(0,0,0,.5); box-shadow: 0 0 1.2em rgba(255,255,255,.35), 0 .2em .6em rgba(0,0,0,.5); }
+.pie .badge .etq { color: #111; }
+.pie .badge .pozo { color: #111; text-shadow: none; }
 </style>
 </head>
 <body>
@@ -359,7 +366,7 @@ function dibujarQ6() {
 
 function pieDoble(cuando, pozo) {
   return '<table class="pie2"><tr><td><div class="etq">PR&Oacute;XIMO SORTEO</div><div class="fechaprox">' + cuando + '</div></td>' +
-    (pozo ? '<td><div class="etq">POZO ESTIMADO</div><div class="pozo">' + plata(pozo) + '</div></td>' : '') + '</tr></table>';
+    (pozo ? '<td><div class="badge"><div class="etq">POZO ESTIMADO</div><div class="pozo">' + plata(pozo) + '</div></div></td>' : '') + '</tr></table>';
 }
 
 function dibujarBr() {
