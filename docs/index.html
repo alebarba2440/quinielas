@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261202a">
+  <link rel="stylesheet" href="styles.css?v=20261202b">
   <link rel="stylesheet" href="temas.css">
   
 </head>
@@ -812,9 +812,11 @@ setInterval(leerCalendario, 30 * 60000);
     var anchoB = b ? b.getBoundingClientRect().width + 6 : 24;
     var alto = Math.min(Math.floor(alto0 + sobra / 10), Math.floor(alto0 * 2.6));
     // como en la TV: la letra acompaña el alto de la fila (hasta donde entra a lo ancho)
-    var letra = Math.max(letra0 * Math.min(alto / alto0, 2.2), Math.min(alto * 0.55, letra0 * 2.2));
+    var letra = Math.max(letra0 * Math.min(alto / alto0, 2.2), Math.min(alto * (window.innerWidth >= 1100 ? 0.68 : 0.55), letra0 * 2.2)); // en PC como la TV (pedido 2/12)
     var maxAncho = letra0 * (pos.clientWidth - anchoB * Math.min(alto / alto0, 1.4) - 20) / anchoNum;
     if (letra > maxAncho) letra = maxAncho;
+    // en PC, el mismo tope que la TV: que 4 cifras ocupen ~38% de la tarjeta (pedido 2/12: igual que /tv)
+    if (window.innerWidth >= 1100) { var topeTv = Math.floor((window.innerWidth * 0.99 / cartas.length - 6) * 0.38 / 3.05); if (letra > topeTv) letra = Math.max(letra0, topeTv); }
     if (letra < letra0) letra = letra0;
     var letraB = letraB0 * Math.min(letra / letra0, 1.4);
     var css = function (h) {
