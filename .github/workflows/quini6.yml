@@ -77,10 +77,22 @@ jobs:
         if: ${{ steps.hora.outputs.dormir != '0' }}
         env:
           INICIO: ${{ steps.hora.outputs.inicio }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # Vigilante: si el robot de las quinielas no está corriendo ni en cola (y su última corrida
+          # arrancó hace más de 10 min), lo vuelve a arrancar. Pasó el 3/12: GitHub apagó su máquina.
+          vigilar() {
+            local j; j=$(gh api "repos/${{ github.repository }}/actions/workflows/resultados.yml/runs?per_page=5" 2>/dev/null) || return 0
+            if echo "$j" | jq -e '[.workflow_runs[] | select(.status != "completed")] | length > 0' >/dev/null; then return 0; fi
+            local ult; ult=$(echo "$j" | jq -r '.workflow_runs[0].created_at // empty')
+            [ -n "$ult" ] && [ $(( $(date +%s) - $(date -d "$ult" +%s) )) -lt 600 ] && return 0
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/resultados.yml/dispatches" -f ref=main -F 'inputs[cadena]=true' \
+              && echo "Vigilante: el robot de quinielas estaba apagado, lo arranqué ($(TZ=America/Argentina/Buenos_Aires date +%H:%M))"
+          }
           # Duerme de a 1 minuto y cada minuto mira si se tocó "Activar ahora" en el panel
           for i in $(seq 1 ${{ steps.hora.outputs.dormir }}); do
             sleep 60
+            if [ $(( i % 5 )) -eq 0 ]; then vigilar || true; fi
             ACT=$(curl -s --max-time 10 https://juntosapp.com.ar/panel/api.php | jq -r '.activar.poceados // 0' 2>/dev/null || echo 0)
             ACT=$(( ${ACT:-0} / 1000 )) 2>/dev/null || ACT=0
             if [ $ACT -gt $INICIO ]; then
@@ -116,7 +128,18 @@ jobs:
               if (dom) { const b = (JSON.parse(fs.readFileSync("docs/data/brinco.json")).sorteos || [])[0] || {}; ok = ok && b.fecha === f; }
               process.exit(ok ? 0 : 1);' "$FECHA" "$DIA"
           }
+          # Vigilante: si el robot de las quinielas no está corriendo ni en cola (y su última corrida
+          # arrancó hace más de 10 min), lo vuelve a arrancar. Pasó el 3/12: GitHub apagó su máquina.
+          vigilar() {
+            local j; j=$(gh api "repos/${{ github.repository }}/actions/workflows/resultados.yml/runs?per_page=5" 2>/dev/null) || return 0
+            if echo "$j" | jq -e '[.workflow_runs[] | select(.status != "completed")] | length > 0' >/dev/null; then return 0; fi
+            local ult; ult=$(echo "$j" | jq -r '.workflow_runs[0].created_at // empty')
+            [ -n "$ult" ] && [ $(( $(date +%s) - $(date -d "$ult" +%s) )) -lt 600 ] && return 0
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/resultados.yml/dispatches" -f ref=main -F 'inputs[cadena]=true' \
+              && echo "Vigilante: el robot de quinielas estaba apagado, lo arranqué ($(TZ=America/Argentina/Buenos_Aires date +%H:%M))"
+          }
           while true; do
+            vigilar || true
             git pull -q --rebase || true
             node scripts/fuente-quini6.js --git || echo "Quini 6: error en esta pasada"
             node brinco/fuente-brinco.js --git || echo "Brinco: error en esta pasada"
