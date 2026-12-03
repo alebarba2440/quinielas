@@ -1,7 +1,7 @@
 name: Resultados en vivo
 
 # Revisa la fuente oficial cada 20 segundos durante todo el día de sorteos
-# (lunes a sábado, hasta las 22:15 hora de Argentina = UTC-3).
+# (lunes a sábado, hasta las 22:15 hora de Argentina = UTC-3; miércoles y sábados hasta las 23:15).
 # Cada corrida dura hasta ~5 h 40 min y, al terminar, arranca la siguiente ella
 # misma ("cadena"), porque los horarios programados de GitHub a veces no se
 # disparan (el lunes 30/11 no arrancó ninguno). Fuera de horario la cadena
@@ -55,6 +55,8 @@ jobs:
           DIA=$(TZ=America/Argentina/Buenos_Aires date +%u)   # 1 = lunes ... 7 = domingo
           M=$(( 10#${AHORA%:*}*60 + 10#${AHORA#*:} ))
           INI=$(( 9*60+50 )); FIN=$(( 22*60+15 ))
+          # Miércoles y sábados la Nocturna de Santa Fe sale después del Quini 6: se vigila hasta las 23:15 (pedido 2/12)
+          if [ "$DIA" -eq 3 ] || [ "$DIA" -eq 6 ]; then FIN=$(( 23*60+15 )); fi
           if [ -z "$CADENA" ] || { [ "$DIA" -le 6 ] && [ $M -ge $INI ] && [ $M -lt $FIN ]; }; then
             echo "dormir=0" >> $GITHUB_OUTPUT
             echo "Horario de sorteos ($AHORA, día $DIA)"
@@ -95,7 +97,10 @@ jobs:
           if [ -n "$CADENA" ]; then
             # Minutos hasta las 22:15 de Argentina (la Oro nocturna de Uruguay sale un poco después), con un máximo de 340 (límite de GitHub: 6 h).
             AHORA=$(TZ=America/Argentina/Buenos_Aires date +%H:%M)
-            RESTA=$(( (22*60+15) - (10#${AHORA%:*}*60 + 10#${AHORA#*:}) ))
+            FIN=$(( 22*60+15 )); DIA=$(TZ=America/Argentina/Buenos_Aires date +%u)
+            # Miércoles y sábados la Nocturna de Santa Fe sale después del Quini 6: hasta las 23:15
+            if [ "$DIA" -eq 3 ] || [ "$DIA" -eq 6 ]; then FIN=$(( 23*60+15 )); fi
+            RESTA=$(( FIN - (10#${AHORA%:*}*60 + 10#${AHORA#*:}) ))
             [ $RESTA -gt 340 ] && RESTA=340
             [ $RESTA -lt 0 ] && RESTA=0
             MINUTOS=$RESTA
