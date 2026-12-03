@@ -9,6 +9,7 @@ name: Quini 6 y Brinco
 # la corrida queda "encadenada" igual que el robot de las quinielas: fuera de horario duerme hasta la
 # noche del próximo sorteo, ahí revisa cada 5 minutos hasta tener el sorteo de hoy con premios
 # (y el Brinco los domingos) o hasta la 1:00, y al terminar arranca la siguiente.
+# Botón "Activar ahora" del panel: mientras duerme mira cada minuto; si se tocó, busca ya hasta encontrar (máx 4 h).
 
 on:
   schedule:
@@ -52,6 +53,12 @@ jobs:
           VENTANA=0
           if { [ "$DIA" -eq 3 ] || [ "$DIA" -eq 7 ]; } && [ $M -ge $INI ]; then VENTANA=1; fi
           if { [ "$DIA" -eq 4 ] || [ "$DIA" -eq 1 ]; } && [ $M -lt 60 ]; then VENTANA=1; fi
+          # Botón "Activar ahora" del panel (juntosapp.com.ar/panel): busca hasta 4 horas desde que se tocó
+          ACT=$(curl -s --max-time 10 https://juntosapp.com.ar/panel/api.php | jq -r '.activar.poceados // 0' 2>/dev/null || echo 0)
+          ACT=$(( ${ACT:-0} / 1000 )) 2>/dev/null || ACT=0
+          if [ $(( ACT + 14400 )) -gt $(date +%s) ]; then
+            echo "manual=1" >> $GITHUB_OUTPUT; echo "act=$ACT" >> $GITHUB_OUTPUT; VENTANA=1; echo "Activado a mano desde el panel"
+          fi
           if [ -z "$CADENA" ] || [ $VENTANA -eq 1 ]; then
             echo "dormir=0" >> $GITHUB_OUTPUT
             echo "Reviso ahora ($AHORA, día $DIA, ventana $VENTANA)"
@@ -65,20 +72,39 @@ jobs:
             echo "dormir=$ESPERA" >> $GITHUB_OUTPUT
             echo "Fuera de horario ($AHORA, día $DIA): espero $ESPERA minutos"
           fi
-      - name: Esperar a la noche del sorteo
+      - name: Esperar a la noche del sorteo (o al botón del panel)
+        id: espera
         if: ${{ steps.hora.outputs.dormir != '0' }}
-        run: sleep $(( ${{ steps.hora.outputs.dormir }} * 60 ))
+        env:
+          INICIO: ${{ steps.hora.outputs.inicio }}
+        run: |
+          # Duerme de a 1 minuto y cada minuto mira si se tocó "Activar ahora" en el panel
+          for i in $(seq 1 ${{ steps.hora.outputs.dormir }}); do
+            sleep 60
+            ACT=$(curl -s --max-time 10 https://juntosapp.com.ar/panel/api.php | jq -r '.activar.poceados // 0' 2>/dev/null || echo 0)
+            ACT=$(( ${ACT:-0} / 1000 )) 2>/dev/null || ACT=0
+            if [ $ACT -gt $INICIO ]; then
+              echo "manual=1" >> $GITHUB_OUTPUT; echo "act=$ACT" >> $GITHUB_OUTPUT
+              echo "Activado a mano desde el panel"
+              break
+            fi
+          done
       - uses: actions/checkout@v4
-        if: ${{ steps.hora.outputs.dormir == '0' }}
+        if: ${{ steps.hora.outputs.dormir == '0' || steps.espera.outputs.manual == '1' }}
       - uses: actions/setup-node@v4
-        if: ${{ steps.hora.outputs.dormir == '0' }}
+        if: ${{ steps.hora.outputs.dormir == '0' || steps.espera.outputs.manual == '1' }}
         with:
           node-version: 22
       - name: Leer el Quini 6 y el Brinco y publicar
-        if: ${{ steps.hora.outputs.dormir == '0' }}
+        if: ${{ steps.hora.outputs.dormir == '0' || steps.espera.outputs.manual == '1' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          MANUAL: ${{ (steps.hora.outputs.manual == '1' || steps.espera.outputs.manual == '1') && '1' || '' }}
+          ACT: ${{ steps.espera.outputs.act || steps.hora.outputs.act }}
+          INICIO: ${{ steps.hora.outputs.inicio }}
         run: |
+          # Manual: hasta 4 h desde el botón, sin pasarse del límite de esta corrida (la siguiente sigue si falta)
+          HASTA=$(( ${ACT:-0} + 14400 )); TOPE=$(( ${INICIO:-$(date +%s)} + 345*60 )); [ $HASTA -gt $TOPE ] && HASTA=$TOPE
           # Fecha de la noche del sorteo (después de las 0:00 sigue siendo la del día anterior)
           FECHA=$(TZ=America/Argentina/Buenos_Aires date -d '-1 hour' +%F)
           DIA=$(TZ=America/Argentina/Buenos_Aires date -d '-1 hour' +%u)
@@ -97,6 +123,17 @@ jobs:
             [ -z "$CADENA" ] && break
             AHORA=$(TZ=America/Argentina/Buenos_Aires date +%H:%M)
             M=$(( 10#${AHORA%:*}*60 + 10#${AHORA#*:} ))
+            if [ -n "$MANUAL" ]; then
+              # Activado a mano: busca hasta encontrar el sorteo de hoy con premios (máx 4 h desde el botón)
+              if listo; then
+                R=$(( HASTA - $(date +%s) ))
+                echo "Encontrado: sorteo del $FECHA con premios; espero $(( R / 60 )) min (así no vuelve a arrancar por el mismo botón)"
+                [ $R -gt 0 ] && sleep $R
+                break
+              fi
+              if [ $(date +%s) -ge $HASTA ]; then echo "Se terminó el tiempo de la búsqueda manual"; break; fi
+              sleep 300; continue
+            fi
             if { [ "$DIA" -ne 3 ] && [ "$DIA" -ne 7 ]; }; then break; fi   # no es noche de sorteo (corrida de respaldo)
             if listo; then
               # Completo: espera acá hasta la 1:00 así la siguiente corrida ya duerme hasta el próximo sorteo
