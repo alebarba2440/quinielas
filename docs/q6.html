@@ -563,7 +563,6 @@ setInterval(cargar, 120000);
       fs = Math.round(Math.min((t.h - abajo) * 0.45, t.w * 0.045));
       h += '<div class="p" style="position:absolute;left:0;right:0;top:' + Math.round(abajo + (t.h - abajo - fs) / 2) + 'px;line-height:' + fs + 'px;font-size:' + fs + 'px">' + esc(c.pie) + '</div>';
     }
-    h += '<div class="m" style="position:absolute;right:' + Math.round(u * 2.5) + 'px;bottom:' + Math.round(t.h * 0.035) + 'px;font-size:' + Math.round(u * 1.9) + 'px">BERTOLINI · 6310/000</div>';
     el.innerHTML = h;
   }
   /* loader arriba a la derecha de cada cartel: ruedita que gira y los segundos que faltan para que se vaya solo */
@@ -599,7 +598,6 @@ setInterval(cargar, 120000);
     }
     h += '<div class="ce" style="left:' + (cx - rc) + 'px;top:' + (cy - rc) + 'px;width:' + (2 * rc) + 'px;height:' + (2 * rc) + 'px;line-height:' + (2 * rc - 2 * bc) + 'px;border-width:' + bc + 'px;font-size:' + Math.round(rc * (n[0].length > 3 ? 0.6 : 0.78)) + 'px">' + esc(n[0]) + '</div>';
     if (c.pie) h += '<div class="p" style="position:absolute;left:0;right:0;top:' + Math.round(t.h * 0.85) + 'px;font-size:' + Math.max(12, Math.round(u * 3.4)) + 'px">' + esc(c.pie) + '</div>';
-    h += '<div class="m" style="position:absolute;right:' + Math.round(u * 2.5) + 'px;bottom:' + Math.round(t.h * 0.035) + 'px;font-size:' + Math.round(u * 1.9) + 'px">BERTOLINI · 6310/000</div>';
     el.innerHTML = h;
   }
   function mostrar(it) {
