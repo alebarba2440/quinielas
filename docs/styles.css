@@ -719,7 +719,7 @@ html body .marca-txt b { text-shadow: 0 0 22px rgba(224,27,34,.95), 0 0 10px rgb
   html[data-tema] body .sorteos .sorteo span { font-size: 15px !important; text-transform: uppercase; letter-spacing: 0; }
   html[data-tema] body .dia-select select { font-size: 20px !important; font-weight: 800; }
   html[data-tema] body .titulo-sorteo { margin-top: 26px !important; margin-bottom: 20px !important; }
-  html[data-tema] body .titulo-sorteo h2 { font-size: 58px !important; line-height: 67px !important; letter-spacing: 10px !important; padding: 0 26px 0 36px !important; border-radius: 8px 8px 30px 30px !important; }
+  html[data-tema] body .titulo-sorteo h2 { font-size: 58px !important; line-height: 67px !important; letter-spacing: 10px !important; padding: 6px 26px 6px 36px !important; border-radius: 8px 8px 30px 30px !important; }
   html[data-tema] body .crono-etq { font-size: 18px !important; letter-spacing: 1px; }
   html[data-tema] body .crono-tiempo { font-size: 40px !important; line-height: 42px !important; letter-spacing: 1px; }
   html[data-tema] body .tarjeta-top { padding-top: 6px !important; padding-bottom: 6px !important; }
@@ -739,7 +739,7 @@ html body .marca-txt b { text-shadow: 0 0 22px rgba(224,27,34,.95), 0 0 10px rgb
   html[data-tema] body .sorteos .sorteo span { font-size: 13px !important; }
   html[data-tema] body .dia-select select { font-size: 16px !important; }
   html[data-tema] body .titulo-sorteo { margin-top: 18px !important; margin-bottom: 14px !important; }
-  html[data-tema] body .titulo-sorteo h2 { font-size: 40px !important; line-height: 46px !important; letter-spacing: 7px !important; padding: 0 20px 0 27px !important; border-radius: 6px 6px 22px 22px !important; }
+  html[data-tema] body .titulo-sorteo h2 { font-size: 40px !important; line-height: 46px !important; letter-spacing: 7px !important; padding: 4px 20px 4px 27px !important; border-radius: 6px 6px 22px 22px !important; }
   html[data-tema] body .crono-etq { font-size: 13px !important; }
   html[data-tema] body .crono-tiempo { font-size: 28px !important; line-height: 30px !important; }
   html[data-tema] body .tarjeta-top { padding-top: 4px !important; padding-bottom: 4px !important; }
