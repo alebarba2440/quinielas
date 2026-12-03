@@ -5,18 +5,29 @@ name: Quini 6 y Brinco
 # para no reiniciar el robot de las quinielas).
 # Corre varias veces la noche del sorteo (los premios se publican un rato después de las bolillas)
 # y una vez por día de respaldo. Horarios en UTC (Argentina = UTC-3).
+# Como los horarios programados de GitHub a veces no se disparan (la noche del 2/12 no corrió ninguno),
+# la corrida queda "encadenada" igual que el robot de las quinielas: fuera de horario duerme hasta la
+# noche del próximo sorteo, ahí revisa cada 5 minutos hasta tener el sorteo de hoy con premios
+# (y el Brinco los domingos) o hasta la 1:00, y al terminar arranca la siguiente.
+
 on:
   schedule:
-    - cron: '*/15 0-3 * * 1,4'   # dom y mié de 21:00 a 0:45 (Argentina)
+    - cron: '*/15 0-3 * * 1,4'   # dom y mié de 21:00 a 0:45 (Argentina), respaldo
     - cron: '0 11,15 * * *'      # 8:00 y 12:00 todos los días, respaldo
   push:
     branches: [main]
     paths: ['scripts/fuente-quini6.js', 'brinco/**', '.github/workflows/quini6.yml']
   workflow_dispatch:
+    inputs:
+      cadena:
+        description: 'Quedarse esperando el próximo sorteo y encadenar la siguiente corrida'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
   pages: write
+  actions: write   # para arrancar la siguiente corrida de la cadena
 
 concurrency:
   group: quini6
@@ -25,16 +36,90 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 355
+    env:
+      CADENA: ${{ (github.event_name != 'workflow_dispatch' || inputs.cadena) && '1' || '' }}
     steps:
+      - name: Ver si es noche de sorteo
+        id: hora
+        run: |
+          echo "inicio=$(date +%s)" >> $GITHUB_OUTPUT
+          DIA=$(TZ=America/Argentina/Buenos_Aires date +%u)   # 1 = lunes ... 7 = domingo
+          AHORA=$(TZ=America/Argentina/Buenos_Aires date +%H:%M)
+          M=$(( 10#${AHORA%:*}*60 + 10#${AHORA#*:} ))
+          INI=$(( 21*60+20 ))
+          # Ventana: miércoles y domingos desde las 21:20, y hasta la 1:00 del día siguiente (jueves / lunes)
+          VENTANA=0
+          if { [ "$DIA" -eq 3 ] || [ "$DIA" -eq 7 ]; } && [ $M -ge $INI ]; then VENTANA=1; fi
+          if { [ "$DIA" -eq 4 ] || [ "$DIA" -eq 1 ]; } && [ $M -lt 60 ]; then VENTANA=1; fi
+          if [ -z "$CADENA" ] || [ $VENTANA -eq 1 ]; then
+            echo "dormir=0" >> $GITHUB_OUTPUT
+            echo "Reviso ahora ($AHORA, día $DIA, ventana $VENTANA)"
+          else
+            # Minutos hasta el próximo miércoles o domingo a las 21:20
+            D=$DIA; ESPERA=$(( INI - M ))
+            while ! { [ "$D" -eq 3 ] || [ "$D" -eq 7 ]; } || [ $ESPERA -le 0 ]; do
+              D=$(( D % 7 + 1 )); ESPERA=$(( ESPERA + 1440 ))
+            done
+            [ $ESPERA -gt 340 ] && ESPERA=340
+            echo "dormir=$ESPERA" >> $GITHUB_OUTPUT
+            echo "Fuera de horario ($AHORA, día $DIA): espero $ESPERA minutos"
+          fi
+      - name: Esperar a la noche del sorteo
+        if: ${{ steps.hora.outputs.dormir != '0' }}
+        run: sleep $(( ${{ steps.hora.outputs.dormir }} * 60 ))
       - uses: actions/checkout@v4
+        if: ${{ steps.hora.outputs.dormir == '0' }}
       - uses: actions/setup-node@v4
+        if: ${{ steps.hora.outputs.dormir == '0' }}
         with:
           node-version: 22
-      - name: Leer el Quini 6 y publicar
+      - name: Leer el Quini 6 y el Brinco y publicar
+        if: ${{ steps.hora.outputs.dormir == '0' }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/fuente-quini6.js --git
-      - name: Leer el Brinco y publicar
-        if: always()
-        run: node brinco/fuente-brinco.js --git
+        run: |
+          # Fecha de la noche del sorteo (después de las 0:00 sigue siendo la del día anterior)
+          FECHA=$(TZ=America/Argentina/Buenos_Aires date -d '-1 hour' +%F)
+          DIA=$(TZ=America/Argentina/Buenos_Aires date -d '-1 hour' +%u)
+          listo() {
+            node -e '
+              const fs = require("fs"), f = process.argv[1], dom = process.argv[2] === "7";
+              const q = JSON.parse(fs.readFileSync("docs/data/quini6.json")).sorteos[0] || {};
+              let ok = q.fecha === f && q.oficial && q.oficial.premios;
+              if (dom) { const b = (JSON.parse(fs.readFileSync("docs/data/brinco.json")).sorteos || [])[0] || {}; ok = ok && b.fecha === f; }
+              process.exit(ok ? 0 : 1);' "$FECHA" "$DIA"
+          }
+          while true; do
+            git pull -q --rebase || true
+            node scripts/fuente-quini6.js --git || echo "Quini 6: error en esta pasada"
+            node brinco/fuente-brinco.js --git || echo "Brinco: error en esta pasada"
+            [ -z "$CADENA" ] && break
+            AHORA=$(TZ=America/Argentina/Buenos_Aires date +%H:%M)
+            M=$(( 10#${AHORA%:*}*60 + 10#${AHORA#*:} ))
+            if { [ "$DIA" -ne 3 ] && [ "$DIA" -ne 7 ]; }; then break; fi   # no es noche de sorteo (corrida de respaldo)
+            if listo; then
+              # Completo: espera acá hasta la 1:00 así la siguiente corrida ya duerme hasta el próximo sorteo
+              if [ $M -ge $(( 21*60 )) ]; then R=$(( 1440 - M + 60 )); else R=$(( 60 - M )); fi
+              echo "Sorteo del $FECHA completo con premios; espero $R minutos hasta la 1:00"
+              [ $R -gt 0 ] && sleep $(( R * 60 + 60 ))
+              break
+            fi
+            if [ $M -ge 60 ] && [ $M -lt $(( 21*60 )) ]; then echo "Ya es la 1:00, dejo de buscar"; break; fi
+            sleep 300
+          done
+      - name: Arrancar la siguiente corrida
+        if: ${{ always() && env.CADENA == '1' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INICIO: ${{ steps.hora.outputs.inicio }}
+          ESTADO: ${{ job.status }}
+        run: |
+          DURO=$(( $(date +%s) - ${INICIO:-0} ))
+          if [ "$ESTADO" != "success" ] && [ $DURO -lt 600 ]; then
+            echo "Falló a los $DURO s: no encadeno (quedan los horarios programados de respaldo)"
+            exit 0
+          fi
+          gh api -X POST repos/${{ github.repository }}/actions/workflows/quini6.yml/dispatches \
+            -f ref=main -F 'inputs[cadena]=true'
+          echo "Siguiente corrida pedida"
