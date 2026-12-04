@@ -7,6 +7,8 @@ name: Resultados en vivo
 # disparan (el lunes 30/11 no arrancó ninguno). Fuera de horario la cadena
 # sigue, pero durmiendo, así cada mañana el robot ya está andando a las 9:50.
 # Los horarios programados quedan como respaldo.
+# Botón "Activar ahora" del panel: mientras duerme mira cada minuto; si se tocó, vigila ya (hasta 4 h).
+# Vigilante: cada 5 minutos revisa que el robot de poceados (quini6.yml) esté prendido y si no, lo arranca.
 # Cada número nuevo se guarda en docs/data/ y GitHub Pages lo publica.
 on:
   schedule:
@@ -57,7 +59,14 @@ jobs:
           INI=$(( 9*60+50 )); FIN=$(( 22*60+15 ))
           # Miércoles y sábados la Nocturna de Santa Fe sale después del Quini 6: se vigila hasta las 23:15 (pedido 2/12)
           if [ "$DIA" -eq 3 ] || [ "$DIA" -eq 6 ]; then FIN=$(( 23*60+15 )); fi
-          if [ -z "$CADENA" ] || { [ "$DIA" -le 6 ] && [ $M -ge $INI ] && [ $M -lt $FIN ]; }; then
+          # Botón "Activar ahora" del panel (juntosapp.com.ar/panel): vigila hasta 4 horas desde que se tocó
+          ACT=$(curl -s --max-time 10 https://juntosapp.com.ar/panel/api.php | jq -r '.activar.quinielas // 0' 2>/dev/null || echo 0)
+          ACT=$(( ${ACT:-0} / 1000 )) 2>/dev/null || ACT=0
+          MANUAL=0
+          if [ $(( ACT + 14400 )) -gt $(date +%s) ]; then
+            MANUAL=1; echo "manual=1" >> $GITHUB_OUTPUT; echo "act=$ACT" >> $GITHUB_OUTPUT; echo "Activado a mano desde el panel"
+          fi
+          if [ -z "$CADENA" ] || [ $MANUAL -eq 1 ] || { [ "$DIA" -le 6 ] && [ $M -ge $INI ] && [ $M -lt $FIN ]; }; then
             echo "dormir=0" >> $GITHUB_OUTPUT
             echo "Horario de sorteos ($AHORA, día $DIA)"
           else
@@ -72,29 +81,75 @@ jobs:
             echo "dormir=$ESPERA" >> $GITHUB_OUTPUT
             echo "Fuera de horario ($AHORA, día $DIA): espero $ESPERA minutos"
           fi
-      - name: Esperar al horario de sorteos
+      - name: Esperar al horario de sorteos (o al botón del panel)
+        id: espera
         if: ${{ steps.hora.outputs.dormir != '0' }}
-        run: sleep $(( ${{ steps.hora.outputs.dormir }} * 60 ))
+        env:
+          INICIO: ${{ steps.hora.outputs.inicio }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Vigilante: si el robot de poceados (quini6.yml) no está corriendo ni en cola y su última
+          # corrida arrancó hace más de 10 min, lo vuelve a arrancar (el otro robot hace lo mismo con este).
+          vigilar() {
+            local j; j=$(gh api "repos/${{ github.repository }}/actions/workflows/quini6.yml/runs?per_page=5" 2>/dev/null) || return 0
+            if echo "$j" | jq -e '[.workflow_runs[] | select(.status != "completed")] | length > 0' >/dev/null; then return 0; fi
+            local ult; ult=$(echo "$j" | jq -r '.workflow_runs[0].created_at // empty')
+            [ -n "$ult" ] && [ $(( $(date +%s) - $(date -d "$ult" +%s) )) -lt 600 ] && return 0
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/quini6.yml/dispatches" -f ref=main -F 'inputs[cadena]=true' \
+              && echo "Vigilante: el robot de poceados estaba apagado, lo arranqué ($(TZ=America/Argentina/Buenos_Aires date +%H:%M))"
+          }
+          # Duerme de a 1 minuto: cada minuto mira el botón "Activar ahora" y cada 5 vigila al otro robot
+          for i in $(seq 1 ${{ steps.hora.outputs.dormir }}); do
+            sleep 60
+            if [ $(( i % 5 )) -eq 0 ]; then vigilar || true; fi
+            ACT=$(curl -s --max-time 10 https://juntosapp.com.ar/panel/api.php | jq -r '.activar.quinielas // 0' 2>/dev/null || echo 0)
+            ACT=$(( ${ACT:-0} / 1000 )) 2>/dev/null || ACT=0
+            if [ $ACT -gt $INICIO ]; then
+              echo "manual=1" >> $GITHUB_OUTPUT; echo "act=$ACT" >> $GITHUB_OUTPUT
+              echo "Activado a mano desde el panel"
+              break
+            fi
+          done
       - uses: actions/checkout@v4
-        if: ${{ steps.hora.outputs.dormir == '0' }}
+        if: ${{ steps.hora.outputs.dormir == '0' || steps.espera.outputs.manual == '1' }}
       - uses: actions/setup-node@v4
-        if: ${{ steps.hora.outputs.dormir == '0' }}
+        if: ${{ steps.hora.outputs.dormir == '0' || steps.espera.outputs.manual == '1' }}
         with:
           node-version: 22
       - name: Instalar navegador para leer el IAFAS
-        if: ${{ steps.hora.outputs.dormir == '0' }}
+        if: ${{ steps.hora.outputs.dormir == '0' || steps.espera.outputs.manual == '1' }}
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.49.1
           npx playwright install --with-deps chromium
       - name: Revisar la fuente oficial y publicar
-        if: ${{ steps.hora.outputs.dormir == '0' }}
+        if: ${{ steps.hora.outputs.dormir == '0' || steps.espera.outputs.manual == '1' }}
         env:
           GH_TOKEN: ${{ github.token }}
           CADENA: ${{ (github.event_name != 'workflow_dispatch' || inputs.cadena) && '1' || '' }}
           MINUTOS: ${{ inputs.minutos }}
           FECHA: ${{ inputs.fecha }}
+          MANUAL: ${{ (steps.hora.outputs.manual == '1' || steps.espera.outputs.manual == '1') && '1' || '' }}
+          ACT: ${{ steps.espera.outputs.act || steps.hora.outputs.act }}
+          INICIO: ${{ steps.hora.outputs.inicio }}
         run: |
-          if [ -n "$CADENA" ]; then
+          # Vigilante: si el robot de poceados (quini6.yml) no está corriendo ni en cola y su última
+          # corrida arrancó hace más de 10 min, lo vuelve a arrancar (el otro robot hace lo mismo con este).
+          vigilar() {
+            local j; j=$(gh api "repos/${{ github.repository }}/actions/workflows/quini6.yml/runs?per_page=5" 2>/dev/null) || return 0
+            if echo "$j" | jq -e '[.workflow_runs[] | select(.status != "completed")] | length > 0' >/dev/null; then return 0; fi
+            local ult; ult=$(echo "$j" | jq -r '.workflow_runs[0].created_at // empty')
+            [ -n "$ult" ] && [ $(( $(date +%s) - $(date -d "$ult" +%s) )) -lt 600 ] && return 0
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/quini6.yml/dispatches" -f ref=main -F 'inputs[cadena]=true' \
+              && echo "Vigilante: el robot de poceados estaba apagado, lo arranqué ($(TZ=America/Argentina/Buenos_Aires date +%H:%M))"
+          }
+          # Mientras el robot trabaja, cada 5 minutos vigila al de poceados (en segundo plano)
+          ( while sleep 300; do vigilar || true; done ) &
+          if [ -n "$MANUAL" ]; then
+            # Activado a mano: vigila hasta 4 h desde el botón (sin pasarse del límite de esta corrida)
+            HASTA=$(( ${ACT:-0} + 14400 )); TOPE=$(( ${INICIO:-$(date +%s)} + 340*60 )); [ $HASTA -gt $TOPE ] && HASTA=$TOPE
+            MINUTOS=$(( (HASTA - $(date +%s)) / 60 )); [ $MINUTOS -lt 1 ] && MINUTOS=1
+            echo "Activado a mano: vigilo $MINUTOS minutos"
+          elif [ -n "$CADENA" ]; then
             # Minutos hasta las 22:15 de Argentina (la Oro nocturna de Uruguay sale un poco después), con un máximo de 340 (límite de GitHub: 6 h).
             AHORA=$(TZ=America/Argentina/Buenos_Aires date +%H:%M)
             FIN=$(( 22*60+15 )); DIA=$(TZ=America/Argentina/Buenos_Aires date +%u)
@@ -109,6 +164,11 @@ jobs:
           ARGS="--vigilar ${MINUTOS:-0} --git"
           if [ -n "$FECHA" ]; then ARGS="$ARGS --fecha $FECHA"; fi
           node scripts/actualizar.js $ARGS
+          if [ -n "$MANUAL" ]; then
+            # Si terminó antes (ya estaba todo), espera hasta el final de las 4 h así no vuelve a arrancar por el mismo botón
+            R=$(( HASTA - $(date +%s) ))
+            if [ $R -gt 0 ]; then echo "Activado a mano: listo, espero $(( R / 60 )) minutos"; sleep $R; fi
+          fi
       - name: Arrancar la siguiente corrida
         if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.cadena) }}
         env:
