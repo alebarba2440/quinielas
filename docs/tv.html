@@ -448,7 +448,7 @@ function menuFechas() {
   cel.innerHTML = h + '</select>';
   el('selFecha').onchange = function () {
     var v = this.value;
-    fechaElegida = (v === listaFechas[0]) ? null : v;
+    fechaElegida = (v === hoyAR()) ? null : v;
     if (volverHoy) clearTimeout(volverHoy);
     /* queda en el dia elegido hasta recargar (pedido 1/12) */
     cargar();
@@ -469,9 +469,11 @@ function cargar() {
     var hoy = hoyAR(), f = fechas[0] || hoy;
     for (var i = 0; i < fechas.length; i++) if (fechas[i] === hoy) f = hoy;
     /* si ya empezo un sorteo de hoy, mostrar hoy aunque todavia no haya numeros */
-    var hh = horaAR();
-    for (var k = 0; k < SORTEOS.length; k++) { var hs = horaDe(hoy, SORTEOS[k].id); if (hs && hs <= hh) f = hoy; }
+    var hh = horaAR(), empezo = false;
+    for (var k = 0; k < SORTEOS.length; k++) { var hs = horaDe(hoy, SORTEOS[k].id); if (hs && hs <= hh) { f = hoy; empezo = true; } }
     if (fechaElegida) f = fechaElegida;
+    /* hoy en el menu aunque el indice todavia no lo tenga (5/12: entre 10:15 y el primer numero el menu mostraba Viernes y no se podia elegir) */
+    if (empezo && !enLista(fechas, hoy)) listaFechas = [hoy].concat(fechas);
     if (f !== fecha) { fecha = f; elegidoAMano = false; resultados = {}; }
     pedir('data/' + fecha + '.json', function (d) {
       resultados = d.resultados || {};
