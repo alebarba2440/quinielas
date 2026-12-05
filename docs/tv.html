@@ -812,6 +812,8 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
     var H = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
     var w = Math.round(W * (W < 700 ? 0.8 : 0.55)), h = Math.round(w / ratio);
     if (h > H * (W < 700 ? 0.7 : 0.57)) { h = Math.round(H * (W < 700 ? 0.7 : 0.57)); w = Math.round(h * ratio); }
+    /* foto vertical (pedido 5/12): casi todo el alto de la pantalla, sin recortar */
+    if (ratio < 1) { h = Math.round(H * 0.9); w = Math.round(h * ratio); if (w > W * 0.9) { w = Math.round(W * 0.9); h = Math.round(w / ratio); } }
     return { w: w, h: h, x: Math.round((W - w) / 2), y: Math.round((H - h) / 2) };
   }
   function ubicar(el, t) { el.style.width = t.w + 'px'; el.style.height = t.h + 'px'; el.style.left = t.x + 'px'; el.style.top = t.y + 'px'; el.style.display = 'block'; }
