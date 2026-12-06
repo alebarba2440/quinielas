@@ -240,6 +240,7 @@ function horaDe(f, id) {
   for (var i = 0; i < CAL.sinSorteos.length; i++) if (CAL.sinSorteos[i] === f) return null;
   var e = CAL.especiales && CAL.especiales[f];
   if (e) return e[id] || null;
+  if (partes(f).getUTCDay() === 0) return null; /* domingo sin sorteos (6/12: si no, mostraba el domingo vacio) */
   for (var k = 0; k < SORTEOS.length; k++) if (SORTEOS[k].id === id) return SORTEOS[k].hora;
   return null;
 }

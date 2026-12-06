@@ -189,6 +189,7 @@ function horaDe(f, id) {
   if ((CAL.sinSorteos || []).includes(f)) return null;
   const e = CAL.especiales && CAL.especiales[f];
   if (e) return e[id] || null;
+  if (esDomingo(f)) return null; // domingo sin sorteos (6/12: si no, después de las 10:15 mostraba el domingo vacío)
   const s = SORTEOS.find((x) => x.id === id);
   return s ? s.hora : null;
 }
