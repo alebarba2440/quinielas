@@ -535,6 +535,7 @@ function ubicarLogo() {
   // Celular parado: un poco más de aire entre el logo del juego y 'Sorteo ...' (pedido 7/12)
   var alto = window.innerHeight || document.documentElement.clientHeight, ancho = window.innerWidth || document.documentElement.clientWidth;
   if (alto > ancho * 1.1) top -= Math.round(fs * 2.5);
+  else top -= Math.round(fs * 1.2);   // en PC y tele también un poco de aire (pedido 7/12)
   jc.style.top = Math.max(0, top) + 'px';
 }
 function mostrar(n) {
