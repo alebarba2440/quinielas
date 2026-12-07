@@ -1,6 +1,63 @@
 {
  "sorteos": [
   {
+   "sorteo": 1383,
+   "fecha": "2026-12-06",
+   "modalidades": {
+    "tradicional": {
+     "nombre": "Tradicional",
+     "numeros": [
+      0,
+      1,
+      4,
+      8,
+      10,
+      22
+     ],
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 848394404
+      },
+      {
+       "aciertos": 5,
+       "ganadores": 5,
+       "premio": 1382428.81
+      },
+      {
+       "aciertos": 4,
+       "ganadores": 332,
+       "premio": 6870.5
+      },
+      {
+       "aciertos": 3,
+       "ganadores": 5009,
+       "premio": 1500
+      }
+     ]
+    },
+    "junior": {
+     "nombre": "Junior",
+     "numeros": [
+      10,
+      23,
+      25,
+      29,
+      32,
+      36
+     ],
+     "premios": [
+      {
+       "aciertos": 5,
+       "ganadores": 6,
+       "premio": 5758312.68
+      }
+     ]
+    }
+   }
+  },
+  {
    "sorteo": 1382,
    "fecha": "2026-11-29",
    "modalidades": {
@@ -58,7 +115,7 @@
    }
   }
  ],
- "actualizado": "2026-12-07T00:24:08.779Z",
+ "actualizado": "2026-12-07T00:40:17.361Z",
  "proximo": {
   "fecha": "2026-12-13",
   "pozo": 950000000,
