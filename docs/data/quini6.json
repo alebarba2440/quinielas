@@ -18,7 +18,7 @@
       {
        "aciertos": 6,
        "ganadores": 0,
-       "premio": 2433236551
+       "premio": 2433236551.2
       },
       {
        "aciertos": 5,
@@ -74,7 +74,7 @@
       {
        "aciertos": 6,
        "ganadores": 1,
-       "premio": 5791808923
+       "premio": 5791808923.2
       }
      ]
     },
@@ -92,7 +92,7 @@
       {
        "aciertos": 6,
        "ganadores": 1,
-       "premio": 511603552
+       "premio": 511603452
       }
      ]
     },
@@ -107,6 +107,10 @@
       }
      ]
     }
+   },
+   "oficial": {
+    "estado": "ok",
+    "premios": true
    }
   },
   {
@@ -1105,5 +1109,5 @@
   "hora": "21:15",
   "pozo": 5500000000
  },
- "actualizado": "2026-12-07T00:34:52.036Z"
+ "actualizado": "2026-12-07T01:54:55.955Z"
 }
