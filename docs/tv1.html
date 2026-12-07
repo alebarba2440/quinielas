@@ -532,6 +532,9 @@ function ubicarLogo() {
   var fs = parseFloat(document.body.style.fontSize) || 16;
   // el texto va abajo de todo del renglón (tiene relleno arriba): se mide desde su borde de abajo
   var top = arribaDe(sp) + sp.offsetHeight - Math.round(fs * 1.7 * 1.3) - jc.offsetHeight + Math.round(fs * 0.8);
+  // Celular parado: un poco más de aire entre el logo del juego y 'Sorteo ...' (pedido 7/12)
+  var alto = window.innerHeight || document.documentElement.clientHeight, ancho = window.innerWidth || document.documentElement.clientWidth;
+  if (alto > ancho * 1.1) top -= Math.round(fs * 2.5);
   jc.style.top = Math.max(0, top) + 'px';
 }
 function mostrar(n) {
@@ -875,12 +878,12 @@ function logoH() {
     var b2 = cajaDe(hu0).t - fs * 1.5;
     if (lc) lc.style.textAlign = 'center';
     ubicarLogoH(0, ancho, Math.max(4, b2 - fs * 34), b2);
-    // y todo el bloque (bolillero + extracto) queda centrado de arriba a abajo
-    var vv = el(vista === 0 ? 'vistaQ6' : 'vistaBr'), av = el('aviso'), im0 = el('logoHimg');
-    if (vv && av && im0 && lc) {
-      var arribaL = cajaDe(im0).t, libreAbajo = alto - cajaDe(av).b, dif = Math.round((libreAbajo - arribaL) / 2);
+    // y el bloque queda arriba: el bolillero pegado al borde de arriba (pedido 7/12: 'queda mucho espacio arriba')
+    var vv = el(vista === 0 ? 'vistaQ6' : 'vistaBr'), im0 = el('logoHimg');
+    if (vv && im0 && lc) {
+      var dif = Math.round(cajaDe(im0).t - 10);
       if (Math.abs(dif) > 2) {
-        vv.style.marginTop = Math.max(0, (parseFloat(vv.style.marginTop) || 0) + dif) + 'px';
+        vv.style.marginTop = Math.max(0, (parseFloat(vv.style.marginTop) || 0) - dif) + 'px';
         ubicarLogo();
         b2 = cajaDe(hu0).t - fs * 1.5;
         ubicarLogoH(0, ancho, Math.max(4, b2 - fs * 34), b2);
