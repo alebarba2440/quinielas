@@ -466,17 +466,30 @@ function bolasDe(v) {
   for (var i = 0; i < sp.length; i++) if (sp[i].className.indexOf('bola') === 0) r.push(sp[i]);
   return r;
 }
-// Las bolillas aparecen de a una cada vez que se muestra un juego
+// Las bolillas caen de a una y rebotan cada vez que se muestra un juego (modelo B elegido 7/12).
+// Solo con setTimeout y 'top' relativo (anda en la tele vieja); no mueve el resto de la tabla.
+var caidaReloj = null;
 function aparecer(v) {
-  var b = bolasDe(v), k = 0;
-  for (var i = 0; i < b.length; i++) b[i].style.visibility = 'hidden';
-  function sig() {
-    if (k >= b.length) return;
-    b[k].style.visibility = 'visible';
-    k++;
-    setTimeout(sig, 90);
+  var b = bolasDe(v), i;
+  if (caidaReloj) { clearInterval(caidaReloj); caidaReloj = null; }
+  for (i = 0; i < b.length; i++) { b[i].style.visibility = 'hidden'; b[i].style.top = '0px'; }
+  if (!b.length) return;
+  var alto = b[0].offsetHeight || 40, t0 = new Date().getTime(), DUR = 700, DEMORA = 80, INI = 150;
+  function rebote(p) {   // 1 = arriba, 0 = en su lugar
+    if (p < 0.6) return 1 - (p / 0.6) * (p / 0.6);
+    var q = (p - 0.6) / 0.4; return q * (1 - q);
   }
-  setTimeout(sig, 150);
+  caidaReloj = setInterval(function () {
+    var ahora = new Date().getTime() - t0 - INI, listo = true;
+    for (var j = 0; j < b.length; j++) {
+      var p = (ahora - j * DEMORA) / DUR;
+      if (p < 0) { listo = false; continue; }
+      b[j].style.visibility = 'visible';
+      if (p < 1) { listo = false; b[j].style.top = Math.round(-rebote(p) * alto * 1.1) + 'px'; }
+      else b[j].style.top = '0px';
+    }
+    if (listo) { clearInterval(caidaReloj); caidaReloj = null; }
+  }, 30);
 }
 
 // Alguna fila de bolillas no entra a lo ancho
