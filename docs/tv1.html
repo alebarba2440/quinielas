@@ -507,7 +507,7 @@ function aparecer(v) {
 }
 
 // Vida en la pantalla (pedido 7/12):
-// - el POZO ESTIMADO se agranda y vuelve cada 4 s (en la tele que no entiende 'transform' el borde titila)
+// - el número del POZO ESTIMADO se agranda apenas y vuelve cada 4 s
 // - las bolillas se balancean apenas a izquierda y derecha, cada una a su ritmo (al azar)
 var TRANSFORMA = (function () { var s = document.documentElement.style; return 'transform' in s || 'webkitTransform' in s || 'msTransform' in s || 'MozTransform' in s || 'OTransform' in s; })();
 function escalar(s, k) { var r = k === 1 ? '' : 'scale(' + k.toFixed(3) + ')'; s.transform = r; s.webkitTransform = r; s.msTransform = r; s.OTransform = r; s.MozTransform = r; }
@@ -516,10 +516,9 @@ function vida() {
   var t = new Date().getTime(), v = vista === 0 ? 'vistaQ6' : 'vistaBr', i;
   // pozo: 0,9 s de latido cada 4 s
   var f = (t % 4000) / 900, d = el(v).getElementsByTagName('div');
-  for (i = 0; i < d.length; i++) if (d[i].className === 'badge') {
-    if (TRANSFORMA) escalar(d[i].style, f < 1 ? 1 + 0.1 * Math.sin(f * Math.PI) : 1);
-    else d[i].style.borderColor = f < 1 ? '#ffd35c' : '';
-  }
+  // solo el número (no el recuadro), apenas (pedido 7/12)
+  if (TRANSFORMA) for (i = 0; i < d.length; i++) if (d[i].className === 'pozo' && d[i].parentNode.className === 'badge')
+    escalar(d[i].style, f < 1 ? 1 + 0.06 * Math.sin(f * Math.PI) : 1);
   // bolillas: solo cuando ya terminaron de entrar
   if (!TRANSFORMA || caidaReloj) return;
   var b = bolasDe(v);
