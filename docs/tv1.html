@@ -867,7 +867,29 @@ function logoH() {
   var fs = parseFloat(document.body.style.fontSize) || 16, cl = cajaDe(lg), cm = cajaDe(m);
   if (!t) return; // sin tablas todavía no se muestra (así no aparece de un tamaño y después cambia)
   var abajo = cajaDe(t).t - 6;
-  ubicarLogoH(cl.l, cm.l + fs * 21.1, 4, abajo);
+  // Celular parado: el hueco de arriba es enorme; el bolillero no pasa de un tamaño parecido al de la tele
+  var alto = window.innerHeight || document.documentElement.clientHeight, ancho = window.innerWidth || document.documentElement.clientWidth;
+  var hu0 = el('humo'), lc = el('logoH');
+  if (alto > ancho * 1.1 && hu0 && hu0.offsetHeight) {
+    // Celular parado: sobra lugar arriba; el bolillero va centrado arriba del logo del juego, sin pisarlo
+    var b2 = cajaDe(hu0).t - fs * 1.5;
+    if (lc) lc.style.textAlign = 'center';
+    ubicarLogoH(0, ancho, Math.max(4, b2 - fs * 34), b2);
+    // y todo el bloque (bolillero + extracto) queda centrado de arriba a abajo
+    var vv = el(vista === 0 ? 'vistaQ6' : 'vistaBr'), av = el('aviso'), im0 = el('logoHimg');
+    if (vv && av && im0 && lc) {
+      var arribaL = cajaDe(im0).t, libreAbajo = alto - cajaDe(av).b, dif = Math.round((libreAbajo - arribaL) / 2);
+      if (Math.abs(dif) > 2) {
+        vv.style.marginTop = Math.max(0, (parseFloat(vv.style.marginTop) || 0) + dif) + 'px';
+        ubicarLogo();
+        b2 = cajaDe(hu0).t - fs * 1.5;
+        ubicarLogoH(0, ancho, Math.max(4, b2 - fs * 34), b2);
+      }
+    }
+  } else {
+    if (lc) lc.style.textAlign = 'left';
+    ubicarLogoH(cl.l, cm.l + fs * 21.1, 4, abajo);
+  }
   // La fecha a la altura del medio del logo del juego (pedido 2/12); se corre con top relativo, no mueve nada más
   var f = el('fecha'), hu = el('humo');
   if (f && hu && hu.offsetHeight) {
