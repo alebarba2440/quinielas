@@ -506,6 +506,30 @@ function aparecer(v) {
   }, 30);
 }
 
+// Vida en la pantalla (pedido 7/12):
+// - el POZO ESTIMADO se agranda y vuelve cada 4 s (en la tele que no entiende 'transform' el borde titila)
+// - las bolillas se balancean apenas a izquierda y derecha, cada una a su ritmo (al azar)
+var TRANSFORMA = (function () { var s = document.documentElement.style; return 'transform' in s || 'webkitTransform' in s || 'msTransform' in s || 'MozTransform' in s || 'OTransform' in s; })();
+function escalar(s, k) { var r = k === 1 ? '' : 'scale(' + k.toFixed(3) + ')'; s.transform = r; s.webkitTransform = r; s.msTransform = r; s.OTransform = r; s.MozTransform = r; }
+var ritmo = [];
+function vida() {
+  var t = new Date().getTime(), v = vista === 0 ? 'vistaQ6' : 'vistaBr', i;
+  // pozo: 0,9 s de latido cada 4 s
+  var f = (t % 4000) / 900, d = el(v).getElementsByTagName('div');
+  for (i = 0; i < d.length; i++) if (d[i].className === 'badge') {
+    if (TRANSFORMA) escalar(d[i].style, f < 1 ? 1 + 0.1 * Math.sin(f * Math.PI) : 1);
+    else d[i].style.borderColor = f < 1 ? '#ffd35c' : '';
+  }
+  // bolillas: solo cuando ya terminaron de entrar
+  if (!TRANSFORMA || caidaReloj) return;
+  var b = bolasDe(v);
+  for (i = 0; i < b.length; i++) {
+    if (!ritmo[i]) ritmo[i] = { fase: Math.random() * 6.3, vel: 1200 + Math.random() * 1400, amp: 4 + Math.random() * 4 };
+    girar(b[i].style, +(ritmo[i].amp * Math.sin(t / ritmo[i].vel * 6.283 + ritmo[i].fase)).toFixed(1));
+  }
+}
+setInterval(vida, 70);
+
 // Alguna fila de bolillas no entra a lo ancho
 function sobresale(v) {
   var c = el(v).getElementsByTagName('td');
