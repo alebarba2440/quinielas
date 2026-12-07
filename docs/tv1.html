@@ -537,6 +537,19 @@ function ubicarLogo() {
   if (alto > ancho * 1.1) top -= Math.round(fs * 2.5);
   else top -= Math.round(fs * 1.2);   // en PC y tele también un poco de aire (pedido 7/12)
   jc.style.top = Math.max(0, top) + 'px';
+  // 'Sorteo ...' del mismo ancho que el logo del juego (pedido 7/12); si el texto es más largo, manda el texto
+  var lg = el(vista === 0 ? 'logoQ6' : 'logoBr'), as = v.getElementsByTagName('a');
+  for (var i = 0; i < as.length; i++) if (as[i].className === 'selS') {
+    var a = as[i], w = lg && lg.offsetWidth;
+    a.style.fontSize = ''; a.style.width = ''; a.style.lineHeight = ''; a.style.textAlign = 'center';
+    if (!w) continue;
+    var alto0 = a.clientHeight;   // el alto no cambia aunque se achique la letra (así no se mueve nada)
+    // si el texto es más largo que el logo se achica la letra hasta que entre; después se estira al ancho del logo
+    if (a.offsetWidth > w) a.style.fontSize = (parseFloat(window.getComputedStyle ? getComputedStyle(a).fontSize : fs) * w / a.offsetWidth * 0.98).toFixed(2) + 'px';
+    var bordes = a.offsetWidth - a.clientWidth, pad = parseFloat(window.getComputedStyle ? getComputedStyle(a).paddingLeft : 0) * 2;
+    a.style.width = Math.max(0, w - bordes - pad) + 'px';
+    a.style.lineHeight = alto0 + 'px';
+  }
 }
 function mostrar(n) {
   vista = n;
