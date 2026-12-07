@@ -477,7 +477,7 @@ function aparecer(v) {
   if (caidaReloj) { clearInterval(caidaReloj); caidaReloj = null; }
   for (i = 0; i < b.length; i++) { b[i].style.visibility = 'hidden'; b[i].style.left = '0px'; girar(b[i].style, 0); }
   if (!b.length) return;
-  var ancho = b[0].offsetWidth || 40, t0 = new Date().getTime(), DUR = 520, DEMORA = 520, INI = 150;
+  var ancho = b[0].offsetWidth || 40, t0 = new Date().getTime(), DUR = 280, DEMORA = 280, INI = 100;
   var enFila = [], filaDe = [];
   for (i = 0; i < b.length; i++) {   // distancia hasta el comienzo de su fila (+ una bolilla)
     if (b[i].parentNode !== padre) { padre = b[i].parentNode; primera = b[i]; fila++; enFila.push(0); }
@@ -488,7 +488,7 @@ function aparecer(v) {
   k = 0;
   for (i = 0; i < b.length; i++) {
     if (i > 0 && filaDe[i] !== filaDe[i - 1]) k = 0;
-    demora.push(filaDe[i] * 250 + (enFila[filaDe[i]] - 1 - k) * DEMORA); k++;
+    demora.push(filaDe[i] * 120 + (enFila[filaDe[i]] - 1 - k) * DEMORA); k++;
   }
   caidaReloj = setInterval(function () {
     var ahora = new Date().getTime() - t0 - INI, listo = true;
