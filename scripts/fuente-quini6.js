@@ -330,6 +330,11 @@ async function actualizar() {
     // y los premios oficiales que ya se habían copiado
     if (viejo.oficial.premios) Object.keys(viejo.modalidades).forEach((id) => { if (ultimo.modalidades[id]) ultimo.modalidades[id].premios = viejo.modalidades[id].premios; });
   }
+  // Conservar la localidad del ganador si ya estaba (la página a veces no la publica y se carga a mano)
+  if (viejo) Object.keys(viejo.modalidades || {}).forEach((id) => {
+    const m = ultimo.modalidades[id];
+    if (m && !m.localidad && viejo.modalidades[id].localidad) m.localidad = viejo.modalidades[id].localidad;
+  });
   verificar(ultimo, sf);
   porNro.set(ultimo.sorteo, ultimo);
 

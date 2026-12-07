@@ -76,7 +76,8 @@
        "ganadores": 1,
        "premio": 5791808923.2
       }
-     ]
+     ],
+     "localidad": "Tandil (Buenos Aires)"
     },
     "siempresale": {
      "nombre": "Siempre Sale",
@@ -94,7 +95,8 @@
        "ganadores": 1,
        "premio": 511603452
       }
-     ]
+     ],
+     "localidad": "Berazategui (Buenos Aires)"
     },
     "extra": {
      "nombre": "Pozo Extra",
