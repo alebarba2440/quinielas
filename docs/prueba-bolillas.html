@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prueba de animaciones de bolillas</title>
+<style>
+body { margin: 0; padding: 14px; background: #160505; color: #fff; font-family: Nunito, Arial, sans-serif; }
+h1 { font-size: 22px; margin: 4px 0 4px; letter-spacing: 1px; }
+p.nota { color: #d9b3b3; font-size: 14px; margin: 0 0 14px; }
+table.caja { width: 100%; max-width: 760px; border-collapse: separate; margin: 0 0 12px; background: #2a0b0b; border: 1px solid #5a1a1a; border-radius: 12px; }
+table.caja td { padding: 10px 12px; vertical-align: middle; }
+td.nom { width: 34%; }
+td.nom b { display: block; font-size: 22px; color: #ffd35c; }
+td.nom small { color: #e8cfcf; font-size: 13px; }
+td.nom em { display: inline-block; margin-top: 4px; font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: #1d6b2f; }
+td.nom em.nueva { background: #7a5a00; }
+div.fila { position: relative; height: 84px; white-space: nowrap; overflow: hidden; }
+div.fila img { position: absolute; top: 22px; width: 52px; height: 52px; }
+@media (max-width: 560px) { table.caja td { display: block; width: auto; } div.fila img { width: 44px; height: 44px; } div.fila { height: 76px; } }
+</style>
+</head>
+<body>
+<h1>ANIMACIONES DE LAS BOLILLAS (PRUEBA)</h1>
+<p class="nota">Cada ejemplo se repite solo. Elegí la letra que más te guste. Las verdes andan en la tele vieja; las amarillas, solo en teles y celulares nuevos.</p>
+<div id="lista"></div>
+<script>
+// JavaScript simple (ES3) para que se pueda probar también en la tele vieja
+var NUMS = ['05', '18', '26', '31', '43', '44'];
+var BASE = 'img/bolas/';
+var EJ = [
+  ['A', 'Actual', 'Aparecen de a una', 1],
+  ['B', 'Caen y rebotan', 'Caen de arriba y pican', 1],
+  ['C', 'Entran rodando', 'Llegan desde la izquierda girando', 0],
+  ['D', 'Crecen', 'Salen chiquitas y crecen con un saltito', 1],
+  ['E', 'Moneda', 'Giran como una moneda y muestran el número', 1],
+  ['F', 'Ola', 'Saltan una detrás de otra, siempre', 1],
+  ['G', 'Bolillero', 'Salen del centro y se ubican en su lugar', 1]
+];
+var TAM = 52, PASO = 60, Y = 22;
+function el(id) { return document.getElementById(id); }
+function tam() { return (window.innerWidth || document.documentElement.clientWidth) <= 560 ? 44 : 52; }
+var h = '';
+for (var i = 0; i < EJ.length; i++) {
+  h += '<table class="caja"><tr><td class="nom"><b>' + EJ[i][0] + '. ' + EJ[i][1] + '</b><small>' + EJ[i][2] + '</small><br><em' + (EJ[i][3] ? '>Anda en la tele vieja' : ' class="nueva">Solo teles nuevas') + '</em></td><td><div class="fila" id="f' + i + '">';
+  for (var j = 0; j < NUMS.length; j++) h += '<img src="' + BASE + NUMS[j] + '.png" alt="">';
+  h += '</div></td></tr></table>';
+}
+el('lista').innerHTML = h;
+
+function imgs(i) { return el('f' + i).getElementsByTagName('img'); }
+function x(j, t) { return j * (t + 6); }
+// Pone cada bolilla en su lugar final
+function base(i) {
+  var b = imgs(i), t = tam();
+  for (var j = 0; j < b.length; j++) {
+    var s = b[j].style;
+    s.left = x(j, t) + 'px'; s.top = Y + 'px'; s.width = t + 'px'; s.height = t + 'px'; s.visibility = 'visible';
+    s.filter = ''; s.opacity = ''; s.transform = ''; s.webkitTransform = '';
+  }
+}
+// Animación genérica: f(bolilla, índice, progreso 0..1) durante 'dur' ms, cada una 'demora' ms después de la anterior
+function animar(i, dur, demora, f, fin) {
+  var b = imgs(i), t0 = new Date().getTime();
+  var id = setInterval(function () {
+    var ahora = new Date().getTime() - t0, listo = true;
+    for (var j = 0; j < b.length; j++) {
+      var p = (ahora - j * demora) / dur;
+      if (p < 0) { f(b[j], j, -1); listo = false; }
+      else if (p < 1) { f(b[j], j, p); listo = false; }
+      else f(b[j], j, 1);
+    }
+    if (listo) { clearInterval(id); if (fin) fin(); }
+  }, PASO / 2);
+}
+function rebote(p) {   // 0..1 -> caída con rebote
+  if (p < 0.6) return 1 - (p / 0.6) * (p / 0.6);
+  var q = (p - 0.6) / 0.4; return 0.25 * 4 * q * (1 - q);
+}
+var EFECTOS = [
+  // A: actual
+  function (i) { animar(i, 1, 350, function (b, j, p) { b.style.visibility = p < 0 ? 'hidden' : 'visible'; }); },
+  // B: caen y rebotan
+  function (i) { var t = tam(); animar(i, 900, 250, function (b, j, p) {
+    if (p < 0) { b.style.visibility = 'hidden'; return; }
+    b.style.visibility = 'visible'; b.style.top = Math.round(Y - rebote(p) * 80) + 'px';
+  }); },
+  // C: ruedan
+  function (i) { var t = tam(); animar(i, 900, 220, function (b, j, p) {
+    if (p < 0) { b.style.visibility = 'hidden'; return; }
+    b.style.visibility = 'visible';
+    var e = 1 - (1 - p) * (1 - p), dx = Math.round((1 - e) * -(x(j, t) + t));
+    b.style.left = (x(j, t) + dx) + 'px';
+    var r = 'rotate(' + Math.round(dx / t * 115) + 'deg)'; b.style.transform = r; b.style.webkitTransform = r;
+  }); },
+  // D: crecen
+  function (i) { var t = tam(); animar(i, 500, 280, function (b, j, p) {
+    if (p < 0) { b.style.visibility = 'hidden'; return; }
+    b.style.visibility = 'visible';
+    var k = p < 0.7 ? 1.18 * p / 0.7 : 1.18 - 0.18 * (p - 0.7) / 0.3, s = Math.max(1, Math.round(t * k));
+    b.style.width = s + 'px'; b.style.height = s + 'px';
+    b.style.left = Math.round(x(j, t) + (t - s) / 2) + 'px'; b.style.top = Math.round(Y + (t - s) / 2) + 'px';
+  }); },
+  // E: moneda (se achica de costado y vuelve, dos vueltas)
+  function (i) { var t = tam(); animar(i, 900, 250, function (b, j, p) {
+    if (p < 0) { b.style.visibility = 'hidden'; return; }
+    b.style.visibility = 'visible';
+    var w = Math.max(1, Math.round(t * Math.abs(Math.cos(p * Math.PI * 2))));
+    if (p >= 1) w = t;
+    b.style.width = w + 'px'; b.style.left = Math.round(x(j, t) + (t - w) / 2) + 'px';
+  }); },
+  // F: ola continua
+  function (i) { var t0 = new Date().getTime(), b = imgs(i);
+    var id = setInterval(function () {
+      var a = new Date().getTime() - t0;
+      for (var j = 0; j < b.length; j++) { var f = ((a - j * 160) % 1600) / 400; b[j].style.top = (f >= 0 && f < 1 ? Math.round(Y - Math.sin(f * Math.PI) * 16) : Y) + 'px'; }
+      if (a > 3800) { clearInterval(id); base(i); }
+    }, PASO / 2); },
+  // G: bolillero (salen del centro de la fila)
+  function (i) { var t = tam(); var c = x(2.5, t); animar(i, 650, 260, function (b, j, p) {
+    if (p < 0) { b.style.visibility = 'hidden'; return; }
+    b.style.visibility = 'visible';
+    var e = 1 - (1 - p) * (1 - p), s = Math.max(1, Math.round(t * (0.3 + 0.7 * e)));
+    b.style.width = s + 'px'; b.style.height = s + 'px';
+    b.style.left = Math.round(c + (x(j, t) - c) * e + (t - s) / 2) + 'px';
+    b.style.top = Math.round(Y - Math.sin(p * Math.PI) * 20 + (t - s) / 2) + 'px';
+  }); }
+];
+function ciclo(i) { base(i); EFECTOS[i](i); }
+for (var k = 0; k < EJ.length; k++) (function (i) { setTimeout(function () { ciclo(i); setInterval(function () { ciclo(i); }, 4500); }, i * 150); })(k);
+window.onresize = function () { for (var k = 0; k < EJ.length; k++) base(k); };
+</script>
+</body>
+</html>
