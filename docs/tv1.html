@@ -466,27 +466,33 @@ function bolasDe(v) {
   for (var i = 0; i < sp.length; i++) if (sp[i].className.indexOf('bola') === 0) r.push(sp[i]);
   return r;
 }
-// Las bolillas caen de a una y rebotan cada vez que se muestra un juego (modelo B elegido 7/12).
-// Solo con setTimeout y 'top' relativo (anda en la tele vieja); no mueve el resto de la tabla.
+// Las bolillas entran rodando desde la izquierda, de a una (modelo C elegido 7/12).
+// Se mueven con 'left' relativo y setInterval (anda en la tele vieja); el giro usa transform
+// solo si la tele lo entiende (si no, igual entran deslizándose). No mueve el resto de la tabla.
 var caidaReloj = null;
+function girar(s, g) { var r = g ? 'rotate(' + g + 'deg)' : ''; s.transform = r; s.webkitTransform = r; s.msTransform = r; s.OTransform = r; s.MozTransform = r; }
 function aparecer(v) {
-  var b = bolasDe(v), i;
+  var b = bolasDe(v), i, desde = [], demora = [], primera = null, padre = null, fila = -1, k = 0;
   if (caidaReloj) { clearInterval(caidaReloj); caidaReloj = null; }
-  for (i = 0; i < b.length; i++) { b[i].style.visibility = 'hidden'; b[i].style.top = '0px'; }
+  for (i = 0; i < b.length; i++) { b[i].style.visibility = 'hidden'; b[i].style.left = '0px'; girar(b[i].style, 0); }
   if (!b.length) return;
-  var alto = b[0].offsetHeight || 40, t0 = new Date().getTime(), DUR = 700, DEMORA = 80, INI = 150;
-  function rebote(p) {   // 1 = arriba, 0 = en su lugar
-    if (p < 0.6) return 1 - (p / 0.6) * (p / 0.6);
-    var q = (p - 0.6) / 0.4; return q * (1 - q);
+  var ancho = b[0].offsetWidth || 40, t0 = new Date().getTime(), DUR = 800, DEMORA = 110, INI = 150;
+  for (i = 0; i < b.length; i++) {   // distancia hasta el comienzo de su fila (+ una bolilla)
+    if (b[i].parentNode !== padre) { padre = b[i].parentNode; primera = b[i]; fila++; k = 0; }
+    desde.push(b[i].offsetLeft - primera.offsetLeft + ancho);
+    demora.push(fila * 250 + (k++) * DEMORA);   // cada fila arranca un poco después
   }
   caidaReloj = setInterval(function () {
     var ahora = new Date().getTime() - t0 - INI, listo = true;
     for (var j = 0; j < b.length; j++) {
-      var p = (ahora - j * DEMORA) / DUR;
+      var p = (ahora - demora[j]) / DUR;
       if (p < 0) { listo = false; continue; }
       b[j].style.visibility = 'visible';
-      if (p < 1) { listo = false; b[j].style.top = Math.round(-rebote(p) * alto * 1.1) + 'px'; }
-      else b[j].style.top = '0px';
+      if (p < 1) {
+        listo = false;
+        var e = 1 - (1 - p) * (1 - p), dx = -Math.round((1 - e) * desde[j]);
+        b[j].style.left = dx + 'px'; girar(b[j].style, Math.round(dx / ancho * 115));
+      } else { b[j].style.left = '0px'; girar(b[j].style, 0); }
     }
     if (listo) { clearInterval(caidaReloj); caidaReloj = null; }
   }, 30);
