@@ -466,7 +466,8 @@ function bolasDe(v) {
   for (var i = 0; i < sp.length; i++) if (sp[i].className.indexOf('bola') === 0) r.push(sp[i]);
   return r;
 }
-// Las bolillas entran rodando desde la izquierda, de a una (modelo C elegido 7/12).
+// Las bolillas entran rodando desde la izquierda, de a una (modelo C elegido 7/12), de a una:
+// la última entra primero hasta el fondo y las demás se acomodan al lado.
 // Se mueven con 'left' relativo y setInterval (anda en la tele vieja); el giro usa transform
 // solo si la tele lo entiende (si no, igual entran deslizándose). No mueve el resto de la tabla.
 var caidaReloj = null;
@@ -476,11 +477,18 @@ function aparecer(v) {
   if (caidaReloj) { clearInterval(caidaReloj); caidaReloj = null; }
   for (i = 0; i < b.length; i++) { b[i].style.visibility = 'hidden'; b[i].style.left = '0px'; girar(b[i].style, 0); }
   if (!b.length) return;
-  var ancho = b[0].offsetWidth || 40, t0 = new Date().getTime(), DUR = 800, DEMORA = 110, INI = 150;
+  var ancho = b[0].offsetWidth || 40, t0 = new Date().getTime(), DUR = 520, DEMORA = 520, INI = 150;
+  var enFila = [], filaDe = [];
   for (i = 0; i < b.length; i++) {   // distancia hasta el comienzo de su fila (+ una bolilla)
-    if (b[i].parentNode !== padre) { padre = b[i].parentNode; primera = b[i]; fila++; k = 0; }
+    if (b[i].parentNode !== padre) { padre = b[i].parentNode; primera = b[i]; fila++; enFila.push(0); }
     desde.push(b[i].offsetLeft - primera.offsetLeft + ancho);
-    demora.push(fila * 250 + (k++) * DEMORA);   // cada fila arranca un poco después
+    filaDe.push(fila); enFila[fila]++;
+  }
+  // De a una: primero entra la ÚLTIMA (rueda hasta el fondo) y las demás se van acomodando al lado
+  k = 0;
+  for (i = 0; i < b.length; i++) {
+    if (i > 0 && filaDe[i] !== filaDe[i - 1]) k = 0;
+    demora.push(filaDe[i] * 250 + (enFila[filaDe[i]] - 1 - k) * DEMORA); k++;
   }
   caidaReloj = setInterval(function () {
     var ahora = new Date().getTime() - t0 - INI, listo = true;
