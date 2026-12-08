@@ -219,6 +219,7 @@ function jursDe(s) {
     var j = JURIS[i];
     if (j.turnos && !enLista(j.turnos, s)) continue;
     if (j.sinSabado && enLista(j.sinSabado, s) && esSabado(fecha)) continue;
+    if (sinLoteria(fecha, j.id)) continue;
     r.push(j);
   }
   return r;
@@ -235,7 +236,24 @@ function oficial(jid, s) {
   return true;
 }
 // Calendario de excepciones (feriados sin sorteo y días con otros horarios): data/calendario.json
-var CAL = { sinSorteos: [], especiales: {} };
+/* + lo que Alejandro marca a mano en el panel (pestana Sorteos, 8/12): gana el panel */
+var CAL = { sinSorteos: [], especiales: {}, sinLot: {} }, calOficial = null;
+function sinLoteria(f, jid) { return !!(CAL.sinLot && CAL.sinLot[f] && enLista(CAL.sinLot[f], jid)); }
+function mezclarCal(of, pc) {
+  var c = { sinSorteos: [], especiales: {}, sinLot: {} }, k, i, f, d, t;
+  for (i = 0; of.sinSorteos && i < of.sinSorteos.length; i++) c.sinSorteos.push(of.sinSorteos[i]);
+  if (of.especiales) for (k in of.especiales) if (of.especiales.hasOwnProperty(k)) c.especiales[k] = of.especiales[k];
+  if (pc) for (f in pc) if (pc.hasOwnProperty(f) && pc[f]) {
+    d = pc[f];
+    var resto = []; for (i = 0; i < c.sinSorteos.length; i++) if (c.sinSorteos[i] !== f) resto.push(c.sinSorteos[i]);
+    c.sinSorteos = resto; delete c.especiales[f];
+    if (d.modo === 'sin') c.sinSorteos.push(f);
+    else if (d.modo === 'esp' && d.turnos) c.especiales[f] = d.turnos;
+    else if (d.modo === 'normal') { t = {}; for (i = 0; i < SORTEOS.length; i++) t[SORTEOS[i].id] = SORTEOS[i].hora; c.especiales[f] = t; }
+    if (d.sinLot && d.sinLot.length) c.sinLot[f] = d.sinLot;
+  }
+  return c;
+}
 function horaDe(f, id) {
   for (var i = 0; i < CAL.sinSorteos.length; i++) if (CAL.sinSorteos[i] === f) return null;
   var e = CAL.especiales && CAL.especiales[f];
@@ -464,17 +482,19 @@ function hoySinSorteos(fechas) {
   return true;
 }
 function cargar() {
-  // el calendario se relee cada 30 minutos; primero el calendario y despues el indice (8/12: si no, el feriado se veia vacio al entrar)
-  if (new Date().getTime() - calLeido > 1800000) pedir('data/calendario.json', function (c) {
+  // el calendario (oficial + panel) se relee cada 2 minutos; primero el calendario y despues el indice (8/12: si no, el feriado se veia vacio al entrar)
+  if (new Date().getTime() - calLeido > 120000) {
     calLeido = new Date().getTime();
-    if (c && c.sinSorteos) CAL = c;
-    cargarIndice();
-  }, function () { cargarIndice(); });
-  else cargarIndice();
+    var conPanel = function (pc) { CAL = mezclarCal(calOficial || {}, pc); cargarIndice(); };
+    var panel = function () { pedir('data/panel.json', function (p) { conPanel(p.cal || {}); }, function () { conPanel({}); }); };
+    pedir('data/calendario.json', function (c) { if (c && c.sinSorteos) calOficial = c; panel(); }, panel);
+  } else cargarIndice();
 }
 function cargarIndice() {
   pedir('data/indice.json', function (ind) {
-    var fechas = ind.fechas || [];
+    var fechas = [], todas = ind.fechas || [];
+    /* dias sin sorteos (feriados del calendario o marcados en el panel) no se muestran ni van al menu */
+    for (var z = 0; z < todas.length; z++) { var hay = false; for (var w = 0; w < SORTEOS.length; w++) if (horaDe(todas[z], SORTEOS[w].id)) hay = true; if (hay) fechas.push(todas[z]); }
     listaFechas = fechas;
     var hoy = hoyAR(), f = fechas[0] || hoy;
     for (var i = 0; i < fechas.length; i++) if (fechas[i] === hoy) f = hoy;
@@ -563,6 +583,7 @@ function revisarHoy() {
         var j = JURIS[k];
         if (j.turnos && !enLista(j.turnos, s)) continue;
         if (j.sinSabado && enLista(j.sinSabado, s) && esSabado(f)) continue;
+        if (sinLoteria(f, j.id)) continue;
         var a = res[j.id], b = a && a[s], n = b && b.numeros, c = 0;
         if (n) for (var q = 0; q < 20; q++) if (n[q]) c++;
         if (c < 20) { completo = false; break; }
