@@ -242,6 +242,13 @@ body { background: transparent; }
 .listaS a { display: block; white-space: nowrap; padding: .35em 1em; color: #222; text-decoration: none; font-size: 1.25em; font-weight: bold; }
 .listaS a.este { background: #b00000; color: #fff; }
 .listaS a:focus { background: #ffd35c; color: #111; outline: none; }
+/* Botón para pasar entre Quini 6 y Brinco (pedido 8/12): solo en pantallas táctiles (celular/tablet), la tele usa las teclas */
+#cambiaJuego { display: none; position: fixed; left: 50%; bottom: 14px; z-index: 50; margin-left: -130px; width: 260px; padding: 4px;
+  background: rgba(0,0,0,.7); border: 1px solid #d62020; -webkit-border-radius: 999px; border-radius: 999px;
+  -webkit-box-shadow: 0 8px 24px rgba(0,0,0,.6); box-shadow: 0 8px 24px rgba(0,0,0,.6); font-size: 16px; }
+#cambiaJuego a { display: inline-block; width: 50%; text-align: center; padding: 10px 0; color: #fff; font-weight: 900; letter-spacing: .06em;
+  text-decoration: none; -webkit-border-radius: 999px; border-radius: 999px; }
+#cambiaJuego a.activo { background: #c4161c; }
 </style>
 </head>
 <body>
@@ -965,6 +972,19 @@ function logoH() {
   }
 }
 logoH(); setInterval(logoH, 2000); window.onresize = (function (prev) { return function () { if (prev) prev(); logoH(); }; })(window.onresize);
+</script>
+<div id="cambiaJuego"><a href="#" id="cjQ6" class="activo">QUINI 6</a><a href="#" id="cjBr">BRINCO</a></div>
+<script>
+(function () {
+  var t = ('ontouchstart' in window) || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  if (!t) return;
+  var c = document.getElementById('cambiaJuego'), a = document.getElementById('cjQ6'), b = document.getElementById('cjBr');
+  c.style.display = 'block';
+  function marcar() { a.className = vista === 0 ? 'activo' : ''; b.className = vista === 1 ? 'activo' : ''; }
+  a.onclick = function () { elegir(0); marcar(); return false; };
+  b.onclick = function () { elegir(1); marcar(); return false; };
+  setInterval(marcar, 500);
+})();
 </script>
 </body>
 </html>
