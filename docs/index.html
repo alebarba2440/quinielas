@@ -169,9 +169,10 @@ const traerIndice = () => pedirJSON('data/indice.json').then((j) => { if (j && j
 let ultimoDiasHtml = '';
 function renderDias() {
   // Los domingos no hay sorteos: no aparecen en la lista (ni "Hoy" si hoy es domingo)
-  const lista = [hoy()].concat(fechas).filter((f, i, arr) => arr.indexOf(f) === i && !esDomingo(f)).sort().reverse().slice(0, 4); // hoy y 3 días atrás (pedido 30/11)
+  // Domingos y feriados sin sorteos tampoco (8/12: "sacar martes 8, o los feriados")
+  const lista = [hoy()].concat(fechas).filter((f, i, arr) => arr.indexOf(f) === i && !diaSinSorteos(f)).sort().reverse().slice(0, 4); // hoy y 3 días atrás (pedido 30/11)
   const activo = mostrando || fecha;
-  if (lista.indexOf(activo) < 0 && !esDomingo(activo)) lista.push(activo);
+  if (lista.indexOf(activo) < 0 && !diaSinSorteos(activo)) lista.push(activo);
   const html = lista.map((f) => {
     const d = new Date(f + 'T12:00:00Z');
     const dia = f === hoy() ? 'Hoy' : d.toLocaleDateString('es-AR', { weekday: 'short', timeZone: 'UTC' }).replace('.', '');
@@ -192,6 +193,13 @@ function horaDe(f, id) {
   if (esDomingo(f)) return null; // domingo sin sorteos (6/12: si no, después de las 10:15 mostraba el domingo vacío)
   const s = SORTEOS.find((x) => x.id === id);
   return s ? s.hora : null;
+}
+// Día sin quiniela: domingo, feriado del calendario, o hoy sin ningún número a las 11:00 o más tarde
+// (feriado que no esté cargado en el calendario). 8/12: en feriados se muestra el último día con sorteos.
+function diaSinSorteos(f) {
+  if (!f) return false;
+  if (!SORTEOS.some((s) => horaDe(f, s.id))) return true;
+  return f === hoy() && fechas.length > 0 && fechas.indexOf(f) < 0 && !hayAlgo(f === mostrando ? resultados : {}) && ahora().hora >= '11:00';
 }
 function leerCalendario() {
   return fetch('data/calendario.json?t=' + Date.now()).then((r) => r.json()).then((c) => { if (c && c.sinSorteos) CAL = c; }).catch(() => {});
@@ -282,7 +290,7 @@ function cargar() {
     if (pedida !== hoy() || fechaElegidaAMano || hayAlgo(nuevo)) return nuevo;
     // Si ya empezó un sorteo de hoy, se muestra hoy (vacío) para que pase a ese turno y lea los números en vivo (pedido 1/12)
     const hAhora = ahora().hora;
-    if (SORTEOS.some((s) => horaDe(pedida, s.id) && horaDe(pedida, s.id) <= hAhora)) return nuevo;
+    if (!diaSinSorteos(pedida) && SORTEOS.some((s) => horaDe(pedida, s.id) && horaDe(pedida, s.id) <= hAhora)) return nuevo;
     const anteriores = fechas.filter((x) => x < pedida).slice(0, 5);
     const probar = (i) => {
       if (i >= anteriores.length) return nuevo;
@@ -359,7 +367,8 @@ $('#otraFecha').addEventListener('change', (e) => {
   let f = e.target.value;
   if (!f) return;
   // Si eligen un domingo, se muestra el sábado anterior (los domingos no hay sorteos)
-  if (esDomingo(f)) { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); f = d.toISOString().slice(0, 10); }
+  // (también feriados: se va al día anterior con sorteos)
+  for (let n = 0; n < 10 && diaSinSorteos(f); n++) { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); f = d.toISOString().slice(0, 10); }
   elegirFecha(f);
 });
 $('#sorteos').addEventListener('click', (e) => {

@@ -457,13 +457,22 @@ function menuFechas() {
 }
 
 var calLeido = 0;
+/* hoy es dia sin quiniela: feriado del calendario, domingo, o sin ningun numero a las 11:00 (feriado no cargado) */
+function hoySinSorteos(fechas) {
+  var hoy = hoyAR();
+  for (var k = 0; k < SORTEOS.length; k++) if (horaDe(hoy, SORTEOS[k].id)) return fechas.length > 0 && !enLista(fechas, hoy) && horaAR() >= '11:00';
+  return true;
+}
 function cargar() {
-  // el calendario se relee cada 30 minutos
+  // el calendario se relee cada 30 minutos; primero el calendario y despues el indice (8/12: si no, el feriado se veia vacio al entrar)
   if (new Date().getTime() - calLeido > 1800000) pedir('data/calendario.json', function (c) {
     calLeido = new Date().getTime();
     if (c && c.sinSorteos) CAL = c;
-    elegirSorteo(); dibujar();
-  }, function () {});
+    cargarIndice();
+  }, function () { cargarIndice(); });
+  else cargarIndice();
+}
+function cargarIndice() {
   pedir('data/indice.json', function (ind) {
     var fechas = ind.fechas || [];
     listaFechas = fechas;
@@ -471,7 +480,7 @@ function cargar() {
     for (var i = 0; i < fechas.length; i++) if (fechas[i] === hoy) f = hoy;
     /* si ya empezo un sorteo de hoy, mostrar hoy aunque todavia no haya numeros */
     var hh = horaAR(), empezo = false;
-    for (var k = 0; k < SORTEOS.length; k++) { var hs = horaDe(hoy, SORTEOS[k].id); if (hs && hs <= hh) { f = hoy; empezo = true; } }
+    if (!hoySinSorteos(fechas)) for (var k = 0; k < SORTEOS.length; k++) { var hs = horaDe(hoy, SORTEOS[k].id); if (hs && hs <= hh) { f = hoy; empezo = true; } }
     if (fechaElegida) f = fechaElegida;
     /* hoy en el menu aunque el indice todavia no lo tenga (5/12: entre 10:15 y el primer numero el menu mostraba Viernes y no se podia elegir) */
     if (empezo && !enLista(fechas, hoy)) listaFechas = [hoy].concat(fechas);
@@ -634,11 +643,11 @@ function irA(destino) {
 }
 /* H hoy, A ayer, Z antes de ayer, X el anterior (dias con sorteo) */
 function irDia(d) {
-  var hoy = hoyAR(), dias = [hoy];
+  var hoy = hoyAR(), dias = hoySinSorteos(listaFechas) ? [] : [hoy]; /* feriado: H va al ultimo dia con sorteos */
   for (var q = 0; q < listaFechas.length; q++) if (listaFechas[q] !== hoy) dias.push(listaFechas[q]);
   var dest = dias[d];
   if (!dest) return false;
-  fechaElegida = (dest === hoy) ? null : dest;
+  fechaElegida = (d === 0 || dest === hoy) ? null : dest;
   if (volverHoy) clearTimeout(volverHoy);
   /* queda en el dia elegido hasta recargar (pedido 1/12) */
   cargar();
