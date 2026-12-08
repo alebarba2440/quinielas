@@ -143,7 +143,7 @@ const ver = (jid, n) => (jid === 'oro' && n && n.length > 3 ? n.slice(-3) : n);
 // Loterías de un turno en una fecha (por defecto, la que se está mostrando). La Oro no tiene matutina los sábados.
 const esSabado = (f) => !!f && new Date(f + 'T12:00:00Z').getUTCDay() === 6;
 const esDomingo = (f) => !!f && new Date(f + 'T12:00:00Z').getUTCDay() === 0;
-const jursDe = (s, f) => JURISDICCIONES.filter((j) => (!j.turnos || j.turnos.indexOf(s) >= 0) && !(j.sinSabado && j.sinSabado.indexOf(s) >= 0 && esSabado(f || mostrando)));
+const jursDe = (s, f) => JURISDICCIONES.filter((j) => (!j.turnos || j.turnos.indexOf(s) >= 0) && !(j.sinSabado && j.sinSabado.indexOf(s) >= 0 && esSabado(f || mostrando)) && !sinLoteria(f || mostrando, j.id));
 const haySorteo = (s) => jursDe(s).some((j) => cuenta(datos(j.id, s)) > 0);
 const enVivo = (s) => jursDe(s).some((j) => { const c = cuenta(datos(j.id, s)); return c > 0 && c < 20; });
 const hayAlgo = (res) => valores(res).some((j) => valores(j).some((s) => !!(s && s.numeros && s.numeros.some(Boolean))));
@@ -169,9 +169,10 @@ const traerIndice = () => pedirJSON('data/indice.json').then((j) => { if (j && j
 let ultimoDiasHtml = '';
 function renderDias() {
   // Los domingos no hay sorteos: no aparecen en la lista (ni "Hoy" si hoy es domingo)
-  const lista = [hoy()].concat(fechas).filter((f, i, arr) => arr.indexOf(f) === i && !esDomingo(f)).sort().reverse().slice(0, 4); // hoy y 3 días atrás (pedido 30/11)
+  // Domingos y feriados sin sorteos tampoco (8/12: "sacar martes 8, o los feriados")
+  const lista = [hoy()].concat(fechas).filter((f, i, arr) => arr.indexOf(f) === i && !diaSinSorteos(f)).sort().reverse().slice(0, 4); // hoy y 3 días atrás (pedido 30/11)
   const activo = mostrando || fecha;
-  if (lista.indexOf(activo) < 0 && !esDomingo(activo)) lista.push(activo);
+  if (lista.indexOf(activo) < 0 && !diaSinSorteos(activo)) lista.push(activo);
   const html = lista.map((f) => {
     const d = new Date(f + 'T12:00:00Z');
     const dia = f === hoy() ? 'Hoy' : d.toLocaleDateString('es-AR', { weekday: 'short', timeZone: 'UTC' }).replace('.', '');
@@ -184,7 +185,22 @@ function renderDias() {
 }
 
 // Calendario de excepciones (feriados sin sorteo y días con otros horarios): data/calendario.json
-let CAL = { sinSorteos: [], especiales: {} };
+// + lo que Alejandro marca a mano en el panel (pestaña Sorteos, 8/12): gana el panel
+let CAL = { sinSorteos: [], especiales: {}, sinLot: {} };
+const sinLoteria = (f, jid) => !!(f && CAL.sinLot && CAL.sinLot[f] && CAL.sinLot[f].indexOf(jid) >= 0);
+function mezclarCal(of, pc) {
+  const c = { sinSorteos: (of.sinSorteos || []).slice(), especiales: Object.assign({}, of.especiales || {}), sinLot: {} };
+  Object.keys(pc || {}).forEach((f) => {
+    const d = pc[f]; if (!d) return;
+    c.sinSorteos = c.sinSorteos.filter((x) => x !== f); delete c.especiales[f];
+    if (d.modo === 'sin') c.sinSorteos.push(f);
+    else if (d.modo === 'esp' && d.turnos) c.especiales[f] = d.turnos;
+    else if (d.modo === 'normal') { const t = {}; SORTEOS.forEach((s) => { t[s.id] = s.hora; }); c.especiales[f] = t; }
+    if (d.sinLot && d.sinLot.length) c.sinLot[f] = d.sinLot;
+  });
+  return c;
+}
+let calOficial = null, calPanel = null;
 function horaDe(f, id) {
   if ((CAL.sinSorteos || []).includes(f)) return null;
   const e = CAL.especiales && CAL.especiales[f];
@@ -193,8 +209,21 @@ function horaDe(f, id) {
   const s = SORTEOS.find((x) => x.id === id);
   return s ? s.hora : null;
 }
+// Día sin quiniela: domingo, feriado del calendario, o hoy sin ningún número a las 11:00 o más tarde
+// (feriado que no esté cargado en el calendario). 8/12: en feriados se muestra el último día con sorteos.
+function diaSinSorteos(f) {
+  if (!f) return false;
+  if (!SORTEOS.some((s) => horaDe(f, s.id))) return true;
+  return f === hoy() && fechas.length > 0 && fechas.indexOf(f) < 0 && !hayAlgo(f === mostrando ? resultados : {}) && ahora().hora >= '11:00';
+}
 function leerCalendario() {
-  return fetch('data/calendario.json?t=' + Date.now()).then((r) => r.json()).then((c) => { if (c && c.sinSorteos) CAL = c; }).catch(() => {});
+  const a = fetch('data/calendario.json?t=' + Date.now()).then((r) => r.json()).then((c) => { if (c && c.sinSorteos) calOficial = c; }).catch(() => {});
+  // el panel puede tardar: como mucho 4 s, si no se sigue con lo que hay
+  const b = Promise.race([
+    fetch('https://juntosapp.com.ar/panel/api.php?t=' + Date.now()).then((r) => r.json()).then((p) => { if (p && typeof p === 'object') calPanel = p.cal || {}; }).catch(() => {}),
+    new Promise((ok) => setTimeout(ok, 4000)),
+  ]);
+  return Promise.all([a, b]).then(() => { CAL = mezclarCal(calOficial || {}, calPanel || {}); });
 }
 
 function sorteoSugerido() {
@@ -282,8 +311,8 @@ function cargar() {
     if (pedida !== hoy() || fechaElegidaAMano || hayAlgo(nuevo)) return nuevo;
     // Si ya empezó un sorteo de hoy, se muestra hoy (vacío) para que pase a ese turno y lea los números en vivo (pedido 1/12)
     const hAhora = ahora().hora;
-    if (SORTEOS.some((s) => horaDe(pedida, s.id) && horaDe(pedida, s.id) <= hAhora)) return nuevo;
-    const anteriores = fechas.filter((x) => x < pedida).slice(0, 5);
+    if (!diaSinSorteos(pedida) && SORTEOS.some((s) => horaDe(pedida, s.id) && horaDe(pedida, s.id) <= hAhora)) return nuevo;
+    const anteriores = fechas.filter((x) => x < pedida && !diaSinSorteos(x)).slice(0, 5);
     const probar = (i) => {
       if (i >= anteriores.length) return nuevo;
       return traer(anteriores[i]).then((res) => {
@@ -359,7 +388,8 @@ $('#otraFecha').addEventListener('change', (e) => {
   let f = e.target.value;
   if (!f) return;
   // Si eligen un domingo, se muestra el sábado anterior (los domingos no hay sorteos)
-  if (esDomingo(f)) { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); f = d.toISOString().slice(0, 10); }
+  // (también feriados: se va al día anterior con sorteos)
+  for (let n = 0; n < 10 && diaSinSorteos(f); n++) { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); f = d.toISOString().slice(0, 10); }
   elegirFecha(f);
 });
 $('#sorteos').addEventListener('click', (e) => {
@@ -744,7 +774,7 @@ setInterval(renderCrono, 1000);
 
 fecha = hoy();
 leerCalendario().then(traerIndice).then(cargar).then(leerDirecto);
-setInterval(leerCalendario, 30 * 60000);
+setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar(); }); }, 2 * 60000); // cambios del panel en 1 a 2 minutos
 </script>
 
 <script>
