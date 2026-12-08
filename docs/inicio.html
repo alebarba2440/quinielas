@@ -124,6 +124,7 @@ header { text-align: center; padding: 6px 0 4px; }
 .tablero .bola { opacity: .55; }
 .tablero .elegida .bola { opacity: 1; -webkit-transform: scale(1.12); transform: scale(1.12); box-shadow: 0 0 0 3px #fff, 0 0 14px rgba(255,255,255,.6); }
 .elegidas { text-align: center; min-height: 52px; margin: 12px 0 6px; }
+.hueco { vertical-align: middle; }
 .hueco { display: inline-block; width: 40px; height: 40px; border-radius: 50%; border: 2px dashed rgba(255,255,255,.3); margin: 3px; vertical-align: middle; }
 .mods { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 8px -3px 0; }
 .mod { -webkit-flex: 1 1 110px; flex: 1 1 110px; margin: 3px; border-radius: 10px; padding: 6px 4px; text-align: center; background: rgba(255,255,255,.07); }
@@ -147,6 +148,21 @@ header { text-align: center; padding: 6px 0 4px; }
 .respuesta .gr { display: block; font-size: 2.3rem; font-weight: 900; text-shadow: 0 4px 20px rgba(239,68,68,.6); }
 .respuesta small { display: block; font-size: .85rem; color: rgba(255,255,255,.6); font-weight: 700; }
 
+/* Como en /q6: el tablero en un cuadro y "Tu jugada" aparte, con los números grandes */
+.cuadro { max-width: 640px; margin: 0 auto; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); border-radius: 4px 22px 4px 22px; padding: 12px 10px 14px; }
+.cuadro + .cuadro { margin-top: 14px; }
+.cuadro-tit { text-align: center; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; font-size: .85rem; color: #fca5a5; margin-bottom: 10px; }
+.cuadro-tit span { margin-left: 6px; color: #fff; background: rgba(255,255,255,.12); border-radius: 3px 10px 3px 10px; padding: 2px 9px; letter-spacing: 0; }
+.tu-jugada { border-color: rgba(239,68,68,.55); background: rgba(185,28,28,.18); background: linear-gradient(135deg, rgba(185,28,28,.28), rgba(255,255,255,.03)); }
+.tu-jugada .elegidas { margin: 4px 0 14px; }
+.tu-jugada .elegidas .bola { width: 54px; height: 54px; line-height: 54px; font-size: 19px; margin: 4px; border-width: 5px; }
+.tu-jugada .elegidas .bola img { left: -8px; top: -8px; width: 60px; height: 60px; }
+.tu-jugada .elegidas .hueco { width: 54px; height: 54px; margin: 4px; }
+@media (max-width: 560px) {
+  .tu-jugada .elegidas .bola { width: 44px; height: 44px; line-height: 44px; font-size: 16px; margin: 3px; border-width: 4px; }
+  .tu-jugada .elegidas .bola img { left: -6px; top: -6px; width: 48px; height: 48px; }
+  .tu-jugada .elegidas .hueco { width: 44px; height: 44px; margin: 3px; }
+}
 /* Estilo BARBA (pedido 8/12): esquinas cruzadas (chica arriba-izq y abajo-der, grande en las otras dos)
    y botones con degradé del color hacia más oscuro a la derecha. */
 .grande-btn { border-radius: 6px 34px 6px 34px; }
@@ -221,12 +237,19 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
       </div>
 
       <div id="jQuini6" style="display:none">
-        <div class="tablero" id="tabQ6"></div>
-        <div class="elegidas" id="eleQ6"></div>
-        <div class="form">
-          <div class="campo"><label for="nomQ6">Nombre (opcional)</label><input id="nomQ6" maxlength="30" placeholder="ej: la de siempre"></div>
-          <button class="btn" type="button" id="azarQ6">Al azar</button>
-          <button class="btn pri" type="button" id="guardarQ6" disabled>Guardar jugada</button>
+        <div class="cuadro">
+          <div class="cuadro-tit">Elegí 6 números</div>
+          <div class="tablero" id="tabQ6"></div>
+        </div>
+        <div class="cuadro tu-jugada">
+          <div class="cuadro-tit">Tu jugada <span id="cuentaQ6">0 de 6</span></div>
+          <div class="elegidas" id="eleQ6"></div>
+          <div class="form">
+            <div class="campo"><label for="nomQ6">Nombre (opcional)</label><input id="nomQ6" maxlength="30" placeholder="ej: la de siempre"></div>
+            <button class="btn" type="button" id="azarQ6">Al azar</button>
+            <button class="btn" type="button" id="limpiarQ6">Borrar</button>
+            <button class="btn pri" type="button" id="guardarQ6" disabled>Guardar jugada</button>
+          </div>
         </div>
         <div class="linea-sel">Sorteo <select id="sorQ6" aria-label="Sorteo de Quini 6"></select></div>
         <div class="jugadas" id="listaQ6"></div>
@@ -234,12 +257,19 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
       </div>
 
       <div id="jBrinco" style="display:none">
-        <div class="tablero" id="tabBr"></div>
-        <div class="elegidas" id="eleBr"></div>
-        <div class="form">
-          <div class="campo"><label for="nomBr">Nombre (opcional)</label><input id="nomBr" maxlength="30" placeholder="ej: cumpleaños"></div>
-          <button class="btn" type="button" id="azarBr">Al azar</button>
-          <button class="btn pri" type="button" id="guardarBr" disabled>Guardar jugada</button>
+        <div class="cuadro">
+          <div class="cuadro-tit">Elegí 6 números</div>
+          <div class="tablero" id="tabBr"></div>
+        </div>
+        <div class="cuadro tu-jugada">
+          <div class="cuadro-tit">Tu jugada <span id="cuentaBr">0 de 6</span></div>
+          <div class="elegidas" id="eleBr"></div>
+          <div class="form">
+            <div class="campo"><label for="nomBr">Nombre (opcional)</label><input id="nomBr" maxlength="30" placeholder="ej: cumpleaños"></div>
+            <button class="btn" type="button" id="azarBr">Al azar</button>
+            <button class="btn" type="button" id="limpiarBr">Borrar</button>
+            <button class="btn pri" type="button" id="guardarBr" disabled>Guardar jugada</button>
+          </div>
         </div>
         <div class="linea-sel">Sorteo <select id="sorBr" aria-label="Sorteo de Brinco"></select></div>
         <div class="jugadas" id="listaBr"></div>
@@ -451,8 +481,10 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
       var e = '';
       for (var i = 0; i < 6; i++) e += i < elegidas.length ? bola(elegidas[i]) : '<span class="hueco"></span>';
       $(cfg.ele).innerHTML = e;
+      $(cfg.cuenta).innerHTML = elegidas.length + ' de 6';
       $(cfg.guardar).disabled = elegidas.length !== 6;
     }
+    $(cfg.limpiar).onclick = function () { elegidas = []; pintarTablero(); };
     $(cfg.tab).onclick = function (e) {
       var b = conDato(e, 'data-n'); if (!b) return;
       var n = +b.getAttribute('data-n'), i = elegidas.indexOf(n);
@@ -530,14 +562,14 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     return { nombre: nombreM, numeros: md && md.numeros, premio: function (ac) { var n = mayorConGanadores(md); return n && ac >= n ? (fila(md, ac) || { premio: null }) : null; } };
   }
   function conId(o, id) { o.id = id; return o; }
-  var Q6 = pozo({ clave: 'quini6.jugadas', max: 45, tab: 'tabQ6', ele: 'eleQ6', nom: 'nomQ6', azar: 'azarQ6', guardar: 'guardarQ6', sel: 'sorQ6', lista: 'listaQ6',
+  var Q6 = pozo({ clave: 'quini6.jugadas', max: 45, tab: 'tabQ6', ele: 'eleQ6', cuenta: 'cuentaQ6', limpiar: 'limpiarQ6', nom: 'nomQ6', azar: 'azarQ6', guardar: 'guardarQ6', sel: 'sorQ6', lista: 'listaQ6',
     mods: function (s) {
       var m = s.modalidades || {}, los18 = [], ids = ['tradicional', 'segunda', 'revancha'];
       for (var i = 0; i < ids.length; i++) { var ns = (m[ids[i]] && m[ids[i]].numeros) || []; for (var k = 0; k < ns.length; k++) if (los18.indexOf(ns[k]) < 0) los18.push(ns[k]); }
       return [modo(m.tradicional, 'Tradicional', 4), modo(m.segunda, 'La Segunda', 4), conId(modo(m.revancha, 'Revancha', 6), 'revancha'), conId(siempreSale(m.siempresale, 'Siempre Sale'), 'siempresale'),
         { nombre: 'Pozo Extra', numeros: los18, sinAciertos: true, premio: function (ac) { return ac === 6 ? (fila(m.extra, 6) || { premio: null }) : null; } }];
     } });
-  var BR = pozo({ clave: 'brinco.jugadas', max: 39, tab: 'tabBr', ele: 'eleBr', nom: 'nomBr', azar: 'azarBr', guardar: 'guardarBr', sel: 'sorBr', lista: 'listaBr',
+  var BR = pozo({ clave: 'brinco.jugadas', max: 39, tab: 'tabBr', ele: 'eleBr', cuenta: 'cuentaBr', limpiar: 'limpiarBr', nom: 'nomBr', azar: 'azarBr', guardar: 'guardarBr', sel: 'sorBr', lista: 'listaBr',
     mods: function (s) { var m = s.modalidades || {}; return [modo(m.tradicional, 'Tradicional', 3), siempreSale(m.junior, 'Junior')]; } });
 
   /* ---------- Soñé con ---------- */
