@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>Agencia Bertolini · Quiniela</title>
-<meta name="description" content="Resultados de la quiniela, tus jugadas, los números de los sueños y hace cuánto no sale un número.">
+<meta name="description" content="Resultados de quinielas y poceados, control de tus jugadas, los números de los sueños y hace cuánto no sale un número.">
 <meta name="theme-color" content="#1a0606">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="shortcut icon" href="favicon.ico?v=2">
@@ -16,45 +16,67 @@
 /* Página de inicio (8/12/2026). CSS y JS simples a propósito: tiene que andar en la PC vieja con Windows XP. */
 * { -webkit-box-sizing: border-box; box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; min-height: 100%; color: #fff; font-family: Nunito, Arial, sans-serif; background-color: #0a0a0a;
-  background-image: radial-gradient(ellipse at 85% 0%, rgba(239,68,68,.40), rgba(239,68,68,0) 55%), radial-gradient(circle at 5% 95%, rgba(185,28,28,.35), rgba(185,28,28,0) 40%), linear-gradient(160deg, #220707, #0a0a0a);
-  background-attachment: fixed; }
+body { margin: 0; min-height: 100%; color: #fff; font-family: Nunito, Arial, sans-serif; background-color: #0a0a0a; }
+/* Mismo fondo que la página de quinielas (tema rojo y negro de temas.css) */
+body::before { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -2; pointer-events: none;
+  background: #160505; background: linear-gradient(160deg, #220707, #0a0a0a); }
+body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-2;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'40'%20height%3D'40'%3E%3Cpath%20d%3D'M-10%2050%20L50%20-10'%20stroke%3D'rgba(255%2C255%2C255%2C.025)'%20stroke-width%3D'10'%2F%3E%3C%2Fsvg%3E"), conic-gradient(from 180deg at 85% -5%, transparent 0deg, rgba(239,68,68,.16) 10deg, transparent 22deg, rgba(239,68,68,.12) 38deg, transparent 50deg, rgba(239,68,68,.14) 66deg, transparent 80deg, transparent 360deg), radial-gradient(ellipse 55% 45% at 85% 0%, rgba(239,68,68,.45), transparent 70%), radial-gradient(circle at 5% 95%, rgba(185,28,28,.40), transparent 40%), linear-gradient(160deg,#220707,#0a0a0a);background-size:40px 40px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;animation:none}
 a { color: inherit; }
 button, input, select { font-family: inherit; }
 .cont { max-width: 1100px; margin: 0 auto; padding: 14px 16px 40px; }
 
 /* Encabezado */
-header { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; padding: 6px 0 4px; }
-.marca { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; text-decoration: none; color: #fff; }
-.marca img { height: 86px; width: auto; }
-.marca-txt { margin-left: .4em; line-height: 1; font-size: 38px; }
-.marca-txt b { display: block; font-weight: 900; letter-spacing: .06em; text-shadow: 0 2px 14px rgba(239,68,68,.6); }
+header { text-align: center; padding: 6px 0 4px; }
+.marca { display: inline-block; text-decoration: none; color: #fff; white-space: nowrap; }
+.marca img { height: 86px; width: auto; vertical-align: middle; }
+.marca-txt { display: inline-block; vertical-align: middle; text-align: left; margin-left: .4em; line-height: 1; font-size: 38px; }
+.marca-txt b { display: block; font-weight: 900; letter-spacing: .06em; text-shadow: 0 0 22px rgba(239,68,68,.6), 0 0 10px rgba(239,68,68,.45), 0 0 3px rgba(239,68,68,.6); }
 .marca-txt span { display: block; margin-top: .3em; font-weight: 800; letter-spacing: .12em; font-size: .36em; color: #fca5a5; }
 
-/* Botones grandes */
-.accesos { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 16px -7px 0; }
-.acceso { -webkit-flex: 1 1 220px; flex: 1 1 220px; margin: 7px; display: block; text-decoration: none; color: #fff; border-radius: 20px; padding: 18px 18px 16px;
-  background: rgba(255,255,255,.06); border: 1px solid rgba(239,68,68,.45); box-shadow: 0 16px 40px -16px rgba(239,68,68,.45); -webkit-transition: transform .15s, background .15s; transition: transform .15s, background .15s; }
-.acceso:hover, .acceso:focus { background: rgba(239,68,68,.18); -webkit-transform: translateY(-2px); transform: translateY(-2px); }
-.acceso.pri { background: linear-gradient(135deg, #b91c1c, #ef4444); border-color: transparent; }
-.acceso.pri:hover { background: linear-gradient(135deg, #c62828, #f05252); }
-.acceso .ico { display: block; font-size: 30px; line-height: 1; margin-bottom: 8px; }
-.acceso b { display: block; font-size: 1.35rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
-.acceso small { display: block; margin-top: 3px; font-weight: 700; color: rgba(255,255,255,.75); font-size: .9rem; }
+/* Botones grandes de resultados */
+.grandes { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 14px -8px 0; }
+.grande-btn { -webkit-flex: 1 1 300px; flex: 1 1 300px; margin: 8px; display: block; position: relative; overflow: hidden; text-decoration: none; color: #fff;
+  border-radius: 22px; padding: 22px 22px 22px 108px; min-height: 120px; -webkit-transition: transform .15s, box-shadow .15s; transition: transform .15s, box-shadow .15s; }
+.grande-btn:hover, .grande-btn:focus { -webkit-transform: translateY(-3px); transform: translateY(-3px); }
+.grande-btn.qui { background: #c4161c; background: linear-gradient(135deg, #8f0d12 0%, #c4161c 55%, #ef4444 100%); box-shadow: 0 18px 40px -14px rgba(239,68,68,.75), inset 0 1px 0 rgba(255,255,255,.25); }
+.grande-btn.poz { background: rgba(0,0,0,.45); border: 2px solid #ef4444; box-shadow: 0 18px 40px -14px rgba(239,68,68,.55), inset 0 0 40px rgba(239,68,68,.15); }
+.grande-btn .bolas { position: absolute; left: 20px; top: 50%; margin-top: -38px; width: 76px; height: 76px; }
+.grande-btn .bolas i { position: absolute; display: block; border-radius: 50%; font-style: normal; font-weight: 900; color: #111; text-align: center;
+  background: #fff; box-shadow: inset -3px -4px 8px rgba(0,0,0,.28), 0 4px 10px rgba(0,0,0,.45); }
+.grande-btn .bolas i.a { width: 52px; height: 52px; line-height: 52px; font-size: 22px; left: 0; top: 0; }
+.grande-btn .bolas i.b { width: 40px; height: 40px; line-height: 40px; font-size: 17px; left: 38px; top: 36px; }
+.grande-btn.poz .bolas i.a { background: #f5c518; } .grande-btn.poz .bolas i.b { background: #16a34a; color: #fff; }
+.grande-btn b { display: block; font-size: 1.75rem; font-weight: 900; letter-spacing: .04em; line-height: 1.1; text-transform: uppercase; }
+.grande-btn small { display: block; margin-top: 6px; font-weight: 800; font-size: 1rem; color: rgba(255,255,255,.82); }
+.grande-btn .ir { position: absolute; right: 18px; top: 50%; margin-top: -18px; width: 36px; height: 36px; line-height: 34px; text-align: center; border-radius: 50%; background: rgba(255,255,255,.18); font-weight: 900; font-size: 22px; }
+.chicos { text-align: center; margin-top: 4px; font-weight: 800; color: rgba(255,255,255,.75); }
+.chicos a { display: inline-block; margin: 4px 6px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); text-decoration: none; color: #fff; }
+.chicos a:hover { background: rgba(239,68,68,.3); }
 
 /* Últimas cabezas */
-.cabezas { margin: 18px auto 0; max-width: 900px; text-align: center; }
+.cabezas { margin: 16px auto 0; max-width: 900px; text-align: center; }
 .cabezas .tit { font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #fca5a5; font-size: .85rem; }
 .cabezas .fila { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: center; justify-content: center; margin-top: 6px; }
 .cab { margin: 4px; padding: 6px 12px; border-radius: 12px; background: #fff; color: #111; min-width: 104px; }
 .cab small { display: block; font-size: .72rem; font-weight: 800; color: #7f1d1d; text-transform: uppercase; letter-spacing: .04em; }
 .cab b { font-size: 1.5rem; font-weight: 900; letter-spacing: .04em; }
 
-/* Secciones */
-.seccion { margin-top: 30px; }
-.seccion-tit { margin: 0 0 4px; font-size: 1.7rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; text-align: center; text-shadow: 0 4px 20px rgba(239,68,68,.6); }
-.seccion-sub { margin: 0 0 14px; text-align: center; color: rgba(255,255,255,.68); font-weight: 700; }
-.caja { background: rgba(255,255,255,.05); border: 1px solid rgba(239,68,68,.35); border-radius: 20px; padding: 14px; }
+/* Pestañas */
+.pestanas { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: center; justify-content: center; margin: 28px 0 0; }
+.pestana { margin: 4px; border: 1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.35); color: #fff; font-weight: 900; font-size: 1.05rem; letter-spacing: .05em;
+  text-transform: uppercase; border-radius: 14px 14px 4px 4px; padding: 12px 20px; cursor: pointer; }
+.pestana:hover { background: rgba(239,68,68,.25); }
+.pestana.activa { background: #c4161c; border-color: #c4161c; box-shadow: 0 10px 24px -10px rgba(239,68,68,.9); }
+.sub-pestanas { text-align: center; margin: 0 0 14px; }
+.sub { margin: 3px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #fff; font-weight: 900; font-size: .95rem; border-radius: 999px; padding: 8px 18px; cursor: pointer; }
+.sub.activa { background: #fff; color: #7f1d1d; border-color: #fff; }
+.panel-p { display: none; margin-top: 8px; }
+.panel-p.activa { display: block; }
+.caja { background: rgba(0,0,0,.35); border: 1px solid rgba(239,68,68,.4); border-radius: 20px; padding: 16px 14px; }
+.caja-tit { margin: 0 0 4px; font-size: 1.5rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; text-align: center; text-shadow: 0 4px 20px rgba(239,68,68,.6); }
+.caja-sub { margin: 0 0 14px; text-align: center; color: rgba(255,255,255,.7); font-weight: 700; }
+
+/* Formularios */
 .form { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-align-items: flex-end; align-items: flex-end; -webkit-justify-content: center; justify-content: center; margin: -5px; }
 .campo { margin: 5px; -webkit-flex: 1 1 130px; flex: 1 1 130px; max-width: 220px; }
 .campo.num { -webkit-flex: 0 1 130px; flex: 0 1 130px; }
@@ -65,32 +87,52 @@ header { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-ali
 .btn { margin: 5px; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 11px 18px; font-size: 1rem; font-weight: 900; color: #fff; background: rgba(255,255,255,.1); cursor: pointer; }
 .btn.pri { background: #dc2626; background: linear-gradient(135deg, #b91c1c, #ef4444); border-color: transparent; }
 .btn:disabled { opacity: .4; cursor: default; }
-.nota { margin: 10px 0 0; text-align: center; color: rgba(255,255,255,.6); font-size: .82rem; line-height: 1.45; }
+.nota { margin: 12px 0 0; text-align: center; color: rgba(255,255,255,.6); font-size: .82rem; line-height: 1.45; }
+.linea-sel { text-align: center; margin: 14px 0 4px; font-weight: 800; color: rgba(255,255,255,.8); }
+.linea-sel select { font: inherit; font-weight: 900; color: #fff; border: 0; border-radius: 12px; padding: 7px 10px; background: #b91c1c; margin-left: 6px; }
+.linea-sel select option { color: #111; background: #fff; }
 
-/* Mis jugadas */
-.dia-jug { text-align: center; margin: 14px 0 4px; font-weight: 800; color: rgba(255,255,255,.8); }
-.dia-jug select { font: inherit; font-weight: 900; color: #fff; border: 0; border-radius: 12px; padding: 7px 10px; background: #b91c1c; margin-left: 6px; }
-.dia-jug select option { color: #111; background: #fff; }
+/* Jugadas */
 .jugadas { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 6px -6px 0; }
-.jugada { -webkit-flex: 1 1 300px; flex: 1 1 300px; margin: 6px; border-radius: 16px; padding: 12px 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); position: relative; }
+.jugada { -webkit-flex: 1 1 300px; flex: 1 1 300px; margin: 6px; border-radius: 16px; padding: 12px 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
 .jugada.gano { border-color: #22c55e; background: rgba(34,197,94,.18); box-shadow: 0 0 0 1px #22c55e, 0 12px 30px -12px rgba(34,197,94,.6); }
 .jugada .arriba { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
 .jugada .numero { font-size: 2.1rem; font-weight: 900; letter-spacing: .08em; background: #fff; color: #111; border-radius: 12px; padding: 0 12px; line-height: 1.35; }
 .jugada.gano .numero { background: #22c55e; color: #fff; }
 .jugada .det { margin-left: 12px; -webkit-flex: 1; flex: 1; min-width: 0; font-weight: 800; line-height: 1.3; }
 .jugada .det small { display: block; color: rgba(255,255,255,.65); font-weight: 700; }
-.jugada .borrar { border: 0; background: rgba(255,255,255,.08); color: #fca5a5; border-radius: 10px; padding: 6px 10px; font-weight: 900; cursor: pointer; }
+.borrar { border: 0; background: rgba(255,255,255,.08); color: #fca5a5; border-radius: 10px; padding: 6px 10px; font-weight: 900; cursor: pointer; margin-left: 8px; }
 .jugada .res { margin-top: 10px; font-weight: 800; }
-.jugada .res .si { color: #86efac; font-weight: 900; font-size: 1.15rem; }
-.jugada .res .no { color: rgba(255,255,255,.6); }
+.si, .jugada .det small.si { color: #86efac; font-weight: 900; font-size: 1.15rem; }
+.no { color: rgba(255,255,255,.6); }
 .jugada .res ul { margin: 6px 0 0; padding-left: 18px; }
 .jugada .res li { margin: 2px 0; }
 .plata { white-space: nowrap; color: #bbf7d0; }
-.vacio { text-align: center; color: rgba(255,255,255,.6); font-weight: 700; padding: 8px; }
+.vacio { text-align: center; color: rgba(255,255,255,.6); font-weight: 700; padding: 8px; width: 100%; }
+
+/* Bolillas (Quini 6 y Brinco) */
+.bola { display: inline-block; width: 40px; height: 40px; line-height: 40px; border-radius: 50%; text-align: center; font-weight: 900; font-size: 15px; color: #111; margin: 3px;
+  background: #fff; border: 4px solid #888; box-shadow: 0 3px 8px rgba(0,0,0,.45); }
+.bola.am { border-color: #f5c518; } .bola.az { border-color: #2563eb; } .bola.ro { border-color: #dc2626; } .bola.ve { border-color: #16a34a; }
+.bola.ok { background: #22c55e; color: #fff; }
+.bola.apag { opacity: .35; }
+.tablero { text-align: center; max-width: 640px; margin: 0 auto; }
+.tablero button { border: 0; padding: 0; background: none; cursor: pointer; }
+.tablero .bola { opacity: .5; }
+.tablero .elegida .bola { opacity: 1; -webkit-transform: scale(1.1); transform: scale(1.1); box-shadow: 0 0 0 3px #fff, 0 4px 10px rgba(0,0,0,.5); }
+.elegidas { text-align: center; min-height: 52px; margin: 12px 0 6px; }
+.hueco { display: inline-block; width: 40px; height: 40px; border-radius: 50%; border: 2px dashed rgba(255,255,255,.3); margin: 3px; vertical-align: middle; }
+.mods { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 8px -3px 0; }
+.mod { -webkit-flex: 1 1 110px; flex: 1 1 110px; margin: 3px; border-radius: 10px; padding: 6px 4px; text-align: center; background: rgba(255,255,255,.07); }
+.mod small { display: block; font-size: .7rem; color: rgba(255,255,255,.7); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.mod b { font-size: 1.3rem; font-weight: 900; }
+.mod .m { display: block; font-size: .78rem; font-weight: 900; color: #86efac; white-space: nowrap; }
+.mod.premio { background: rgba(34,197,94,.25); }
+.mod.premio b { color: #86efac; }
 
 /* Soñé con */
 .suenos { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: center; justify-content: center; margin: 12px -4px 0; }
-.sueno { margin: 4px; display: -webkit-inline-flex; display: inline-flex; -webkit-align-items: center; align-items: center; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); padding: 4px 12px 4px 4px; font-weight: 800; cursor: pointer; color: #fff; font-size: 1rem; }
+.sueno { margin: 4px; display: inline-block; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); padding: 4px 12px 4px 4px; font-weight: 800; cursor: pointer; color: #fff; font-size: 1rem; }
 .sueno b { display: inline-block; min-width: 2.2em; text-align: center; background: #fff; color: #b91c1c; border-radius: 999px; padding: 3px 6px; margin-right: 8px; font-weight: 900; }
 .sueno.uno { font-size: 1.4rem; background: rgba(239,68,68,.25); border-color: #ef4444; }
 .sueno:hover { background: rgba(239,68,68,.3); }
@@ -99,24 +141,22 @@ header { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-ali
 
 /* Hace cuánto */
 .respuesta { margin-top: 14px; text-align: center; font-weight: 800; font-size: 1.15rem; line-height: 1.5; }
-.respuesta .grande { display: block; font-size: 2.4rem; font-weight: 900; color: #fff; text-shadow: 0 4px 20px rgba(239,68,68,.6); }
+.respuesta .gr { display: block; font-size: 2.3rem; font-weight: 900; text-shadow: 0 4px 20px rgba(239,68,68,.6); }
 .respuesta small { display: block; font-size: .85rem; color: rgba(255,255,255,.6); font-weight: 700; }
-.atrasados { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: center; justify-content: center; margin-top: 8px; }
-.atr { margin: 4px; padding: 6px 10px; border-radius: 12px; background: #fff; color: #111; text-align: center; min-width: 74px; cursor: pointer; border: 0; font-family: inherit; }
-.atr b { display: block; font-size: 1.5rem; font-weight: 900; line-height: 1.1; }
-.atr small { display: block; font-size: .7rem; font-weight: 800; color: #7f1d1d; }
-.sub-tit { margin: 18px 0 2px; text-align: center; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: #fca5a5; font-size: .9rem; }
 
 footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; margin-top: 30px; }
 @media (max-width: 560px) {
   .cont { padding: 10px 12px 30px; }
   .marca img { height: 62px; }
   .marca-txt { font-size: 28px; }
-  .acceso { -webkit-flex-basis: 140px; flex-basis: 140px; padding: 14px 12px; }
-  .acceso b { font-size: 1.05rem; }
-  .acceso small { font-size: .8rem; }
-  .seccion-tit { font-size: 1.35rem; }
+  .grande-btn { padding: 16px 52px 16px 92px; min-height: 100px; }
+  .grande-btn .bolas { left: 14px; -webkit-transform: scale(.85); transform: scale(.85); }
+  .grande-btn b { font-size: 1.3rem; }
+  .grande-btn small { font-size: .88rem; }
+  .pestana { font-size: .85rem; padding: 10px 12px; }
   .campo { -webkit-flex-basis: 120px; flex-basis: 120px; }
+  .bola { width: 36px; height: 36px; line-height: 36px; font-size: 14px; margin: 2px; }
+  .hueco { width: 36px; height: 36px; }
 }
 </style>
 </head>
@@ -126,39 +166,76 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     <a class="marca" href="inicio.html" aria-label="Bertolini, Agencia Oficial 6310/000"><img src="logo-bertolini-sp.png" alt=""><div class="marca-txt"><b>BERTOLINI</b><span>AGENCIA OFICIAL 6310/000</span></div></a>
   </header>
 
-  <nav class="accesos">
-    <a class="acceso pri" href="./"><b>Quiniela</b><small>Resultados en vivo</small></a>
-    <a class="acceso" href="tv.html"><b>Quiniela en TV</b><small>Para la tele de la agencia</small></a>
-    <a class="acceso" href="tv1.html"><b>Poceados</b><small>Quini 6 y Brinco en la tele</small></a>
-    <a class="acceso" href="q6.html"><b>Quini 6</b><small>Resultados y mis jugadas</small></a>
+  <nav class="grandes">
+    <a class="grande-btn qui" href="tv.html"><span class="bolas"><i class="a">15</i><i class="b">47</i></span><b>Resultados<br>Quinielas</b><small>Todas las loterías, en vivo</small><span class="ir">›</span></a>
+    <a class="grande-btn poz" href="tv1.html"><span class="bolas"><i class="a">06</i><i class="b">33</i></span><b>Resultados<br>Poceados</b><small>Quini 6 y Brinco</small><span class="ir">›</span></a>
   </nav>
+  <div class="chicos"><a href="./">Extracto por turno</a><a href="q6.html">Quini 6 completo</a></div>
 
   <div class="cabezas" id="cabezas" style="display:none"><div class="tit" id="cabezasTit"></div><div class="fila" id="cabezasFila"></div></div>
 
+  <div class="pestanas" id="pestanas">
+    <button type="button" class="pestana activa" data-p="pJugadas">Mis jugadas</button>
+    <button type="button" class="pestana" data-p="pSuenos">Soñé con…</button>
+    <button type="button" class="pestana" data-p="pHace">¿Hace cuánto no sale?</button>
+  </div>
+
   <!-- MIS JUGADAS -->
-  <section class="seccion" id="jugadas">
-    <h2 class="seccion-tit">Mis jugadas</h2>
-    <p class="seccion-sub">Anotá tu número y fijate si salió.</p>
+  <section class="panel-p activa" id="pJugadas">
     <div class="caja">
-      <form class="form" id="formJugada" autocomplete="off">
-        <div class="campo num"><label for="jNum">Número</label><input class="grande" id="jNum" inputmode="numeric" maxlength="4" placeholder="00"></div>
-        <div class="campo"><label for="jLot">Lotería</label><select id="jLot"></select></div>
-        <div class="campo"><label for="jTur">Sorteo</label><select id="jTur"></select></div>
-        <div class="campo"><label for="jUbi">Ubicación</label><select id="jUbi"><option value="1">A la cabeza</option><option value="5">A los 5</option><option value="10">A los 10</option><option value="20">A los 20</option></select></div>
-        <div class="campo num"><label for="jImp">Apuesta $</label><input id="jImp" inputmode="numeric" maxlength="8" placeholder="opcional"></div>
-        <button class="btn pri" id="jAgregar" type="submit">Agregar</button>
-      </form>
-      <div class="dia-jug">Revisar el <select id="jDia" aria-label="Día a revisar"></select></div>
-      <div class="jugadas" id="listaJugadas"></div>
-      <p class="nota">Las jugadas quedan guardadas en este celular o computadora. El premio es aproximado (1 cifra x7, 2 cifras x70, 3 cifras x600, 4 cifras x3500, dividido por la ubicación). Lo que vale es el ticket y el extracto oficial.</p>
+      <div class="sub-pestanas" id="subJuegos">
+        <button type="button" class="sub activa" data-j="jQuiniela">Quiniela</button>
+        <button type="button" class="sub" data-j="jQuini6">Quini 6</button>
+        <button type="button" class="sub" data-j="jBrinco">Brinco</button>
+      </div>
+
+      <div id="jQuiniela">
+        <form class="form" id="formJugada" autocomplete="off">
+          <div class="campo num"><label for="jNum">Número</label><input class="grande" id="jNum" inputmode="numeric" maxlength="4" placeholder="00"></div>
+          <div class="campo"><label for="jLot">Lotería</label><select id="jLot"></select></div>
+          <div class="campo"><label for="jTur">Sorteo</label><select id="jTur"></select></div>
+          <div class="campo"><label for="jUbi">Ubicación</label><select id="jUbi"><option value="1">A la cabeza</option><option value="5">A los 5</option><option value="10">A los 10</option><option value="20">A los 20</option></select></div>
+          <div class="campo num"><label for="jImp">Apuesta $</label><input id="jImp" inputmode="numeric" maxlength="8" placeholder="opcional"></div>
+          <button class="btn pri" type="submit">Agregar</button>
+        </form>
+        <div class="linea-sel">Revisar el <select id="jDia" aria-label="Día a revisar"></select></div>
+        <div class="jugadas" id="listaJugadas"></div>
+        <p class="nota">Premio aproximado: 1 cifra x7, 2 cifras x70, 3 cifras x600, 4 cifras x3500, dividido por la ubicación. Lo que vale es el ticket y el extracto oficial.</p>
+      </div>
+
+      <div id="jQuini6" style="display:none">
+        <div class="tablero" id="tabQ6"></div>
+        <div class="elegidas" id="eleQ6"></div>
+        <div class="form">
+          <div class="campo"><label for="nomQ6">Nombre (opcional)</label><input id="nomQ6" maxlength="30" placeholder="ej: la de siempre"></div>
+          <button class="btn" type="button" id="azarQ6">Al azar</button>
+          <button class="btn pri" type="button" id="guardarQ6" disabled>Guardar jugada</button>
+        </div>
+        <div class="linea-sel">Sorteo <select id="sorQ6" aria-label="Sorteo de Quini 6"></select></div>
+        <div class="jugadas" id="listaQ6"></div>
+        <p class="nota">Las jugadas de Quini 6 son las mismas que en la página del Quini 6. Juegan Tradicional, La Segunda, Revancha y Siempre Sale.</p>
+      </div>
+
+      <div id="jBrinco" style="display:none">
+        <div class="tablero" id="tabBr"></div>
+        <div class="elegidas" id="eleBr"></div>
+        <div class="form">
+          <div class="campo"><label for="nomBr">Nombre (opcional)</label><input id="nomBr" maxlength="30" placeholder="ej: cumpleaños"></div>
+          <button class="btn" type="button" id="azarBr">Al azar</button>
+          <button class="btn pri" type="button" id="guardarBr" disabled>Guardar jugada</button>
+        </div>
+        <div class="linea-sel">Sorteo <select id="sorBr" aria-label="Sorteo de Brinco"></select></div>
+        <div class="jugadas" id="listaBr"></div>
+      </div>
+      <p class="nota">Las jugadas quedan guardadas en este celular o computadora.</p>
     </div>
   </section>
 
   <!-- SOÑÉ CON -->
-  <section class="seccion" id="suenos">
-    <h2 class="seccion-tit">Soñé con…</h2>
-    <p class="seccion-sub">Escribí lo que soñaste (o un número) y te decimos a qué jugarle.</p>
+  <section class="panel-p" id="pSuenos">
     <div class="caja">
+      <h2 class="caja-tit">Soñé con…</h2>
+      <p class="caja-sub">Escribí lo que soñaste (o un número) y te decimos a qué jugarle. Tocalo para anotarlo en tus jugadas.</p>
       <div class="form"><div class="campo" style="max-width:420px;-webkit-flex-basis:260px;flex-basis:260px"><label for="sTxt">Soñé con</label><input id="sTxt" placeholder="ej: perro, plata, agua, 47"></div></div>
       <div class="suenos" id="sRes"></div>
       <details class="tabla-suenos"><summary>Ver la tabla completa (00 al 99)</summary><div class="suenos" id="sTabla"></div></details>
@@ -166,10 +243,10 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   </section>
 
   <!-- HACE CUÁNTO -->
-  <section class="seccion" id="atraso">
-    <h2 class="seccion-tit">¿Hace cuánto no sale?</h2>
-    <p class="seccion-sub" id="hSub">Buscá un número en los extractos anteriores.</p>
+  <section class="panel-p" id="pHace">
     <div class="caja">
+      <h2 class="caja-tit">¿Hace cuánto no sale?</h2>
+      <p class="caja-sub" id="hSub">Buscá un número en los últimos sorteos.</p>
       <form class="form" id="formHace" autocomplete="off">
         <div class="campo num"><label for="hNum">Número</label><input class="grande" id="hNum" inputmode="numeric" maxlength="4" placeholder="00"></div>
         <div class="campo"><label for="hLot">Lotería</label><select id="hLot"></select></div>
@@ -177,8 +254,6 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
         <button class="btn pri" type="submit">Buscar</button>
       </form>
       <div class="respuesta" id="hRes"></div>
-      <div class="sub-tit" id="atrTit"></div>
-      <div class="atrasados" id="atrLista"></div>
     </div>
   </section>
 
@@ -192,19 +267,21 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   var TURNOS = [['previa', 'La Previa'], ['primera', 'La Primera'], ['matutina', 'Matutina'], ['vespertina', 'Vespertina'], ['nocturna', 'Nocturna']];
   var PAGO = { 1: 7, 2: 70, 3: 600, 4: 3500 };
   var DIAS_SEM = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-  var CLAVE = 'quiniela.jugadas';
 
   function $(id) { return document.getElementById(id); }
   function nombre(lista, id) { for (var i = 0; i < lista.length; i++) if (lista[i][0] === id) return lista[i][1]; return id; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function fechaLinda(f) { var p = f.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return DIAS_SEM[d.getDay()] + ' ' + (+p[2]) + '/' + (+p[1]); }
+  function fechaLinda(f) { var p = String(f).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return DIAS_SEM[d.getDay()] + ' ' + (+p[2]) + '/' + (+p[1]); }
   function plata(n) { var s = String(Math.round(n)), r = ''; while (s.length > 3) { r = '.' + s.slice(-3) + r; s = s.slice(0, -3); } return '$' + s + r; }
   function soloNum(s) { return String(s || '').replace(/\D/g, ''); }
+  function dos(n) { return (n < 10 ? '0' : '') + n; }
   function opciones(sel, lista, primera) {
     var h = primera ? '<option value="">' + primera + '</option>' : '';
     for (var i = 0; i < lista.length; i++) h += '<option value="' + lista[i][0] + '">' + lista[i][1] + '</option>';
     sel.innerHTML = h;
   }
+  function leer(clave) { try { return JSON.parse(localStorage.getItem(clave) || '[]') || []; } catch (e) { return []; } }
+  function escribir(clave, v) { try { localStorage.setItem(clave, JSON.stringify(v)); } catch (e) {} }
   function pedir(url, ok, mal) {
     var x = new XMLHttpRequest();
     x.open('GET', url + (url.indexOf('?') < 0 ? '?' : '&') + '_=' + new Date().getTime(), true);
@@ -215,9 +292,36 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     };
     x.send();
   }
+  function conDato(e, attr) { var b = e.target || e.srcElement; while (b && b.getAttribute && !b.getAttribute(attr)) b = b.parentNode; return b && b.getAttribute ? b : null; }
 
-  /* ---------- Datos: días sueltos (los últimos) + historial ---------- */
-  // DIAS[fecha][turno][loteria] = ['1234', ... 20 números]
+  /* ---------- Pestañas ---------- */
+  function elegirPestana(id) {
+    var bs = $('pestanas').getElementsByTagName('button');
+    for (var i = 0; i < bs.length; i++) {
+      var p = bs[i].getAttribute('data-p'), act = p === id;
+      bs[i].className = 'pestana' + (act ? ' activa' : '');
+      $(p).className = 'panel-p' + (act ? ' activa' : '');
+    }
+    try { localStorage.setItem('inicio.pestana', id); } catch (e) {}
+  }
+  $('pestanas').onclick = function (e) { var b = conDato(e, 'data-p'); if (b) elegirPestana(b.getAttribute('data-p')); };
+  function elegirJuego(id) {
+    var bs = $('subJuegos').getElementsByTagName('button');
+    for (var i = 0; i < bs.length; i++) {
+      var j = bs[i].getAttribute('data-j'), act = j === id;
+      bs[i].className = 'sub' + (act ? ' activa' : '');
+      $(j).style.display = act ? '' : 'none';
+    }
+    try { localStorage.setItem('inicio.juego', id); } catch (e) {}
+  }
+  $('subJuegos').onclick = function (e) { var b = conDato(e, 'data-j'); if (b) elegirJuego(b.getAttribute('data-j')); };
+  (function () {
+    var p = null, j = null; try { p = localStorage.getItem('inicio.pestana'); j = localStorage.getItem('inicio.juego'); } catch (e) {}
+    if (p && $(p)) elegirPestana(p);
+    if (j && $(j)) elegirJuego(j);
+  })();
+
+  /* ---------- Quiniela: datos de los días que deja el robot ---------- */
   var DIAS = {}, FECHAS_JSON = [];
   function guardarExtracto(f, t, l, nums) {
     if (!nums || nums.length !== 20) return;
@@ -230,25 +334,13 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     if (!d || !d.fecha || !d.resultados) return;
     for (var l in d.resultados) for (var t in d.resultados[l]) { var r = d.resultados[l][t]; if (r) guardarExtracto(d.fecha, t, l, r.numeros); }
   }
-  function cargarHistorial(h) {
-    if (!h || !h.dias) return;
-    for (var f in h.dias) for (var t in h.dias[f]) for (var l in h.dias[f][t]) {
-      if (DIAS[f] && DIAS[f][t] && DIAS[f][t][l]) continue;
-      var s = h.dias[f][t][l], nums = [];
-      for (var i = 0; i < 20; i++) nums.push(s.substr(i * 4, 4));
-      guardarExtracto(f, t, l, nums);
-    }
-  }
-  // Lista de sorteos del más nuevo al más viejo: [{f, t}]
-  function sorteos() {
+  function sorteos() { // del más nuevo al más viejo: [{f, t}]
     var fs = [], out = [];
     for (var f in DIAS) fs.push(f);
     fs.sort(); fs.reverse();
     for (var i = 0; i < fs.length; i++) for (var j = TURNOS.length - 1; j >= 0; j--) if (DIAS[fs[i]][TURNOS[j][0]]) out.push({ f: fs[i], t: TURNOS[j][0] });
     return out;
   }
-
-  /* ---------- Últimas cabezas ---------- */
   function mostrarCabezas() {
     var s = sorteos(); if (!s.length) return;
     var u = s[0], ex = DIAS[u.f][u.t], h = '';
@@ -262,17 +354,12 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     $('cabezas').style.display = '';
   }
 
-  /* ---------- Mis jugadas ---------- */
-  var jugadas = [];
-  try { jugadas = JSON.parse(localStorage.getItem(CLAVE) || '[]') || []; } catch (e) { jugadas = []; }
-  function guardarJugadas() { try { localStorage.setItem(CLAVE, JSON.stringify(jugadas)); } catch (e) {} }
-
+  /* ---------- Mis jugadas: Quiniela ---------- */
+  var CLAVE_QUI = 'quiniela.jugadas', jugadas = leer(CLAVE_QUI);
   opciones($('jLot'), LOTERIAS, 'Todas');
   opciones($('jTur'), TURNOS, 'Todos');
   $('jLot').value = 'ciudad';
-
   function revisar(j, f) {
-    // Devuelve { aciertos: [{l, t, pos}], sorteados: n, premio }
     var dia = DIAS[f] || {}, res = { aciertos: [], sorteados: 0, premio: 0 }, ubi = +j.ubi, k = j.num.length;
     for (var a = 0; a < TURNOS.length; a++) {
       var t = TURNOS[a][0]; if (j.tur && j.tur !== t) continue;
@@ -288,10 +375,9 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     }
     return res;
   }
-
   function dibujarJugadas() {
     var cont = $('listaJugadas'), f = $('jDia').value;
-    if (!jugadas.length) { cont.innerHTML = '<div class="vacio" style="width:100%">Todavía no anotaste ninguna jugada.</div>'; return; }
+    if (!jugadas.length) { cont.innerHTML = '<div class="vacio">Anotá tu número arriba y tocá «Agregar».</div>'; return; }
     var h = '';
     for (var i = 0; i < jugadas.length; i++) {
       var j = jugadas[i], r = f ? revisar(j, f) : { aciertos: [], sorteados: 0, premio: 0 };
@@ -312,22 +398,123 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     }
     cont.innerHTML = h;
   }
-
   $('listaJugadas').onclick = function (e) {
-    var b = e.target || e.srcElement; if (!b || b.className !== 'borrar') return;
-    jugadas.splice(+b.getAttribute('data-i'), 1); guardarJugadas(); dibujarJugadas();
+    var b = conDato(e, 'data-i'); if (!b) return;
+    jugadas.splice(+b.getAttribute('data-i'), 1); escribir(CLAVE_QUI, jugadas); dibujarJugadas();
   };
   $('formJugada').onsubmit = function (e) {
     if (e && e.preventDefault) e.preventDefault();
     var num = soloNum($('jNum').value);
     if (!num) { $('jNum').focus(); return false; }
-    var imp = +soloNum($('jImp').value) || 0;
-    jugadas.unshift({ num: num, lot: $('jLot').value, tur: $('jTur').value, ubi: +$('jUbi').value, imp: imp });
+    jugadas.unshift({ num: num, lot: $('jLot').value, tur: $('jTur').value, ubi: +$('jUbi').value, imp: +soloNum($('jImp').value) || 0 });
     if (jugadas.length > 60) jugadas.length = 60;
-    guardarJugadas(); $('jNum').value = ''; dibujarJugadas();
+    escribir(CLAVE_QUI, jugadas); $('jNum').value = ''; dibujarJugadas();
     return false;
   };
   $('jDia').onchange = dibujarJugadas;
+
+  /* ---------- Mis jugadas: Quini 6 y Brinco (6 números) ---------- */
+  // Colores como el bolillero: 0-10 amarillas, 11-21 azules, 22-32 rojas, 33-45 verdes
+  function color(n) { return n <= 10 ? 'am' : n <= 21 ? 'az' : n <= 32 ? 'ro' : 've'; }
+  function bola(n, extra) { return '<span class="bola ' + color(n) + (extra ? ' ' + extra : '') + '">' + dos(n) + '</span>'; }
+  function pozo(cfg) {
+    // cfg: { clave, max, tab, ele, nom, azar, guardar, sel, lista, mods(sorteo) -> [{id, nombre, numeros, premios, minimo}], datos }
+    var elegidas = [];
+    function pintarTablero() {
+      var h = '';
+      for (var n = 0; n <= cfg.max; n++) h += '<button type="button" data-n="' + n + '"' + (elegidas.indexOf(n) >= 0 ? ' class="elegida"' : '') + '>' + bola(n) + '</button>';
+      $(cfg.tab).innerHTML = h;
+      var e = '';
+      for (var i = 0; i < 6; i++) e += i < elegidas.length ? bola(elegidas[i]) : '<span class="hueco"></span>';
+      $(cfg.ele).innerHTML = e;
+      $(cfg.guardar).disabled = elegidas.length !== 6;
+    }
+    $(cfg.tab).onclick = function (e) {
+      var b = conDato(e, 'data-n'); if (!b) return;
+      var n = +b.getAttribute('data-n'), i = elegidas.indexOf(n);
+      if (i >= 0) elegidas.splice(i, 1); else if (elegidas.length < 6) elegidas.push(n);
+      elegidas.sort(function (a, b) { return a - b; });
+      pintarTablero();
+    };
+    $(cfg.azar).onclick = function () {
+      elegidas = [];
+      while (elegidas.length < 6) { var n = Math.floor(Math.random() * (cfg.max + 1)); if (elegidas.indexOf(n) < 0) elegidas.push(n); }
+      elegidas.sort(function (a, b) { return a - b; });
+      pintarTablero();
+    };
+    $(cfg.guardar).onclick = function () {
+      if (elegidas.length !== 6) return;
+      var j = leer(cfg.clave), nom = $(cfg.nom).value.replace(/^\s+|\s+$/g, '');
+      j.unshift({ id: new Date().getTime(), nombre: nom || 'Jugada ' + (j.length + 1), numeros: elegidas.slice() });
+      escribir(cfg.clave, j);
+      elegidas = []; $(cfg.nom).value = '';
+      pintarTablero(); pintarJugadas();
+    };
+    $(cfg.lista).onclick = function (e) {
+      var b = conDato(e, 'data-id'); if (!b) return;
+      var j = leer(cfg.clave), out = [];
+      for (var i = 0; i < j.length; i++) if (String(j[i].id) !== b.getAttribute('data-id')) out.push(j[i]);
+      escribir(cfg.clave, out); pintarJugadas();
+    };
+    function sorteoElegido() {
+      var d = cfg.datos, v = $(cfg.sel).value;
+      if (!d || !d.sorteos) return null;
+      for (var i = 0; i < d.sorteos.length; i++) if (String(d.sorteos[i].sorteo) === v) return d.sorteos[i];
+      return d.sorteos[0] || null;
+    }
+    function pintarJugadas() {
+      var j = leer(cfg.clave), s = sorteoElegido();
+      if (!j.length) { $(cfg.lista).innerHTML = '<div class="vacio">Elegí 6 números arriba y tocá «Guardar jugada».</div>'; return; }
+      var mods = s ? cfg.mods(s) : [], h = '';
+      for (var i = 0; i < j.length; i++) {
+        var x = j[i], salieron = {}, total = 0, gano = false, cajas = '';
+        for (var m = 0; m < mods.length; m++) {
+          var md = mods[m]; if (!md.numeros) continue;
+          if (md.id && x.juega && x.juega[md.id] === false) { cajas += '<div class="mod" style="opacity:.45"><small>' + md.nombre + '</small><b>–</b></div>'; continue; }
+          var ac = 0;
+          for (var k = 0; k < x.numeros.length; k++) if (md.numeros.indexOf(x.numeros[k]) >= 0) { ac++; salieron[x.numeros[k]] = 1; }
+          var p = md.premio(ac), monto = '';
+          if (p) { gano = true; if (p.premio) { total += p.premio; monto = '<span class="m">' + plata(p.premio) + '</span>'; } else monto = '<span class="m">¡Premio!</span>'; }
+          cajas += '<div class="mod' + (p ? ' premio' : '') + '"><small>' + md.nombre + '</small><b>' + (md.sinAciertos ? (p ? '✓' : '–') : ac) + '</b>' + monto + '</div>';
+        }
+        var bolas = '';
+        for (var b = 0; b < x.numeros.length; b++) bolas += bola(x.numeros[b], s ? (salieron[x.numeros[b]] ? 'ok' : 'apag') : '');
+        h += '<div class="jugada' + (gano ? ' gano' : '') + '"><div class="arriba"><div class="det" style="margin-left:0">' + esc(x.nombre || 'Jugada') +
+          (gano ? '<small class="si">¡Ganaste' + (total ? ' ' + plata(total) : '') + '!</small>' : (s ? '<small>Sin premio en el sorteo ' + s.sorteo + '</small>' : '')) + '</div>' +
+          '<button class="borrar" type="button" data-id="' + x.id + '" title="Borrar">✕</button></div><div style="margin-top:6px">' + bolas + '</div>' +
+          (s ? '<div class="mods">' + cajas + '</div>' : '') + '</div>';
+      }
+      $(cfg.lista).innerHTML = h;
+    }
+    $(cfg.sel).onchange = pintarJugadas;
+    pintarTablero(); pintarJugadas();
+    return {
+      datos: function (d) {
+        cfg.datos = d; var l = [], ant = $(cfg.sel).value;
+        for (var i = 0; i < (d.sorteos || []).length; i++) l.push([String(d.sorteos[i].sorteo), 'Nº ' + d.sorteos[i].sorteo + ' · ' + fechaLinda(d.sorteos[i].fecha)]);
+        opciones($(cfg.sel), l); if (ant) $(cfg.sel).value = ant;
+        pintarJugadas();
+      }
+    };
+  }
+  function fila(md, ac) { var ps = (md && md.premios) || []; for (var i = 0; i < ps.length; i++) if (ps[i].aciertos === ac) return ps[i]; return null; }
+  function mayorConGanadores(md) { var n = 0, ps = (md && md.premios) || []; for (var i = 0; i < ps.length; i++) if (ps[i].ganadores > 0 && ps[i].aciertos > n) n = ps[i].aciertos; return n; }
+  function modo(md, nombreM, desde) { // premio desde N aciertos según la tabla de premios
+    return { nombre: nombreM, numeros: md && md.numeros, premio: function (ac) { return ac >= desde ? (fila(md, ac) || { premio: null }) : null; } };
+  }
+  function siempreSale(md, nombreM) { // paga al mayor nivel de aciertos que tuvo ganadores
+    return { nombre: nombreM, numeros: md && md.numeros, premio: function (ac) { var n = mayorConGanadores(md); return n && ac >= n ? (fila(md, ac) || { premio: null }) : null; } };
+  }
+  function conId(o, id) { o.id = id; return o; }
+  var Q6 = pozo({ clave: 'quini6.jugadas', max: 45, tab: 'tabQ6', ele: 'eleQ6', nom: 'nomQ6', azar: 'azarQ6', guardar: 'guardarQ6', sel: 'sorQ6', lista: 'listaQ6',
+    mods: function (s) {
+      var m = s.modalidades || {}, los18 = [], ids = ['tradicional', 'segunda', 'revancha'];
+      for (var i = 0; i < ids.length; i++) { var ns = (m[ids[i]] && m[ids[i]].numeros) || []; for (var k = 0; k < ns.length; k++) if (los18.indexOf(ns[k]) < 0) los18.push(ns[k]); }
+      return [modo(m.tradicional, 'Tradicional', 4), modo(m.segunda, 'La Segunda', 4), conId(modo(m.revancha, 'Revancha', 6), 'revancha'), conId(siempreSale(m.siempresale, 'Siempre Sale'), 'siempresale'),
+        { nombre: 'Pozo Extra', numeros: los18, sinAciertos: true, premio: function (ac) { return ac === 6 ? (fila(m.extra, 6) || { premio: null }) : null; } }];
+    } });
+  var BR = pozo({ clave: 'brinco.jugadas', max: 39, tab: 'tabBr', ele: 'eleBr', nom: 'nomBr', azar: 'azarBr', guardar: 'guardarBr', sel: 'sorBr', lista: 'listaBr',
+    mods: function (s) { var m = s.modalidades || {}; return [modo(m.tradicional, 'Tradicional', 3), siempreSale(m.junior, 'Junior')]; } });
 
   /* ---------- Soñé con ---------- */
   var SUENOS = ['Los huevos', 'El agua', 'El niño', 'San Cono', 'La cama', 'El gato', 'El perro', 'El revólver', 'El incendio', 'El arroyo',
@@ -356,19 +543,17 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     for (var i = 0; i < a.length; i++) s = s.split(a.charAt(i)).join(b.charAt(i));
     return s;
   }
-  function dos(n) { return (n < 10 ? '0' : '') + n; }
   function chip(n, grande) { return '<button type="button" class="sueno' + (grande ? ' uno' : '') + '" data-n="' + dos(n) + '"><b>' + dos(n) + '</b>' + SUENOS[n] + '</button>'; }
   function buscarSueno() {
     var q = normal($('sTxt').value).replace(/^\s+|\s+$/g, ''), h = '';
     if (!q) { $('sRes').innerHTML = ''; return; }
     var dig = soloNum(q);
     if (dig && dig === q.replace(/\s/g, '')) {
-      var n = +dig.slice(-2); h = chip(n, true);
+      h = chip(+dig.slice(-2), true);
     } else {
       var pal = q.split(/\s+/), vistos = 0;
       for (var i = 0; i < 100; i++) {
-        var txt = ' ' + normal(SUENOS[i]) + ' ' + (EXTRA[i] || '') + ' ';
-        var ok = true;
+        var txt = ' ' + normal(SUENOS[i]) + ' ' + (EXTRA[i] || '') + ' ', ok = true;
         for (var p = 0; p < pal.length; p++) if (pal[p].length && txt.indexOf(pal[p].length < 3 ? ' ' + pal[p] : pal[p]) < 0) { ok = false; break; }
         if (ok) { h += chip(i, false); vistos++; }
       }
@@ -379,25 +564,25 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   $('sTxt').onkeyup = buscarSueno;
   $('sTxt').oninput = buscarSueno;
   (function () { var h = ''; for (var i = 0; i < 100; i++) h += chip(i, false); $('sTabla').innerHTML = h; })();
-  // Tocar un sueño lo busca en "¿Hace cuánto no sale?"
-  function alBuscador(e) {
-    var b = e.target || e.srcElement; while (b && b.getAttribute && !b.getAttribute('data-n')) b = b.parentNode;
-    if (!b || !b.getAttribute) return;
-    $('hNum').value = b.getAttribute('data-n'); haceCuanto();
-    var s = $('atraso'); if (s.scrollIntoView) s.scrollIntoView();
+  // Tocar un sueño lo pasa a "Mis jugadas" de quiniela para anotarlo
+  function aJugada(e) {
+    var b = conDato(e, 'data-n'); if (!b) return;
+    elegirPestana('pJugadas'); elegirJuego('jQuiniela');
+    $('jNum').value = b.getAttribute('data-n');
+    if ($('pestanas').scrollIntoView) $('pestanas').scrollIntoView();
+    $('jNum').focus();
   }
-  $('sRes').onclick = alBuscador; $('sTabla').onclick = alBuscador;
+  $('sRes').onclick = aJugada; $('sTabla').onclick = aJugada;
 
-  /* ---------- ¿Hace cuánto no sale? ---------- */
+  /* ---------- ¿Hace cuánto no sale? (con los días que hay en la web, sin base de datos aparte) ---------- */
   opciones($('hLot'), LOTERIAS, 'Todas');
   $('hLot').value = 'ciudad';
-  function lotsDe(sel) { var out = []; for (var i = 0; i < LOTERIAS.length; i++) if (!sel || sel === LOTERIAS[i][0]) out.push(LOTERIAS[i][0]); return out; }
-
   function haceCuanto(e) {
     if (e && e.preventDefault) e.preventDefault();
     var num = soloNum($('hNum').value), lot = $('hLot').value, ubi = +$('hUbi').value, k = num.length;
     if (!num) { $('hRes').innerHTML = ''; return false; }
-    var lista = sorteos(), lots = lotsDe(lot), cuenta = 0, veces = 0, ultimo = null;
+    var lista = sorteos(), lots = [], cuenta = 0, veces = 0, ultimo = null;
+    for (var z = 0; z < LOTERIAS.length; z++) if (!lot || lot === LOTERIAS[z][0]) lots.push(LOTERIAS[z][0]);
     for (var i = 0; i < lista.length; i++) {
       var s = lista[i], hubo = false;
       for (var a = 0; a < lots.length; a++) {
@@ -411,73 +596,48 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     var desde = lista.length ? fechaLinda(lista[lista.length - 1].f) : '';
     var h;
     if (ultimo) {
-      h = '<span class="grande">' + (ultimo.hace === 0 ? '¡Salió en el último sorteo!' : 'Hace ' + ultimo.hace + ' sorteo' + (ultimo.hace === 1 ? '' : 's')) + '</span>' +
-        'El <b>' + esc(num) + '</b> salió por última vez el <b>' + fechaLinda(ultimo.f) + '</b> en la <b>' + nombre(TURNOS, ultimo.t) + '</b> de ' + nombre(LOTERIAS, ultimo.l) +
+      h = '<span class="gr">' + (ultimo.hace === 0 ? '¡Salió en el último sorteo!' : 'Hace ' + ultimo.hace + ' sorteo' + (ultimo.hace === 1 ? '' : 's')) + '</span>' +
+        'El <b>' + esc(num) + '</b> salió el <b>' + fechaLinda(ultimo.f) + '</b> en la <b>' + nombre(TURNOS, ultimo.t) + '</b> de ' + nombre(LOTERIAS, ultimo.l) +
         (ultimo.pos === 1 ? ' (a la cabeza)' : ' (puesto ' + ultimo.pos + ')') + '.' +
-        '<small>Buscando en ' + donde + '. Salió ' + veces + ' ' + (veces === 1 ? 'vez' : 'veces') + ' desde el ' + desde + '.</small>';
+        '<small>' + donde + '. Salió ' + veces + ' ' + (veces === 1 ? 'vez' : 'veces') + ' desde el ' + desde + '.</small>';
     } else {
-      h = '<span class="grande">No salió desde el ' + desde + '</span>En ' + donde + ', en los ' + cuenta + ' sorteos que tenemos guardados.';
+      h = '<span class="gr">Más de ' + cuenta + ' sorteos</span>No salió desde el ' + desde + ' en ' + donde + '.';
     }
     $('hRes').innerHTML = h;
-    if (k <= 2) atrasados(lot, ubi);
     return false;
   }
-  // Los 10 números de 2 cifras que hace más que no salen
-  function atrasados(lot, ubi) {
-    var lista = sorteos(), lots = lotsDe(lot), hace = {}, cuenta = 0, falta = 100;
-    for (var i = 0; i < lista.length && falta; i++) {
-      var s = lista[i], hubo = false;
-      for (var a = 0; a < lots.length; a++) {
-        var ex = DIAS[s.f][s.t][lots[a]]; if (!ex) continue;
-        hubo = true;
-        for (var p = 0; p < ubi; p++) { var n = ex[p].slice(2); if (hace[n] === undefined) { hace[n] = cuenta; falta--; } }
-      }
-      if (hubo) cuenta++;
-    }
-    var arr = [];
-    for (var x = 0; x < 100; x++) { var d = dos(x); arr.push({ n: d, h: hace[d] === undefined ? cuenta : hace[d], nunca: hace[d] === undefined }); }
-    arr.sort(function (a, b) { return b.h - a.h || (a.n < b.n ? -1 : 1); });
-    var h = '';
-    for (var j = 0; j < 10; j++) h += '<button type="button" class="atr" data-n="' + arr[j].n + '"><b>' + arr[j].n + '</b><small>' + (arr[j].nunca ? '+' : '') + arr[j].h + ' sorteos</small></button>';
-    $('atrTit').innerHTML = 'Los más atrasados · ' + (lot ? nombre(LOTERIAS, lot) : 'todas') + (ubi === 1 ? ' a la cabeza' : ' en los 20');
-    $('atrLista').innerHTML = h;
-  }
-  $('atrLista').onclick = function (e) {
-    var b = e.target || e.srcElement; while (b && b.getAttribute && !b.getAttribute('data-n')) b = b.parentNode;
-    if (!b || !b.getAttribute) return; $('hNum').value = b.getAttribute('data-n'); haceCuanto();
-  };
   $('formHace').onsubmit = haceCuanto;
-  $('hLot').onchange = $('hUbi').onchange = function () { if (soloNum($('hNum').value)) haceCuanto(); else atrasados($('hLot').value, +$('hUbi').value); };
+  $('hLot').onchange = $('hUbi').onchange = function () { if (soloNum($('hNum').value)) haceCuanto(); };
 
   /* ---------- Arranque ---------- */
   function listo() {
-    // Días para revisar jugadas: los que tienen datos, el más nuevo primero
     var fs = []; for (var f in DIAS) fs.push(f); fs.sort(); fs.reverse();
     var hoy = new Date(new Date().getTime() - 3 * 3600e3).toISOString().slice(0, 10); // hora de Argentina
     var lista = [];
     if (fs[0] !== hoy && FECHAS_JSON[0] === hoy) lista.push([hoy, 'Hoy']);
-    for (var i = 0; i < fs.length && i < 14; i++) lista.push([fs[i], fs[i] === hoy ? 'Hoy' : fechaLinda(fs[i])]);
+    for (var i = 0; i < fs.length; i++) lista.push([fs[i], fs[i] === hoy ? 'Hoy' : fechaLinda(fs[i])]);
     var ant = $('jDia').value; opciones($('jDia'), lista); if (ant) $('jDia').value = ant;
     dibujarJugadas();
     mostrarCabezas();
     var s = sorteos();
-    if (s.length) $('hSub').innerHTML = 'Buscá un número en los ' + s.length + ' sorteos guardados desde el ' + fechaLinda(s[s.length - 1].f) + '.';
-    if (soloNum($('hNum').value)) haceCuanto(); else atrasados($('hLot').value, +$('hUbi').value);
+    if (s.length) $('hSub').innerHTML = 'Buscá un número en los últimos ' + s.length + ' sorteos (desde el ' + fechaLinda(s[s.length - 1].f) + ').';
+    if (soloNum($('hNum').value)) haceCuanto();
   }
   function cargarTodo() {
     pedir('data/indice.json', function (ind) {
-      var fechas = (ind && ind.fechas) || [], faltan = fechas.length + 1, dias = [], hist = null;
+      var fechas = (ind && ind.fechas) || [], faltan = fechas.length, dias = [];
       FECHAS_JSON = fechas;
       function uno() {
         if (--faltan) return;
         DIAS = {};
-        for (var k = 0; k < dias.length; k++) cargarDia(dias[k]); // primero los días sueltos (más frescos)
-        cargarHistorial(hist);                                     // el historial completa el resto
+        for (var k = 0; k < dias.length; k++) cargarDia(dias[k]);
         listo();
       }
       for (var i = 0; i < fechas.length; i++) pedir('data/' + fechas[i] + '.json', function (d) { dias.push(d); uno(); }, uno);
-      pedir('data/historial.json', function (h) { hist = h; uno(); }, uno);
+      if (!faltan) listo();
     }, function () { listo(); });
+    pedir('data/quini6.json', function (d) { Q6.datos(d); });
+    pedir('data/brinco.json', function (d) { BR.datos(d); });
   }
   dibujarJugadas();
   cargarTodo();
