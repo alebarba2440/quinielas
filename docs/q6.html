@@ -500,7 +500,7 @@ setInterval(cargar, 120000);
   var FLOR = ['img/flor-16x9.jpg', 'img/flor-1x1.jpg'];
   var PX = "pedir('data/".substring(7);
   /* dibujo del cartel Pubi: en la tele va por el proxy de juntosapp (la tele no abre https); se baja recien cuando le toca salir */
-  var PUBI = PX === 'data/' ? 'img/pubi.png' : PX.replace('data/', '') + 'img/pubi.png';
+  var PUBI = PX === 'data/' ? 'img/pubi.png?v=2' : PX.replace('data/', '') + 'img/pubi.png';
   function fotoURL(id) { return PX === 'data/' ? 'https://juntosapp.com.ar/panel/api.php?foto=' + id : PX + id; }
   function aplicarPanel(p) {
     if (!p) return;
