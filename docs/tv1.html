@@ -825,6 +825,10 @@ setTimeout(function () { location.reload(); }, 6 * 3600000);
   function tamanoGrande(ratio) {
     var W = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
     var H = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+    /* se mide el recuadro del cartel (ocupa la pantalla), asi no lo afecta lo que haya abajo (Quini 6 o Brinco) */
+    var cq = document.getElementById('avisoQ6');
+    if (cq && cq.style.display !== 'block') cq.style.display = 'block';   /* igual se muestra enseguida (todavia transparente) */
+    if (cq && cq.offsetWidth > 100 && cq.offsetHeight > 100) { W = cq.offsetWidth; H = cq.offsetHeight; }
     var w = Math.round(W * 0.92), h = Math.round(w / ratio);
     if (h > H * 0.88) { h = Math.round(H * 0.88); w = Math.round(h * ratio); }
     return { w: w, h: h, x: W - w, y: H - h };
