@@ -567,9 +567,9 @@ setInterval(cargar, 120000);
   }
   /* numero en el circulo blanco del pez (centro y radio medidos sobre img/pubi.png) */
   function numeroPubi(el, n, t) {
-    var b = el.getElementsByTagName('b')[0], s = String(n || ''), r = t.w * 0.07714, d = Math.round(2 * r) + 'px';
+    var b = el.getElementsByTagName('b')[0], s = String(n || ''), r = t.w * 0.07716, d = Math.round(2 * r) + 'px';
     var fs = r * [1.45, 1.45, 1.3, 0.95, 0.72, 0.6][Math.min(5, s.length)];
-    b.style.left = Math.round(t.w * 0.8533 - r) + 'px'; b.style.top = Math.round(t.h * 0.4103 - r) + 'px';
+    b.style.left = Math.round(t.w * 0.8539 - r) + 'px'; b.style.top = Math.round(t.h * 0.4107 - r) + 'px';
     b.style.width = d; b.style.height = d; b.style.lineHeight = d; b.style.fontSize = Math.round(fs) + 'px';
     b.innerHTML = esc(s);
   }
