@@ -1036,6 +1036,7 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   var TURNOS = [615, 720, 900, 1080, 1260];
   function ar() { return window.ahoraAR ? window.ahoraAR() : new Date(new Date().getTime() - 3 * 3600000); }
   function sorteando() {
+    return false;   /* los carteles salen siempre, también durante los sorteos (pedido 9/12) */
     try { if (typeof turnoSorteando === 'function') return !!turnoSorteando(); } catch (e) {}
     var d = ar(), m = d.getUTCHours() * 60 + d.getUTCMinutes();
     for (var i = 0; i < TURNOS.length; i++) if (m >= TURNOS[i] && m < TURNOS[i] + 45) return true;
