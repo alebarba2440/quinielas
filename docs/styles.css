@@ -759,6 +759,6 @@ html[data-tema] body > footer .reloj-pie::before { content: ""; display: inline-
 /* Logo completo, modelo H (pedido 2/12): capa encima; el logo y texto de antes quedan invisibles ocupando su lugar */
 .logo-h { position: absolute; z-index: 20; text-align: left; line-height: 0; pointer-events: none; }
 .logo-h[hidden] { display: none; }
-.logo-h img { display: inline-block; }
+.logo-h img { display: inline-block; pointer-events: auto; cursor: pointer; } /* tocar el logo va al inicio (9/12) */
 html.con-logo-h .linea .logo-barra.marca-logo { visibility: hidden; }
 @media print { .logo-h { display: none !important; } }
