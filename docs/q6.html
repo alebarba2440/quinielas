@@ -90,7 +90,7 @@ table.premios td:last-child, table.premios th:last-child { text-align: right; }
 .cargar { max-width: 640px; margin: 0 auto; }
 .tablero { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; justify-items: center; }
 @media (min-width: 560px) { .tablero { grid-template-columns: repeat(10, 1fr); } }
-.tablero button { border: 0; padding: 0; background: none; border-radius: 50%; }
+.tablero button { border: 0; padding: 0; background: none; border-radius: 50%; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .tablero .bola { --t: 38px; }
 @media (min-width: 560px) { .tablero .bola { --t: 44px; } }
 .tablero button[aria-pressed="false"] .bola { opacity: .35; filter: saturate(.5); box-shadow: none; }
@@ -101,6 +101,7 @@ table.premios td:last-child, table.premios th:last-child { text-align: right; }
 .panel-tit span { margin-left: 6px; color: #fff; background: rgba(255,255,255,.1); border-radius: 999px; padding: 2px 9px; letter-spacing: 0; }
 .tu-jugada { border-color: var(--borde); background: linear-gradient(135deg, rgba(185,28,28,.22), rgba(255,255,255,.03)); }
 .elegidas { display: flex; justify-content: center; gap: 10px; min-height: 52px; margin: 2px 0 14px; flex-wrap: wrap; }
+.elegidas > span { display: inline-flex; }
 .elegidas .bola { --t: 48px; }
 .hueco { width: 48px; height: 48px; border-radius: 50%; border: 2px dashed rgba(255,255,255,.28); }
 @media (max-width: 400px) { .elegidas { gap: 7px; } .elegidas .bola { --t: 44px; } .hueco { width: 44px; height: 44px; } }
@@ -239,6 +240,8 @@ function fechaLarga(iso) {
   var s = d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+// Cambia el contenido solo si es distinto: así no se redibujan (ni parpadean) las bolillas que ya estaban
+function poner(el, html) { if (el && el._html !== html) { el.innerHTML = html; el._html = html; } }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
 /* ---------- Resultados ---------- */
@@ -249,13 +252,13 @@ function cargar() {
       var antes = actual && actual.sorteo;
       datos = d;
       var sel = document.getElementById('selSorteo');
-      sel.innerHTML = d.sorteos.map(function (s) {
+      poner(sel, d.sorteos.map(function (s) {
         var p = s.fecha.split('-');
         return '<option value="' + s.sorteo + '">Sorteo ' + s.sorteo + ' · ' + p[2] + '/' + p[1] + '/' + p[0] + '</option>';
-      }).join('');
+      }).join(''));
       var elegido = antes && d.sorteos.filter(function (s) { return s.sorteo === antes; })[0];
       actual = elegido && sel.dataset.manual ? elegido : d.sorteos[0];
-      sel.value = actual.sorteo;
+      if (sel.value !== String(actual.sorteo)) sel.value = actual.sorteo;
       pintar();
     })
     .catch(function () { if (!datos) document.getElementById('grilla').innerHTML = '<p class="vacio">No se pudieron cargar los resultados.</p>'; });
@@ -281,7 +284,7 @@ function pintar() {
     }
     html += '</article>';
   });
-  g.innerHTML = html;
+  poner(g, html);
   var ofi = document.getElementById('oficial'), o = actual.oficial;
   ofi.className = 'oficial' + (o && o.estado === 'distinto' ? ' distinto' : '');
   ofi.hidden = !o;
@@ -338,9 +341,14 @@ function armarTablero() {
   });
 }
 function pintarElegidas() {
-  var orden = elegidas.slice().sort(function (a, b) { return a - b; }), h = '';
-  for (var i = 0; i < 6; i++) h += orden[i] != null ? bola(orden[i]) : '<span class="hueco"></span>';
-  document.getElementById('elegidas').innerHTML = h;
+  var orden = elegidas.slice().sort(function (a, b) { return a - b; });
+  // Se cambia cada lugar por separado: solo se redibuja la bolilla que cambió (sin parpadeo de las demás)
+  var cont = document.getElementById('elegidas');
+  if (cont.children.length !== 6) { cont.innerHTML = ''; for (var z = 0; z < 6; z++) cont.appendChild(document.createElement('span')); }
+  for (var i = 0; i < 6; i++) {
+    var lugar = cont.children[i], html = orden[i] != null ? bola(orden[i]) : '<span class="hueco"></span>';
+    if (lugar._html !== html) { lugar.innerHTML = html; lugar._html = html; }
+  }
   var bs = document.querySelectorAll('#tablero button');
   for (var k = 0; k < bs.length; k++) bs[k].setAttribute('aria-pressed', elegidas.indexOf(+bs[k].dataset.n) >= 0 ? 'true' : 'false');
   document.getElementById('btnGuardar').disabled = elegidas.length !== 6;
@@ -402,11 +410,11 @@ document.getElementById('jugadas').addEventListener('toggle', function (e) {
 }, true);
 function pintarJugadas() {
   var cont = document.getElementById('jugadas'), j = leerJugadas();
-  if (!j.length) { cont.innerHTML = '<p class="vacio" style="grid-column:1/-1">Elegí 6 números arriba y tocá «Guardar jugada» para controlarla con cada sorteo.</p>'; return; }
+  if (!j.length) { poner(cont, '<p class="vacio" style="grid-column:1/-1">Elegí 6 números arriba y tocá «Guardar jugada» para controlarla con cada sorteo.</p>'); return; }
   var mods = actual ? actual.modalidades : {};
   var los18 = {};
   ['tradicional', 'segunda', 'revancha'].forEach(function (id) { (mods[id] && mods[id].numeros || []).forEach(function (n) { los18[n] = 1; }); });
-  cont.innerHTML = j.map(function (x) {
+  poner(cont, j.map(function (x) {
     var salieron = {}, ganos = [], total = 0, cajas = '';
     MODS.forEach(function (m) {
       var md = mods[m.id]; if (!md || !md.numeros) return;
@@ -443,7 +451,7 @@ function pintarJugadas() {
         : (actual ? '<div class="gano-txt" style="color:var(--suave)">Sin premio en este sorteo</div>' : '')) +
       '<div class="jugada-pie"><button class="borrar-txt" type="button" data-id="' + x.id + '" title="Borrar jugada" aria-label="Borrar jugada">' +
       '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></div></div></details>';
-  }).join('');
+  }).join(''));
 }
 
 armarTablero();
