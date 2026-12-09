@@ -768,7 +768,7 @@ setTimeout(function () { location.reload(); }, 6 * 3600000);
   var PUBI = PX === 'data/' ? 'img/pubi-tv.png?v=2' : PX.replace('data/', '') + 'img/pubi-tv.png&v=2';
   /* imagenes nuevas del Quini 6 (se eligen en el panel): en la tele por el proxy; se bajan recien cuando les toca salir */
   var Q6N = { avisoQ6mN: 'quini6-miercoles-nueva', avisoQ6sN: 'quini6-sabado-nueva' };
-  function q6URL(id) { return PX === 'data/' ? 'img/' + Q6N[id] + '-tv' + '.png?v=5' : PX.replace('data/', '') + 'img/' + Q6N[id] + '-tv' + '.png&v=5'; }
+  function q6URL(id) { return PX === 'data/' ? 'img/' + Q6N[id] + '-tv' + '.png?v=6' : PX.replace('data/', '') + 'img/' + Q6N[id] + '-tv' + '.png&v=6'; }
   function fotoURL(id) { return PX === 'data/' ? 'https://juntosapp.com.ar/panel/api.php?foto=' + id : PX + id; }
   function aplicarPanel(p) {
     if (!p) return;
@@ -821,13 +821,13 @@ setTimeout(function () { location.reload(); }, 6 * 3600000);
     if (ratio < 1) { h = Math.round(H * 0.9); w = Math.round(h * ratio); if (w > W * 0.9) { w = Math.round(W * 0.9); h = Math.round(w / ratio); } }
     return { w: w, h: h, x: Math.round((W - w) / 2), y: Math.round((H - h) / 2) };
   }
-  /* Quini 6 nueva: grande y pegada abajo a la derecha (el muñeco esta cortado en esos bordes), 92% del ancho y 88% del alto como maximo */
+  /* Quini 6 nueva: grande y centrada (pedido 9/12), 92% del ancho y 88% del alto como maximo */
   function tamanoGrande(ratio) {
     var W = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
     var H = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
     var w = Math.round(W * 0.92), h = Math.round(w / ratio);
     if (h > H * 0.88) { h = Math.round(H * 0.88); w = Math.round(h * ratio); }
-    return { w: w, h: h, x: W - w, y: H - h };
+    return { w: w, h: h, x: Math.round((W - w) / 2), y: Math.round((H - h) / 2) };
   }
   /* Pubi: lo mas grande que entre, a todo el ancho, pegado al borde de abajo */
   function tamanoPubi(ratio) {
