@@ -984,6 +984,8 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
 #avisoQ6 img, #avisoNum { position: absolute; border-radius: 22px; -webkit-border-radius: 22px; box-shadow: 0 10px 50px rgba(0,0,0,.7); }
 /* cartel "Pubi" (pedido 9/12): dibujo sin fondo, todo el ancho, el agua pegada abajo y el numero del panel en el circulo del pez */
 #avisoPubi { position: absolute; display: none; }
+/* Quini 6 "nueva" (9/12): imagen sin fondo, grande, sin marco */
+#avisoQ6 img.nueva { border-radius: 0; -webkit-border-radius: 0; box-shadow: none; }
 #avisoQ6 #avisoPubi img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; -webkit-border-radius: 0; box-shadow: none; }
 #avisoPubi b { position: absolute; text-align: center; color: #c4161c; font-family: Nunito, Arial, sans-serif; font-weight: 900; white-space: nowrap; }
 #avisoNum { overflow: hidden; text-align: center; color: #fff; font-family: Nunito, Arial, sans-serif; background: #111; background: radial-gradient(ellipse at 50% 0%, #b3141a, #3a0507 55%, #0b0b0d); }
@@ -1004,7 +1006,7 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
 #avisoNum .m { font-weight: 900; letter-spacing: .12em; color: #fff; opacity: .85; }
 @media print { #avisoQ6 { display: none !important; } }
 </style>
-<div id="avisoQ6"><img id="avisoQ6m" src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"><img id="avisoQ6s" src="img/quini6-sabado.jpg" alt="Juga y gana Quini 6 - Cierra hoy"><img id="avisoFoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div id="avisoNum"></div><div id="avisoPubi"><img id="avisoPubiImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><b></b></div><div id="avisoReloj"><i></i><b></b></div></div>
+<div id="avisoQ6"><img id="avisoQ6m" src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"><img id="avisoQ6s" src="img/quini6-sabado.jpg" alt="Juga y gana Quini 6 - Cierra hoy"><img id="avisoFoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div id="avisoNum"></div><img id="avisoQ6mN" class="nueva" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Hoy sortea Quini 6"><img id="avisoQ6sN" class="nueva" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Juga y gana Quini 6"><div id="avisoPubi"><img id="avisoPubiImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><b></b></div><div id="avisoReloj"><i></i><b></b></div></div>
 <script type="text/javascript">
 (function () {
   var ACTIVO = true; /* false = sin carteles en esta pagina */
@@ -1017,6 +1019,9 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   var PX = "pedir('data/".substring(7);
   /* dibujo del cartel Pubi: en la tele va por el proxy de juntosapp (la tele no abre https); se baja recien cuando le toca salir */
   var PUBI = PX === 'data/' ? 'img/pubi.png?v=2' : PX.replace('data/', '') + 'img/pubi.png';
+  /* imagenes nuevas del Quini 6 (se eligen en el panel): en la tele por el proxy; se bajan recien cuando les toca salir */
+  var Q6N = { avisoQ6mN: 'quini6-miercoles-nueva', avisoQ6sN: 'quini6-sabado-nueva' };
+  function q6URL(id) { return PX === 'data/' ? 'img/' + Q6N[id] + '' + '.png?v=1' : PX.replace('data/', '') + 'img/' + Q6N[id] + '' + '.png&v=1'; }
   function fotoURL(id) { return PX === 'data/' ? 'https://juntosapp.com.ar/panel/api.php?foto=' + id : PX + id; }
   function aplicarPanel(p) {
     if (!p) return;
@@ -1052,8 +1057,8 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   /* carteles que tocan hoy y a esta hora */
   function deHoy() {
     var d = ar(), m = d.getUTCHours() * 60 + d.getUTCMinutes(), dia = d.getUTCDay(), r = [];
-    if (dia === 3 && P.avisoMiercoles !== false && m < 19 * 60 + 45) r.push({ id: 'q6m', img: 'avisoQ6m', cada: P.q6.mie.cada, dura: P.q6.mie.dura });
-    if (dia === 6 && P.avisoSabado !== false && m < 20 * 60 + 45) r.push({ id: 'q6s', img: 'avisoQ6s', cada: P.q6.sab.cada, dura: P.q6.sab.dura });
+    if (dia === 3 && P.avisoMiercoles !== false && m < 19 * 60 + 45) r.push({ id: 'q6m', img: P.q6.mie.img === 'nueva' ? 'avisoQ6mN' : 'avisoQ6m', cada: P.q6.mie.cada, dura: P.q6.mie.dura });
+    if (dia === 6 && P.avisoSabado !== false && m < 20 * 60 + 45) r.push({ id: 'q6s', img: P.q6.sab.img === 'nueva' ? 'avisoQ6sN' : 'avisoQ6s', cada: P.q6.sab.cada, dura: P.q6.sab.dura });
     for (var i = 0; i < P.carteles.length; i++) {
       var c = P.carteles[i];
       if (!c.on || !tiene(c.dias, dia)) continue;
@@ -1072,6 +1077,14 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
     /* foto vertical (pedido 5/12): casi todo el alto de la pantalla, sin recortar */
     if (ratio < 1) { h = Math.round(H * 0.9); w = Math.round(h * ratio); if (w > W * 0.9) { w = Math.round(W * 0.9); h = Math.round(w / ratio); } }
     return { w: w, h: h, x: Math.round((W - w) / 2), y: Math.round((H - h) / 2) };
+  }
+  /* Quini 6 nueva: grande y pegada abajo a la derecha (el muñeco esta cortado en esos bordes), 92% del ancho y 88% del alto como maximo */
+  function tamanoGrande(ratio) {
+    var W = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+    var H = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+    var w = Math.round(W * 0.92), h = Math.round(w / ratio);
+    if (h > H * 0.88) { h = Math.round(H * 0.88); w = Math.round(h * ratio); }
+    return { w: w, h: h, x: W - w, y: H - h };
   }
   /* Pubi: lo mas grande que entre, a todo el ancho, pegado al borde de abajo */
   function tamanoPubi(ratio) {
@@ -1155,7 +1168,15 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
     if (!cont) return;
     var hijos = cont.childNodes;
     for (var i = 0; i < hijos.length; i++) if (hijos[i].style) hijos[i].style.display = 'none';
-    if (it.img) {
+    if (it.img && Q6N[it.img]) {
+      var qn = document.getElementById(it.img);
+      if (!qn.complete || qn.naturalWidth < 10) {
+        if (qn.getAttribute('data-pedido') !== '1') { qn.setAttribute('data-pedido', '1'); qn.onerror = function () { qn.setAttribute('data-pedido', ''); }; qn.src = q6URL(it.img); }
+        proximo[it.id] = new Date().getTime() + 5000;
+        return;
+      }
+      ubicar(qn, tamanoGrande(qn.naturalWidth / qn.naturalHeight));
+    } else if (it.img) {
       ubicar(document.getElementById(it.img), tamano(1376 / 768));
     } else if (it.c.tipo === 'numeros') {
       var t = tamano((window.innerWidth || 1000) < 700 ? 1 : 16 / 9), el = document.getElementById('avisoNum');
@@ -1180,6 +1201,10 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
       }
       ubicar(f, tamano(f.naturalWidth / f.naturalHeight));
     }
+    /* carteles sin fondo (Pubi y Quini 6 nueva): fondo mas oscuro y desenfocado (la tele vieja ignora el desenfoque) */
+    var sinFondo = !!((it.img && Q6N[it.img]) || (it.c && it.c.tipo === 'pubi'));
+    cont.style.background = sinFondo ? 'rgba(0,0,0,.7)' : '';
+    cont.style.webkitBackdropFilter = sinFondo ? 'blur(6px)' : ''; cont.style.backdropFilter = sinFondo ? 'blur(6px)' : '';
     mostrando = true;
     cont.style.display = 'block';
     ponerReloj(Math.max(2, it.dura || 4));
