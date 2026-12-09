@@ -466,6 +466,10 @@ setInterval(cargar, 120000);
 #avisoQ6 { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 9999; background: rgba(0,0,0,.45); opacity: 0; -webkit-transition: opacity .4s; transition: opacity .4s; }
 #avisoQ6.ver { opacity: 1; }
 #avisoQ6 img, #avisoNum { position: absolute; border-radius: 22px; -webkit-border-radius: 22px; box-shadow: 0 10px 50px rgba(0,0,0,.7); }
+/* cartel "Pubi" (pedido 9/12): dibujo sin fondo, todo el ancho, el agua pegada abajo y el numero del panel en el circulo del pez */
+#avisoPubi { position: absolute; display: none; }
+#avisoQ6 #avisoPubi img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; -webkit-border-radius: 0; box-shadow: none; }
+#avisoPubi b { position: absolute; text-align: center; color: #c4161c; font-family: Nunito, Arial, sans-serif; font-weight: 900; white-space: nowrap; }
 #avisoNum { overflow: hidden; text-align: center; color: #fff; font-family: Nunito, Arial, sans-serif; background: #111; background: radial-gradient(ellipse at 50% 0%, #b3141a, #3a0507 55%, #0b0b0d); }
 #avisoNum .t { font-weight: 900; letter-spacing: .06em; text-shadow: 0 0 .4em #ff2a31; }
 #avisoNum .pe, #avisoNum .ce, #avisoNum .pt { position: absolute; border-radius: 50%; -webkit-border-radius: 50%; text-align: center; font-weight: 900; -webkit-box-sizing: border-box; box-sizing: border-box; }
@@ -484,7 +488,7 @@ setInterval(cargar, 120000);
 #avisoNum .m { font-weight: 900; letter-spacing: .12em; color: #fff; opacity: .85; }
 @media print { #avisoQ6 { display: none !important; } }
 </style>
-<div id="avisoQ6"><img id="avisoQ6m" src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"><img id="avisoQ6s" src="img/quini6-sabado.jpg" alt="Juga y gana Quini 6 - Cierra hoy"><img id="avisoFoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div id="avisoNum"></div><div id="avisoReloj"><i></i><b></b></div></div>
+<div id="avisoQ6"><img id="avisoQ6m" src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"><img id="avisoQ6s" src="img/quini6-sabado.jpg" alt="Juga y gana Quini 6 - Cierra hoy"><img id="avisoFoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div id="avisoNum"></div><div id="avisoPubi"><img id="avisoPubiImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><b></b></div><div id="avisoReloj"><i></i><b></b></div></div>
 <script type="text/javascript">
 (function () {
   var ACTIVO = true; /* false = sin carteles en esta pagina */
@@ -495,6 +499,8 @@ setInterval(cargar, 120000);
   /* la tele entra por el proxy de juntosapp: esta cadena la reescribe el proxy igual que los datos */
   var FLOR = ['img/flor-16x9.jpg', 'img/flor-1x1.jpg'];
   var PX = "pedir('data/".substring(7);
+  /* dibujo del cartel Pubi: en la tele va por el proxy de juntosapp (la tele no abre https); se baja recien cuando le toca salir */
+  var PUBI = PX === 'data/' ? 'img/pubi.png' : PX.replace('data/', '') + 'img/pubi.png';
   function fotoURL(id) { return PX === 'data/' ? 'https://juntosapp.com.ar/panel/api.php?foto=' + id : PX + id; }
   function aplicarPanel(p) {
     if (!p) return;
@@ -537,6 +543,7 @@ setInterval(cargar, 120000);
       if (!c.on || !tiene(c.dias, dia)) continue;
       if (c.tipo === 'foto' && !c.foto) continue;
       if (c.tipo === 'numeros' && (!c.numeros || !c.numeros.length)) continue;
+      if (c.tipo === 'pubi' && !c.numero) continue;
       r.push({ id: c.id, c: c, cada: c.cada, dura: c.dura });
     }
     return r;
@@ -549,6 +556,22 @@ setInterval(cargar, 120000);
     /* foto vertical (pedido 5/12): casi todo el alto de la pantalla, sin recortar */
     if (ratio < 1) { h = Math.round(H * 0.9); w = Math.round(h * ratio); if (w > W * 0.9) { w = Math.round(W * 0.9); h = Math.round(w / ratio); } }
     return { w: w, h: h, x: Math.round((W - w) / 2), y: Math.round((H - h) / 2) };
+  }
+  /* Pubi: lo mas grande que entre, a todo el ancho, pegado al borde de abajo */
+  function tamanoPubi(ratio) {
+    var W = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+    var H = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+    var w = W, h = Math.round(w / ratio);
+    if (h > H * 0.92) { h = Math.round(H * 0.92); w = Math.round(h * ratio); }
+    return { w: w, h: h, x: Math.round((W - w) / 2), y: H - h };
+  }
+  /* numero en el circulo blanco del pez (centro y radio medidos sobre img/pubi.png) */
+  function numeroPubi(el, n, t) {
+    var b = el.getElementsByTagName('b')[0], s = String(n || ''), r = t.w * 0.07714, d = Math.round(2 * r) + 'px';
+    var fs = r * [1.45, 1.45, 1.3, 0.95, 0.72, 0.6][Math.min(5, s.length)];
+    b.style.left = Math.round(t.w * 0.8533 - r) + 'px'; b.style.top = Math.round(t.h * 0.4103 - r) + 'px';
+    b.style.width = d; b.style.height = d; b.style.lineHeight = d; b.style.fontSize = Math.round(fs) + 'px';
+    b.innerHTML = esc(s);
   }
   function ubicar(el, t) { el.style.width = t.w + 'px'; el.style.height = t.h + 'px'; el.style.left = t.x + 'px'; el.style.top = t.y + 'px'; el.style.display = 'block'; }
   function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -621,6 +644,16 @@ setInterval(cargar, 120000);
     } else if (it.c.tipo === 'numeros') {
       var t = tamano((window.innerWidth || 1000) < 700 ? 1 : 16 / 9), el = document.getElementById('avisoNum');
       ubicar(el, t); armarNumeros(el, it.c, t);
+    } else if (it.c.tipo === 'pubi') {
+      var pi = document.getElementById('avisoPubiImg'), pd = document.getElementById('avisoPubi');
+      if (!pi.complete || !pi.naturalWidth) {
+        /* el dibujo todavia no esta cargado: se pide y sale en la proxima vuelta */
+        if (pi.getAttribute('data-pedido') !== '1') { pi.setAttribute('data-pedido', '1'); pi.onerror = function () { pi.setAttribute('data-pedido', ''); }; pi.src = PUBI; }
+        proximo[it.id] = new Date().getTime() + 5000;
+        return;
+      }
+      var tp = tamanoPubi(pi.naturalWidth / pi.naturalHeight);
+      ubicar(pd, tp); numeroPubi(pd, it.c.numero, tp);
     } else {
       var f = document.getElementById('avisoFoto');
       if (!f.complete || !f.naturalWidth || f.getAttribute('data-id') !== it.c.foto) {
