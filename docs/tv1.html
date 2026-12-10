@@ -833,6 +833,14 @@ setTimeout(function () { location.reload(); }, 6 * 3600000);
     if (h > H * 0.88) { h = Math.round(H * 0.88); w = Math.round(h * ratio); }
     return { w: w, h: h, x: W - w, y: H - h };
   }
+  /* foto 'Expandido' (pedido 9/12): casi toda la pantalla (94% del ancho y del alto como maximo), centrada y sin recortar */
+  function tamanoExpandido(ratio) {
+    var W = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+    var H = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+    var w = Math.round(W * 0.94), h = Math.round(w / ratio);
+    if (h > H * 0.94) { h = Math.round(H * 0.94); w = Math.round(h * ratio); }
+    return { w: w, h: h, x: Math.round((W - w) / 2), y: Math.round((H - h) / 2) };
+  }
   /* Pubi: lo mas grande que entre, a todo el ancho, pegado al borde de abajo */
   function tamanoPubi(ratio) {
     var W = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
@@ -946,7 +954,7 @@ setTimeout(function () { location.reload(); }, 6 * 3600000);
         proximo[it.id] = new Date().getTime() + 5000;
         return;
       }
-      ubicar(f, tamano(f.naturalWidth / f.naturalHeight));
+      ubicar(f, it.c.tam === 'expandido' ? tamanoExpandido(f.naturalWidth / f.naturalHeight) : tamano(f.naturalWidth / f.naturalHeight));
     }
     /* carteles sin fondo (Pubi y Quini 6 nueva): fondo mas oscuro y desenfocado (la tele vieja ignora el desenfoque) */
     var sinFondo = !!((it.img && Q6N[it.img]) || (it.c && it.c.tipo === 'pubi'));
