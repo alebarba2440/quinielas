@@ -2,6 +2,7 @@
  "sorteos": [
   {
    "sorteo": 3942,
+   "plus": 0,
    "fecha": "2026-12-09",
    "modalidades": {
     "tradicional": {
@@ -13,6 +14,23 @@
       14,
       26,
       39
+     ],
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 4996960116
+      },
+      {
+       "aciertos": 5,
+       "ganadores": 3,
+       "premio": 5052544
+      },
+      {
+       "aciertos": 4,
+       "ganadores": 363,
+       "premio": 8351
+      }
      ]
     },
     "match": {
@@ -24,6 +42,23 @@
       22,
       30,
       31
+     ],
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 2864860742
+      },
+      {
+       "aciertos": 5,
+       "ganadores": 14,
+       "premio": 1082688
+      },
+      {
+       "aciertos": 4,
+       "ganadores": 592,
+       "premio": 5120
+      }
      ]
     },
     "desquite": {
@@ -35,6 +70,13 @@
       33,
       36,
       40
+     ],
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 204285658
+      }
      ]
     },
     "salesale": {
@@ -46,12 +88,20 @@
       19,
       40,
       44
+     ],
+     "premios": [
+      {
+       "aciertos": 5,
+       "ganadores": 5,
+       "premio": 7808477
+      }
      ]
     }
    }
   },
   {
    "sorteo": 3941,
+   "plus": 0,
    "fecha": "2026-12-05",
    "modalidades": {
     "tradicional": {
@@ -154,6 +204,7 @@
  "proximo": {
   "sorteo": 3943,
   "fecha": "2026-12-12",
-  "hora": "22:00"
+  "hora": "22:00",
+  "pozo": 24510000000
  }
 }

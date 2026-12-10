@@ -117,6 +117,10 @@ table { border-collapse: collapse; }
 .tablero td.n b { display: block; font-size: 1.9em; font-weight: 900; color: #fff; letter-spacing: .04em; text-transform: uppercase; line-height: 1.05; }
 .tablero td.b { text-align: center; white-space: nowrap; }
 .tablero td.b .bola { font-size: 2.5em; }
+.tablero td.b .plusb { display: inline-block; vertical-align: top; margin-left: .6em; white-space: nowrap; line-height: 1; }
+.plusb i { display: inline-block; vertical-align: middle; font-style: normal; font-weight: 900; font-size: 1.2em; letter-spacing: .06em; color: #ffd23f; margin-right: .3em; }
+.plusb b { display: inline-block; vertical-align: middle; width: 1.5em; height: 1.5em; line-height: 1.5em; text-align: center; font-size: 3.1em; font-weight: 900; color: #111; background: #ffd23f;
+  -webkit-border-radius: 50%; border-radius: 50%; border: .07em solid #fff; -webkit-box-shadow: 0 4px 10px rgba(0,0,0,.5); box-shadow: 0 4px 10px rgba(0,0,0,.5); }
 .bola img.foto { position: absolute; left: -2%; top: -2%; width: 104%; height: 104%; border: 0; }
 .tablero td.r { width: 26%; text-align: right; -webkit-border-radius: 0 .7em .7em 0; border-radius: 0 .7em .7em 0; }
 .tablero td.r small { display: block; font-size: 1.2em; font-weight: 900; letter-spacing: .08em; color: #ff6b6b; }
@@ -417,7 +421,7 @@ function crono() {
 }
 
 // Una fila del tablero: nombre | bolillas | pozo vacante o (aciertos, ganadores y premio)
-function fila(nombre, md, siempreSale, extra) {
+function fila(nombre, md, siempreSale, extra, plus) {
   var p = vacante(md), der = '';
   if (p) der = '<small>POZO VACANTE</small><big>' + plata(p.premio) + '</big>';
   else {
@@ -426,7 +430,7 @@ function fila(nombre, md, siempreSale, extra) {
     // Dónde se jugó la boleta del pozo (si la fuente lo dice)
     if (g && g.aciertos === 6 && md.localidad) der += '<em class="loc">' + md.localidad + '</em>';
   }
-  return '<tr><td class="n"><b>' + nombre + '</b></td><td class="b">' + bolas(md && md.numeros) + '</td><td class="r">' + der + (extra || '') + '</td></tr>';
+  return '<tr><td class="n"><b>' + nombre + '</b></td><td class="b">' + bolas(md && md.numeros) + (plus != null ? '<span class="plusb"><i>PLUS</i><b>' + plus + '</b></span>' : '') + '</td><td class="r">' + der + (extra || '') + '</td></tr>';
 }
 
 function dibujarQ6() {
@@ -599,6 +603,7 @@ function ubicarLogo() {
   var lg = el(LOGOS_J[vista]), as = v.getElementsByTagName('a');
   for (var i = 0; i < as.length; i++) if (as[i].className === 'selS') {
     var a = as[i], w = lg && lg.offsetWidth;
+    if (w && vista === 2) w = Math.round(w * 1.6);   // el logo del Loto es angosto: 'Sorteo ...' más ancho (pedido 10/12)
     a.style.fontSize = ''; a.style.width = ''; a.style.lineHeight = ''; a.style.textAlign = 'center';
     if (!w) continue;
     var alto0 = a.clientHeight;   // el alto no cambia aunque se achique la letra (así no se mueve nada)
@@ -638,7 +643,7 @@ function dibujarLt() {
   var s = LT && LT.sorteos && (LT.sorteos[SEL.lt] || LT.sorteos[0]), s0 = LT && LT.sorteos && LT.sorteos[0];
   if (!s) return;
   var m = s.modalidades || {};
-  var h = banda('lt', 'LOTO PLUS', s) + '<table class="tablero">' + fila('Tradicional', m.tradicional) + fila('Match', m.match) +
+  var h = banda('lt', 'LOTO PLUS', s) + '<table class="tablero">' + fila('Tradicional', m.tradicional, false, null, s.plus) + fila('Match', m.match) +
     fila('Desquite', m.desquite) + fila('Sale o Sale', m.salesale, true) + '</table>';
   var pr = LT.proximo;
   if (pr && pr.fecha && pr.sorteo > s0.sorteo) {
