@@ -1023,7 +1023,7 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   var FLOR = ['img/flor-16x9.jpg', 'img/flor-1x1.jpg'];
   var PX = "pedir('data/".substring(7);
   /* dibujo del cartel Pubi: en la tele va por el proxy de juntosapp (la tele no abre https); se baja recien cuando le toca salir */
-  var PUBI = PX === 'data/' ? 'img/pubi.png?v=3' : PX.replace('data/', '') + 'img/pubi.png';
+  var PUBI = PX === 'data/' ? 'img/pubi.png?v=4' : PX.replace('data/', '') + 'img/pubi.png';
   var MARTHA = PX === 'data/' ? 'img/martha.png?v=3' : PX.replace('data/', '') + 'img/martha-tv.png&v=3';
   /* imagenes nuevas del Quini 6 (se eligen en el panel): en la tele por el proxy; se bajan recien cuando les toca salir */
   var Q6N = { avisoQ6mN: 'quini6-miercoles-nueva', avisoQ6sN: 'quini6-sabado-nueva' };
@@ -1110,9 +1110,9 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   }
   /* numero en el circulo blanco del pez (centro y radio medidos sobre img/pubi.png) */
   function numeroPubi(el, n, t) {
-    var b = el.getElementsByTagName('b')[0], s = String(n || ''), r = t.w * 0.07716, d = Math.round(2 * r) + 'px';
+    var b = el.getElementsByTagName('b')[0], s = String(n || ''), r = t.w * 0.07736, d = Math.round(2 * r) + 'px';
     var fs = r * [1.45, 1.45, 1.3, 0.95, 0.72, 0.6][Math.min(5, s.length)];
-    b.style.left = Math.round(t.w * 0.8539 - r) + 'px'; b.style.top = Math.round(t.h * 0.4107 - r) + 'px';
+    b.style.left = Math.round(t.w * 0.8541 - r) + 'px'; b.style.top = Math.round(t.h * 0.4101 - r) + 'px';
     b.style.width = d; b.style.height = d; b.style.lineHeight = d; b.style.fontSize = Math.round(fs) + 'px';
     b.innerHTML = esc(s);
   }
