@@ -6,7 +6,7 @@
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>Mundo Quiniela · Resultados de Quiniela</title>
 <meta name="description" content="Resultados de quinielas y poceados, control de tus jugadas, los números de los sueños y hace cuánto no sale un número.">
-<meta name="theme-color" content="#1a0606">
+<meta name="theme-color" content="#06122b">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="shortcut icon" href="favicon.ico?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
@@ -16,11 +16,11 @@
 /* Página de inicio (8/12/2026). CSS y JS simples a propósito: tiene que andar en la PC vieja con Windows XP. */
 * { -webkit-box-sizing: border-box; box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; min-height: 100%; color: #fff; font-family: Nunito, Arial, sans-serif; background-color: #0a0a0a; }
+body { margin: 0; min-height: 100%; color: #fff; font-family: Nunito, Arial, sans-serif; background-color: #050b18; }
 /* Mismo fondo que la página de quinielas (tema rojo y negro de temas.css) */
 body::before { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -2; pointer-events: none;
-  background: #160505; background: linear-gradient(160deg, #220707, #0a0a0a); }
-body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-2;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'40'%20height%3D'40'%3E%3Cpath%20d%3D'M-10%2050%20L50%20-10'%20stroke%3D'rgba(255%2C255%2C255%2C.025)'%20stroke-width%3D'10'%2F%3E%3C%2Fsvg%3E"), conic-gradient(from 180deg at 85% -5%, transparent 0deg, rgba(239,68,68,.16) 10deg, transparent 22deg, rgba(239,68,68,.12) 38deg, transparent 50deg, rgba(239,68,68,.14) 66deg, transparent 80deg, transparent 360deg), radial-gradient(ellipse 55% 45% at 85% 0%, rgba(239,68,68,.45), transparent 70%), radial-gradient(circle at 5% 95%, rgba(185,28,28,.40), transparent 40%), linear-gradient(160deg,#220707,#0a0a0a);background-size:40px 40px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;animation:none}
+  background: #050d1f; background: linear-gradient(160deg, #07142e, #050b18); }
+body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-2;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'40'%20height%3D'40'%3E%3Cpath%20d%3D'M-10%2050%20L50%20-10'%20stroke%3D'rgba(255%2C255%2C255%2C.025)'%20stroke-width%3D'10'%2F%3E%3C%2Fsvg%3E"), conic-gradient(from 180deg at 85% -5%, transparent 0deg, rgba(59,130,246,.16) 10deg, transparent 22deg, rgba(59,130,246,.12) 38deg, transparent 50deg, rgba(59,130,246,.14) 66deg, transparent 80deg, transparent 360deg), radial-gradient(ellipse 55% 45% at 85% 0%, rgba(59,130,246,.45), transparent 70%), radial-gradient(circle at 5% 95%, rgba(29,78,216,.40), transparent 40%), linear-gradient(160deg,#07142e,#050b18);background-size:40px 40px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;animation:none}
 a { color: inherit; }
 button, input, select { font-family: inherit; }
 .cont { max-width: 1100px; margin: 0 auto; padding: 14px 16px 40px; }
@@ -30,16 +30,16 @@ header { text-align: center; padding: 6px 0 4px; }
 .marca { display: inline-block; text-decoration: none; color: #fff; white-space: nowrap; }
 .marca img { height: 86px; width: auto; vertical-align: middle; }
 .marca-txt { display: inline-block; vertical-align: middle; text-align: left; margin-left: .4em; line-height: 1; font-size: 38px; }
-.marca-txt b { display: block; font-weight: 900; letter-spacing: .06em; text-shadow: 0 0 22px rgba(239,68,68,.6), 0 0 10px rgba(239,68,68,.45), 0 0 3px rgba(239,68,68,.6); }
-.marca-txt span { display: block; margin-top: .3em; font-weight: 800; letter-spacing: .12em; font-size: .36em; color: #fca5a5; }
+.marca-txt b { display: block; font-weight: 900; letter-spacing: .06em; text-shadow: 0 0 22px rgba(59,130,246,.6), 0 0 10px rgba(59,130,246,.45), 0 0 3px rgba(59,130,246,.6); }
+.marca-txt span { display: block; margin-top: .3em; font-weight: 800; letter-spacing: .12em; font-size: .36em; color: #93c5fd; }
 
 /* Botones grandes de resultados */
 .grandes { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 14px -8px 0; }
 .grande-btn { -webkit-flex: 1 1 300px; flex: 1 1 300px; margin: 8px; display: block; position: relative; overflow: hidden; text-decoration: none; color: #fff;
   border-radius: 22px; padding: 22px 22px 22px 108px; min-height: 120px; -webkit-transition: transform .15s, box-shadow .15s; transition: transform .15s, box-shadow .15s; }
 .grande-btn:hover, .grande-btn:focus { -webkit-transform: translateY(-3px); transform: translateY(-3px); }
-.grande-btn.qui { background: #c4161c; background: linear-gradient(135deg, #8f0d12 0%, #c4161c 55%, #ef4444 100%); box-shadow: 0 18px 40px -14px rgba(239,68,68,.75), inset 0 1px 0 rgba(255,255,255,.25); }
-.grande-btn.poz { background: rgba(0,0,0,.45); border: 2px solid #ef4444; box-shadow: 0 18px 40px -14px rgba(239,68,68,.55), inset 0 0 40px rgba(239,68,68,.15); }
+.grande-btn.qui { background: #1d4ed8; background: linear-gradient(135deg, #0b1d4d 0%, #1d4ed8 55%, #3b82f6 100%); box-shadow: 0 18px 40px -14px rgba(59,130,246,.75), inset 0 1px 0 rgba(255,255,255,.25); }
+.grande-btn.poz { background: rgba(0,0,0,.45); border: 2px solid #3b82f6; box-shadow: 0 18px 40px -14px rgba(59,130,246,.55), inset 0 0 40px rgba(59,130,246,.15); }
 .grande-btn .bolas { position: absolute; left: 20px; top: 50%; margin-top: -38px; width: 76px; height: 76px; }
 .grande-btn .bolas i { position: absolute; display: block; border-radius: 50%; font-style: normal; font-weight: 900; color: #111; text-align: center;
   background: #fff; box-shadow: inset -3px -4px 8px rgba(0,0,0,.28), 0 4px 10px rgba(0,0,0,.45); }
@@ -52,45 +52,45 @@ header { text-align: center; padding: 6px 0 4px; }
 .grande-btn .ir { position: absolute; right: 18px; top: 50%; margin-top: -18px; width: 36px; height: 36px; line-height: 34px; text-align: center; border-radius: 50%; background: rgba(255,255,255,.18); font-weight: 900; font-size: 22px; }
 .chicos { text-align: center; margin-top: 4px; font-weight: 800; color: rgba(255,255,255,.75); }
 .chicos a { display: inline-block; margin: 4px 6px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); text-decoration: none; color: #fff; }
-.chicos a:hover { background: rgba(239,68,68,.3); }
+.chicos a:hover { background: rgba(59,130,246,.3); }
 
 /* Últimas cabezas */
 .cabezas { margin: 16px auto 0; max-width: 900px; text-align: center; }
-.cabezas .tit { font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #fca5a5; font-size: .85rem; }
+.cabezas .tit { font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #93c5fd; font-size: .85rem; }
 .cabezas .fila { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: center; justify-content: center; margin-top: 6px; }
 .cab { margin: 4px; padding: 6px 12px; border-radius: 12px; background: #fff; color: #111; min-width: 104px; }
-.cab small { display: block; font-size: .72rem; font-weight: 800; color: #7f1d1d; text-transform: uppercase; letter-spacing: .04em; }
+.cab small { display: block; font-size: .72rem; font-weight: 800; color: #1e3a8a; text-transform: uppercase; letter-spacing: .04em; }
 .cab b { font-size: 1.5rem; font-weight: 900; letter-spacing: .04em; }
 
 /* Pestañas */
 .pestanas { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: center; justify-content: center; margin: 28px 0 0; }
 .pestana { margin: 4px; border: 1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.35); color: #fff; font-weight: 900; font-size: 1.05rem; letter-spacing: .05em;
   text-transform: uppercase; border-radius: 14px 14px 4px 4px; padding: 12px 20px; cursor: pointer; }
-.pestana:hover { background: rgba(239,68,68,.25); }
-.pestana.activa { background: #c4161c; border-color: #c4161c; box-shadow: 0 10px 24px -10px rgba(239,68,68,.9); }
+.pestana:hover { background: rgba(59,130,246,.25); }
+.pestana.activa { background: #1d4ed8; border-color: #1d4ed8; box-shadow: 0 10px 24px -10px rgba(59,130,246,.9); }
 .sub-pestanas { text-align: center; margin: 0 0 14px; }
 .sub { margin: 3px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #fff; font-weight: 900; font-size: .95rem; border-radius: 999px; padding: 8px 18px; cursor: pointer; }
-.sub.activa { background: #fff; color: #7f1d1d; border-color: #fff; }
+.sub.activa { background: #fff; color: #1e3a8a; border-color: #fff; }
 .panel-p { display: none; margin-top: 8px; }
 .panel-p.activa { display: block; }
-.caja { background: rgba(0,0,0,.35); border: 1px solid rgba(239,68,68,.4); border-radius: 20px; padding: 16px 14px; }
-.caja-tit { margin: 0 0 4px; font-size: 1.5rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; text-align: center; text-shadow: 0 4px 20px rgba(239,68,68,.6); }
+.caja { background: rgba(0,0,0,.35); border: 1px solid rgba(59,130,246,.4); border-radius: 20px; padding: 16px 14px; }
+.caja-tit { margin: 0 0 4px; font-size: 1.5rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; text-align: center; text-shadow: 0 4px 20px rgba(59,130,246,.6); }
 .caja-sub { margin: 0 0 14px; text-align: center; color: rgba(255,255,255,.7); font-weight: 700; }
 
 /* Formularios */
 .form { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-align-items: flex-end; align-items: flex-end; -webkit-justify-content: center; justify-content: center; margin: -5px; }
 .campo { margin: 5px; -webkit-flex: 1 1 130px; flex: 1 1 130px; max-width: 220px; }
 .campo.num { -webkit-flex: 0 1 130px; flex: 0 1 130px; }
-.campo label { display: block; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #fca5a5; margin: 0 0 4px 2px; }
-.campo input, .campo select { width: 100%; font-size: 1.05rem; font-weight: 800; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.22); background: #1c1010; color: #fff; }
+.campo label { display: block; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #93c5fd; margin: 0 0 4px 2px; }
+.campo input, .campo select { width: 100%; font-size: 1.05rem; font-weight: 800; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.22); background: #0f1a2e; color: #fff; }
 .campo input.grande { font-size: 1.6rem; text-align: center; letter-spacing: .12em; padding: 6px 8px; }
 .campo select option { color: #111; background: #fff; }
 .btn { margin: 5px; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 11px 18px; font-size: 1rem; font-weight: 900; color: #fff; background: rgba(255,255,255,.1); cursor: pointer; }
-.btn.pri { background: #dc2626; background: linear-gradient(135deg, #b91c1c, #ef4444); border-color: transparent; }
+.btn.pri { background: #2563eb; background: linear-gradient(135deg, #1d4ed8, #3b82f6); border-color: transparent; }
 .btn:disabled { opacity: .4; cursor: default; }
 .nota { margin: 12px 0 0; text-align: center; color: rgba(255,255,255,.6); font-size: .82rem; line-height: 1.45; }
 .linea-sel { text-align: center; margin: 14px 0 4px; font-weight: 800; color: rgba(255,255,255,.8); }
-.linea-sel select { font: inherit; font-weight: 900; color: #fff; border: 0; border-radius: 12px; padding: 7px 10px; background: #b91c1c; margin-left: 6px; }
+.linea-sel select { font: inherit; font-weight: 900; color: #fff; border: 0; border-radius: 12px; padding: 7px 10px; background: #1d4ed8; margin-left: 6px; }
 .linea-sel select option { color: #111; background: #fff; }
 
 /* Jugadas */
@@ -102,7 +102,7 @@ header { text-align: center; padding: 6px 0 4px; }
 .jugada.gano .numero { background: #22c55e; color: #fff; }
 .jugada .det { margin-left: 12px; -webkit-flex: 1; flex: 1; min-width: 0; font-weight: 800; line-height: 1.3; }
 .jugada .det small { display: block; color: rgba(255,255,255,.65); font-weight: 700; }
-.borrar { border: 0; background: rgba(255,255,255,.08); color: #fca5a5; border-radius: 10px; padding: 6px 10px; font-weight: 900; cursor: pointer; margin-left: 8px; }
+.borrar { border: 0; background: rgba(255,255,255,.08); color: #93c5fd; border-radius: 10px; padding: 6px 10px; font-weight: 900; cursor: pointer; margin-left: 8px; }
 .jugada .res { margin-top: 10px; font-weight: 800; }
 .si, .jugada .det small.si { color: #86efac; font-weight: 900; font-size: 1.15rem; }
 .no { color: rgba(255,255,255,.6); }
@@ -137,23 +137,23 @@ header { text-align: center; padding: 6px 0 4px; }
 /* Soñé con */
 .suenos { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: center; justify-content: center; margin: 12px -4px 0; }
 .sueno { margin: 4px; display: inline-block; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); padding: 4px 12px 4px 4px; font-weight: 800; cursor: pointer; color: #fff; font-size: 1rem; }
-.sueno b { display: inline-block; min-width: 2.2em; text-align: center; background: #fff; color: #b91c1c; border-radius: 999px; padding: 3px 6px; margin-right: 8px; font-weight: 900; }
-.sueno.uno { font-size: 1.4rem; background: rgba(239,68,68,.25); border-color: #ef4444; }
-.sueno:hover { background: rgba(239,68,68,.3); }
+.sueno b { display: inline-block; min-width: 2.2em; text-align: center; background: #fff; color: #1d4ed8; border-radius: 999px; padding: 3px 6px; margin-right: 8px; font-weight: 900; }
+.sueno.uno { font-size: 1.4rem; background: rgba(59,130,246,.25); border-color: #3b82f6; }
+.sueno:hover { background: rgba(59,130,246,.3); }
 .tabla-suenos { margin-top: 12px; }
-.tabla-suenos summary { cursor: pointer; text-align: center; font-weight: 900; color: #fca5a5; }
+.tabla-suenos summary { cursor: pointer; text-align: center; font-weight: 900; color: #93c5fd; }
 
 /* Hace cuánto */
 .respuesta { margin-top: 14px; text-align: center; font-weight: 800; font-size: 1.15rem; line-height: 1.5; }
-.respuesta .gr { display: block; font-size: 2.3rem; font-weight: 900; text-shadow: 0 4px 20px rgba(239,68,68,.6); }
+.respuesta .gr { display: block; font-size: 2.3rem; font-weight: 900; text-shadow: 0 4px 20px rgba(59,130,246,.6); }
 .respuesta small { display: block; font-size: .85rem; color: rgba(255,255,255,.6); font-weight: 700; }
 
 /* Como en /q6: el tablero en un cuadro y "Tu jugada" aparte, con los números grandes */
 .cuadro { max-width: 640px; margin: 0 auto; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); border-radius: 4px 22px 4px 22px; padding: 12px 10px 14px; }
 .cuadro + .cuadro { margin-top: 14px; }
-.cuadro-tit { text-align: center; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; font-size: .85rem; color: #fca5a5; margin-bottom: 10px; }
+.cuadro-tit { text-align: center; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; font-size: .85rem; color: #93c5fd; margin-bottom: 10px; }
 .cuadro-tit span { margin-left: 6px; color: #fff; background: rgba(255,255,255,.12); border-radius: 3px 10px 3px 10px; padding: 2px 9px; letter-spacing: 0; }
-.tu-jugada { border-color: rgba(239,68,68,.55); background: rgba(185,28,28,.18); background: linear-gradient(135deg, rgba(185,28,28,.28), rgba(255,255,255,.03)); }
+.tu-jugada { border-color: rgba(59,130,246,.55); background: rgba(29,78,216,.18); background: linear-gradient(135deg, rgba(29,78,216,.28), rgba(255,255,255,.03)); }
 .tu-jugada .elegidas { margin: 4px 0 14px; }
 .tu-jugada .elegidas .bola { width: 54px; height: 54px; line-height: 54px; font-size: 19px; margin: 4px; border-width: 5px; }
 .tu-jugada .elegidas .bola img { left: -8px; top: -8px; width: 60px; height: 60px; }
@@ -171,9 +171,9 @@ header { text-align: center; padding: 6px 0 4px; }
 .btn, .chicos a, .cab, .sub, .campo input, .campo select, .linea-sel select, .mod, .numero, .sueno, .borrar, .jugada .numero { border-radius: 4px 14px 4px 14px; }
 .sueno b { border-radius: 3px 10px 3px 10px; }
 .grande-btn .ir { border-radius: 4px 12px 4px 12px; }
-.grande-btn.qui { background: #c4161c; background: linear-gradient(to right, #e11d24 0%, #7a0d11 100%); }
-.btn.pri, .pestana.activa { background: #c4161c; background: linear-gradient(to right, #e11d24 0%, #7a0d11 100%); }
-.linea-sel select { background: #c4161c; background: linear-gradient(to right, #e11d24 0%, #7a0d11 100%); }
+.grande-btn.qui { background: #1d4ed8; background: linear-gradient(to right, #2563eb 0%, #0b1d4d 100%); }
+.btn.pri, .pestana.activa { background: #1d4ed8; background: linear-gradient(to right, #2563eb 0%, #0b1d4d 100%); }
+.linea-sel select { background: #1d4ed8; background: linear-gradient(to right, #2563eb 0%, #0b1d4d 100%); }
 .campo input, .campo select { -webkit-box-shadow: inset 0 -3px 5px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.2); box-shadow: inset 0 -3px 5px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.2); }
 .btn:active, .grande-btn:active, .pestana:active, .sub:active { -webkit-transform: translateY(1px); transform: translateY(1px); }
 footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; margin-top: 30px; }
@@ -194,36 +194,36 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 
 /* ===== Mundo Quiniela (10/12): barra de arriba con logo y pestañas, como una web ===== */
 .top { position: relative; position: -webkit-sticky; position: sticky; top: 0; z-index: 20; text-align: left; padding: 0;
-  background: #0d0505; background: rgba(12,5,5,.92); border-bottom: 1px solid rgba(239,68,68,.45);
+  background: #050b18; background: rgba(5,11,24,.92); border-bottom: 1px solid rgba(59,130,246,.45);
   -webkit-box-shadow: 0 10px 30px -12px rgba(0,0,0,.9); box-shadow: 0 10px 30px -12px rgba(0,0,0,.9);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .top-in { max-width: 1100px; margin: 0 auto; padding: 6px 16px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
 .top .marca img { height: 64px; }
 .top .marca-txt { font-size: 26px; margin-left: .35em; }
 .top .marca-txt b { letter-spacing: .05em; text-shadow: 0 0 16px rgba(40,130,230,.85), 0 0 4px rgba(40,130,230,.6); }
-.top .marca-txt span { font-size: .42em; color: #fca5a5; letter-spacing: .1em; }
+.top .marca-txt span { font-size: .42em; color: #93c5fd; letter-spacing: .1em; }
 .menu { margin-left: auto; white-space: nowrap; }
 .menu .pestana { display: inline-block; margin: 0 2px; padding: 10px 14px; border: 0; border-radius: 4px 14px 4px 14px; background: transparent; color: rgba(255,255,255,.82);
   font-size: .95rem; letter-spacing: .03em; text-transform: none; font-weight: 800; box-shadow: none; position: relative; }
-.menu .pestana:hover { background: rgba(239,68,68,.18); color: #fff; }
-.menu .pestana.activa { color: #fff; background: #c4161c; background: linear-gradient(to right, #e11d24 0%, #7a0d11 100%); box-shadow: 0 8px 20px -10px rgba(239,68,68,.9); }
+.menu .pestana:hover { background: rgba(59,130,246,.18); color: #fff; }
+.menu .pestana.activa { color: #fff; background: #1d4ed8; background: linear-gradient(to right, #2563eb 0%, #0b1d4d 100%); box-shadow: 0 8px 20px -10px rgba(59,130,246,.9); }
 .cont { padding-top: 18px; }
 .hero { text-align: center; margin: 10px 0 6px; }
-.hero h1 { margin: 0; font-size: 2.4rem; font-weight: 900; letter-spacing: .02em; text-shadow: 0 4px 24px rgba(239,68,68,.55); }
+.hero h1 { margin: 0; font-size: 2.4rem; font-weight: 900; letter-spacing: .02em; text-shadow: 0 4px 24px rgba(59,130,246,.55); }
 .hero p { margin: 4px 0 0; font-weight: 700; color: rgba(255,255,255,.72); font-size: 1.05rem; }
-.grande-btn.tvb { background: #101826; background: linear-gradient(to right, #1d4ed8 0%, #0b1d4d 100%); box-shadow: 0 18px 40px -14px rgba(37,99,235,.75), inset 0 1px 0 rgba(255,255,255,.2); }
+.grande-btn.tvb { background: #0b1a3d; background: linear-gradient(to right, #12306e 0%, #050b18 100%); border: 2px solid #60a5fa; box-shadow: 0 18px 40px -14px rgba(59,130,246,.65), inset 0 0 40px rgba(59,130,246,.15); }
 .grande-btn .dir { display: inline-block; margin-top: 8px; font-size: .9rem; font-weight: 800; background: rgba(0,0,0,.3); border-radius: 4px 12px 4px 12px; padding: 4px 10px; }
 .grande-btn .dir u { text-decoration: none; color: #fff; font-weight: 900; letter-spacing: .02em; }
 .tele { position: absolute; left: 20px; top: 50%; margin-top: -36px; width: 72px; height: 66px; }
-.tele .pant { position: absolute; left: 0; top: 0; width: 72px; height: 50px; border-radius: 8px; background: #0a0a0a; border: 4px solid #e5e7eb; overflow: hidden;
+.tele .pant { position: absolute; left: 0; top: 0; width: 72px; height: 50px; border-radius: 8px; background: #050b18; border: 4px solid #e5e7eb; overflow: hidden;
   -webkit-box-shadow: 0 6px 14px rgba(0,0,0,.45); box-shadow: 0 6px 14px rgba(0,0,0,.45); }
 .tele .pant i { position: absolute; top: 9px; width: 16px; height: 24px; border-radius: 3px; background: #fff; }
-.tele .pant i:nth-child(1) { left: 5px; } .tele .pant i:nth-child(2) { left: 24px; background: #fca5a5; } .tele .pant i:nth-child(3) { left: 43px; }
+.tele .pant i:nth-child(1) { left: 5px; } .tele .pant i:nth-child(2) { left: 24px; background: #93c5fd; } .tele .pant i:nth-child(3) { left: 43px; }
 .tele .pata { position: absolute; left: 26px; top: 52px; width: 20px; height: 12px; border-bottom: 4px solid #e5e7eb; border-left: 4px solid transparent; border-right: 4px solid transparent; }
 .mas { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 18px -6px 0; }
 .mas-it { -webkit-flex: 1 1 200px; flex: 1 1 200px; margin: 6px; display: block; text-align: left; text-decoration: none; color: #fff; cursor: pointer; font-family: inherit;
-  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); border-left: 4px solid #ef4444; border-radius: 4px 18px 4px 18px; padding: 12px 16px; }
-.mas-it:hover { background: rgba(239,68,68,.18); }
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); border-left: 4px solid #3b82f6; border-radius: 4px 18px 4px 18px; padding: 12px 16px; }
+.mas-it:hover { background: rgba(59,130,246,.18); }
 .mas-it b { display: block; font-size: 1.15rem; font-weight: 900; }
 .mas-it small { display: block; font-size: .9rem; font-weight: 700; color: rgba(255,255,255,.65); }
 @media (max-width: 900px) {
