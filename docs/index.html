@@ -988,6 +988,11 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
 #avisoQ6 img.nueva { border-radius: 0; -webkit-border-radius: 0; box-shadow: none; }
 #avisoQ6 #avisoPubi img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; -webkit-border-radius: 0; box-shadow: none; }
 #avisoPubi b { position: absolute; text-align: center; color: #c4161c; font-family: Nunito, Arial, sans-serif; font-weight: 900; white-space: nowrap; }
+/* cartel de numeros con fondo 'El dato de Martha' (pedido 9/12): sin fondo, pegado abajo como el Pubi */
+#avisoMartha { position: absolute; display: none; }
+#avisoQ6 #avisoMartha img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; -webkit-border-radius: 0; box-shadow: none; }
+#avisoMartha b { position: absolute; text-align: center; font-family: Nunito, Arial, sans-serif; font-weight: 900; white-space: nowrap; color: #c4161c; }
+#avisoMartha b.c { color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.35); }
 #avisoNum { overflow: hidden; text-align: center; color: #fff; font-family: Nunito, Arial, sans-serif; background: #111; background: radial-gradient(ellipse at 50% 0%, #b3141a, #3a0507 55%, #0b0b0d); }
 #avisoNum .t { font-weight: 900; letter-spacing: .06em; text-shadow: 0 0 .4em #ff2a31; }
 #avisoNum .pe, #avisoNum .ce, #avisoNum .pt { position: absolute; border-radius: 50%; -webkit-border-radius: 50%; text-align: center; font-weight: 900; -webkit-box-sizing: border-box; box-sizing: border-box; }
@@ -1006,7 +1011,7 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
 #avisoNum .m { font-weight: 900; letter-spacing: .12em; color: #fff; opacity: .85; }
 @media print { #avisoQ6 { display: none !important; } }
 </style>
-<div id="avisoQ6"><img id="avisoQ6m" src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"><img id="avisoQ6s" src="img/quini6-sabado.jpg" alt="Juga y gana Quini 6 - Cierra hoy"><img id="avisoFoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div id="avisoNum"></div><img id="avisoQ6mN" class="nueva" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Hoy sortea Quini 6"><img id="avisoQ6sN" class="nueva" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Juga y gana Quini 6"><div id="avisoPubi"><img id="avisoPubiImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><b></b></div><div id="avisoReloj"><i></i><b></b></div></div>
+<div id="avisoQ6"><img id="avisoQ6m" src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"><img id="avisoQ6s" src="img/quini6-sabado.jpg" alt="Juga y gana Quini 6 - Cierra hoy"><img id="avisoFoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div id="avisoNum"></div><img id="avisoQ6mN" class="nueva" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Hoy sortea Quini 6"><img id="avisoQ6sN" class="nueva" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Juga y gana Quini 6"><div id="avisoPubi"><img id="avisoPubiImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><b></b></div><div id="avisoMartha"><img id="avisoMarthaImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><span id="marthaNums"></span></div><div id="avisoReloj"><i></i><b></b></div></div>
 <script type="text/javascript">
 (function () {
   var ACTIVO = true; /* false = sin carteles en esta pagina */
@@ -1019,6 +1024,7 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   var PX = "pedir('data/".substring(7);
   /* dibujo del cartel Pubi: en la tele va por el proxy de juntosapp (la tele no abre https); se baja recien cuando le toca salir */
   var PUBI = PX === 'data/' ? 'img/pubi.png?v=2' : PX.replace('data/', '') + 'img/pubi.png';
+  var MARTHA = PX === 'data/' ? 'img/martha.png?v=1' : PX.replace('data/', '') + 'img/martha-tv.png&v=1';
   /* imagenes nuevas del Quini 6 (se eligen en el panel): en la tele por el proxy; se bajan recien cuando les toca salir */
   var Q6N = { avisoQ6mN: 'quini6-miercoles-nueva', avisoQ6sN: 'quini6-sabado-nueva' };
   function q6URL(id) { return PX === 'data/' ? 'img/' + Q6N[id] + '' + '.png?v=8' : PX.replace('data/', '') + 'img/' + Q6N[id] + '' + '.png&v=8'; }
@@ -1110,6 +1116,17 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
     b.style.width = d; b.style.height = d; b.style.lineHeight = d; b.style.fontSize = Math.round(fs) + 'px';
     b.innerHTML = esc(s);
   }
+  /* numeros sobre 'El dato de Martha': centro (rojo) y 5 petalos en el orden de la flor (arriba y a la derecha); medidas sobre img/martha.png */
+  var MARTHA_P = [[0.7165, 0.4929, 0.1116], [0.7107, 0.1388, 0.0661], [0.9174, 0.3952, 0.0686], [0.8421, 0.7776, 0.0677], [0.5934, 0.7762, 0.0656], [0.5165, 0.3938, 0.0683]];
+  function numerosMartha(el, n, t) {
+    var h = '', i;
+    for (i = 0; i < n.length && i < 6; i++) {
+      var p = MARTHA_P[i], s = String(n[i] || ''), r = t.w * p[2], d = Math.round(2 * r) + 'px';
+      var fs = r * [1.3, 1.3, 1.15, 0.85, 0.66, 0.55][Math.min(5, s.length)];
+      h += '<b' + (i === 0 ? ' class="c"' : '') + ' style="left:' + Math.round(t.w * p[0] - r) + 'px;top:' + Math.round(t.h * p[1] - r) + 'px;width:' + d + ';height:' + d + ';line-height:' + d + ';font-size:' + Math.round(fs) + 'px">' + esc(s) + '</b>';
+    }
+    document.getElementById('marthaNums').innerHTML = h;
+  }
   function ubicar(el, t) { el.style.width = t.w + 'px'; el.style.height = t.h + 'px'; el.style.left = t.x + 'px'; el.style.top = t.y + 'px'; el.style.display = 'block'; }
   function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   /* cartel de numeros (pedido 2/12 tarde): fondo con la flor de Alejandro y cada numero centrado en su circulo; con mas de 6 numeros, la flor dibujada de antes */
@@ -1186,6 +1203,16 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
       ubicar(qn, tamanoGrande(qn.naturalWidth / qn.naturalHeight));
     } else if (it.img) {
       ubicar(document.getElementById(it.img), tamano(1376 / 768));
+    } else if (it.c.tipo === 'numeros' && it.c.fondo === 'martha') {
+      var mi = document.getElementById('avisoMarthaImg'), md = document.getElementById('avisoMartha');
+      if (!mi.complete || !mi.naturalWidth || mi.getAttribute('data-pedido') !== '1') {
+        /* el dibujo todavia no esta cargado: se pide y sale en la proxima vuelta */
+        if (mi.getAttribute('data-pedido') !== '1') { mi.setAttribute('data-pedido', '1'); mi.onerror = function () { mi.setAttribute('data-pedido', ''); }; mi.src = MARTHA; }
+        proximo[it.id] = new Date().getTime() + 5000;
+        return;
+      }
+      var tm = tamanoPubi(mi.naturalWidth / mi.naturalHeight);
+      ubicar(md, tm); numerosMartha(md, it.c.numeros, tm);
     } else if (it.c.tipo === 'numeros') {
       var t = tamano((window.innerWidth || 1000) < 700 ? 1 : 16 / 9), el = document.getElementById('avisoNum');
       ubicar(el, t); armarNumeros(el, it.c, t);
@@ -1210,7 +1237,7 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
       ubicar(f, it.c.tam === 'expandido' ? tamanoExpandido(f.naturalWidth / f.naturalHeight) : tamano(f.naturalWidth / f.naturalHeight));
     }
     /* carteles sin fondo (Pubi y Quini 6 nueva): fondo mas oscuro y desenfocado (la tele vieja ignora el desenfoque) */
-    var sinFondo = !!((it.img && Q6N[it.img]) || (it.c && it.c.tipo === 'pubi'));
+    var sinFondo = !!((it.img && Q6N[it.img]) || (it.c && (it.c.tipo === 'pubi' || (it.c.tipo === 'numeros' && it.c.fondo === 'martha'))));
     cont.style.background = sinFondo ? 'rgba(0,0,0,.7)' : '';
     cont.style.webkitBackdropFilter = sinFondo ? 'blur(6px)' : ''; cont.style.backdropFilter = sinFondo ? 'blur(6px)' : '';
     mostrando = true;
