@@ -176,6 +176,12 @@ footer { text-align: center; color: var(--suave); font-size: .8rem; margin-top: 
 .plus b { color: #ffd23f; letter-spacing: .08em; }
 .plus span { width: 44px; height: 44px; line-height: 44px; border-radius: 50%; background: #ffd23f; color: #111; font-weight: 900; font-size: 24px; text-align: center; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.45); }
 .plata small.cent { font-size: .75em; font-weight: inherit; opacity: .85; }
+.juega select { font: inherit; font-weight: 900; color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); border-radius: 10px; padding: 4px 8px; margin-left: 6px; color-scheme: dark; }
+.plus-j { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 6px; border-radius: 17px; background: #ffd23f; color: #111; font-weight: 900; font-size: 15px; margin-left: 6px; vertical-align: middle; }
+.plus-j.no { opacity: .35; }
+.plus-j.no { opacity: .4; }
+.plus-j.si { background: #22c55e !important; color: #fff !important; box-shadow: 0 0 0 3px #fff, 0 0 14px rgba(34,197,94,.8); }
+.plus-j { color: #111 !important; text-shadow: none !important; font-size: 15px !important; }
 /* Modo Mundo Quiniela: rojos pasados a azul (generado) */
 html.mq .marca-txt b { text-shadow: 0 2px 12px rgba(59,130,246,.55); }
 html.mq .titulo h1 { text-shadow: 0 4px 20px rgba(59,130,246,.6); }
@@ -241,10 +247,13 @@ html.mq .marca img { height: 84px; }
       <label><input type="checkbox" id="chk1" checked> Desquite</label>
       <label><input type="checkbox" id="chk2" checked> Sale o Sale</label>
     </div>
+    <div class="juega">Número Plus de la boleta:
+      <select id="selPlus" aria-label="Número Plus"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
+    </div>
     </div>
   </div>
   <section class="jugadas" id="jugadas"></section>
-  <p class="regla">Cómo se controla: Tradicional y Match pagan 6, 5 y 4 aciertos · Desquite solo 6 · Sale o Sale paga a la mayor cantidad de aciertos que tuvo ganadores en ese sorteo. Números del 00 al 45. No se controlan los Jack ni el Número Plus. Los montos son por ganador y antes de la retención del impuesto a los premios.</p>
+  <p class="regla">Cómo se controla: Tradicional y Match pagan 6, 5 y 4 aciertos · Desquite solo 6 · Sale o Sale paga a la mayor cantidad de aciertos que tuvo ganadores en ese sorteo. Números del 00 al 45. No se controlan los Jack. El Número Plus se marca en verde si coincide con el del sorteo. Los montos son por ganador y antes de la retención del impuesto a los premios.</p>
 
   <footer>Las jugadas quedan guardadas solo en este celular o computadora. En caso de diferencia, vale el extracto oficial de la Lotería de Neuquén.</footer>
 </div>
@@ -400,7 +409,8 @@ document.getElementById('btnGuardar').onclick = function () {
   if (elegidas.length !== 6) return;
   var j = leerJugadas(), nom = document.getElementById('nombreJugada').value.trim();
   j.unshift({ id: Date.now(), nombre: nom || 'Jugada ' + (j.length + 1), numeros: elegidas.slice().sort(function (a, b) { return a - b; }),
-    juega: { desquite: document.getElementById('chk1').checked, salesale: document.getElementById('chk2').checked } });
+    juega: { desquite: document.getElementById('chk1').checked, salesale: document.getElementById('chk2').checked },
+    plus: document.getElementById('selPlus').value === '' ? null : +document.getElementById('selPlus').value });
   guardarJugadas(j);
   elegidas = []; document.getElementById('nombreJugada').value = '';
   pintarElegidas(); pintarJugadas();
@@ -471,7 +481,8 @@ function pintarJugadas() {
       '<span class="jugada-nom">' + esc(x.nombre) + '</span>' +
       '<span class="jugada-der">' + (ganos.length ? '<span class="total">' + (total ? plata(total) : '¡Premio!') + '</span>' : '') +
       '<svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>' +
-      '<div class="bolillas">' + x.numeros.map(function (n) { return bola(n, 'chica ' + (actual ? (salieron[n] ? 'acierto' : 'apagada') : '')); }).join('') + '</div>' +
+      '<div class="bolillas">' + x.numeros.map(function (n) { return bola(n, 'chica ' + (actual ? (salieron[n] ? 'acierto' : 'apagada') : '')); }).join('') +
+        (x.plus != null ? '<span class="plus-j' + (actual && actual.plus != null ? (actual.plus === x.plus ? ' si' : ' no') : '') + '" title="Número Plus">P' + x.plus + '</span>' : '') + '</div>' +
       '</summary><div class="jugada-cuerpo">' +
       '<div class="aciertos">' + cajas + '</div>' +
       (ganos.length ? '<div class="gano-txt">¡Tiene premio!' + (total ? ' Total ' + plata(total) : '') + '<small>' + ganos.join(' · ') + '</small>' +

@@ -67,6 +67,17 @@ header { text-align: center; padding: 6px 0 4px; }
   text-transform: uppercase; border-radius: 14px 14px 4px 4px; padding: 12px 20px; cursor: pointer; }
 .pestana:hover { background: rgba(59,130,246,.25); }
 .pestana.activa { background: #1d4ed8; border-color: #1d4ed8; box-shadow: 0 10px 24px -10px rgba(59,130,246,.9); }
+.checks { -webkit-flex: 1 1 100%; flex: 1 1 100%; margin: 6px 5px 0; text-align: center; }
+.checks-tit { display: block; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #93c5fd; margin-bottom: 4px; }
+.chk { display: inline-block; margin: 3px; cursor: pointer; }
+.chk input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chk span { display: inline-block; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: #fff; font-weight: 900; font-size: .95rem; }
+.chk input:checked + span { background: #1d4ed8; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,.45); }
+.chk input:focus + span { outline: 2px solid #93c5fd; }
+.plus-j { display: inline-block; vertical-align: middle; min-width: 34px; height: 34px; line-height: 34px; padding: 0 6px; margin: 3px 3px 3px 8px; border-radius: 17px; background: #ffd23f; color: #111; font-weight: 900; text-align: center; }
+.plus-j.no { opacity: .4; }
+.plus-j.si { background: #22c55e !important; color: #fff !important; box-shadow: 0 0 0 3px #fff, 0 0 14px rgba(34,197,94,.8); }
+.plus-j { color: #111 !important; text-shadow: none !important; font-size: 15px !important; }
 .sub-pestanas { text-align: center; margin: 0 0 14px; }
 .sub { margin: 3px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #fff; font-weight: 900; font-size: .95rem; border-radius: 999px; padding: 8px 18px; cursor: pointer; }
 .sub.activa { background: #fff; color: #1e3a8a; border-color: #fff; }
@@ -433,16 +444,17 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
         <button type="button" class="sub activa" data-j="jQuiniela">Quiniela</button>
         <button type="button" class="sub" data-j="jQuini6">Quini 6</button>
         <button type="button" class="sub" data-j="jBrinco">Brinco</button>
+        <button type="button" class="sub" data-j="jLoto">Loto</button>
       </div>
 
       <div id="jQuiniela">
         <form class="form" id="formJugada" autocomplete="off">
           <div class="campo num"><label for="jNum">Número</label><input class="grande" id="jNum" inputmode="numeric" maxlength="4" placeholder="00"></div>
-          <div class="campo"><label for="jLot">Lotería</label><select id="jLot"></select></div>
-          <div class="campo"><label for="jTur">Sorteo</label><select id="jTur"></select></div>
-          <div class="campo"><label for="jUbi">Ubicación</label><select id="jUbi"><option value="1">A la cabeza</option><option value="5">A los 5</option><option value="10">A los 10</option><option value="20">A los 20</option></select></div>
+                    <div class="campo"><label for="jTur">Sorteo</label><select id="jTur"></select></div>
           <div class="campo num"><label for="jImp">Apuesta $</label><input id="jImp" inputmode="numeric" maxlength="8" placeholder="opcional"></div>
           <button class="btn pri" type="submit">Agregar</button>
+          <div class="checks"><span class="checks-tit">Quinielas</span><span id="jLots"></span></div>
+          <div class="checks"><span class="checks-tit">Ubicación</span><span id="jUbis"></span></div>
         </form>
         <div class="linea-sel">Revisar el <select id="jDia" aria-label="Día a revisar"></select></div>
         <div class="jugadas" id="listaJugadas"></div>
@@ -487,6 +499,27 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
         <div class="linea-sel">Sorteo <select id="sorBr" aria-label="Sorteo de Brinco"></select></div>
         <div class="jugadas" id="listaBr"></div>
       </div>
+      <div id="jLoto" style="display:none">
+        <div class="cuadro">
+          <div class="cuadro-tit">Elegí 6 números</div>
+          <div class="tablero" id="tabLt"></div>
+        </div>
+        <div class="cuadro tu-jugada">
+          <div class="cuadro-tit">Tu jugada <span id="cuentaLt">0 de 6</span></div>
+          <div class="elegidas" id="eleLt"></div>
+          <div class="form">
+            <div class="campo"><label for="nomLt">Nombre (opcional)</label><input id="nomLt" maxlength="30" placeholder="ej: cumpleaños"></div>
+            <div class="campo" style="max-width:120px;-webkit-flex-basis:100px;flex-basis:100px"><label for="plusLt">Número Plus</label><select id="plusLt"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></div>
+            <button class="btn" type="button" id="azarLt">Al azar</button>
+            <button class="btn" type="button" id="limpiarLt">Borrar</button>
+            <button class="btn pri" type="button" id="guardarLt" disabled>Guardar jugada</button>
+          </div>
+        </div>
+        <div class="linea-sel">Sorteo <select id="sorLt" aria-label="Sorteo de Loto"></select></div>
+        <div class="jugadas" id="listaLt"></div>
+        <p class="nota">Las jugadas de Loto son las mismas que en la página del Loto. Juegan Tradicional, Match, Desquite y Sale o Sale; el Plus se marca si coincide.</p>
+      </div>
+
       <p class="nota">Las jugadas quedan guardadas en este celular o computadora.</p>
     </div>
   </section>
@@ -620,20 +653,34 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 
   /* ---------- Mis jugadas: Quiniela ---------- */
   var CLAVE_QUI = 'quiniela.jugadas', jugadas = leer(CLAVE_QUI);
-  opciones($('jLot'), LOTERIAS, 'Todas');
   opciones($('jTur'), TURNOS, 'Todos');
-  $('jLot').value = 'ciudad';
+  // Quinielas y ubicaciones con casillas: se puede marcar más de una (pedido 10/12)
+  var UBIS = [[1, 'A la cabeza'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [10, '10'], [20, '20']];
+  function casillas(id, lista, marcados) {
+    var h = '';
+    for (var i = 0; i < lista.length; i++) h += '<label class="chk"><input type="checkbox" value="' + lista[i][0] + '"' + (marcados.indexOf(String(lista[i][0])) >= 0 ? ' checked' : '') + '><span>' + lista[i][1] + '</span></label>';
+    $(id).innerHTML = h;
+  }
+  function marcadas(id) { var r = [], ins = $(id).getElementsByTagName('input'); for (var i = 0; i < ins.length; i++) if (ins[i].checked) r.push(ins[i].value); return r; }
+  casillas('jLots', LOTERIAS, ['ciudad']);
+  casillas('jUbis', UBIS, ['1']);
+  // Jugadas viejas: lot (una o vacía = todas) y ubi (un número)
+  function lotsDe(j) { return j.lots || (j.lot ? [j.lot] : []); }
+  function ubisDe(j) { return j.ubis || [+j.ubi || 1]; }
+  function ubiNom(u) { return u === 1 ? 'a la cabeza' : 'a los ' + u; }
   function revisar(j, f) {
-    var dia = DIAS[f] || {}, res = { aciertos: [], sorteados: 0, premio: 0 }, ubi = +j.ubi, k = j.num.length;
+    var dia = DIAS[f] || {}, res = { aciertos: [], sorteados: 0, premio: 0 }, ubis = ubisDe(j), lots = lotsDe(j), k = j.num.length, maxU = 0;
+    for (var z = 0; z < ubis.length; z++) if (+ubis[z] > maxU) maxU = +ubis[z];
     for (var a = 0; a < TURNOS.length; a++) {
       var t = TURNOS[a][0]; if (j.tur && j.tur !== t) continue;
       for (var b = 0; b < LOTERIAS.length; b++) {
-        var l = LOTERIAS[b][0]; if (j.lot && j.lot !== l) continue;
+        var l = LOTERIAS[b][0]; if (lots.length && lots.indexOf(l) < 0) continue;
         var ex = dia[t] && dia[t][l]; if (!ex) continue;
         res.sorteados++;
-        for (var p = 0; p < ubi; p++) if (ex[p].slice(4 - k) === j.num) {
+        for (var p = 0; p < maxU; p++) if (ex[p].slice(4 - k) === j.num) {
           res.aciertos.push({ l: l, t: t, pos: p + 1 });
-          if (j.imp) res.premio += j.imp * PAGO[k] / ubi;
+          // cada ubicación marcada es una apuesta aparte (con el mismo importe) que cobra si salió dentro de sus puestos
+          for (var u = 0; u < ubis.length; u++) if (p < +ubis[u] && j.imp) res.premio += j.imp * PAGO[k] / ubis[u];
         }
       }
     }
@@ -645,8 +692,11 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     var h = '';
     for (var i = 0; i < jugadas.length; i++) {
       var j = jugadas[i], r = f ? revisar(j, f) : { aciertos: [], sorteados: 0, premio: 0 };
-      var ubiTxt = { 1: 'A la cabeza', 5: 'A los 5', 10: 'A los 10', 20: 'A los 20' }[j.ubi];
-      var det = (j.lot ? nombre(LOTERIAS, j.lot) : 'Todas las loterías') + ' · ' + (j.tur ? nombre(TURNOS, j.tur) : 'Todos los sorteos');
+      var us = ubisDe(j), ls = lotsDe(j), ubiTxt = '', lotTxt = '';
+      for (var u = 0; u < us.length; u++) ubiTxt += (u ? ', ' : '') + ubiNom(+us[u]);
+      ubiTxt = ubiTxt.charAt(0).toUpperCase() + ubiTxt.slice(1);
+      for (var q = 0; q < ls.length; q++) lotTxt += (q ? ', ' : '') + nombre(LOTERIAS, ls[q]);
+      var det = (ls.length && ls.length < LOTERIAS.length ? lotTxt : 'Todas las loterías') + ' · ' + (j.tur ? nombre(TURNOS, j.tur) : 'Todos los sorteos');
       var resTxt;
       if (r.aciertos.length) {
         resTxt = '<span class="si">¡SALIÓ!</span>' + (r.premio ? ' Cobrás aprox. <span class="plata">' + plata(r.premio) + '</span>' : '') + '<ul>';
@@ -670,12 +720,17 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     if (e && e.preventDefault) e.preventDefault();
     var num = soloNum($('jNum').value);
     if (!num) { $('jNum').focus(); return false; }
-    jugadas.unshift({ num: num, lot: $('jLot').value, tur: $('jTur').value, ubi: +$('jUbi').value, imp: +soloNum($('jImp').value) || 0 });
+    var ls = marcadas('jLots'), us = marcadas('jUbis');
+    if (!ls.length) { alertaChica('Marcá al menos una quiniela'); return false; }
+    if (!us.length) { alertaChica('Marcá al menos una ubicación'); return false; }
+    for (var u = 0; u < us.length; u++) us[u] = +us[u];
+    jugadas.unshift({ num: num, lots: ls, tur: $('jTur').value, ubis: us, imp: +soloNum($('jImp').value) || 0 });
     if (jugadas.length > 60) jugadas.length = 60;
     escribir(CLAVE_QUI, jugadas); $('jNum').value = ''; dibujarJugadas();
     return false;
   };
   $('jDia').onchange = dibujarJugadas;
+  function alertaChica(t) { var c = $('listaJugadas'); c.insertAdjacentHTML('afterbegin', '<div class="vacio" style="color:#fca5a5">' + t + '</div>'); setTimeout(dibujarJugadas, 2500); }
 
   /* ---------- Mis jugadas: Quini 6 y Brinco (6 números) ---------- */
   // Colores como el bolillero: 0-10 amarillas, 11-21 azules, 22-32 rojas, 33-45 verdes
@@ -711,7 +766,9 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     $(cfg.guardar).onclick = function () {
       if (elegidas.length !== 6) return;
       var j = leer(cfg.clave), nom = $(cfg.nom).value.replace(/^\s+|\s+$/g, '');
-      j.unshift({ id: new Date().getTime(), nombre: nom || 'Jugada ' + (j.length + 1), numeros: elegidas.slice() });
+      var nueva = { id: new Date().getTime(), nombre: nom || 'Jugada ' + (j.length + 1), numeros: elegidas.slice() };
+      if (cfg.plus && $(cfg.plus).value !== '') nueva.plus = +$(cfg.plus).value;
+      j.unshift(nueva);
       escribir(cfg.clave, j);
       elegidas = []; $(cfg.nom).value = '';
       pintarTablero(); pintarJugadas();
@@ -745,6 +802,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
         }
         var bolas = '';
         for (var b = 0; b < x.numeros.length; b++) bolas += bola(x.numeros[b], s ? (salieron[x.numeros[b]] ? 'ok' : 'apag') : '');
+        if (cfg.plus && x.plus != null) bolas += '<span class="plus-j' + (s && s.plus != null ? (s.plus === x.plus ? ' si' : ' no') : '') + '" title="Número Plus">P' + x.plus + '</span>';
         h += '<div class="jugada' + (gano ? ' gano' : '') + '"><div class="arriba"><div class="det" style="margin-left:0">' + esc(x.nombre || 'Jugada') +
           (gano ? '<small class="si">¡Ganaste' + (total ? ' ' + plata(total) : '') + '!</small>' : (s ? '<small>Sin premio en el sorteo ' + s.sorteo + '</small>' : '')) + '</div>' +
           '<button class="borrar" type="button" data-id="' + x.id + '" title="Borrar">✕</button></div><div style="margin-top:6px">' + bolas + '</div>' +
@@ -781,6 +839,8 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     } });
   var BR = pozo({ clave: 'brinco.jugadas', max: 39, tab: 'tabBr', ele: 'eleBr', cuenta: 'cuentaBr', limpiar: 'limpiarBr', nom: 'nomBr', azar: 'azarBr', guardar: 'guardarBr', sel: 'sorBr', lista: 'listaBr',
     mods: function (s) { var m = s.modalidades || {}; return [modo(m.tradicional, 'Tradicional', 3), siempreSale(m.junior, 'Junior')]; } });
+  var LT = pozo({ clave: 'loto.jugadas', max: 45, tab: 'tabLt', ele: 'eleLt', cuenta: 'cuentaLt', limpiar: 'limpiarLt', nom: 'nomLt', azar: 'azarLt', guardar: 'guardarLt', sel: 'sorLt', lista: 'listaLt', plus: 'plusLt',
+    mods: function (s) { var m = s.modalidades || {}; return [modo(m.tradicional, 'Tradicional', 4), modo(m.match, 'Match', 4), conId(modo(m.desquite, 'Desquite', 6), 'desquite'), conId(siempreSale(m.salesale, 'Sale o Sale'), 'salesale')]; } });
 
   /* ---------- Soñé con ---------- */
   var SUENOS = ['Los huevos', 'El agua', 'El niño', 'San Cono', 'La cama', 'El gato', 'El perro', 'El revólver', 'El incendio', 'El arroyo',
@@ -904,6 +964,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     }, function () { listo(); });
     pedir('data/quini6.json', function (d) { Q6.datos(d); });
     pedir('data/brinco.json', function (d) { BR.datos(d); });
+    pedir('data/loto.json', function (d) { LT.datos(d); });
   }
   dibujarJugadas();
   cargarTodo();
