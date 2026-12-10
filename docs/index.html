@@ -1024,7 +1024,7 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   var PX = "pedir('data/".substring(7);
   /* dibujo del cartel Pubi: en la tele va por el proxy de juntosapp (la tele no abre https); se baja recien cuando le toca salir */
   var PUBI = PX === 'data/' ? 'img/pubi.png?v=2' : PX.replace('data/', '') + 'img/pubi.png';
-  var MARTHA = PX === 'data/' ? 'img/martha.png?v=1' : PX.replace('data/', '') + 'img/martha-tv.png&v=1';
+  var MARTHA = PX === 'data/' ? 'img/martha.png?v=2' : PX.replace('data/', '') + 'img/martha-tv.png&v=2';
   /* imagenes nuevas del Quini 6 (se eligen en el panel): en la tele por el proxy; se bajan recien cuando les toca salir */
   var Q6N = { avisoQ6mN: 'quini6-miercoles-nueva', avisoQ6sN: 'quini6-sabado-nueva' };
   function q6URL(id) { return PX === 'data/' ? 'img/' + Q6N[id] + '' + '.png?v=8' : PX.replace('data/', '') + 'img/' + Q6N[id] + '' + '.png&v=8'; }
