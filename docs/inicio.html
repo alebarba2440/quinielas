@@ -458,7 +458,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
         </form>
         <div class="linea-sel">Revisar el <select id="jDia" aria-label="Día a revisar"></select></div>
         <div class="jugadas" id="listaJugadas"></div>
-        <p class="nota">Premio aproximado: 1 cifra x7, 2 cifras x70, 3 cifras x600, 4 cifras x3500, dividido por la ubicación. Lo que vale es el ticket y el extracto oficial.</p>
+        <p class="nota">Premio aproximado: 1 cifra x7, 2 cifras x70, 3 cifras x600, 4 cifras x3500, dividido por la ubicación. Si jugás en varias quinielas, la apuesta se reparte entre ellas. Lo que vale es el ticket y el extracto oficial.</p>
       </div>
 
       <div id="jQuini6" style="display:none">
@@ -679,8 +679,8 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
         res.sorteados++;
         for (var p = 0; p < maxU; p++) if (ex[p].slice(4 - k) === j.num) {
           res.aciertos.push({ l: l, t: t, pos: p + 1 });
-          // cada ubicación marcada es una apuesta aparte (con el mismo importe) que cobra si salió dentro de sus puestos
-          for (var u = 0; u < ubis.length; u++) if (p < +ubis[u] && j.imp) res.premio += j.imp * PAGO[k] / ubis[u];
+          // la apuesta se reparte entre las quinielas jugadas (pedido 10/12); cada ubicación marcada lleva ese importe y cobra si salió dentro de sus puestos
+          for (var u = 0; u < ubis.length; u++) if (p < +ubis[u] && j.imp) res.premio += (j.imp / (lots.length || LOTERIAS.length)) * PAGO[k] / ubis[u];
         }
       }
     }
