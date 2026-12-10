@@ -412,7 +412,8 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
       bs[i].className = 'pestana' + (act ? ' activa' : '');
       $(p).className = 'panel-p' + (act ? ' activa' : '');
     }
-    try { if (location.replace) location.replace('#' + id.slice(1).toLowerCase()); } catch (e) {}
+    // Dirección completa: en juntosapp la página tiene <base> a GitHub y un '#…' suelto llevaba a los resultados
+    try { location.replace(String(location.href).split('#')[0] + '#' + id.slice(1).toLowerCase()); } catch (e) {}
   }
   $('pestanas').onclick = function (e) { var b = conDato(e, 'data-p'); if (b) { elegirPestana(b.getAttribute('data-p')); window.scrollTo(0, 0); } };
   $('pInicio').onclick = function (e) { var b = conDato(e, 'data-ir'); if (b) { elegirPestana(b.getAttribute('data-ir')); window.scrollTo(0, 0); } };
