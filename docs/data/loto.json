@@ -1,0 +1,159 @@
+{
+ "sorteos": [
+  {
+   "sorteo": 3942,
+   "fecha": "2026-12-09",
+   "modalidades": {
+    "tradicional": {
+     "nombre": "Tradicional",
+     "numeros": [
+      2,
+      5,
+      6,
+      14,
+      26,
+      39
+     ]
+    },
+    "match": {
+     "nombre": "Match",
+     "numeros": [
+      8,
+      9,
+      14,
+      22,
+      30,
+      31
+     ]
+    },
+    "desquite": {
+     "nombre": "Desquite",
+     "numeros": [
+      0,
+      4,
+      25,
+      33,
+      36,
+      40
+     ]
+    },
+    "salesale": {
+     "nombre": "Sale o Sale",
+     "numeros": [
+      5,
+      7,
+      16,
+      19,
+      40,
+      44
+     ]
+    }
+   }
+  },
+  {
+   "sorteo": 3941,
+   "fecha": "2026-12-05",
+   "modalidades": {
+    "tradicional": {
+     "nombre": "Tradicional",
+     "numeros": [
+      0,
+      8,
+      11,
+      12,
+      19,
+      36
+     ],
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 4965071883.72
+      },
+      {
+       "aciertos": 5,
+       "ganadores": 11,
+       "premio": 2027246.4
+      },
+      {
+       "aciertos": 4,
+       "ganadores": 494,
+       "premio": 9028.22
+      }
+     ]
+    },
+    "match": {
+     "nombre": "Match",
+     "numeros": [
+      5,
+      10,
+      11,
+      25,
+      31,
+      44
+     ],
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 2832972509.96
+      },
+      {
+       "aciertos": 5,
+       "ganadores": 7,
+       "premio": 3185672.91
+      },
+      {
+       "aciertos": 4,
+       "ganadores": 461,
+       "premio": 9674.49
+      }
+     ]
+    },
+    "desquite": {
+     "nombre": "Desquite",
+     "numeros": [
+      9,
+      17,
+      32,
+      38,
+      39,
+      40
+     ],
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 172945872.0
+      }
+     ]
+    },
+    "salesale": {
+     "nombre": "Sale o Sale",
+     "numeros": [
+      7,
+      10,
+      17,
+      25,
+      31,
+      36
+     ],
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 1,
+       "premio": 57438648.0
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "actualizado": "2026-12-10T17:30:00Z",
+ "fuente": "carga manual (quini-6-resultados.com.ar/loto)",
+ "proximo": {
+  "sorteo": 3943,
+  "fecha": "2026-12-12",
+  "hora": "22:00"
+ }
+}
