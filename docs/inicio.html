@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
-<title>Agencia Bertolini · Quiniela</title>
+<title>Mundo Quiniela · Resultados de Quiniela</title>
 <meta name="description" content="Resultados de quinielas y poceados, control de tus jugadas, los números de los sueños y hace cuánto no sale un número.">
 <meta name="theme-color" content="#1a0606">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
@@ -191,30 +191,93 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   .bola img { left: -5px; top: -5px; width: 40px; height: 40px; }
   .hueco { width: 36px; height: 36px; }
 }
+
+/* ===== Mundo Quiniela (10/12): barra de arriba con logo y pestañas, como una web ===== */
+.top { position: relative; position: -webkit-sticky; position: sticky; top: 0; z-index: 20; text-align: left; padding: 0;
+  background: #0d0505; background: rgba(12,5,5,.92); border-bottom: 1px solid rgba(239,68,68,.45);
+  -webkit-box-shadow: 0 10px 30px -12px rgba(0,0,0,.9); box-shadow: 0 10px 30px -12px rgba(0,0,0,.9);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.top-in { max-width: 1100px; margin: 0 auto; padding: 6px 16px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.top .marca img { height: 64px; }
+.top .marca-txt { font-size: 26px; margin-left: .35em; }
+.top .marca-txt b { letter-spacing: .05em; text-shadow: 0 0 16px rgba(40,130,230,.85), 0 0 4px rgba(40,130,230,.6); }
+.top .marca-txt span { font-size: .42em; color: #fca5a5; letter-spacing: .1em; }
+.menu { margin-left: auto; white-space: nowrap; }
+.menu .pestana { display: inline-block; margin: 0 2px; padding: 10px 14px; border: 0; border-radius: 4px 14px 4px 14px; background: transparent; color: rgba(255,255,255,.82);
+  font-size: .95rem; letter-spacing: .03em; text-transform: none; font-weight: 800; box-shadow: none; position: relative; }
+.menu .pestana:hover { background: rgba(239,68,68,.18); color: #fff; }
+.menu .pestana.activa { color: #fff; background: #c4161c; background: linear-gradient(to right, #e11d24 0%, #7a0d11 100%); box-shadow: 0 8px 20px -10px rgba(239,68,68,.9); }
+.cont { padding-top: 18px; }
+.hero { text-align: center; margin: 10px 0 6px; }
+.hero h1 { margin: 0; font-size: 2.4rem; font-weight: 900; letter-spacing: .02em; text-shadow: 0 4px 24px rgba(239,68,68,.55); }
+.hero p { margin: 4px 0 0; font-weight: 700; color: rgba(255,255,255,.72); font-size: 1.05rem; }
+.grande-btn.tvb { background: #101826; background: linear-gradient(to right, #1d4ed8 0%, #0b1d4d 100%); box-shadow: 0 18px 40px -14px rgba(37,99,235,.75), inset 0 1px 0 rgba(255,255,255,.2); }
+.grande-btn .dir { display: inline-block; margin-top: 8px; font-size: .9rem; font-weight: 800; background: rgba(0,0,0,.3); border-radius: 4px 12px 4px 12px; padding: 4px 10px; }
+.grande-btn .dir u { text-decoration: none; color: #fff; font-weight: 900; letter-spacing: .02em; }
+.tele { position: absolute; left: 20px; top: 50%; margin-top: -36px; width: 72px; height: 66px; }
+.tele .pant { position: absolute; left: 0; top: 0; width: 72px; height: 50px; border-radius: 8px; background: #0a0a0a; border: 4px solid #e5e7eb; overflow: hidden;
+  -webkit-box-shadow: 0 6px 14px rgba(0,0,0,.45); box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+.tele .pant i { position: absolute; top: 9px; width: 16px; height: 24px; border-radius: 3px; background: #fff; }
+.tele .pant i:nth-child(1) { left: 5px; } .tele .pant i:nth-child(2) { left: 24px; background: #fca5a5; } .tele .pant i:nth-child(3) { left: 43px; }
+.tele .pata { position: absolute; left: 26px; top: 52px; width: 20px; height: 12px; border-bottom: 4px solid #e5e7eb; border-left: 4px solid transparent; border-right: 4px solid transparent; }
+.mas { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 18px -6px 0; }
+.mas-it { -webkit-flex: 1 1 200px; flex: 1 1 200px; margin: 6px; display: block; text-align: left; text-decoration: none; color: #fff; cursor: pointer; font-family: inherit;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); border-left: 4px solid #ef4444; border-radius: 4px 18px 4px 18px; padding: 12px 16px; }
+.mas-it:hover { background: rgba(239,68,68,.18); }
+.mas-it b { display: block; font-size: 1.15rem; font-weight: 900; }
+.mas-it small { display: block; font-size: .9rem; font-weight: 700; color: rgba(255,255,255,.65); }
+@media (max-width: 900px) {
+  .top-in { -webkit-flex-wrap: wrap; flex-wrap: wrap; padding: 6px 10px 0; }
+  .top .marca img { height: 48px; }
+  .top .marca-txt { font-size: 21px; }
+  .menu { margin: 4px -10px 0; width: 100%; width: calc(100% + 20px); overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 0 8px 6px; text-align: center; }
+  .menu .pestana { font-size: .88rem; padding: 8px 11px; }
+}
+@media (max-width: 480px) { .menu .lg { display: none; } .menu .pestana { padding: 8px 9px; margin: 0 1px; } }
+@media (max-width: 560px) {
+  .hero h1 { font-size: 1.7rem; }
+  .hero p { font-size: .92rem; }
+  .tele { left: 12px; -webkit-transform: scale(.8); transform: scale(.8); }
+  .grande-btn .dir { font-size: .8rem; }
+  .mas-it { -webkit-flex-basis: 140px; flex-basis: 140px; padding: 10px 12px; }
+  .mas-it b { font-size: 1rem; } .mas-it small { font-size: .8rem; }
+}
 </style>
 </head>
 <body>
-<div class="cont">
-  <header>
-    <a class="marca" href="inicio.html" aria-label="Bertolini, Agencia Oficial 6310/000"><img src="logo-bertolini-sp.png" alt=""><div class="marca-txt"><b>BERTOLINI</b><span>AGENCIA OFICIAL 6310/000</span></div></a>
-  </header>
-
-  <nav class="grandes">
-    <a class="grande-btn qui" id="btnQui" href="tv.html"><span class="bolas"><i class="a"><img src="img/bolas/15.png" alt=""></i><i class="b"><img src="img/bolas/40.png" alt=""></i></span><b>Resultados<br>Quinielas</b><small>Todas las loterías, en vivo</small><span class="ir">›</span></a>
-    <a class="grande-btn poz" href="tv1.html"><span class="bolas"><i class="a"><img src="img/bolas/06.png" alt=""></i><i class="b"><img src="img/bolas/33.png" alt=""></i></span><b>Resultados<br>Poceados</b><small>Quini 6 y Brinco</small><span class="ir">›</span></a>
-  </nav>
-  <div class="chicos"><a href="q6.html">Quini 6 completo</a></div>
-
-  <div class="cabezas" id="cabezas" style="display:none"><div class="tit" id="cabezasTit"></div><div class="fila" id="cabezasFila"></div></div>
-
-  <div class="pestanas" id="pestanas">
-    <button type="button" class="pestana activa" data-p="pJugadas">Mis jugadas</button>
-    <button type="button" class="pestana" data-p="pSuenos">Soñé con…</button>
-    <button type="button" class="pestana" data-p="pHace">¿Hace cuánto no sale?</button>
+<header class="top">
+  <div class="top-in">
+    <a class="marca" href="inicio.html" aria-label="Mundo Quiniela"><img src="img/logo-mundo-quiniela.png" alt=""><span class="marca-txt"><b>MUNDO QUINIELA</b><span>RESULTADOS · JUGADAS · SUEÑOS</span></span></a>
+    <nav class="menu" id="pestanas">
+      <button type="button" class="pestana activa" data-p="pInicio">Inicio</button><button type="button" class="pestana" data-p="pJugadas">Mis jugadas</button><button type="button" class="pestana" data-p="pSuenos">Soñé con…</button><button type="button" class="pestana" data-p="pHace">¿Hace cuánto<span class="lg"> no sale</span>?</button>
+    </nav>
   </div>
+</header>
+<div class="cont">
+
+  <!-- INICIO -->
+  <section class="panel-p activa" id="pInicio">
+    <div class="hero">
+      <h1>Resultados de la Quiniela</h1>
+      <p>Ciudad, Buenos Aires, Santa Fe, Córdoba, Entre Ríos y Oro, en vivo.</p>
+    </div>
+    <nav class="grandes">
+      <a class="grande-btn qui" href="./"><span class="bolas"><i class="a"><img src="img/bolas/15.png" alt=""></i><i class="b"><img src="img/bolas/40.png" alt=""></i></span><b>Ver<br>resultados</b><small>Para celular y computadora</small><span class="ir">›</span></a>
+      <a class="grande-btn tvb" href="http://juntosapp.com.ar/tv"><span class="tele"><span class="pant"><i></i><i></i><i></i></span><span class="pata"></span></span><b>Versión<br>TV</b><small>Para televisores, también los viejos</small><span class="dir">En la tele escribí: <u>juntosapp.com.ar/tv</u></span><span class="ir">›</span></a>
+    </nav>
+
+    <div class="cabezas" id="cabezas" style="display:none"><div class="tit" id="cabezasTit"></div><div class="fila" id="cabezasFila"></div></div>
+
+    <div class="mas">
+      <a class="mas-it" href="tv1.html"><b>Poceados</b><small>Quini 6 y Brinco</small></a>
+      <a class="mas-it" href="q6.html"><b>Quini 6</b><small>Extracto completo</small></a>
+      <button type="button" class="mas-it" data-ir="pJugadas"><b>Mis jugadas</b><small>¿Salió mi número?</small></button>
+      <button type="button" class="mas-it" data-ir="pSuenos"><b>Soñé con…</b><small>A qué número jugarle</small></button>
+    </div>
+  </section>
 
   <!-- MIS JUGADAS -->
-  <section class="panel-p activa" id="pJugadas">
+  <section class="panel-p" id="pJugadas">
     <div class="caja">
       <div class="sub-pestanas" id="subJuegos">
         <button type="button" class="sub activa" data-j="jQuiniela">Quiniela</button>
@@ -304,7 +367,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     </div>
   </section>
 
-  <footer>Agencia Oficial 6310/000 · Bertolini · Jugá responsablemente. Prohibida la venta a menores de 18 años.</footer>
+  <footer>Mundo Quiniela · Agencia Oficial 6310/000 · Jugá responsablemente. Prohibida la venta a menores de 18 años.</footer>
 </div>
 
 <script>
@@ -341,13 +404,6 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   }
   function conDato(e, attr) { var b = e.target || e.srcElement; while (b && b.getAttribute && !b.getAttribute(attr)) b = b.parentNode; return b && b.getAttribute ? b : null; }
 
-  /* ---------- En el celular "Resultados Quinielas" abre la página normal (la de TV se ve mal ahí) ---------- */
-  (function () {
-    var cel = (window.matchMedia && (matchMedia('(max-width: 760px)').matches || matchMedia('(pointer: coarse) and (max-width: 1024px)').matches));
-    if (!cel) return;
-    $('btnQui').href = /juntosapp\.com\.ar$/.test(location.hostname) ? 'https://juntosapp.com.ar/quinielas' : './';
-  })();
-
   /* ---------- Pestañas ---------- */
   function elegirPestana(id) {
     var bs = $('pestanas').getElementsByTagName('button');
@@ -356,9 +412,10 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
       bs[i].className = 'pestana' + (act ? ' activa' : '');
       $(p).className = 'panel-p' + (act ? ' activa' : '');
     }
-    try { localStorage.setItem('inicio.pestana', id); } catch (e) {}
+    try { if (location.replace) location.replace('#' + id.slice(1).toLowerCase()); } catch (e) {}
   }
-  $('pestanas').onclick = function (e) { var b = conDato(e, 'data-p'); if (b) elegirPestana(b.getAttribute('data-p')); };
+  $('pestanas').onclick = function (e) { var b = conDato(e, 'data-p'); if (b) { elegirPestana(b.getAttribute('data-p')); window.scrollTo(0, 0); } };
+  $('pInicio').onclick = function (e) { var b = conDato(e, 'data-ir'); if (b) { elegirPestana(b.getAttribute('data-ir')); window.scrollTo(0, 0); } };
   function elegirJuego(id) {
     var bs = $('subJuegos').getElementsByTagName('button');
     for (var i = 0; i < bs.length; i++) {
@@ -370,8 +427,10 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   }
   $('subJuegos').onclick = function (e) { var b = conDato(e, 'data-j'); if (b) elegirJuego(b.getAttribute('data-j')); };
   (function () {
-    var p = null, j = null; try { p = localStorage.getItem('inicio.pestana'); j = localStorage.getItem('inicio.juego'); } catch (e) {}
-    if (p && $(p)) elegirPestana(p);
+    // Siempre abre en Inicio, salvo que la dirección traiga #jugadas, #suenos o #hace
+    var j = null; try { j = localStorage.getItem('inicio.juego'); } catch (e) {}
+    var h = String(location.hash || '').replace('#', ''), p = h ? 'p' + h.charAt(0).toUpperCase() + h.slice(1) : null;
+    if (p && $(p) && /^p(Jugadas|Suenos|Hace)$/.test(p)) elegirPestana(p);
     if (j && $(j)) elegirJuego(j);
   })();
 
@@ -625,7 +684,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     var b = conDato(e, 'data-n'); if (!b) return;
     elegirPestana('pJugadas'); elegirJuego('jQuiniela');
     $('jNum').value = b.getAttribute('data-n');
-    if ($('pestanas').scrollIntoView) $('pestanas').scrollIntoView();
+    window.scrollTo(0, 0);
     $('jNum').focus();
   }
   $('sRes').onclick = aJugada; $('sTabla').onclick = aJugada;
