@@ -176,7 +176,7 @@ footer { text-align: center; color: var(--suave); font-size: .8rem; margin-top: 
 <body>
 <div class="cont">
   <header>
-    <a class="marca" href="inicio.html" aria-label="Bertolini, Agencia Oficial 6310/000"><img src="logo-bertolini-sp.png" alt=""><div class="marca-txt"><b>BERTOLINI</b><span>AGENCIA OFICIAL 6310/000</span></div></a>
+    <div class="marca" aria-label="Bertolini, Agencia Oficial 6310/000"><img src="logo-bertolini-sp.png" alt=""><div class="marca-txt"><b>BERTOLINI</b><span>AGENCIA OFICIAL 6310/000</span></div></div>
     <a class="volver" href="./">Quinielas</a>
   </header>
 
@@ -749,14 +749,6 @@ setInterval(cargar, 120000);
   var c0 = document.getElementById('avisoQ6');
   if (c0) c0.onclick = function () { c0.className = ''; c0.style.display = 'none'; mostrando = false; libreDesde = new Date().getTime() + PAUSA; };
   setInterval(tick, 1000);
-})();
-</script>
-<script>
-// Tocar el logo vuelve a la página de inicio (pedido 9/12). En juntosapp va a /principal.
-(function () {
-  function irInicio() { location.href = /juntosapp\.com\.ar$/.test(location.hostname) ? 'https://juntosapp.com.ar/principal' : 'inicio.html'; }
-  var ls = document.querySelectorAll('a.marca');
-  for (var i = 0; i < ls.length; i++) { ls[i].style.cursor = 'pointer'; ls[i].onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); irInicio(); return false; }; }
 })();
 </script>
 </body>

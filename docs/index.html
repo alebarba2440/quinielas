@@ -1293,14 +1293,6 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   ubicar(); window.addEventListener('resize', ubicar); window.addEventListener('load', ubicar); setInterval(ubicar, 2000);
 })();
 </script>
-<script>
-// Tocar el logo vuelve a la página de inicio (pedido 9/12). En juntosapp va a /principal.
-(function () {
-  function irInicio() { location.href = /juntosapp\.com\.ar$/.test(location.hostname) ? 'https://juntosapp.com.ar/principal' : 'inicio.html'; }
-  var ls = document.querySelectorAll('.logo-movil.marca-logo, .linea .logo-barra.marca-logo, #logoH img');
-  for (var i = 0; i < ls.length; i++) { ls[i].style.cursor = 'pointer'; ls[i].onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); irInicio(); return false; }; }
-})();
-</script>
 </body>
 
 </html>
