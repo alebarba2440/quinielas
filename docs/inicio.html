@@ -241,6 +241,9 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   .mas-it { -webkit-flex-basis: 140px; flex-basis: 140px; padding: 10px 12px; }
   .mas-it b { font-size: 1rem; } .mas-it small { font-size: .8rem; }
 }
+.grande-btn.solo { -webkit-flex-basis: 100%; flex-basis: 100%; text-align: left; }
+.grande-btn.solo b { font-size: 2.1rem; }
+@media (max-width: 560px) { .grande-btn.solo b { font-size: 1.5rem; } }
 /* Poceados con logos (10/12): Quini 6 → q6, Brinco → br, Loto Plus → lt */
 .poz-tit { text-align: center; margin: 26px 0 4px; font-size: 1.35rem; font-weight: 900; letter-spacing: .03em; text-shadow: 0 4px 20px rgba(59,130,246,.55); }
 .pozos { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 4px -6px 0; }
@@ -358,8 +361,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 
     <a class="ag-banner" href="javascript:;" onclick="var e=document.getElementById('agencias');if(e&&e.scrollIntoView){e.scrollIntoView();return false;}"><b>¿Tenés agencia?</b> Tu página de resultados con tu logo<span class="lg"> y QR de WhatsApp</span><span class="ag-banner-ir">Ver más ›</span></a>
     <nav class="grandes">
-      <a class="grande-btn qui" href="./"><span class="bolas"><i class="a"><img src="img/bolas/15.png" alt=""></i><i class="b"><img src="img/bolas/40.png" alt=""></i></span><b>Resultados<br>quinielas</b><small>Para celular y computadora</small><span class="ir">›</span></a>
-      <a class="grande-btn tvb" href="http://juntosapp.com.ar/tv"><span class="tele"><span class="pant"><i></i><i></i><i></i></span><span class="pata"></span></span><b>Ver resultados<br>en TV</b><small>Para televisores, también los viejos</small><span class="ir">›</span></a>
+      <a class="grande-btn qui solo" id="btnResultados" href="./"><span class="bolas"><i class="a"><img src="img/bolas/15.png" alt=""></i><i class="b"><img src="img/bolas/40.png" alt=""></i></span><b>Ver resultados</b><small>Quinielas en vivo · celular, computadora y tele</small><span class="ir">›</span></a>
     </nav>
 
     <div class="cabezas" id="cabezas" style="display:none"><div class="tit" id="cabezasTit"></div><div class="fila" id="cabezasFila"></div></div>
@@ -919,6 +921,15 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     if (WHATSAPP) { bs[i].href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(m); bs[i].target = '_blank'; bs[i].rel = 'noopener'; }
     else { bs[i].onclick = function () { return false; }; }
   }
+})();
+</script>
+<script>
+/* Un solo botón de resultados (10/12): si el navegador es viejo (tele vieja: no entiende fetch, Promise
+   o funciones flecha) va a la versión TV; si no, a la normal. Chrome 49 de Windows XP queda en la normal. */
+(function () {
+  var ok = false;
+  try { ok = !!(window.fetch && window.Promise && window.JSON); if (ok) eval('(function(){var f=()=>1;return f();})()'); } catch (e) { ok = false; }
+  if (!ok) { var b = document.getElementById('btnResultados'); if (b) b.href = 'http://juntosapp.com.ar/tv'; }
 })();
 </script>
 </body>
