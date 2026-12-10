@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script>if (/[?&]mq\b/.test(location.search)) document.documentElement.className += ' mq';</script>
 <style>
 :root {
   --rojo: #ef4444; --rojo-osc: #b91c1c; --rosa: #fca5a5;
@@ -171,6 +172,24 @@ footer { text-align: center; color: var(--suave); font-size: .8rem; margin-top: 
   .proximo .pozo { font-size: 1.8rem; }
   .volver { order: 2; }
 }
+/* Modo Mundo Quiniela: rojos pasados a azul (generado) */
+html.mq .marca-txt b { text-shadow: 0 2px 12px rgba(59,130,246,.55); }
+html.mq .titulo h1 { text-shadow: 0 4px 20px rgba(59,130,246,.6); }
+html.mq .proximo { background: linear-gradient(135deg, rgba(29,78,216,.55), rgba(59,130,246,.25)); }
+html.mq .tarjeta { box-shadow: 0 16px 40px -14px rgba(59,130,246,.35); }
+html.mq .seccion-tit { text-shadow: 0 4px 20px rgba(59,130,246,.6); }
+html.mq .tu-jugada { background: linear-gradient(135deg, rgba(29,78,216,.22), rgba(255,255,255,.03)); }
+html.mq .borrar-txt { color: #93c5fd; }
+html.mq .borrar-txt:hover { background: rgba(59,130,246,.25); }
+/* Modo Mundo Quiniela (?mq, desde /principal): azul y logo del globo (10/12) */
+html.mq { --rojo: #3b82f6; --rojo-osc: #1d4ed8; --rosa: #93c5fd; --borde: rgba(59,130,246,.35); }
+html.mq body { background: #050b18; }
+html.mq body::before { background: radial-gradient(ellipse 55% 45% at 85% 0%, rgba(59,130,246,.40), transparent 70%), radial-gradient(circle at 5% 95%, rgba(29,78,216,.35), transparent 40%), linear-gradient(160deg, #07142e, #050b18); }
+html.mq .titulo h1 { text-shadow: 0 4px 20px rgba(59,130,246,.6); }
+html.mq .marca img { height: 84px; }
+/* Bolillas nuevas (las mismas imágenes de /tv1); si no cargan, queda la dibujada */
+.bola { position: relative; }
+.bola img.foto { position: absolute; left: -2%; top: -2%; width: 104%; height: 104%; border: 0; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -179,6 +198,15 @@ footer { text-align: center; color: var(--suave); font-size: .8rem; margin-top: 
     <div class="marca" aria-label="Bertolini, Agencia Oficial 6310/000"><img src="logo-bertolini-sp.png" alt=""><div class="marca-txt"><b>BERTOLINI</b><span>AGENCIA OFICIAL 6310/000</span></div></div>
     <a class="volver" href="./">Quinielas</a>
   </header>
+  <script>
+  if (/[?&]mq\b/.test(location.search)) {
+    var mqM = document.querySelector('.marca'), mqV = document.querySelector('.volver');
+    mqM.setAttribute('aria-label', 'Mundo Quiniela');
+    mqM.innerHTML = '<img src="img/logo-mundo-quiniela.png" alt="Mundo Quiniela">';
+    mqV.href = /juntosapp\.com\.ar\/principal/.test(document.referrer) ? document.referrer.split('#')[0] : 'inicio.html'; mqV.textContent = 'Inicio';
+    document.title = document.title.replace('Agencia Bertolini', 'Mundo Quiniela');
+  }
+  </script>
 
   <div class="titulo">
     <h1>QUINI 6</h1>
@@ -229,7 +257,7 @@ var datos = null, actual = null, elegidas = [];
 
 function color(n) { return n <= 10 ? 'amarilla' : n <= 21 ? 'azul' : n <= 32 ? 'roja' : 'verde'; }
 function dos(n) { return (n < 10 ? '0' : '') + n; }
-function bola(n, clase) { return '<span class="bola ' + color(n) + (clase ? ' ' + clase : '') + '"><span>' + dos(n) + '</span></span>'; }
+function bola(n, clase) { return '<span class="bola ' + color(n) + (clase ? ' ' + clase : '') + '"><span>' + dos(n) + '</span><img class="foto" src="img/bolas/' + dos(n) + '.png" alt="" onerror="this.style.display=\'none\'"></span>'; }
 function plata(x) {
   if (x == null) return '';
   var dec = Math.round(x * 100) % 100 !== 0;
@@ -498,7 +526,7 @@ setInterval(cargar, 120000);
 <div id="avisoQ6"><img id="avisoQ6m" src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"><img id="avisoQ6s" src="img/quini6-sabado.jpg" alt="Juga y gana Quini 6 - Cierra hoy"><img id="avisoFoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div id="avisoNum"></div><img id="avisoQ6mN" class="nueva" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Hoy sortea Quini 6"><img id="avisoQ6sN" class="nueva" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Juga y gana Quini 6"><div id="avisoPubi"><img id="avisoPubiImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><b></b></div><div id="avisoMartha"><img id="avisoMarthaImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><span id="marthaNums"></span></div><div id="avisoReloj"><i></i><b></b></div></div>
 <script type="text/javascript">
 (function () {
-  var ACTIVO = true; /* false = sin carteles en esta pagina */
+  var ACTIVO = !/[?&]mq\b/.test(location.search); /* false = sin carteles en esta pagina */
   var PRIMERO = 10000;
   /* Ajustes del panel; si no responde, quedan estos (los carteles del Quini 6 como estaban) */
   var P = { avisoMiercoles: true, avisoSabado: true, q6: { mie: { cada: 1, dura: 4 }, sab: { cada: 1, dura: 4 } }, carteles: [] };
