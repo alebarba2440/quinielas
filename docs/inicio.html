@@ -715,6 +715,13 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     }
     cont.innerHTML = h;
   }
+  // Lleva la vista a que el elemento quede en el medio de la pantalla (también en navegadores viejos)
+  function centrar(el) {
+    if (!el) return;
+    var y = 0, n = el; while (n) { y += n.offsetTop || 0; n = n.offsetParent; }
+    var alto = window.innerHeight || document.documentElement.clientHeight;
+    window.scrollTo(0, Math.max(0, y - Math.round(alto / 2) + Math.round(el.offsetHeight / 2)));
+  }
   // Editar (pedido 10/12): la jugada vuelve al formulario y al guardar se reemplaza en su lugar
   var editQ = -1;
   function modoEditarQ(i) {
@@ -729,8 +736,8 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
       var us = ubisDe(j), su = []; for (var k = 0; k < us.length; k++) su.push(String(us[k]));
       casillas('jUbis', UBIS, su);
       modoEditarQ(i); dibujarJugadas();
-      try { $('formJugada').scrollIntoView(); } catch (x) {}
-      $('jNum').focus();
+      centrar($('jNum'));
+      try { $('jNum').focus({ preventScroll: true }); } catch (x) { $('jNum').focus(); }
       return;
     }
     var b = conDato(e, 'data-i'); if (!b) return;
@@ -811,7 +818,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
           modoEditar(lj[q].id);
         }
         pintarTablero(); pintarJugadas();
-        try { $(cfg.tab).scrollIntoView(); } catch (x) {}
+        centrar($(cfg.ele));
         return;
       }
       var b = conDato(e, 'data-id'); if (!b) return;
