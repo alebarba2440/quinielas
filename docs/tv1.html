@@ -121,6 +121,7 @@ table { border-collapse: collapse; }
 .plusb i { display: inline-block; vertical-align: middle; font-style: normal; font-weight: 900; font-size: 1.2em; letter-spacing: .06em; color: #ffd23f; margin-right: .3em; }
 .plusb b { display: inline-block; vertical-align: middle; width: 1.5em; height: 1.5em; line-height: 1.5em; text-align: center; font-size: 3.1em; font-weight: 900; color: #111; background: #ffd23f;
   -webkit-border-radius: 50%; border-radius: 50%; border: .07em solid #fff; -webkit-box-shadow: 0 4px 10px rgba(0,0,0,.5); box-shadow: 0 4px 10px rgba(0,0,0,.5); }
+.cent { font-size: .7em; }
 .bola img.foto { position: absolute; left: -2%; top: -2%; width: 104%; height: 104%; border: 0; }
 .tablero td.r { width: 26%; text-align: right; -webkit-border-radius: 0 .7em .7em 0; border-radius: 0 .7em .7em 0; }
 .tablero td.r small { display: block; font-size: 1.2em; font-weight: 900; letter-spacing: .08em; color: #ff6b6b; }
@@ -303,7 +304,7 @@ function plata(n) {
   if (n === null || n === undefined || isNaN(n)) return '';
   if (n >= 100000000) return '$ ' + miles(Math.round(n / 1000000)) + ' MILLONES';
   var c = Math.round((n - Math.floor(n)) * 100);
-  return '$ ' + miles(n) + (c ? ',' + dos(c) : '');
+  return '$ ' + miles(n) + (c ? '<span class="cent">,' + dos(c) + '</span>' : '');   // centavos más chicos (pedido 10/12)
 }
 
 function pedir(url, ok, mal) {

@@ -175,6 +175,7 @@ footer { text-align: center; color: var(--suave); font-size: .8rem; margin-top: 
 .plus { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 4px; font-weight: 800; color: var(--suave); }
 .plus b { color: #ffd23f; letter-spacing: .08em; }
 .plus span { width: 44px; height: 44px; line-height: 44px; border-radius: 50%; background: #ffd23f; color: #111; font-weight: 900; font-size: 24px; text-align: center; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.45); }
+.plata small.cent { font-size: .75em; font-weight: inherit; opacity: .85; }
 /* Modo Mundo Quiniela: rojos pasados a azul (generado) */
 html.mq .marca-txt b { text-shadow: 0 2px 12px rgba(59,130,246,.55); }
 html.mq .titulo h1 { text-shadow: 0 4px 20px rgba(59,130,246,.6); }
@@ -264,7 +265,10 @@ function bola(n, clase) { return '<span class="bola ' + color(n) + (clase ? ' ' 
 function plata(x) {
   if (x == null) return '';
   var dec = Math.round(x * 100) % 100 !== 0;
-  return '<span class="plata">$ ' + x.toLocaleString('es-AR', { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: 2 }) + '</span>';
+  var t = x.toLocaleString('es-AR', { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: 2 }), k = t.lastIndexOf(',');
+  // los centavos más chicos, para que se vea a simple vista que son decimales (pedido 10/12)
+  if (k >= 0) t = t.slice(0, k) + '<small class="cent">' + t.slice(k) + '</small>';
+  return '<span class="plata">$ ' + t + '</span>';
 }
 function fechaLarga(iso) {
   var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
