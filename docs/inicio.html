@@ -112,6 +112,9 @@ header { text-align: center; padding: 6px 0 4px; }
 .jugada.gano .numero { background: #22c55e; color: #fff; }
 .jugada .det { margin-left: 12px; -webkit-flex: 1; flex: 1; min-width: 0; font-weight: 800; line-height: 1.3; }
 .jugada .det small { display: block; color: rgba(255,255,255,.65); font-weight: 700; }
+.editar { border: 0; background: rgba(255,255,255,.08); color: #fff; border-radius: 10px; padding: 6px 10px; font-weight: 900; cursor: pointer; margin-left: auto; font-size: .85rem; }
+.editar + .borrar { margin-left: 6px; }
+.jugada.editando { box-shadow: 0 0 0 2px #facc15; }
 .borrar { border: 0; background: rgba(255,255,255,.08); color: #93c5fd; border-radius: 10px; padding: 6px 10px; font-weight: 900; cursor: pointer; margin-left: 8px; }
 .jugada .res { margin-top: 10px; font-weight: 800; }
 .si, .jugada .det small.si { color: #86efac; font-weight: 900; font-size: 1.15rem; }
@@ -452,7 +455,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
           <div class="campo num"><label for="jNum">Número</label><input class="grande" id="jNum" inputmode="numeric" maxlength="4" placeholder="00"></div>
                     <div class="campo"><label for="jTur">Sorteo</label><select id="jTur"></select></div>
           <div class="campo num"><label for="jImp">Apuesta $</label><input id="jImp" inputmode="numeric" maxlength="8" placeholder="opcional"></div>
-          <button class="btn pri" type="submit">Agregar</button>
+          <button class="btn pri" type="submit" id="jAgregar">Agregar</button>
           <div class="checks"><span class="checks-tit">Quinielas</span><span id="jLots"></span></div>
           <div class="checks"><span class="checks-tit">Ubicación</span><span id="jUbis"></span></div>
         </form>
@@ -707,14 +710,33 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
       } else {
         resTxt = '<span class="no">Todavía no se sorteó' + (f ? ' el ' + fechaLinda(f) : '') + '.</span>';
       }
-      h += '<div class="jugada' + (r.aciertos.length ? ' gano' : '') + '"><div class="arriba"><span class="numero">' + esc(j.num) + '</span><div class="det">' + esc(det) + '<small>' + ubiTxt + (j.imp ? ' · ' + plata(j.imp) : '') + '</small></div>' +
-        '<button class="borrar" type="button" data-i="' + i + '" title="Borrar">✕</button></div><div class="res">' + resTxt + '</div></div>';
+      h += '<div class="jugada' + (r.aciertos.length ? ' gano' : '') + (i === editQ ? ' editando' : '') + '"><div class="arriba"><span class="numero">' + esc(j.num) + '</span><div class="det">' + esc(det) + '<small>' + ubiTxt + (j.imp ? ' · ' + plata(j.imp) : '') + '</small></div>' +
+        '<button class="editar" type="button" data-e="' + i + '" title="Editar">✎ Editar</button><button class="borrar" type="button" data-i="' + i + '" title="Borrar">✕</button></div><div class="res">' + resTxt + '</div></div>';
     }
     cont.innerHTML = h;
   }
+  // Editar (pedido 10/12): la jugada vuelve al formulario y al guardar se reemplaza en su lugar
+  var editQ = -1;
+  function modoEditarQ(i) {
+    editQ = i; $('jAgregar').innerHTML = i >= 0 ? 'Guardar cambios' : 'Agregar';
+  }
   $('listaJugadas').onclick = function (e) {
+    var ed = conDato(e, 'data-e');
+    if (ed) {
+      var i = +ed.getAttribute('data-e'), j = jugadas[i]; if (!j) return;
+      $('jNum').value = j.num; $('jTur').value = j.tur || ''; $('jImp').value = j.imp || '';
+      casillas('jLots', LOTERIAS, lotsDe(j).length ? lotsDe(j) : (function () { var t = []; for (var k = 0; k < LOTERIAS.length; k++) t.push(LOTERIAS[k][0]); return t; })());
+      var us = ubisDe(j), su = []; for (var k = 0; k < us.length; k++) su.push(String(us[k]));
+      casillas('jUbis', UBIS, su);
+      modoEditarQ(i); dibujarJugadas();
+      try { $('formJugada').scrollIntoView(); } catch (x) {}
+      $('jNum').focus();
+      return;
+    }
     var b = conDato(e, 'data-i'); if (!b) return;
-    jugadas.splice(+b.getAttribute('data-i'), 1); escribir(CLAVE_QUI, jugadas); dibujarJugadas();
+    var bi = +b.getAttribute('data-i');
+    jugadas.splice(bi, 1); if (editQ === bi) modoEditarQ(-1); else if (editQ > bi) editQ--;
+    escribir(CLAVE_QUI, jugadas); dibujarJugadas();
   };
   $('formJugada').onsubmit = function (e) {
     if (e && e.preventDefault) e.preventDefault();
@@ -724,7 +746,9 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     if (!ls.length) { alertaChica('Marcá al menos una quiniela'); return false; }
     if (!us.length) { alertaChica('Marcá al menos una ubicación'); return false; }
     for (var u = 0; u < us.length; u++) us[u] = +us[u];
-    jugadas.unshift({ num: num, lots: ls, tur: $('jTur').value, ubis: us, imp: +soloNum($('jImp').value) || 0 });
+    var nueva = { num: num, lots: ls, tur: $('jTur').value, ubis: us, imp: +soloNum($('jImp').value) || 0 };
+    if (editQ >= 0 && jugadas[editQ]) jugadas[editQ] = nueva; else jugadas.unshift(nueva);
+    modoEditarQ(-1); $('jImp').value = '';
     if (jugadas.length > 60) jugadas.length = 60;
     escribir(CLAVE_QUI, jugadas); $('jNum').value = ''; dibujarJugadas();
     return false;
@@ -738,7 +762,8 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   function bola(n, extra) { return '<span class="bola ' + color(n) + (extra ? ' ' + extra : '') + '">' + dos(n) + '<img src="img/bolas/' + dos(n) + '.png" alt="" loading="lazy" onerror="this.style.display=\'none\'"></span>'; }
   function pozo(cfg) {
     // cfg: { clave, max, tab, ele, nom, azar, guardar, sel, lista, mods(sorteo) -> [{id, nombre, numeros, premios, minimo}], datos }
-    var elegidas = [];
+    var elegidas = [], editId = null;
+    function modoEditar(id) { editId = id; $(cfg.guardar).innerHTML = id ? 'Guardar cambios' : 'Guardar jugada'; }
     function pintarTablero() {
       var h = '';
       for (var n = 0; n <= cfg.max; n++) h += '<button type="button" data-n="' + n + '"' + (elegidas.indexOf(n) >= 0 ? ' class="elegida"' : '') + '>' + bola(n) + '</button>';
@@ -749,7 +774,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
       $(cfg.cuenta).innerHTML = elegidas.length + ' de 6';
       $(cfg.guardar).disabled = elegidas.length !== 6;
     }
-    $(cfg.limpiar).onclick = function () { elegidas = []; pintarTablero(); };
+    $(cfg.limpiar).onclick = function () { elegidas = []; modoEditar(null); pintarTablero(); pintarJugadas(); };
     $(cfg.tab).onclick = function (e) {
       var b = conDato(e, 'data-n'); if (!b) return;
       var n = +b.getAttribute('data-n'), i = elegidas.indexOf(n);
@@ -768,13 +793,29 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
       var j = leer(cfg.clave), nom = $(cfg.nom).value.replace(/^\s+|\s+$/g, '');
       var nueva = { id: new Date().getTime(), nombre: nom || 'Jugada ' + (j.length + 1), numeros: elegidas.slice() };
       if (cfg.plus && $(cfg.plus).value !== '') nueva.plus = +$(cfg.plus).value;
-      j.unshift(nueva);
+      var puesto = -1;
+      if (editId) for (var q = 0; q < j.length; q++) if (String(j[q].id) === String(editId)) { puesto = q; nueva.id = j[q].id; if (j[q].juega) nueva.juega = j[q].juega; }
+      if (puesto >= 0) j[puesto] = nueva; else j.unshift(nueva);
+      modoEditar(null);
       escribir(cfg.clave, j);
       elegidas = []; $(cfg.nom).value = '';
       pintarTablero(); pintarJugadas();
     };
     $(cfg.lista).onclick = function (e) {
+      var ed = conDato(e, 'data-ed');
+      if (ed) {
+        var lj = leer(cfg.clave);
+        for (var q = 0; q < lj.length; q++) if (String(lj[q].id) === ed.getAttribute('data-ed')) {
+          elegidas = lj[q].numeros.slice(); $(cfg.nom).value = lj[q].nombre || '';
+          if (cfg.plus) $(cfg.plus).value = lj[q].plus != null ? String(lj[q].plus) : '';
+          modoEditar(lj[q].id);
+        }
+        pintarTablero(); pintarJugadas();
+        try { $(cfg.tab).scrollIntoView(); } catch (x) {}
+        return;
+      }
       var b = conDato(e, 'data-id'); if (!b) return;
+      if (String(editId) === b.getAttribute('data-id')) { modoEditar(null); elegidas = []; pintarTablero(); }
       var j = leer(cfg.clave), out = [];
       for (var i = 0; i < j.length; i++) if (String(j[i].id) !== b.getAttribute('data-id')) out.push(j[i]);
       escribir(cfg.clave, out); pintarJugadas();
@@ -803,9 +844,9 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
         var bolas = '';
         for (var b = 0; b < x.numeros.length; b++) bolas += bola(x.numeros[b], s ? (salieron[x.numeros[b]] ? 'ok' : 'apag') : '');
         if (cfg.plus && x.plus != null) bolas += '<span class="plus-j' + (s && s.plus != null ? (s.plus === x.plus ? ' si' : ' no') : '') + '" title="Número Plus">P' + x.plus + '</span>';
-        h += '<div class="jugada' + (gano ? ' gano' : '') + '"><div class="arriba"><div class="det" style="margin-left:0">' + esc(x.nombre || 'Jugada') +
+        h += '<div class="jugada' + (gano ? ' gano' : '') + (String(x.id) === String(editId) ? ' editando' : '') + '"><div class="arriba"><div class="det" style="margin-left:0">' + esc(x.nombre || 'Jugada') +
           (gano ? '<small class="si">¡Ganaste' + (total ? ' ' + plata(total) : '') + '!</small>' : (s ? '<small>Sin premio en el sorteo ' + s.sorteo + '</small>' : '')) + '</div>' +
-          '<button class="borrar" type="button" data-id="' + x.id + '" title="Borrar">✕</button></div><div style="margin-top:6px">' + bolas + '</div>' +
+          '<button class="editar" type="button" data-ed="' + x.id + '" title="Editar">✎ Editar</button><button class="borrar" type="button" data-id="' + x.id + '" title="Borrar">✕</button></div><div style="margin-top:6px">' + bolas + '</div>' +
           (s ? '<div class="mods">' + cajas + '</div>' : '') + '</div>';
       }
       $(cfg.lista).innerHTML = h;
