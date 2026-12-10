@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<title>Brinco · Agencia Bertolini</title>
+<meta name="description" content="Resultados del Quini 6, premios y control de tus jugadas.">
+<meta name="theme-color" content="#1a0606">
+<link rel="icon" type="image/png" href="favicon.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rojo: #ef4444; --rojo-osc: #b91c1c; --rosa: #fca5a5;
+  --fondo: #0a0a0a; --tarjeta: rgba(255,255,255,.055); --borde: rgba(239,68,68,.35);
+  --texto: #fff; --suave: rgba(255,255,255,.68);
+  --amarilla: #f5c518; --azul: #2563eb; --roja: #dc2626; --verde: #16a34a;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; color: var(--texto); font-family: Nunito, Arial, sans-serif; background: var(--fondo);
+}
+body::before { content: ""; position: fixed; inset: 0; z-index: -1;
+  background:
+    radial-gradient(ellipse 55% 45% at 85% 0%, rgba(239,68,68,.40), transparent 70%),
+    radial-gradient(circle at 5% 95%, rgba(185,28,28,.35), transparent 40%),
+    linear-gradient(160deg, #220707, #0a0a0a);
+}
+.cont { max-width: 1100px; margin: 0 auto; padding: 14px 16px 40px; }
+button { font-family: inherit; cursor: pointer; }
+
+/* Encabezado */
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.marca { display: flex; align-items: center; text-decoration: none; color: #fff; }
+.marca img { height: 64px; width: auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+.marca-txt { margin-left: .4em; line-height: 1; font-size: 26px; }
+.marca-txt b { display: block; font-weight: 900; letter-spacing: .06em; text-shadow: 0 2px 12px rgba(239,68,68,.55); }
+.marca-txt span { display: block; margin-top: .3em; font-weight: 800; letter-spacing: .12em; font-size: .36em; color: var(--rosa); }
+.volver { color: #fff; text-decoration: none; font-weight: 800; font-size: .9rem; padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+
+.titulo { text-align: center; margin: 18px 0 6px; }
+.titulo h1 { margin: 0; font-size: 3rem; font-weight: 900; letter-spacing: .08em; text-shadow: 0 4px 20px rgba(239,68,68,.6); }
+.titulo .sub { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; color: var(--suave); font-weight: 700; }
+.titulo select { font: inherit; font-weight: 800; color: #fff; border: 0; border-radius: 12px; padding: 8px 12px; background: linear-gradient(135deg, var(--rojo-osc), var(--rojo)); color-scheme: light; }
+.titulo select option { color: #111; background: #fff; }
+
+/* Próximo sorteo */
+.proximo { margin: 14px auto 18px; max-width: 640px; text-align: center; padding: 14px 16px; border-radius: 18px;
+  background: linear-gradient(135deg, rgba(185,28,28,.55), rgba(239,68,68,.25)); border: 1px solid var(--borde); }
+.proximo .etq { font-weight: 800; color: var(--rosa); letter-spacing: .1em; font-size: .8rem; text-transform: uppercase; }
+.proximo .pozo { font-size: 2.2rem; font-weight: 900; margin: 2px 0; }
+.proximo .cuando { font-weight: 700; color: var(--suave); }
+.proximo .crono { font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; }
+
+/* Tarjetas de modalidades */
+.grilla { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 760px) { .grilla { grid-template-columns: 1fr 1fr; } }
+.tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 18px; padding: 14px; box-shadow: 0 16px 40px -14px rgba(239,68,68,.35); }
+.tarjeta h2 { margin: 0 0 10px; font-size: 1.25rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tarjeta h2 small { font-size: .72rem; color: var(--rosa); letter-spacing: .08em; }
+.bolillas { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+/* Bolilla como la del bolillero: esfera de color con un círculo blanco y el número */
+.bola { --c: #888; --t: 46px; width: var(--t); height: var(--t); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.65), rgba(255,255,255,0) 38%), radial-gradient(circle at 50% 50%, var(--c) 55%, color-mix(in srgb, var(--c) 60%, #000) 100%);
+  background-color: var(--c); box-shadow: inset -3px -5px 8px rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.45); }
+.bola span { width: 64%; height: 64%; border-radius: 50%; background: #fff; color: #111; display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: calc(var(--t) * .34); box-shadow: inset 0 -1px 2px rgba(0,0,0,.2); font-variant-numeric: tabular-nums; }
+.bola.amarilla { --c: var(--amarilla); } .bola.azul { --c: var(--azul); } .bola.roja { --c: var(--roja); } .bola.verde { --c: var(--verde); }
+.bola.grande { --t: 54px; }
+.bola.chica { --t: 34px; }
+.bola.apagada { opacity: .28; filter: grayscale(.6); box-shadow: none; }
+.bola.acierto { outline: 3px solid #fff; outline-offset: 2px; }
+
+table.premios { width: 100%; border-collapse: collapse; font-weight: 700; }
+table.premios th { text-align: left; font-size: .75rem; color: var(--suave); letter-spacing: .06em; text-transform: uppercase; padding: 4px 6px; }
+table.premios td { padding: 7px 6px; border-top: 1px solid rgba(255,255,255,.08); font-variant-numeric: tabular-nums; }
+table.premios td:last-child, table.premios th:last-child { text-align: right; }
+.vacante { color: var(--rosa); font-weight: 800; }
+.hay { color: #86efac; font-weight: 900; }
+.nota-extra { font-size: .85rem; color: var(--suave); margin: 0 0 10px; text-align: center; }
+
+/* Mis jugadas */
+.seccion-tit { margin: 30px 0 12px; font-size: 1.6rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; text-align: center; text-shadow: 0 4px 20px rgba(239,68,68,.6); }
+.cargar { max-width: 640px; margin: 0 auto; }
+.tablero { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; justify-items: center; }
+@media (min-width: 560px) { .tablero { grid-template-columns: repeat(10, 1fr); } }
+.tablero button { border: 0; padding: 0; background: none; border-radius: 50%; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.tablero .bola { --t: 38px; }
+@media (min-width: 560px) { .tablero .bola { --t: 44px; } }
+.tablero button[aria-pressed="false"] .bola { opacity: .35; filter: saturate(.5); box-shadow: none; }
+.tablero button[aria-pressed="true"] .bola { transform: scale(1.08); outline: 3px solid #fff; outline-offset: 1px; }
+.panel { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 12px 10px 14px; }
+.panel + .panel { margin-top: 16px; }
+.panel-tit { text-align: center; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; font-size: .85rem; color: var(--rosa); margin-bottom: 10px; }
+.panel-tit span { margin-left: 6px; color: #fff; background: rgba(255,255,255,.1); border-radius: 999px; padding: 2px 9px; letter-spacing: 0; }
+.tu-jugada { border-color: var(--borde); background: linear-gradient(135deg, rgba(185,28,28,.22), rgba(255,255,255,.03)); }
+.elegidas { display: flex; justify-content: center; gap: 10px; min-height: 52px; margin: 2px 0 14px; flex-wrap: wrap; }
+.elegidas > span { display: inline-flex; }
+.elegidas .bola { --t: 48px; }
+.hueco { width: 48px; height: 48px; border-radius: 50%; border: 2px dashed rgba(255,255,255,.28); }
+@media (max-width: 400px) { .elegidas { gap: 7px; } .elegidas .bola { --t: 44px; } .hueco { width: 44px; height: 44px; } }
+.fila-botones { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; }
+.fila-botones input { font: inherit; font-weight: 700; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; min-width: 0; flex: 1 1 160px; max-width: 240px; }
+.btn { border: 0; border-radius: 12px; padding: 10px 16px; font-weight: 900; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); }
+.btn.pri { background: linear-gradient(135deg, var(--rojo-osc), var(--rojo)); border-color: transparent; }
+.btn:disabled { opacity: .4; cursor: default; }
+
+.jugadas { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 18px; }
+@media (min-width: 760px) { .jugadas { grid-template-columns: 1fr 1fr; } }
+.jugadas { align-items: start; }
+/* Cada jugada es un acordeón: arriba nombre y bolillas; al abrir, los aciertos */
+.jugada { background: var(--tarjeta); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; overflow: hidden; }
+.jugada.gano { border-color: #22c55e; background: rgba(34,197,94,.16); box-shadow: 0 0 0 1px #22c55e, 0 12px 30px -12px rgba(34,197,94,.6); }
+.jugada > summary { list-style: none; cursor: pointer; padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; -webkit-user-select: none; user-select: none; }
+.jugada > summary::-webkit-details-marker { display: none; }
+.jugada.gano > summary { background: linear-gradient(135deg, rgba(22,163,74,.55), rgba(34,197,94,.25)); }
+.jugada-nom { font-weight: 900; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jugada-der { display: flex; align-items: center; gap: 8px; font-weight: 900; white-space: nowrap; }
+.jugada-der .total { color: #bbf7d0; font-size: .9rem; }
+.flecha { width: 22px; height: 22px; transition: transform .2s; opacity: .8; }
+.jugada[open] .flecha { transform: rotate(180deg); }
+.jugada > summary .bolillas { grid-column: 1 / -1; margin: 0; }
+.jugada-cuerpo { padding: 4px 12px 12px; }
+.jugada-pie { display: flex; justify-content: flex-end; margin-top: 8px; }
+.borrar-txt { border: 0; background: rgba(255,255,255,.08); color: #fca5a5; border-radius: 10px; padding: 7px 9px; display: inline-flex; }
+.borrar-txt:hover { background: rgba(239,68,68,.25); }
+.borrar { border: 0; background: none; color: var(--suave); font-size: 1.3rem; line-height: 1; padding: 2px 6px; }
+.jugada .bolillas { justify-content: flex-start; gap: 10px; }
+.aciertos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+@media (min-width: 420px) { .aciertos { grid-template-columns: repeat(4, 1fr); } }
+.ac { border-radius: 10px; padding: 6px 4px; text-align: center; background: rgba(255,255,255,.06); }
+.ac small { display: block; font-size: .7rem; color: var(--suave); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.ac b { font-size: 1.3rem; font-weight: 900; }
+.ac.premio { background: rgba(34,197,94,.22); }
+.ac.premio b { color: #86efac; }
+.plata { white-space: nowrap; }
+.oficial { margin: 8px auto 0; font-size: .85rem; font-weight: 500; color: #86efac; }
+.oficial.distinto { max-width: 640px; padding: 10px 14px; border-radius: 14px; background: rgba(234,179,8,.15); border: 1px solid rgba(234,179,8,.6); color: #fde68a; }
+.oficial b { font-weight: 900; }
+.dif-oficial { margin: -4px 0 12px; text-align: center; font-size: .82rem; color: #fde68a; }
+.dif-oficial .bolillas { margin: 6px 0 0; }
+.juega { margin-top: 10px; text-align: center; color: var(--suave); font-weight: 700; font-size: .9rem; }
+.juega label { display: inline-flex; align-items: center; gap: 5px; margin: 4px 6px; color: #fff; font-weight: 800; cursor: pointer; }
+.juega input { width: 18px; height: 18px; accent-color: var(--rojo); }
+.regla { max-width: 760px; margin: 14px auto 0; text-align: center; color: var(--suave); font-size: .82rem; font-weight: 400; line-height: 1.45; }
+button.ac { border: 0; color: #fff; font: inherit; cursor: pointer; }
+.ac.nojuega { opacity: .45; }
+.ac .monto { display: block; font-size: .78rem; font-weight: 900; color: #86efac; white-space: nowrap; }
+.ac .monto.no { color: var(--suave); font-weight: 700; }
+.gano-txt small { display: block; font-weight: 400; color: var(--suave); font-size: .8rem; margin-top: 2px; }
+.gano-txt small b { font-weight: 900; color: #fff; }
+.gano-txt .retencion { display: block; margin-top: 6px; font-size: .78rem; font-weight: 400; color: #fde68a; }
+.gano-txt { margin-top: 8px; font-weight: 900; color: #86efac; text-align: center; }
+.vacio { text-align: center; color: var(--suave); font-weight: 700; }
+footer { text-align: center; color: var(--suave); font-size: .8rem; margin-top: 30px; }
+
+@media (max-width: 560px) {
+  .cont { padding: 10px 12px 30px; }
+  header { justify-content: center; }
+  .marca img { height: 54px; }
+  .marca-txt { font-size: 22px; }
+  .titulo h1 { font-size: 2.4rem; }
+  .bola { --t: 42px; }
+  .bola.grande { --t: 46px; }
+  .proximo .pozo { font-size: 1.8rem; }
+  .volver { order: 2; }
+}
+</style>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <a class="marca" href="inicio.html" aria-label="Bertolini, Agencia Oficial 6310/000"><img src="logo-bertolini-sp.png" alt=""><div class="marca-txt"><b>BERTOLINI</b><span>AGENCIA OFICIAL 6310/000</span></div></a>
+    <a class="volver" href="./">Quinielas</a>
+  </header>
+
+  <div class="titulo">
+    <h1>BRINCO</h1>
+    <div class="sub"><select id="selSorteo" aria-label="Elegir sorteo"></select></div>
+    <div class="oficial" id="oficial" hidden></div>
+  </div>
+
+  <div class="proximo" id="proximo" hidden></div>
+
+  <section class="grilla" id="grilla"><p class="vacio">Cargando resultados…</p></section>
+
+  <h2 class="seccion-tit">Mis jugadas</h2>
+  <div class="cargar">
+    <div class="panel">
+      <div class="panel-tit">Elegí 6 números</div>
+      <div class="tablero" id="tablero" aria-label="Elegí 6 números"></div>
+    </div>
+    <div class="panel tu-jugada">
+      <div class="panel-tit">Tu jugada <span id="cuenta">0 de 6</span></div>
+      <div class="elegidas" id="elegidas"></div>
+    <div class="fila-botones">
+      <input id="nombreJugada" maxlength="30" placeholder="Nombre (opcional)" autocomplete="off">
+      <button class="btn" id="btnAzar" type="button">Al azar</button>
+      <button class="btn" id="btnLimpiar" type="button">Borrar</button>
+      <button class="btn pri" id="btnGuardar" type="button" disabled>Guardar jugada</button>
+    </div>
+    <div class="juega">Tradicional va siempre. También juego:
+      <label><input type="checkbox" id="chk1" checked> Junior Siempre Sale</label>
+    </div>
+    </div>
+  </div>
+  <section class="jugadas" id="jugadas"></section>
+  <p class="regla">Cómo se controla: Tradicional paga 6, 5, 4 y 3 aciertos · Junior Siempre Sale paga a la mayor cantidad de aciertos que tuvo ganadores en ese sorteo. Números del 00 al 39. Los montos son por ganador y antes de la retención del impuesto a los premios.</p>
+
+  <footer>Las jugadas quedan guardadas solo en este celular o computadora. En caso de diferencia, vale el extracto oficial de la Lotería de Santa Fe.</footer>
+</div>
+
+<script>
+var CLAVE = 'brinco.jugadas';
+var MODS = [
+  { id: 'tradicional', nombre: 'Tradicional' },
+  { id: 'junior', nombre: 'Junior Siempre Sale' }
+];
+var datos = null, actual = null, elegidas = [];
+
+function color(n) { return n <= 10 ? 'amarilla' : n <= 21 ? 'azul' : n <= 32 ? 'roja' : 'verde'; }
+function dos(n) { return (n < 10 ? '0' : '') + n; }
+function bola(n, clase) { return '<span class="bola ' + color(n) + (clase ? ' ' + clase : '') + '"><span>' + dos(n) + '</span></span>'; }
+function plata(x) {
+  if (x == null) return '';
+  var dec = Math.round(x * 100) % 100 !== 0;
+  return '<span class="plata">$ ' + x.toLocaleString('es-AR', { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: 2 }) + '</span>';
+}
+function fechaLarga(iso) {
+  var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+  var s = d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+// Cambia el contenido solo si es distinto: así no se redibujan (ni parpadean) las bolillas que ya estaban
+function poner(el, html) { if (el && el._html !== html) { el.innerHTML = html; el._html = html; } }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+/* ---------- Resultados ---------- */
+function cargar() {
+  fetch('data/brinco.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var antes = actual && actual.sorteo;
+      datos = d;
+      var sel = document.getElementById('selSorteo');
+      poner(sel, d.sorteos.map(function (s) {
+        var p = s.fecha.split('-');
+        return '<option value="' + s.sorteo + '">Sorteo ' + s.sorteo + ' · ' + p[2] + '/' + p[1] + '/' + p[0] + '</option>';
+      }).join(''));
+      var elegido = antes && d.sorteos.filter(function (s) { return s.sorteo === antes; })[0];
+      actual = elegido && sel.dataset.manual ? elegido : d.sorteos[0];
+      if (sel.value !== String(actual.sorteo)) sel.value = actual.sorteo;
+      pintar();
+    })
+    .catch(function () { if (!datos) document.getElementById('grilla').innerHTML = '<p class="vacio">No se pudieron cargar los resultados.</p>'; });
+}
+
+function pintar() {
+  var g = document.getElementById('grilla'), html = '';
+  MODS.forEach(function (m) {
+    var md = actual.modalidades[m.id];
+    if (!md) return;
+    html += '<article class="tarjeta"><h2>' + m.nombre + '' + '</h2>';
+    if (md.numeros) html += '<div class="bolillas">' + md.numeros.map(function (n) { return bola(n, 'grande'); }).join('') + '</div>';
+    var of = actual.oficial;
+    if (of && of.estado === 'distinto' && of.modalidades.indexOf(m.id) >= 0 && of.numeros && of.numeros[m.id])
+      html += '<div class="dif-oficial">Extracto oficial de Santa Fe:<div class="bolillas">' + of.numeros[m.id].map(function (n) { return bola(n, 'chica'); }).join('') + '</div></div>';
+    if (!md.numeros) html += '<p class="nota-extra">Ganan quienes tengan sus 6 números entre los de Tradicional, La Segunda y Revancha.</p>';
+    if (md.premios && md.premios.length) {
+      html += '<table class="premios"><tr><th>Aciertos</th><th>Ganadores</th><th>Premio</th></tr>';
+      md.premios.forEach(function (p) {
+        html += '<tr><td>' + p.aciertos + '</td><td>' + (p.ganadores ? '<span class="hay">' + p.ganadores.toLocaleString('es-AR') + '</span>' : '<span class="vacante">Vacante</span>') + '</td><td>' + plata(p.premio) + '</td></tr>';
+      });
+      html += '</table>';
+    }
+    html += '</article>';
+  });
+  poner(g, html);
+  var ofi = document.getElementById('oficial'), o = actual.oficial;
+  ofi.className = 'oficial' + (o && o.estado === 'distinto' ? ' distinto' : '');
+  ofi.hidden = !o;
+  if (o) ofi.innerHTML = o.estado === 'ok' ? '✓ Verificado con el extracto oficial de Santa Fe' + (o.premios ? ' (números y premios)' : '')
+    : '<b>Atención:</b> los números de ' + o.modalidades.map(function (id) { return MODS.filter(function (m) { return m.id === id; })[0].nombre; }).join(', ') +
+      ' no coinciden con el extracto oficial de Santa Fe. Verificá con el extracto antes de pagar.';
+  pintarProximo();
+  pintarJugadas();
+}
+
+var relojProx = null;
+function pintarProximo() {
+  var box = document.getElementById('proximo'), p = datos && datos.proximo;
+  clearInterval(relojProx);
+  if (!p || !p.fecha || actual !== datos.sorteos[0] || (p.sorteo ? p.sorteo <= datos.sorteos[0].sorteo : p.fecha <= datos.sorteos[0].fecha)) { box.hidden = true; return; }
+  var f = p.fecha.split('-'), h = (p.hora || '21:00').split(':');
+  // Hora de Argentina (UTC-3)
+  var cuando = Date.UTC(+f[0], +f[1] - 1, +f[2], +h[0] + 3, +h[1]);
+  box.hidden = false;
+  box.innerHTML = '<div class="etq">Próximo sorteo' + (p.sorteo ? ' · Nº ' + p.sorteo : '') + '</div>' +
+    (p.pozo ? '<div class="pozo">' + plata(p.pozo) + '</div>' : '') +
+    '<div class="cuando">' + fechaLarga(p.fecha) + ' a las ' + (p.hora || '21:00') + ' · <span class="crono" id="cronoQ6"></span></div>';
+  function tick() {
+    var falta = Math.floor((cuando - Date.now()) / 1000), el = document.getElementById('cronoQ6');
+    if (!el) return;
+    if (falta <= 0) { el.textContent = 'sorteando'; return; }
+    var d = Math.floor(falta / 86400), hh = Math.floor(falta % 86400 / 3600), mm = Math.floor(falta % 3600 / 60), ss = falta % 60;
+    el.textContent = 'faltan ' + (d ? d + ' d ' : '') + hh + ' h ' + dos(mm) + ' m' + (d ? '' : ' ' + dos(ss) + ' s');
+  }
+  tick(); relojProx = setInterval(tick, 1000);
+}
+
+document.getElementById('selSorteo').addEventListener('change', function () {
+  this.dataset.manual = '1';
+  var n = +this.value;
+  actual = datos.sorteos.filter(function (s) { return s.sorteo === n; })[0];
+  pintar();
+});
+
+/* ---------- Mis jugadas (localStorage) ---------- */
+function leerJugadas() { try { return JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) { return []; } }
+function guardarJugadas(j) { try { localStorage.setItem(CLAVE, JSON.stringify(j)); } catch (e) {} }
+
+function armarTablero() {
+  var t = document.getElementById('tablero'), h = '';
+  for (var n = 0; n <= 39; n++) h += '<button type="button" data-n="' + n + '" aria-pressed="false" aria-label="' + dos(n) + '">' + bola(n) + '</button>';
+  t.innerHTML = h;
+  t.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var n = +b.dataset.n, i = elegidas.indexOf(n);
+    if (i >= 0) elegidas.splice(i, 1);
+    else if (elegidas.length < 6) elegidas.push(n);
+    pintarElegidas();
+  });
+}
+function pintarElegidas() {
+  var orden = elegidas.slice().sort(function (a, b) { return a - b; });
+  // Se cambia cada lugar por separado: solo se redibuja la bolilla que cambió (sin parpadeo de las demás)
+  var cont = document.getElementById('elegidas');
+  if (cont.children.length !== 6) { cont.innerHTML = ''; for (var z = 0; z < 6; z++) cont.appendChild(document.createElement('span')); }
+  for (var i = 0; i < 6; i++) {
+    var lugar = cont.children[i], html = orden[i] != null ? bola(orden[i]) : '<span class="hueco"></span>';
+    if (lugar._html !== html) { lugar.innerHTML = html; lugar._html = html; }
+  }
+  var bs = document.querySelectorAll('#tablero button');
+  for (var k = 0; k < bs.length; k++) bs[k].setAttribute('aria-pressed', elegidas.indexOf(+bs[k].dataset.n) >= 0 ? 'true' : 'false');
+  document.getElementById('btnGuardar').disabled = elegidas.length !== 6;
+  document.getElementById('cuenta').textContent = elegidas.length + ' de 6';
+}
+document.getElementById('btnLimpiar').onclick = function () { elegidas = []; pintarElegidas(); };
+document.getElementById('btnAzar').onclick = function () {
+  elegidas = [];
+  while (elegidas.length < 6) { var n = Math.floor(Math.random() * 40); if (elegidas.indexOf(n) < 0) elegidas.push(n); }
+  pintarElegidas();
+};
+document.getElementById('btnGuardar').onclick = function () {
+  if (elegidas.length !== 6) return;
+  var j = leerJugadas(), nom = document.getElementById('nombreJugada').value.trim();
+  j.unshift({ id: Date.now(), nombre: nom || 'Jugada ' + (j.length + 1), numeros: elegidas.slice().sort(function (a, b) { return a - b; }),
+    juega: { junior: document.getElementById('chk1').checked } });
+  guardarJugadas(j);
+  elegidas = []; document.getElementById('nombreJugada').value = '';
+  pintarElegidas(); pintarJugadas();
+};
+document.getElementById('jugadas').addEventListener('click', function (e) {
+  var t = e.target.closest('button.ac');
+  if (t) {
+    var lista = leerJugadas();
+    lista.forEach(function (x) { if (String(x.id) === t.dataset.id) { x.juega = x.juega || {}; x.juega[t.dataset.m] = !juega(x, t.dataset.m); } });
+    guardarJugadas(lista); pintarJugadas(); return;
+  }
+  var b = e.target.closest('.borrar-txt'); if (!b) return;
+  if (!confirm('¿Borrar esta jugada?')) return;
+  guardarJugadas(leerJugadas().filter(function (x) { return String(x.id) !== b.dataset.id; }));
+  pintarJugadas();
+});
+
+// ¿La jugada participa de esta modalidad? (Tradicional y La Segunda siempre; Revancha y Siempre Sale si se marcaron)
+function juega(x, m) { return OPC.indexOf(m) < 0 || !x.juega || x.juega[m] !== false; }
+var OPC = ['junior'];
+function fila(md, ac) {
+  if (!md || !md.premios) return null;
+  for (var i = 0; i < md.premios.length; i++) if (md.premios[i].aciertos === ac) return md.premios[i];
+  return null;
+}
+// Según el reglamento: cuántos aciertos hacen falta en cada modalidad para cobrar
+function premioSegunReglamento(id, md, ac) {
+  if (id === 'tradicional') { if (ac < 3) return null; }
+  else {
+    // Junior Siempre Sale: paga a la mayor cantidad de aciertos que tuvo ganadores
+    var nivel = 0;
+    (md.premios || []).forEach(function (p) { if (p.ganadores && p.aciertos > nivel) nivel = p.aciertos; });
+    if (!nivel) (md.premios || []).forEach(function (p) { if (p.aciertos > nivel) nivel = p.aciertos; });
+    if (!nivel || ac < nivel) return null;
+  }
+  return fila(md, ac) || { aciertos: ac, premio: null };
+}
+
+var abiertas = {};
+document.getElementById('jugadas').addEventListener('toggle', function (e) {
+  if (e.target.classList && e.target.classList.contains('jugada')) abiertas[e.target.dataset.id] = e.target.open;
+}, true);
+function pintarJugadas() {
+  var cont = document.getElementById('jugadas'), j = leerJugadas();
+  if (!j.length) { poner(cont, '<p class="vacio" style="grid-column:1/-1">Elegí 6 números arriba y tocá «Guardar jugada» para controlarla con cada sorteo.</p>'); return; }
+  var mods = actual ? actual.modalidades : {};
+  poner(cont, j.map(function (x) {
+    var salieron = {}, ganos = [], total = 0, cajas = '';
+    MODS.forEach(function (m) {
+      var md = mods[m.id]; if (!md || !md.numeros) return;
+      var participa = juega(x, m.id);
+      var ac = x.numeros.filter(function (n) { return md.numeros.indexOf(n) >= 0; });
+      if (participa) ac.forEach(function (n) { salieron[n] = 1; });
+      var p = participa ? premioSegunReglamento(m.id, md, ac.length) : null;
+      var monto = '';
+      if (p) {
+        var pozo = p.ganadores === 0; // estaba vacante: el premio sería el pozo entero
+        if (p.premio) total += p.premio;
+        ganos.push(m.nombre + ' con <b>' + ac.length + ' aciertos</b>' + (p.premio ? ': <b>' + plata(p.premio) + '</b>' + (pozo ? ' (el pozo entero)' : '') : ''));
+        monto = '<span class="monto">' + (p.premio ? plata(p.premio) : '¡premio!') + '</span>';
+      } else if (!participa) monto = '<span class="monto no">no jugada</span>';
+      var opcional = OPC.indexOf(m.id) >= 0;
+      var tag = opcional ? 'button type="button" data-id="' + x.id + '" data-m="' + m.id + '" title="Tocá para marcar si la jugaste"' : 'div';
+      cajas += '<' + tag + ' class="ac' + (p ? ' premio' : '') + (participa ? '' : ' nojuega') + '"><small>' + m.nombre + '</small><b>' + (participa ? ac.length : '–') + '</b>' + monto + '</' + (opcional ? 'button' : 'div') + '>';
+    });
+    return '<details class="jugada' + (ganos.length ? ' gano' : '') + '" data-id="' + x.id + '"' + (abiertas[x.id] ? ' open' : '') + '><summary>' +
+      '<span class="jugada-nom">' + esc(x.nombre) + '</span>' +
+      '<span class="jugada-der">' + (ganos.length ? '<span class="total">' + (total ? plata(total) : '¡Premio!') + '</span>' : '') +
+      '<svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>' +
+      '<div class="bolillas">' + x.numeros.map(function (n) { return bola(n, 'chica ' + (actual ? (salieron[n] ? 'acierto' : 'apagada') : '')); }).join('') + '</div>' +
+      '</summary><div class="jugada-cuerpo">' +
+      '<div class="aciertos">' + cajas + '</div>' +
+      (ganos.length ? '<div class="gano-txt">¡Tiene premio!' + (total ? ' Total ' + plata(total) : '') + '<small>' + ganos.join(' · ') + '</small>' +
+          '<span class="retencion">Importe antes de la retención: al cobrar se descuenta el impuesto a los premios.</span></div>'
+        : (actual ? '<div class="gano-txt" style="color:var(--suave)">Sin premio en este sorteo</div>' : '')) +
+      '<div class="jugada-pie"><button class="borrar-txt" type="button" data-id="' + x.id + '" title="Borrar jugada" aria-label="Borrar jugada">' +
+      '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></div></div></details>';
+  }).join(''));
+}
+
+armarTablero();
+pintarElegidas();
+pintarJugadas();
+cargar();
+setInterval(cargar, 120000);
+</script>
+<!-- Carteles (pedido 2/12): Quini 6 miercoles/sabado y carteles propios del panel (juntosapp.com.ar/panel).
+     Cada uno con sus dias, cada cuanto sale y cuanto dura; nunca mientras se sortea una quiniela. -->
+<style type="text/css">
+#avisoQ6 { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 9999; background: rgba(0,0,0,.45); opacity: 0; -webkit-transition: opacity .4s; transition: opacity .4s; }
+#avisoQ6.ver { opacity: 1; }
+#avisoQ6 img, #avisoNum { position: absolute; border-radius: 22px; -webkit-border-radius: 22px; box-shadow: 0 10px 50px rgba(0,0,0,.7); }
+/* cartel "Pubi" (pedido 9/12): dibujo sin fondo, todo el ancho, el agua pegada abajo y el numero del panel en el circulo del pez */
+#avisoPubi { position: absolute; display: none; }
+/* Quini 6 "nueva" (9/12): imagen sin fondo, grande, sin marco */
+#avisoQ6 img.nueva { border-radius: 0; -webkit-border-radius: 0; box-shadow: none; }
+#avisoQ6 #avisoPubi img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; -webkit-border-radius: 0; box-shadow: none; }
+#avisoPubi b { position: absolute; text-align: center; color: #c4161c; font-family: Nunito, Arial, sans-serif; font-weight: 900; white-space: nowrap; }
+/* cartel de numeros con fondo 'El dato de Martha' (pedido 9/12): sin fondo, pegado abajo como el Pubi */
+#avisoMartha { position: absolute; display: none; }
+#avisoQ6 #avisoMartha img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; -webkit-border-radius: 0; box-shadow: none; }
+#avisoMartha b { position: absolute; text-align: center; font-family: Nunito, Arial, sans-serif; font-weight: 900; white-space: nowrap; color: #c4161c; }
+#avisoMartha b.c { color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.35); }
+#avisoNum { overflow: hidden; text-align: center; color: #fff; font-family: Nunito, Arial, sans-serif; background: #111; background: radial-gradient(ellipse at 50% 0%, #b3141a, #3a0507 55%, #0b0b0d); }
+#avisoNum .t { font-weight: 900; letter-spacing: .06em; text-shadow: 0 0 .4em #ff2a31; }
+#avisoNum .pe, #avisoNum .ce, #avisoNum .pt { position: absolute; border-radius: 50%; -webkit-border-radius: 50%; text-align: center; font-weight: 900; -webkit-box-sizing: border-box; box-sizing: border-box; }
+#avisoNum .pt { color: #111; z-index: 1; }
+#avisoNum .pe { background: #fff; color: #111; border: 4px solid #c4161c; box-shadow: 0 4px 14px rgba(0,0,0,.6); }
+#avisoNum .ce { background: #c4161c; color: #fff; border: 5px solid #fff; box-shadow: 0 0 30px rgba(255,42,49,.8), 0 6px 18px rgba(0,0,0,.7); z-index: 2; }
+#avisoNum .cn, #avisoNum .pn { text-align: center; font-weight: 900; white-space: nowrap; }
+#avisoNum .cn { color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,.45); }
+#avisoNum .pn { color: #8f0d12; }
+#avisoReloj { display: none; position: absolute; border-radius: 50%; -webkit-border-radius: 50%; background: rgba(0,0,0,.55); z-index: 3; }
+#avisoReloj i { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 50%; -webkit-border-radius: 50%; border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; -webkit-animation: avisoGira 1s linear infinite; animation: avisoGira 1s linear infinite; }
+#avisoReloj b { position: absolute; left: 0; right: 0; top: 0; text-align: center; color: #fff; font-weight: 900; font-family: Nunito, Arial, sans-serif; }
+@-webkit-keyframes avisoGira { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
+@keyframes avisoGira { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+#avisoNum .p { font-weight: 800; color: #ffd9d9; }
+#avisoNum .m { font-weight: 900; letter-spacing: .12em; color: #fff; opacity: .85; }
+@media print { #avisoQ6 { display: none !important; } }
+</style>
+<div id="avisoQ6"><img id="avisoQ6m" src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"><img id="avisoQ6s" src="img/quini6-sabado.jpg" alt="Juga y gana Quini 6 - Cierra hoy"><img id="avisoFoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div id="avisoNum"></div><img id="avisoQ6mN" class="nueva" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Hoy sortea Quini 6"><img id="avisoQ6sN" class="nueva" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Juga y gana Quini 6"><div id="avisoPubi"><img id="avisoPubiImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><b></b></div><div id="avisoMartha"><img id="avisoMarthaImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><span id="marthaNums"></span></div><div id="avisoReloj"><i></i><b></b></div></div>
+<script type="text/javascript">
+(function () {
+  var ACTIVO = true; /* false = sin carteles en esta pagina */
+  var PRIMERO = 10000;
+  /* Ajustes del panel; si no responde, quedan estos (los carteles del Quini 6 como estaban) */
+  var P = { avisoMiercoles: true, avisoSabado: true, q6: { mie: { cada: 1, dura: 4 }, sab: { cada: 1, dura: 4 } }, carteles: [] };
+  var recargaVista = null, proximo = {}, mostrando = false, libreDesde = 0, PAUSA = 20000; /* entre un cartel y otro, al menos 20 s */
+  /* la tele entra por el proxy de juntosapp: esta cadena la reescribe el proxy igual que los datos */
+  var FLOR = ['img/flor-16x9.jpg', 'img/flor-1x1.jpg'];
+  var PX = "pedir('data/".substring(7);
+  /* dibujo del cartel Pubi: en la tele va por el proxy de juntosapp (la tele no abre https); se baja recien cuando le toca salir */
+  var PUBI = PX === 'data/' ? 'img/pubi.png?v=4' : PX.replace('data/', '') + 'img/pubi.png';
+  var MARTHA = PX === 'data/' ? 'img/martha.png?v=3' : PX.replace('data/', '') + 'img/martha-tv.png&v=3';
+  /* imagenes nuevas del Quini 6 (se eligen en el panel): en la tele por el proxy; se bajan recien cuando les toca salir */
+  var Q6N = { avisoQ6mN: 'quini6-miercoles-nueva', avisoQ6sN: 'quini6-sabado-nueva' };
+  function q6URL(id) { return PX === 'data/' ? 'img/' + Q6N[id] + '' + '.png?v=8' : PX.replace('data/', '') + 'img/' + Q6N[id] + '' + '.png&v=8'; }
+  function fotoURL(id) { return PX === 'data/' ? 'https://juntosapp.com.ar/panel/api.php?foto=' + id : PX + id; }
+  function aplicarPanel(p) {
+    if (!p) return;
+    P = p;
+    if (!P.q6) P.q6 = { mie: { cada: 1, dura: 4 }, sab: { cada: 1, dura: 4 } };
+    if (!P.carteles) P.carteles = [];
+    if (p.recargar !== undefined) {
+      if (recargaVista === null) recargaVista = p.recargar;
+      else if (p.recargar !== recargaVista) location.reload();
+    }
+  }
+  function leerPanel() {
+    var x = new XMLHttpRequest();
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4 || x.status !== 200) return;
+      try { aplicarPanel(JSON.parse(x.responseText)); } catch (e) {}
+    };
+    x.open('GET', 'https://juntosapp.com.ar/panel/api.php?t=' + new Date().getTime(), true);
+    x.send(null);
+  }
+  leerPanel(); setInterval(leerPanel, 60000);
+  /* turnos de quiniela: inicio (min) para la ventana "sorteando" en paginas sin datos de quiniela */
+  var TURNOS = [615, 720, 900, 1080, 1260];
+  function ar() { return window.ahoraAR ? window.ahoraAR() : new Date(new Date().getTime() - 3 * 3600000); }
+  function sorteando() {
+    return false;   /* los carteles salen siempre, también durante los sorteos (pedido 9/12) */
+    try { if (typeof turnoSorteando === 'function') return !!turnoSorteando(); } catch (e) {}
+    var d = ar(), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    for (var i = 0; i < TURNOS.length; i++) if (m >= TURNOS[i] && m < TURNOS[i] + 45) return true;
+    return false;
+  }
+  function tiene(lista, x) { if (!lista) return false; for (var i = 0; i < lista.length; i++) if (lista[i] === x) return true; return false; }
+  /* carteles que tocan hoy y a esta hora */
+  function deHoy() {
+    var d = ar(), m = d.getUTCHours() * 60 + d.getUTCMinutes(), dia = d.getUTCDay(), r = [];
+    if (dia === 3 && P.avisoMiercoles !== false && m < 19 * 60 + 45) r.push({ id: 'q6m', img: P.q6.mie.img === 'nueva' ? 'avisoQ6mN' : 'avisoQ6m', cada: P.q6.mie.cada, dura: P.q6.mie.dura });
+    if (dia === 6 && P.avisoSabado !== false && m < 20 * 60 + 45) r.push({ id: 'q6s', img: P.q6.sab.img === 'nueva' ? 'avisoQ6sN' : 'avisoQ6s', cada: P.q6.sab.cada, dura: P.q6.sab.dura });
+    for (var i = 0; i < P.carteles.length; i++) {
+      var c = P.carteles[i];
+      if (!c.on || !tiene(c.dias, dia)) continue;
+      if (c.tipo === 'foto' && !c.foto) continue;
+      if (c.tipo === 'numeros' && (!c.numeros || !c.numeros.length)) continue;
+      if (c.tipo === 'pubi' && !c.numero) continue;
+      r.push({ id: c.id, c: c, cada: c.cada, dura: c.dura });
+    }
+    return r;
+  }
+  function tamano(ratio) {
+    var W = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+    var H = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+    var w = Math.round(W * (W < 700 ? 0.8 : 0.55)), h = Math.round(w / ratio);
+    if (h > H * (W < 700 ? 0.7 : 0.57)) { h = Math.round(H * (W < 700 ? 0.7 : 0.57)); w = Math.round(h * ratio); }
+    /* foto vertical (pedido 5/12): casi todo el alto de la pantalla, sin recortar */
+    if (ratio < 1) { h = Math.round(H * 0.9); w = Math.round(h * ratio); if (w > W * 0.9) { w = Math.round(W * 0.9); h = Math.round(w / ratio); } }
+    return { w: w, h: h, x: Math.round((W - w) / 2), y: Math.round((H - h) / 2) };
+  }
+  /* Quini 6 nueva: grande y pegada abajo a la derecha (el muñeco esta cortado en esos bordes), 92% del ancho y 88% del alto como maximo */
+  function tamanoGrande(ratio) {
+    var W = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+    var H = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+    var w = Math.round(W * 0.92), h = Math.round(w / ratio);
+    if (h > H * 0.88) { h = Math.round(H * 0.88); w = Math.round(h * ratio); }
+    return { w: w, h: h, x: W - w, y: H - h };
+  }
+  /* foto 'Expandido' (pedido 9/12): casi toda la pantalla (94% del ancho y del alto como maximo), centrada y sin recortar */
+  function tamanoExpandido(ratio) {
+    var W = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+    var H = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+    var w = Math.round(W * 0.94), h = Math.round(w / ratio);
+    if (h > H * 0.94) { h = Math.round(H * 0.94); w = Math.round(h * ratio); }
+    return { w: w, h: h, x: Math.round((W - w) / 2), y: Math.round((H - h) / 2) };
+  }
+  /* Pubi: lo mas grande que entre, a todo el ancho, pegado al borde de abajo */
+  function tamanoPubi(ratio) {
+    var W = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+    var H = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+    var w = W, h = Math.round(w / ratio);
+    if (h > H * 0.92) { h = Math.round(H * 0.92); w = Math.round(h * ratio); }
+    return { w: w, h: h, x: Math.round((W - w) / 2), y: H - h };
+  }
+  /* numero en el circulo blanco del pez (centro y radio medidos sobre img/pubi.png) */
+  function numeroPubi(el, n, t) {
+    var b = el.getElementsByTagName('b')[0], s = String(n || ''), r = t.w * 0.07736, d = Math.round(2 * r) + 'px';
+    var fs = r * [1.45, 1.45, 1.3, 0.95, 0.72, 0.6][Math.min(5, s.length)];
+    b.style.left = Math.round(t.w * 0.8541 - r) + 'px'; b.style.top = Math.round(t.h * 0.4101 - r) + 'px';
+    b.style.width = d; b.style.height = d; b.style.lineHeight = d; b.style.fontSize = Math.round(fs) + 'px';
+    b.innerHTML = esc(s);
+  }
+  /* numeros sobre 'El dato de Martha': centro (rojo) y 5 petalos en el orden de la flor (arriba y a la derecha); medidas sobre img/martha.png */
+  var MARTHA_P = [[0.7165, 0.4929, 0.1116], [0.7107, 0.1388, 0.0661], [0.9174, 0.3952, 0.0686], [0.8421, 0.7776, 0.0677], [0.5934, 0.7762, 0.0656], [0.5165, 0.3938, 0.0683]];
+  function numerosMartha(el, n, t) {
+    var h = '', i;
+    for (i = 0; i < n.length && i < 6; i++) {
+      var p = MARTHA_P[i], s = String(n[i] || ''), r = t.w * p[2], d = Math.round(2 * r) + 'px';
+      var fs = r * [1.3, 1.3, 1.15, 0.85, 0.66, 0.55][Math.min(5, s.length)];
+      h += '<b' + (i === 0 ? ' class="c"' : '') + ' style="left:' + Math.round(t.w * p[0] - r) + 'px;top:' + Math.round(t.h * p[1] - r) + 'px;width:' + d + ';height:' + d + ';line-height:' + d + ';font-size:' + Math.round(fs) + 'px">' + esc(s) + '</b>';
+    }
+    document.getElementById('marthaNums').innerHTML = h;
+  }
+  function ubicar(el, t) { el.style.width = t.w + 'px'; el.style.height = t.h + 'px'; el.style.left = t.x + 'px'; el.style.top = t.y + 'px'; el.style.display = 'block'; }
+  function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  /* cartel de numeros (pedido 2/12 tarde): fondo con la flor de Alejandro y cada numero centrado en su circulo; con mas de 6 numeros, la flor dibujada de antes */
+  function armarNumeros(el, c, t) {
+    var n = c.numeros;
+    if (n.length > 6 || !FLOR[0]) { florVieja(el, c, t); return; }
+    var cuad = t.w / t.h < 1.3 && FLOR[1], k = (cuad ? 0.00082 : 0.000507) * t.w, cx = t.w / 2, cy = t.h * (cuad ? 0.5 : 0.52), u = t.w / 100;
+    var arriba = cy - 387 * k, abajo = cy + 345 * k, h = '', fs, i;
+    h += '<img src="' + (cuad ? FLOR[1] : FLOR[0]) + '" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;border-radius:0;box-shadow:none">';
+    fs = Math.round(Math.min(arriba * 0.55, t.w * 0.075));
+    h += '<div class="t" style="position:absolute;left:0;right:0;top:' + Math.round((arriba - fs) / 2) + 'px;line-height:' + fs + 'px;font-size:' + fs + 'px">' + esc(c.titulo || 'FAVORITOS') + '</div>';
+    function circ(x, y, w, f, cls, txt) {
+      return '<div class="' + cls + '" style="position:absolute;left:' + Math.round(x - w / 2) + 'px;top:' + Math.round(y - w / 2) + 'px;width:' + Math.round(w) + 'px;height:' + Math.round(w) + 'px;line-height:' + Math.round(w) + 'px;font-size:' + Math.round(f) + 'px">' + esc(txt) + '</div>';
+    }
+    var fc = [0, 165, 165, 140, 118, 96], fp = [0, 104, 104, 80, 60, 50];
+    if (n.length) h += circ(cx, cy, 330 * k, fc[Math.min(5, n[0].length)] * k, 'cn', n[0]);
+    for (i = 1; i < n.length; i++) {
+      var a = (-90 + (i - 1) * 72) * Math.PI / 180;
+      h += circ(cx + 285 * k * Math.cos(a), cy + 285 * k * Math.sin(a), 210 * k, fp[Math.min(5, n[i].length)] * k, 'pn', n[i]);
+    }
+    if (c.pie) {
+      fs = Math.round(Math.min((t.h - abajo) * 0.45, t.w * 0.045));
+      h += '<div class="p" style="position:absolute;left:0;right:0;top:' + Math.round(abajo + (t.h - abajo - fs) / 2) + 'px;line-height:' + fs + 'px;font-size:' + fs + 'px">' + esc(c.pie) + '</div>';
+    }
+    el.innerHTML = h;
+  }
+  /* loader arriba a la derecha de cada cartel: ruedita que gira y los segundos que faltan para que se vaya solo */
+  var relojT = null;
+  function ponerReloj(dura) {
+    var r = document.getElementById('avisoReloj'), cont = document.getElementById('avisoQ6'), hijos = cont.childNodes, el = null, i;
+    if (!r) return;
+    for (i = 0; i < hijos.length; i++) if (hijos[i].style && hijos[i].style.display === 'block' && hijos[i] !== r) el = hijos[i];
+    if (!el) return;
+    var x = parseInt(el.style.left, 10), y = parseInt(el.style.top, 10), w = parseInt(el.style.width, 10);
+    var S = Math.max(30, Math.min(64, Math.round(w * 0.06))), m = Math.round(S * 0.3), seg = dura;
+    r.style.width = S + 'px'; r.style.height = S + 'px'; r.style.left = (x + w - S - m) + 'px'; r.style.top = (y + m) + 'px';
+    var b = r.getElementsByTagName('b')[0];
+    b.style.lineHeight = S + 'px'; b.style.fontSize = Math.round(S * 0.42) + 'px'; b.innerHTML = seg;
+    r.style.display = 'block';
+    if (relojT) clearInterval(relojT);
+    relojT = setInterval(function () { seg--; if (seg <= 0) { clearInterval(relojT); relojT = null; seg = 0; } b.innerHTML = seg; }, 1000);
+  }
+  /* la flor dibujada de antes (mas de 6 numeros) */
+  /* cartel de numeros cargados a mano en el panel: flor con el numero principal al centro y las combinaciones en los petalos */
+  function florVieja(el, c, t) {
+    var n = c.numeros, u = t.w / 100, h = '';
+    var tit = Math.round(Math.min(t.h * 0.13, t.w * 0.085)), D = Math.round(Math.min(t.h * 0.7, t.w * 0.9)), cx = Math.round(t.w / 2), cy = Math.round(t.h * 0.17 + D / 2);
+    if (c.pie) { D = Math.round(Math.min(t.h * 0.64, t.w * 0.9)); cy = Math.round(t.h * 0.16 + D / 2); }
+    h += '<div class="t" style="font-size:' + Math.round(tit * 0.72) + 'px;padding-top:' + Math.round(t.h * 0.035) + 'px">' + esc(c.titulo || 'FAVORITOS') + '</div>';
+    var pet = n.length - 1, rc = Math.round(D * (pet ? 0.22 : 0.32)), rp = Math.round(D * 0.2), d = Math.round(D / 2 - rp), dt = Math.round(d + rp * 0.28), bp = Math.max(2, Math.round(rp * 0.05)), bc = Math.max(3, Math.round(rc * 0.06));
+    if (pet > 6) { rp = Math.round(D * 0.16); d = Math.round(D / 2 - rp); dt = Math.round(d + rp * 0.28); }
+    for (var i = 1; i < n.length; i++) {
+      var a = (-90 + (i - 1) * 360 / pet) * Math.PI / 180, px = Math.round(cx + d * Math.cos(a) - rp), py = Math.round(cy + d * Math.sin(a) - rp);
+      var tx = Math.round(cx + dt * Math.cos(a) - rp), ty = Math.round(cy + dt * Math.sin(a) - rp);
+      h += '<div class="pe" style="left:' + px + 'px;top:' + py + 'px;width:' + (2 * rp) + 'px;height:' + (2 * rp) + 'px;border-width:' + bp + 'px"></div>';
+      h += '<div class="pt" style="left:' + tx + 'px;top:' + ty + 'px;width:' + (2 * rp) + 'px;height:' + (2 * rp) + 'px;line-height:' + (2 * rp) + 'px;font-size:' + Math.round(rp * (n[i].length > 3 ? 0.48 : 0.58)) + 'px">' + esc(n[i]) + '</div>';
+    }
+    h += '<div class="ce" style="left:' + (cx - rc) + 'px;top:' + (cy - rc) + 'px;width:' + (2 * rc) + 'px;height:' + (2 * rc) + 'px;line-height:' + (2 * rc - 2 * bc) + 'px;border-width:' + bc + 'px;font-size:' + Math.round(rc * (n[0].length > 3 ? 0.6 : 0.78)) + 'px">' + esc(n[0]) + '</div>';
+    if (c.pie) h += '<div class="p" style="position:absolute;left:0;right:0;top:' + Math.round(t.h * 0.85) + 'px;font-size:' + Math.max(12, Math.round(u * 3.4)) + 'px">' + esc(c.pie) + '</div>';
+    el.innerHTML = h;
+  }
+  function mostrar(it) {
+    var cont = document.getElementById('avisoQ6');
+    if (!cont) return;
+    var hijos = cont.childNodes;
+    for (var i = 0; i < hijos.length; i++) if (hijos[i].style) hijos[i].style.display = 'none';
+    if (it.img && Q6N[it.img]) {
+      var qn = document.getElementById(it.img);
+      if (!qn.complete || qn.naturalWidth < 10) {
+        if (qn.getAttribute('data-pedido') !== '1') { qn.setAttribute('data-pedido', '1'); qn.onerror = function () { qn.setAttribute('data-pedido', ''); }; qn.src = q6URL(it.img); }
+        proximo[it.id] = new Date().getTime() + 5000;
+        return;
+      }
+      ubicar(qn, tamanoGrande(qn.naturalWidth / qn.naturalHeight));
+    } else if (it.img) {
+      ubicar(document.getElementById(it.img), tamano(1376 / 768));
+    } else if (it.c.tipo === 'numeros' && it.c.fondo === 'martha') {
+      var mi = document.getElementById('avisoMarthaImg'), md = document.getElementById('avisoMartha');
+      if (!mi.complete || !mi.naturalWidth || mi.getAttribute('data-pedido') !== '1') {
+        /* el dibujo todavia no esta cargado: se pide y sale en la proxima vuelta */
+        if (mi.getAttribute('data-pedido') !== '1') { mi.setAttribute('data-pedido', '1'); mi.onerror = function () { mi.setAttribute('data-pedido', ''); }; mi.src = MARTHA; }
+        proximo[it.id] = new Date().getTime() + 5000;
+        return;
+      }
+      var tm = tamanoPubi(mi.naturalWidth / mi.naturalHeight);
+      ubicar(md, tm); numerosMartha(md, it.c.numeros, tm);
+    } else if (it.c.tipo === 'numeros') {
+      var t = tamano((window.innerWidth || 1000) < 700 ? 1 : 16 / 9), el = document.getElementById('avisoNum');
+      ubicar(el, t); armarNumeros(el, it.c, t);
+    } else if (it.c.tipo === 'pubi') {
+      var pi = document.getElementById('avisoPubiImg'), pd = document.getElementById('avisoPubi');
+      if (!pi.complete || !pi.naturalWidth) {
+        /* el dibujo todavia no esta cargado: se pide y sale en la proxima vuelta */
+        if (pi.getAttribute('data-pedido') !== '1') { pi.setAttribute('data-pedido', '1'); pi.onerror = function () { pi.setAttribute('data-pedido', ''); }; pi.src = PUBI; }
+        proximo[it.id] = new Date().getTime() + 5000;
+        return;
+      }
+      var tp = tamanoPubi(pi.naturalWidth / pi.naturalHeight);
+      ubicar(pd, tp); numeroPubi(pd, it.c.numero, tp);
+    } else {
+      var f = document.getElementById('avisoFoto');
+      if (!f.complete || !f.naturalWidth || f.getAttribute('data-id') !== it.c.foto) {
+        /* la foto todavia no esta cargada: se pide y sale en la proxima vuelta */
+        if (f.getAttribute('data-id') !== it.c.foto) { f.setAttribute('data-id', it.c.foto); f.src = fotoURL(it.c.foto); }
+        proximo[it.id] = new Date().getTime() + 5000;
+        return;
+      }
+      ubicar(f, it.c.tam === 'expandido' ? tamanoExpandido(f.naturalWidth / f.naturalHeight) : tamano(f.naturalWidth / f.naturalHeight));
+    }
+    /* carteles sin fondo (Pubi y Quini 6 nueva): fondo mas oscuro y desenfocado (la tele vieja ignora el desenfoque) */
+    var sinFondo = !!((it.img && Q6N[it.img]) || (it.c && (it.c.tipo === 'pubi' || (it.c.tipo === 'numeros' && it.c.fondo === 'martha'))));
+    cont.style.background = sinFondo ? 'rgba(0,0,0,.7)' : '';
+    cont.style.webkitBackdropFilter = sinFondo ? 'blur(6px)' : ''; cont.style.backdropFilter = sinFondo ? 'blur(6px)' : '';
+    mostrando = true;
+    cont.style.display = 'block';
+    ponerReloj(Math.max(2, it.dura || 4));
+    setTimeout(function () { cont.className = 'ver'; }, 30);
+    setTimeout(function () { cont.className = ''; setTimeout(function () { cont.style.display = 'none'; mostrando = false; libreDesde = new Date().getTime() + PAUSA; }, 450); }, Math.max(2, it.dura || 4) * 1000);
+  }
+  var inicio = new Date().getTime();
+  function tick() {
+    if (!ACTIVO || mostrando) return;
+    var ahora = new Date().getTime(), lista = deHoy();
+    if (ahora < libreDesde) return;
+    if (!lista.length || sorteando()) return;
+    for (var i = 0; i < lista.length; i++) {
+      var it = lista[i];
+      if (proximo[it.id] === undefined) proximo[it.id] = Math.max(ahora, inicio + PRIMERO) + i * 30000;
+      if (ahora >= proximo[it.id]) {
+        proximo[it.id] = ahora + Math.max(0.5, it.cada || 1) * 60000;
+        mostrar(it);
+        return;
+      }
+    }
+  }
+  var c0 = document.getElementById('avisoQ6');
+  if (c0) c0.onclick = function () { c0.className = ''; c0.style.display = 'none'; mostrando = false; libreDesde = new Date().getTime() + PAUSA; };
+  setInterval(tick, 1000);
+})();
+</script>
+<script>
+// Tocar el logo vuelve a la página de inicio (pedido 9/12). En juntosapp va a /principal.
+(function () {
+  function irInicio() { location.href = /juntosapp\.com\.ar$/.test(location.hostname) ? 'https://juntosapp.com.ar/principal' : 'inicio.html'; }
+  var ls = document.querySelectorAll('a.marca');
+  for (var i = 0; i < ls.length; i++) { ls[i].style.cursor = 'pointer'; ls[i].onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); irInicio(); return false; }; }
+})();
+</script>
+</body>
+</html>
