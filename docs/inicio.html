@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
-<title>Mundo Quiniela · Resultados de Quiniela</title>
+<title>Mundo Quinielas · Resultados de Quiniela</title>
 <meta name="description" content="Resultados de quinielas y poceados, control de tus jugadas, los números de los sueños y hace cuánto no sale un número.">
 <meta name="theme-color" content="#06122b">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
@@ -192,7 +192,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   .hueco { width: 36px; height: 36px; }
 }
 
-/* ===== Mundo Quiniela (10/12): barra de arriba con logo y pestañas, como una web ===== */
+/* ===== Mundo Quinielas (10/12): barra de arriba con logo y pestañas, como una web ===== */
 .top { position: relative; position: -webkit-sticky; position: sticky; top: 0; z-index: 20; text-align: left; padding: 0;
   background: #050b18; background: rgba(5,11,24,.92); border-bottom: 1px solid rgba(59,130,246,.45);
   -webkit-box-shadow: 0 10px 30px -12px rgba(0,0,0,.9); box-shadow: 0 10px 30px -12px rgba(0,0,0,.9);
@@ -242,12 +242,86 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   .mas-it { -webkit-flex-basis: 140px; flex-basis: 140px; padding: 10px 12px; }
   .mas-it b { font-size: 1rem; } .mas-it small { font-size: .8rem; }
 }
+/* ===== Oferta para agencias (10/12, prueba): arriba de todo en Inicio ===== */
+.agencias { margin: 4px 0 26px; }
+.ag-tit { text-align: center; margin: 0 0 12px; }
+.ag-tit small { display: inline-block; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; color: #0b1d4d; background: #fbbf24; border-radius: 3px 10px 3px 10px; padding: 3px 10px; }
+.ag-tit h2 { margin: 8px 0 0; font-size: 2rem; font-weight: 900; line-height: 1.1; text-shadow: 0 4px 24px rgba(59,130,246,.55); }
+.ag-tit p { margin: 4px 0 0; font-weight: 700; color: rgba(255,255,255,.72); }
+.ag-fila { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -8px; }
+.ag-card { -webkit-flex: 1 1 420px; flex: 1 1 420px; margin: 8px; position: relative; overflow: hidden; border-radius: 6px 30px 6px 30px; padding: 18px 18px 16px;
+  background: #0b1a3d; background: linear-gradient(135deg, rgba(29,78,216,.35) 0%, rgba(5,11,24,.85) 70%); border: 1px solid rgba(96,165,250,.55);
+  -webkit-box-shadow: 0 18px 40px -16px rgba(59,130,246,.6); box-shadow: 0 18px 40px -16px rgba(59,130,246,.6); }
+.ag-card.prog { background: linear-gradient(135deg, rgba(251,191,36,.16) 0%, rgba(5,11,24,.85) 70%); border-color: rgba(251,191,36,.55); -webkit-box-shadow: 0 18px 40px -16px rgba(251,191,36,.35); box-shadow: 0 18px 40px -16px rgba(251,191,36,.35); }
+.ag-card h3 { margin: 0; font-size: 1.45rem; font-weight: 900; line-height: 1.15; }
+.ag-card h3 span { color: #93c5fd; }
+.ag-card.prog h3 span { color: #fcd34d; }
+.ag-card .bajada { margin: 4px 0 12px; font-weight: 700; color: rgba(255,255,255,.75); }
+.ag-cuerpo { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.ag-lista { -webkit-flex: 1 1 auto; flex: 1 1 auto; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.ag-lista li { position: relative; padding: 0 0 0 26px; margin: 0 0 8px; font-weight: 800; line-height: 1.3; }
+.ag-lista li:before { content: "\2713"; position: absolute; left: 0; top: 0; width: 19px; height: 19px; line-height: 19px; text-align: center; font-size: 12px; font-weight: 900; color: #fff; background: #2563eb; border-radius: 3px 8px 3px 8px; }
+.ag-card.prog .ag-lista li:before { background: #d97706; }
+.ag-lista li small { display: block; font-weight: 700; color: rgba(255,255,255,.62); }
+.ag-btn { display: inline-block; margin-top: 8px; text-decoration: none; color: #fff; font-weight: 900; font-size: 1.05rem; padding: 12px 20px 12px 16px; border-radius: 4px 16px 4px 16px;
+  background: #16a34a; background: linear-gradient(to right, #22c55e 0%, #0f6b33 100%); -webkit-box-shadow: 0 10px 24px -10px rgba(34,197,94,.9); box-shadow: 0 10px 24px -10px rgba(34,197,94,.9); }
+.ag-btn:hover { -webkit-filter: brightness(1.08); filter: brightness(1.08); }
+.ag-btn i { display: inline-block; width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 50%; background: #fff; color: #16a34a; font-style: normal; font-size: 15px; margin-right: 8px; vertical-align: middle; }
+.ag-btn.am { background: #d97706; background: linear-gradient(to right, #f59e0b 0%, #8a4b05 100%); -webkit-box-shadow: 0 10px 24px -10px rgba(245,158,11,.9); box-shadow: 0 10px 24px -10px rgba(245,158,11,.9); }
+.ag-btn.am i { color: #b45309; }
+/* Ejemplo: mini web de una agencia inventada */
+.demo { -webkit-flex: 0 0 214px; flex: 0 0 214px; width: 214px; margin-left: 14px; border-radius: 10px; overflow: hidden; background: #fff; color: #111;
+  -webkit-transform: rotate(2deg); transform: rotate(2deg); -webkit-box-shadow: 0 16px 30px -8px rgba(0,0,0,.7); box-shadow: 0 16px 30px -8px rgba(0,0,0,.7); }
+.demo-bar { background: #e5e7eb; padding: 4px 6px; font-size: 8px; color: #555; white-space: nowrap; overflow: hidden; }
+.demo-bar i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #ef4444; margin-right: 3px; vertical-align: middle; }
+.demo-bar i + i { background: #f59e0b; } .demo-bar i + i + i { background: #22c55e; margin-right: 6px; }
+.demo-cab { background: #6d28d9; background: linear-gradient(to right, #7c3aed, #3b0a7a); color: #fff; padding: 6px 8px; white-space: nowrap; }
+.demo-logo { display: inline-block; width: 26px; height: 26px; line-height: 26px; border-radius: 50%; background: #fbbf24; color: #3b0a7a; text-align: center; font-weight: 900; font-size: 15px; vertical-align: middle; }
+.demo-cab span { display: inline-block; vertical-align: middle; margin-left: 5px; line-height: 1; }
+.demo-cab span.demo-logo { margin-left: 0; line-height: 26px; }
+.demo-cab b { display: block; font-size: 11px; font-weight: 900; letter-spacing: .06em; }
+.demo-cab small { display: block; font-size: 7px; font-weight: 800; opacity: .85; letter-spacing: .08em; margin-top: 2px; }
+.demo-turno { text-align: center; font-size: 8px; font-weight: 900; letter-spacing: .1em; color: #3b0a7a; padding: 4px 0 2px; }
+.demo-tab { margin: 0 8px; border: 1px solid #ddd; border-radius: 5px; overflow: hidden; }
+.demo-tab div { background: #7c3aed; color: #fff; font-size: 7px; font-weight: 900; text-align: center; padding: 2px 0; letter-spacing: .08em; }
+.demo-tab table { width: 100%; border-collapse: collapse; font-size: 8px; }
+.demo-tab td { padding: 1px 3px; border-top: 1px solid #eee; font-weight: 900; }
+.demo-tab td.p { color: #999; font-weight: 700; width: 12px; }
+.demo-tab td.c { border-left: 1px solid #ddd; }
+.demo-wa { margin: 6px 8px 8px; border-radius: 6px; background: #16a34a; background: linear-gradient(to right, #22c55e, #0f6b33); color: #fff; padding: 5px; white-space: nowrap; }
+.demo-wa img { width: 38px; height: 38px; vertical-align: middle; border-radius: 3px; background: #fff; }
+.demo-wa span { display: inline-block; vertical-align: middle; margin-left: 6px; line-height: 1.15; white-space: normal; width: 140px; }
+.demo-wa b { display: block; font-size: 9px; font-weight: 900; }
+.demo-wa small { display: block; font-size: 7px; font-weight: 800; opacity: .9; }
+.demo-pie { text-align: center; font-size: 8px; color: #fff; font-weight: 800; padding: 3px 0 0; }
+/* Ejemplo del programa: pantallita con caja del día */
+.demo.prog { -webkit-transform: rotate(-2deg); transform: rotate(-2deg); }
+.demo.prog .demo-cab { background: #b45309; background: linear-gradient(to right, #f59e0b, #7c2d12); }
+.demo.prog .demo-logo { background: #fff; color: #b45309; font-size: 11px; }
+.demo-kpis { padding: 6px 6px 2px; white-space: nowrap; }
+.demo-kpi { display: inline-block; width: 31%; margin: 0 1%; text-align: center; background: #fef3c7; border-radius: 3px 8px 3px 8px; padding: 4px 0; }
+.demo-kpi small { display: block; font-size: 6px; font-weight: 900; color: #92400e; letter-spacing: .06em; }
+.demo-kpi b { font-size: 10px; font-weight: 900; color: #111; }
+.demo-barras { height: 50px; margin: 6px 10px 2px; border-bottom: 1px solid #ddd; white-space: nowrap; }
+.demo-barras i { display: inline-block; vertical-align: bottom; width: 11%; margin: 0 1.5%; background: #f59e0b; background: linear-gradient(#f59e0b, #b45309); border-radius: 2px 2px 0 0; }
+.demo-filas { margin: 4px 8px 8px; font-size: 7px; font-weight: 800; }
+.demo-filas div { padding: 3px 4px; border-bottom: 1px solid #f1f1f1; }
+.demo-filas div b { float: right; color: #15803d; }
+@media (max-width: 560px) {
+  .ag-tit h2 { font-size: 1.45rem; }
+  .ag-card { -webkit-flex-basis: 100%; flex-basis: 100%; padding: 14px 12px 14px; }
+  .ag-card h3 { font-size: 1.2rem; }
+  .ag-cuerpo { display: block; }
+  .demo { display: block; margin: 4px auto 14px; }
+  .ag-lista li { font-size: .92rem; }
+  .ag-btn { display: block; text-align: center; }
+}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="top-in">
-    <a class="marca" href="inicio.html" aria-label="Mundo Quiniela"><img src="img/logo-mundo-quiniela.png" alt=""><span class="marca-txt"><b>MUNDO QUINIELA</b><span>RESULTADOS · JUGADAS · SUEÑOS</span></span></a>
+    <a class="marca" href="inicio.html" aria-label="Mundo Quinielas"><img src="img/logo-mundo-quiniela.png" alt=""><span class="marca-txt"><b>MUNDO QUINIELAS</b><span>RESULTADOS · JUGADAS · SUEÑOS</span></span></a>
     <nav class="menu" id="pestanas">
       <button type="button" class="pestana activa" data-p="pInicio">Inicio</button><button type="button" class="pestana" data-p="pJugadas">Mis jugadas</button><button type="button" class="pestana" data-p="pSuenos">Soñé con…</button><button type="button" class="pestana" data-p="pHace">¿Hace cuánto<span class="lg"> no sale</span>?</button>
     </nav>
@@ -257,6 +331,51 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 
   <!-- INICIO -->
   <section class="panel-p activa" id="pInicio">
+
+    <!-- OFERTA PARA AGENCIAS (prueba 10/12) -->
+    <div class="agencias" id="agencias">
+      <div class="ag-tit"><small>Para agencias de quiniela</small><h2>¿Tenés agencia? Sumala al mundo digital</h2><p>Tus clientes ven los resultados con tu marca, y vos manejás tu agencia más fácil.</p></div>
+      <div class="ag-fila">
+        <div class="ag-card">
+          <h3>Tu página de resultados <span>con tu logo</span></h3>
+          <p class="bajada">Dentro de Mundo Quinielas, con el nombre y los colores de tu agencia.</p>
+          <div class="ag-cuerpo">
+            <ul class="ag-lista">
+              <li>Tu logo y tus colores<small>Resultados en vivo de todas las loterías</small></li>
+              <li>Banner con QR de WhatsApp<small>Tus clientes te mandan la jugada al toque</small></li>
+              <li>Versión para la tele del local<small>Anda hasta en televisores viejos</small></li>
+            </ul>
+            <div class="demo" aria-hidden="true">
+              <div class="demo-bar"><i></i><i></i><i></i>mundoquinielas.com/laestrella</div>
+              <div class="demo-cab"><span class="demo-logo">E</span><span><b>LA ESTRELLA</b><small>AGENCIA OFICIAL</small></span></div>
+              <div class="demo-turno">NOCTURNA</div>
+              <div class="demo-tab"><div>CIUDAD</div><table><tr><td class="p">01</td><td>4782</td><td class="p c">11</td><td>0935</td></tr><tr><td class="p">02</td><td>1290</td><td class="p c">12</td><td>6614</td></tr><tr><td class="p">03</td><td>8057</td><td class="p c">13</td><td>3348</td></tr><tr><td class="p">04</td><td>2463</td><td class="p c">14</td><td>7021</td></tr><tr><td class="p">05</td><td>9516</td><td class="p c">15</td><td>5180</td></tr></table></div>
+              <div class="demo-wa"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASgAAAEoAQAAAADDfFG0AAAB5klEQVR4nO2ay24rMQxDD4v5/19mF3p40qRAN3esC1hBEDvmghBkWpIt8wf7+gvooA7q3VwB5vzGf3bPsKeyfx51kX4RRgBGAuS1Mpb9Hn+h8IzCWcYgC/fKVPZbUTKAkbX24gBeg1FChHC9umw3rzmoC26eMaDQsYq2Tbymou7n4/unIFPZb4mvnxmrZSxrOWws+y3+Uh6HmU6IFDEBof9j2T+PUicS6SYqj8CqwVj2W1CRnpbPhKUSfkLWJrPfgXLIfuzHqom4JRWj2T+NMtgShMekpWHKUBvM/mHU1ftOtkq0LFfuuonXZFSKu0LfhVyHIxLaxmsqyn1AOs9G9brPfvyAyoLRugt/7NMTXy8WTlHKVrVx+pej928ogYUUOX4KvapV6G28RqJWfK2mYRZBkdpv4jUVFY16d/feMclprp3+RFtolmscWzHDjUrFxrLfld9LKMrI8FGlFtG3GM1+C8rIYFUdRDrt6P2bOVWL1Y0gZSyXffRr2dUyz7qATNmK8ujkX3e7uvgxsuuKqPfk0ftXkzsFQ11md/Kl0/96tdv9dvXr81B0Pgs48fULKjWsBmrp/y/YP4S6fsyX4p/77U/2er9dFWS8PDn3j59RkrRaExAHZd9AnvdMN9N5j3lQ/xD1DWyl9RyJIDn6AAAAAElFTkSuQmCC" alt=""><span><b>¡Jugá por WhatsApp!</b><small>Escaneá y mandá tu jugada</small></span></div>
+            </div>
+          </div>
+          <a class="ag-btn ag-wa" data-msj="Hola, tengo una agencia y quiero mi página de resultados en Mundo Quinielas." href="#"><i>&#9990;</i>Quiero mi página</a>
+        </div>
+        <div class="ag-card prog">
+          <h3>Programa de gestión <span>para tu agencia</span></h3>
+          <p class="bajada">BARBA Manager: el sistema para llevar tu agencia ordenada.</p>
+          <div class="ag-cuerpo">
+            <ul class="ag-lista">
+              <li>Caja y ventas del día<small>Sabés cuánto vendiste en cada turno</small></li>
+              <li>Control de jugadas y premios<small>Menos errores, menos papeles</small></li>
+              <li>Desde la PC o el celular<small>Te ayudamos a empezar</small></li>
+            </ul>
+            <div class="demo prog" aria-hidden="true">
+              <div class="demo-bar"><i></i><i></i><i></i>BARBA Manager</div>
+              <div class="demo-cab"><span class="demo-logo">BM</span><span><b>BARBA MANAGER</b><small>CAJA DEL DÍA</small></span></div>
+              <div class="demo-kpis"><span class="demo-kpi"><small>VENTAS</small><b>$ 842k</b></span><span class="demo-kpi"><small>PREMIOS</small><b>$ 315k</b></span><span class="demo-kpi"><small>TICKETS</small><b>1.284</b></span></div>
+              <div class="demo-barras"><i style="height:40%"></i><i style="height:65%"></i><i style="height:52%"></i><i style="height:88%"></i><i style="height:74%"></i><i style="height:96%"></i></div>
+              <div class="demo-filas"><div>Previa <b>$ 98.400</b></div><div>Primera <b>$ 136.900</b></div><div>Matutina <b>$ 171.250</b></div></div>
+            </div>
+          </div>
+          <a class="ag-btn am ag-wa" data-msj="Hola, me interesa el programa de gestión BARBA Manager para mi agencia." href="#"><i>&#9990;</i>Quiero el programa</a>
+        </div>
+      </div>
+    </div>
     <div class="hero">
       <h1>Resultados de la Quiniela</h1>
       <p>Ciudad, Buenos Aires, Santa Fe, Córdoba, Entre Ríos y Oro, en vivo.</p>
@@ -367,7 +486,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     </div>
   </section>
 
-  <footer>Mundo Quiniela · Agencia Oficial 6310/000 · Jugá responsablemente. Prohibida la venta a menores de 18 años.</footer>
+  <footer>Mundo Quinielas · Agencia Oficial 6310/000 · Jugá responsablemente. Prohibida la venta a menores de 18 años.</footer>
 </div>
 
 <script>
@@ -759,6 +878,18 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   cargarTodo();
   // Cada 2 minutos se actualiza (para ver la jugada apenas sale el número)
   setInterval(cargarTodo, 120000);
+})();
+</script>
+<script>
+/* Oferta para agencias: botones a WhatsApp. Poner acá el número (con 549 + característica, sin 0 ni 15). */
+(function () {
+  var WHATSAPP = '';
+  var bs = document.querySelectorAll ? document.querySelectorAll('.ag-wa') : [];
+  for (var i = 0; i < bs.length; i++) {
+    var m = bs[i].getAttribute('data-msj') || '';
+    if (WHATSAPP) { bs[i].href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(m); bs[i].target = '_blank'; bs[i].rel = 'noopener'; }
+    else { bs[i].onclick = function () { return false; }; }
+  }
 })();
 </script>
 </body>
