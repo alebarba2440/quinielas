@@ -206,7 +206,7 @@ html.mq .marca img { height: 84px; }
     var mqM = document.querySelector('.marca'), mqV = document.querySelector('.volver');
     mqM.setAttribute('aria-label', 'Mundo Quiniela');
     mqM.innerHTML = '<img src="img/logo-mundo-quiniela.png" alt="Mundo Quiniela">';
-    mqV.href = /juntosapp\.com\.ar\/principal/.test(document.referrer) ? document.referrer.split('#')[0] : 'inicio.html'; mqV.textContent = 'Inicio';
+    mqV.href = /juntosapp\.com\.ar$/.test(location.hostname) ? location.protocol + '//' + location.host + '/principal' : 'inicio.html'; mqV.textContent = 'Inicio';
     document.title = document.title.replace('Agencia Bertolini', 'Mundo Quiniela');
   }
   </script>
