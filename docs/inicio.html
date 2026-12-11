@@ -1264,7 +1264,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     }
     if (j === 'loto' && s.plus != null) extra += '<div class="caja"><b>Número Plus</b><span class="plus">' + s.plus + '</span></div>';
     var px = d.proximo;
-    if (px && px.fecha && px.fecha > s.fecha) extra += '<div class="caja"><b>Próximo sorteo</b>' + fechaCorta(px.fecha) + (px.hora ? ' · ' + px.hora + ' hs' : '') + (px.pozo ? ' · Pozo estimado ' + plata(px.pozo) : '') + '</div>';
+    if (px && px.fecha && px.fecha > s.fecha) extra += '<div class="prox"><div class="prox-izq"><b>Próximo sorteo</b><span>' + fechaCorta(px.fecha) + (px.hora ? ' · ' + px.hora + ' hs' : '') + '</span></div>' + (px.pozo ? '<div class="prox-der"><small>Pozo estimado</small><strong>' + plata(px.pozo) + '</strong></div>' : '') + '</div>';
     return '<section class="hoja pozo">' + cabecera('Extracto de ' + cfg.nombre, fechaLarga(s.fecha)) +
       '<div class="juego"><img src="' + logoPozo(cfg.logo) + '" alt="' + cfg.nombre + '"><span>Sorteo Nº ' + s.sorteo + '</span></div>' +
       bloques + (extra ? '<div class="extras">' + extra + '</div>' : '') + PIE + '</section>';
@@ -1273,7 +1273,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     'body{font-family:Montserrat,Arial,Helvetica,sans-serif;color:#111;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     '.hoja{display:block;height:276mm;overflow:hidden;page-break-inside:avoid;break-inside:avoid;position:relative}' +
     '.hoja+.hoja{page-break-before:always;break-before:page}' +
-    'header{display:table;width:100%;padding-bottom:3mm;margin-bottom:4mm;border-bottom:.5mm solid #111}' +
+    'header{display:table;width:100%;padding-bottom:2.5mm;margin-bottom:3mm;border-bottom:.5mm solid #111}' +
     '.marca,.doc{display:table-cell;vertical-align:middle}.marca img{height:22mm;width:auto;display:block}' +
     '.doc{text-align:right}.doc b{display:block;font-size:13pt;font-weight:800;letter-spacing:1pt;text-transform:uppercase}' +
     '.doc span{display:block;margin-top:1mm;font-size:10.5pt;font-weight:600;color:#444}' +
@@ -1288,20 +1288,24 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     '.qui tbody tr td:nth-child(2){border-radius:2.5mm 0 0 2.5mm}.qui tbody tr td:last-child{border-radius:0 2.5mm 2.5mm 0}' +
     '.qui tbody tr:nth-child(even) td{background:#fff}.qui tbody tr:first-child td{font-size:24pt;font-weight:800;background:#e6e6e6}' +
     'footer{position:absolute;left:0;right:0;bottom:0;font-size:8pt;text-align:center;color:#777}' +
-    '.juego{text-align:center;margin:1mm 0 6mm}.juego img{height:24mm;width:auto;vertical-align:middle}' +
+    '.juego{text-align:center;margin:0 0 4mm}.juego img{height:21mm;width:auto;vertical-align:middle}' +
     '.juego span{display:block;margin-top:2mm;font-size:12pt;font-weight:800;letter-spacing:2pt;text-transform:uppercase;color:#333}' +
-    '.mod{display:table;width:100%;table-layout:fixed;margin:0 0 5mm;border:.4mm solid #222;border-radius:3mm;padding:4.5mm 5mm}' +
+    '.mod{display:table;width:100%;table-layout:fixed;margin:0 0 3.2mm;border:.4mm solid #222;border-radius:3mm;padding:3.2mm 5mm}' +
     '.mod-izq,.mod-der{display:table-cell;vertical-align:middle}.mod-izq{width:54%}.mod-der{padding-left:4mm}' +
     '.mod h2{margin:0 0 3mm;font-size:16pt;font-weight:800;letter-spacing:1.5pt;text-transform:uppercase}' +
     '.bolas{white-space:nowrap}.bolas i{display:inline-block;width:14.5mm;height:14.5mm;line-height:13.5mm;margin-right:1.6mm;border:.5mm solid #111;border-radius:50%;text-align:center;font-style:normal;font-size:19pt;font-weight:800;background:#f1f1f1}' +
     'table.prem{width:100%;border-collapse:collapse;font-size:10.5pt}' +
     '.prem th{font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.5pt;color:#555;text-align:right;padding:0 1.5mm 1mm;border-bottom:.3mm solid #111}' +
     '.prem th:first-child,.prem td:first-child{text-align:center}' +
-    '.prem td{text-align:right;padding:1.8mm 1.5mm;font-weight:700;white-space:nowrap;border-bottom:.15mm solid #bbb}.prem tr:last-child td{border-bottom:0}' +
+    '.prem td{text-align:right;padding:1.4mm 1.5mm;font-weight:700;white-space:nowrap;border-bottom:.15mm solid #bbb}.prem tr:last-child td{border-bottom:0}' +
     '.prem td small{font-size:7.5pt;color:#555;font-weight:600}' +
-    '.extras{margin-top:1mm}.caja{display:block;margin:0 0 3mm;padding:3.5mm 5mm;background:#f1f1f1;border-radius:3mm;font-size:12.5pt;font-weight:700}' +
+    '.extras{margin-top:1mm}.caja{display:block;margin:0 0 3mm;padding:2.5mm 5mm;background:#f1f1f1;border-radius:3mm;font-size:12.5pt;font-weight:700}' +
     '.caja b{display:inline-block;min-width:52mm;font-weight:800;text-transform:uppercase;letter-spacing:1pt}' +
-    '.plus{display:inline-block;width:11mm;height:11mm;line-height:10mm;border:.5mm solid #111;border-radius:50%;text-align:center;font-size:15pt;font-weight:800;background:#fff}';
+    '.prox{display:table;width:100%;table-layout:fixed;margin:1mm 0 3mm;border:.8mm solid #111;border-radius:3mm;padding:4mm 5mm}' +
+    '.prox-izq,.prox-der{display:table-cell;vertical-align:middle}.prox-izq{width:30%}.prox-der{text-align:right}' +
+    '.prox-izq b{display:block;font-size:12.5pt;font-weight:800;text-transform:uppercase;letter-spacing:1pt}.prox-izq span{display:block;margin-top:1mm;font-size:12pt;font-weight:700;color:#333}' +
+    '.prox-der small{display:block;font-size:11pt;font-weight:800;text-transform:uppercase;letter-spacing:2pt;color:#333}.prox-der strong{display:block;font-size:34pt;white-space:nowrap;font-weight:800;line-height:1.1;letter-spacing:.5pt}' +
+    '.plus{display:inline-block;width:9mm;height:9mm;line-height:8mm;border:.5mm solid #111;border-radius:50%;text-align:center;font-size:15pt;font-weight:800;background:#fff}';
   function armarHtml(hojas, titulo) {
     return '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>' + titulo + '</title><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet"><style>' + CSS + '</style></head><body>' + hojas.join('') + '</body></html>';
   }
