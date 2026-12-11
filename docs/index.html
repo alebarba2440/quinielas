@@ -53,7 +53,7 @@
     <div class="barra-filtros"><nav class="sorteos" id="sorteos" aria-label="Elegir sorteo"></nav></div>
   </div>
   <p class="aviso-dia" id="aviso" hidden></p>
-  <div class="titulo-sorteo"><button type="button" class="btn-imprimir" id="btnImprimir" title="Imprimir o guardar en PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>Imprimir</span></button><div class="reloj-actual" id="relojActual" aria-label="Hora actual"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span id="relojHora"></span></div><div class="fila-titulo"><h2 id="tituloSorteo"></h2><span class="hora-turno" id="horaTurno"></span></div>
+  <div class="titulo-sorteo"><div class="reloj-actual" id="relojActual" aria-label="Hora actual"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span id="relojHora"></span></div><div class="fila-titulo"><h2 id="tituloSorteo"></h2><span class="hora-turno" id="horaTurno"></span></div>
     <div class="cronometro" id="crono" hidden><span class="crono-etq" id="cronoEtq"></span><span class="crono-tiempo" id="cronoTiempo"></span></div>
   </div>
   <section class="grilla" id="grilla"></section>
@@ -685,7 +685,8 @@ function imprimir() {
     setTimeout(lanzar, 2500);
   });
 }
-$('#btnImprimir').addEventListener('click', abrirImprimir);
+// 11/12: el botón Imprimir pasó a /principal (Mundo Quiniela); acá se sacó
+if ($('#btnImprimir')) $('#btnImprimir').addEventListener('click', abrirImprimir);
 $('#impCancelar').addEventListener('click', () => { $('#modalImp').hidden = true; });
 $('#impOk').addEventListener('click', imprimir);
 $('#modalImp').addEventListener('click', (e) => { if (e.target === $('#modalImp')) $('#modalImp').hidden = true; });
