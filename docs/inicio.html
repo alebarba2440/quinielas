@@ -1272,7 +1272,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
       // Pozos del Plus (Tradicional, Match, Desquite) si el dato existe: s.plusPozos = [{nombre, premio, ganadores}]
       var pp = s.plusPozos || [], fl = '';
       for (var q = 0; q < pp.length; q++) fl += '<tr><td><b>Plus ' + pp[q].nombre + '</b> ' + plata(pp[q].premio) + '</td><td class="gan">' + (pp[q].ganadores ? miles(pp[q].ganadores) + (pp[q].ganadores === 1 ? ' ganador' : ' ganadores') : 'Sin ganadores') + '</td></tr>';
-      extra += '<div class="pluscaja"><div class="plus-izq"><small>Número</small><b>Plus</b><span class="plus">' + s.plus + '</span></div>' + (fl ? '<div class="plus-der"><table>' + fl + '</table></div>' : '<div class="plus-der"></div>') + '</div>';
+      extra += '<div class="pluscaja' + (fl ? '' : ' solo') + '"><div class="plus-izq"><small>Número</small><b>Plus</b><span class="plus">' + s.plus + '</span></div>' + (fl ? '<div class="plus-der"><table>' + fl + '</table></div>' : '') + '</div>';
     }
     var px = d.proximo;
     if (px && px.fecha && px.fecha > s.fecha) extra += '<div class="prox"><div class="prox-izq"><b>Próximo sorteo</b><span>' + fechaCorta(px.fecha) + (px.hora ? ' · ' + px.hora + ' hs' : '') + '</span></div>' + (px.pozo ? '<div class="prox-der"><small>Pozo estimado</small><strong>' + plata(px.pozo) + '</strong></div>' : '') + '</div>';
@@ -1304,27 +1304,27 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     '.hoja.pozo{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;padding-bottom:6mm}' +
     '.pozo .mod{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex:1 1 auto;flex:1 1 auto;max-height:62mm}' +
     '.pozo .extras,.pozo .juego,.pozo header{-webkit-flex:none;flex:none}' +
-    '.pozo .mod-izq{-webkit-flex:none;flex:none;width:57%}.pozo .mod-der{-webkit-flex:1;flex:1}' +
+    '.pozo .mod-izq{-webkit-flex:none;flex:none;width:56%}.pozo .mod-der{-webkit-flex:1;flex:1}' +
     '.pocos .mod{-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:stretch;align-items:stretch;-webkit-justify-content:center;justify-content:center;max-height:none;padding:5mm 8mm}' +
     '.pocos .mod-izq{width:100%;text-align:center}.pocos .mod-der{padding:5mm 0 0;-webkit-flex:none;flex:none}' +
     '.pocos .bolas i{width:21mm;height:21mm;line-height:20mm;font-size:28pt;margin:0 2mm}.pocos .mod h2{font-size:22pt;margin-bottom:4mm}.pocos table.prem{font-size:14pt}.pocos .prem th{font-size:10pt}' +
     '.mod{display:table;width:100%;table-layout:fixed;margin:0 0 3.2mm;border:.4mm solid #222;border-radius:3mm;padding:3.2mm 3.5mm}' +
     '.mod-izq,.mod-der{display:table-cell;vertical-align:middle}.mod-izq{width:54%}.mod-der{padding-left:2mm}' +
     '.mod h2{margin:0 0 3mm;font-size:16pt;font-weight:800;letter-spacing:1.5pt;text-transform:uppercase}' +
-    '.bolas{white-space:nowrap}.bolas i{display:inline-block;width:16.6mm;height:16.6mm;line-height:15.4mm;margin-right:1.2mm;border:.5mm solid #111;border-radius:50%;text-align:center;font-style:normal;font-size:25pt;font-weight:800;letter-spacing:-.5pt;background:#f1f1f1}' +
-    'table.prem{width:100%;border-collapse:collapse;font-size:9.4pt}' +
-    '.prem th{font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.5pt;color:#555;text-align:right;padding:0 1.5mm 1mm;border-bottom:.3mm solid #111}' +
+    '.bolas{white-space:nowrap}.bolas i{display:inline-block;width:15.8mm;height:15.8mm;line-height:14.6mm;margin-right:1.1mm;border:.5mm solid #111;border-radius:50%;text-align:center;font-style:normal;font-size:24pt;font-weight:800;letter-spacing:-.5pt;background:#f1f1f1}' +
+    'table.prem{width:100%;border-collapse:collapse;font-size:11pt}' +
+    '.prem th{font-size:7.8pt;font-weight:700;text-transform:uppercase;letter-spacing:.5pt;color:#555;text-align:right;padding:0 1.5mm 1mm;border-bottom:.3mm solid #111}' +
     '.prem th:first-child,.prem td:first-child{text-align:center}' +
     '.prem td{text-align:right;padding:1.4mm .8mm;font-weight:700;white-space:nowrap;border-bottom:.15mm solid #bbb}.prem tr:last-child td{border-bottom:0}' +
     '.prem td small{font-size:7.5pt;color:#555;font-weight:600}' +
     '.extras{margin-top:1mm}.caja{display:block;margin:0 0 3mm;padding:2.5mm 5mm;background:#f1f1f1;border-radius:3mm;font-size:12.5pt;font-weight:700}' +
     '.caja b{display:inline-block;min-width:52mm;font-weight:800;text-transform:uppercase;letter-spacing:1pt}' +
-    '.prem1{text-align:center}.prem1 b{display:block;font-size:12pt;font-weight:800;text-transform:uppercase;letter-spacing:1pt}.prem1 span{display:block;margin-top:1mm;font-size:11pt;font-weight:700;text-transform:uppercase}' +
-    '.prem1 em{font-style:normal;font-size:13pt;font-weight:800;white-space:nowrap}.pocos .prem1 b{font-size:16pt}.pocos .prem1 em{font-size:17pt}.pocos .prem1 span{font-size:15pt}' +
+    '.prem1{text-align:center}.prem1 b{display:block;font-size:14pt;font-weight:800;text-transform:uppercase;letter-spacing:1pt}.prem1 span{display:block;margin-top:1mm;font-size:12.5pt;font-weight:700;text-transform:uppercase}' +
+    '.prem1 em{font-style:normal;font-size:17pt;font-weight:800;white-space:nowrap}.pocos .prem1 b{font-size:16pt}.pocos .prem1 em{font-size:19pt}.pocos .prem1 span{font-size:15pt}' +
     '.pluscaja{display:table;width:100%;table-layout:fixed;margin:0 0 3mm;padding:3mm 5mm;background:#f1f1f1;border-radius:3mm}' +
     '.plus-izq,.plus-der{display:table-cell;vertical-align:middle}.plus-izq{width:30mm;text-align:center;border-right:.3mm solid #999;padding-right:3mm}' +
     '.plus-izq small{display:block;font-size:8.5pt;font-weight:800;text-transform:uppercase;letter-spacing:1pt}.plus-izq b{display:block;font-size:15pt;font-weight:800;text-transform:uppercase;letter-spacing:1pt;line-height:1;margin-bottom:1.5mm}' +
-    '.plus-izq span.plus{width:12mm;height:12mm;line-height:11mm;font-size:18pt}.plus-der{padding-left:5mm}.plus-der table{width:100%;border-collapse:collapse;font-size:11.5pt}.plus-der td{padding:1.3mm 0;border-bottom:.2mm solid #999;font-weight:700}.plus-der tr:last-child td{border-bottom:0}' +
+    '.plus-izq span.plus{width:12mm;height:12mm;line-height:11mm;font-size:18pt}.plus-der{padding-left:5mm}.pluscaja.solo{display:block;text-align:center}.pluscaja.solo .plus-izq{display:inline-block;width:auto;border:0;padding:0}.pluscaja.solo .plus-izq small,.pluscaja.solo .plus-izq b{display:inline-block;font-size:15pt;margin:0 2mm 0 0;vertical-align:middle;letter-spacing:1.5pt}.pluscaja.solo span.plus{vertical-align:middle;margin-left:3mm}.plus-der table{width:100%;border-collapse:collapse;font-size:11.5pt}.plus-der td{padding:1.3mm 0;border-bottom:.2mm solid #999;font-weight:700}.plus-der tr:last-child td{border-bottom:0}' +
     '.plus-der td b{text-transform:uppercase;letter-spacing:.5pt;margin-right:2mm}.plus-der td.gan{text-align:right;text-transform:uppercase;font-size:10pt;white-space:nowrap}' +
     '.prox{display:table;width:100%;table-layout:fixed;margin:1mm 0 3mm;border:.8mm solid #111;border-radius:3mm;padding:4mm 5mm}' +
     '.prox-izq,.prox-der{display:table-cell;vertical-align:middle}.prox-izq{width:30%}.prox-der{text-align:right}' +
@@ -1337,6 +1337,9 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   function mandar(html, ventana) {
     if (ventana) {
       var d3 = ventana.document;
+      var pant = '<style>@media screen{body{background:#cfd4dc;padding:0 0 10mm}.hoja{width:210mm;height:292mm;margin:6mm auto;padding:8mm 9mm;background:#fff;box-shadow:0 2mm 6mm rgba(0,0,0,.25)}.hoja footer{left:9mm;right:9mm;bottom:8mm}.hoja.pozo{padding-bottom:14mm}' +
+        '.barra-imp{position:sticky;top:0;z-index:5;text-align:center;padding:4mm;background:#0b1a3d}.barra-imp button{font:800 16pt Montserrat,Arial,sans-serif;color:#fff;background:#2563eb;border:0;border-radius:2mm 6mm 2mm 6mm;padding:4mm 10mm}}@media print{.barra-imp{display:none}}</style>';
+      html = html.replace('<head>', '<head><meta name="viewport" content="width=860">').replace('</head>', pant + '</head>').replace('<body>', '<body><div class="barra-imp"><button type="button" onclick="window.print()">Imprimir / Guardar PDF</button></div>');
       d3.open(); d3.write(html.replace('</body>', '<script>(function(){var ok=false;function ir(){if(ok)return;ok=true;window.print();}if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(ir,300);});setTimeout(ir,2500);})();<\/script></body>')); d3.close();
       return;
     }
