@@ -763,6 +763,6 @@ html[data-tema] body > footer .reloj-pie::before { content: ""; display: inline-
 html.con-logo-h .linea .logo-barra.marca-logo { visibility: hidden; }
 @media print { .logo-h { display: none !important; } }
 
-/* Turno: letra blanca y borde fijo del color de la agencia (prueba 11/12); el brillo late en el mismo color */
-html[data-tema] body .titulo-sorteo h2 { border: 2px solid #c4161c !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
-@keyframes bordeTurno { 0%, 100% { border-color: #c4161c; box-shadow: 0 0 6px rgba(196,22,28,.45); } 50% { border-color: #ff2a2a; box-shadow: 0 0 16px rgba(255,42,42,.8), inset 0 0 8px rgba(196,22,28,.5); } }
+/* Turno: recuadro BLANCO con letra y borde del color de la agencia (prueba 11/12); el brillo late en el mismo color */
+html[data-tema] body .titulo-sorteo h2 { background: #fff !important; border: 3px solid #c4161c !important; color: #b0121a !important; -webkit-text-fill-color: #b0121a !important; text-shadow: none !important; }
+@keyframes bordeTurno { 0%, 100% { border-color: #c4161c; box-shadow: 0 0 6px rgba(196,22,28,.45); } 50% { border-color: #ff2a2a; box-shadow: 0 0 18px rgba(255,42,42,.85); } }
