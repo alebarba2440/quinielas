@@ -199,6 +199,8 @@ html.mq .titulo h1 { text-shadow: 0 4px 20px rgba(59,130,246,.6); }
 html.mq .marca img { height: 84px; }
 /* Bolillas nuevas (las mismas imágenes de /tv1); si no cargan, queda la dibujada */
 .bola { position: relative; }
+.bola.cimg:not(.sinimg) { background: none !important; box-shadow: none; }
+.bola.cimg:not(.sinimg) > span { visibility: hidden; }
 .bola img.foto { position: absolute; left: -2%; top: -2%; width: 104%; height: 104%; border: 0; pointer-events: none; }
 </style>
 </head>
@@ -270,7 +272,7 @@ var datos = null, actual = null, elegidas = [];
 
 function color(n) { return n <= 10 ? 'amarilla' : n <= 21 ? 'azul' : n <= 32 ? 'roja' : 'verde'; }
 function dos(n) { return (n < 10 ? '0' : '') + n; }
-function bola(n, clase) { return '<span class="bola ' + color(n) + (clase ? ' ' + clase : '') + '"><span>' + dos(n) + '</span><img class="foto" src="img/bolas/' + dos(n) + '.png" alt="" onerror="this.style.display=\'none\'"></span>'; }
+function bola(n, clase) { return '<span class="bola cimg ' + color(n) + (clase ? ' ' + clase : '') + '"><span>' + dos(n) + '</span><img class="foto" src="img/bolas/' + dos(n) + '.png" alt="" onerror="this.parentNode.className+=\' sinimg\';this.style.display=\'none\'"></span>'; }
 function plata(x) {
   if (x == null) return '';
   var dec = Math.round(x * 100) % 100 !== 0;

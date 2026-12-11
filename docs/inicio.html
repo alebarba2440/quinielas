@@ -133,6 +133,9 @@ header { text-align: center; padding: 6px 0 4px; }
   background: #fff; border: 4px solid #888; }
 .bola.am { border-color: #f5c518; } .bola.az { border-color: #2563eb; } .bola.ro { border-color: #dc2626; } .bola.ve { border-color: #16a34a; }
 .bola img { position: absolute; left: -6px; top: -6px; width: 46px; height: 46px; border: 0; }
+.bola.cimg { background: none; border-color: transparent !important; color: transparent; }
+.bola.cimg.sinimg { background: #fff; color: #111; }
+.bola.cimg.sinimg.am { border-color: #f5c518 !important; } .bola.cimg.sinimg.az { border-color: #2563eb !important; } .bola.cimg.sinimg.ro { border-color: #dc2626 !important; } .bola.cimg.sinimg.ve { border-color: #16a34a !important; }
 .bola.ok { box-shadow: 0 0 0 3px #22c55e, 0 0 14px 2px rgba(34,197,94,.8); }
 .bola.apag { opacity: .3; }
 .tablero { text-align: center; max-width: 640px; margin: 0 auto; }
@@ -788,7 +791,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   /* ---------- Mis jugadas: Quini 6 y Brinco (6 números) ---------- */
   // Colores como el bolillero: 0-10 amarillas, 11-21 azules, 22-32 rojas, 33-45 verdes
   function color(n) { return n <= 10 ? 'am' : n <= 21 ? 'az' : n <= 32 ? 'ro' : 've'; }
-  function bola(n, extra) { return '<span class="bola ' + color(n) + (extra ? ' ' + extra : '') + '">' + dos(n) + '<img src="img/bolas/' + dos(n) + '.png" alt="" loading="lazy" onerror="this.style.display=\'none\'"></span>'; }
+  function bola(n, extra) { return '<span class="bola cimg ' + color(n) + (extra ? ' ' + extra : '') + '">' + dos(n) + '<img src="img/bolas/' + dos(n) + '.png" alt="" onerror="this.parentNode.className+=\' sinimg\';this.style.display=\'none\'"></span>'; }
   function pozo(cfg) {
     // cfg: { clave, max, tab, ele, nom, azar, guardar, sel, lista, mods(sorteo) -> [{id, nombre, numeros, premios, minimo}], datos }
     var elegidas = [], editId = null;
@@ -796,10 +799,16 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     function pintarTablero() {
       var h = '';
       for (var n = 0; n <= cfg.max; n++) h += '<button type="button" data-n="' + n + '"' + (elegidas.indexOf(n) >= 0 ? ' class="elegida"' : '') + '>' + bola(n) + '</button>';
-      $(cfg.tab).innerHTML = h;
-      var e = '';
-      for (var i = 0; i < 6; i++) e += i < elegidas.length ? bola(elegidas[i]) : '<span class="hueco"></span>';
-      $(cfg.ele).innerHTML = e;
+      // el tablero se arma una sola vez; después solo se marca/desmarca (así no parpadean las imágenes)
+      if (!$(cfg.tab).getAttribute('data-ok')) { $(cfg.tab).innerHTML = h; $(cfg.tab).setAttribute('data-ok', '1'); }
+      else { var bs = $(cfg.tab).getElementsByTagName('button'); for (var z = 0; z < bs.length; z++) bs[z].className = elegidas.indexOf(+bs[z].getAttribute('data-n')) >= 0 ? 'elegida' : ''; }
+      // cada lugar de 'Tu jugada' se cambia por separado: solo se redibuja la bolilla que cambió
+      var ce = $(cfg.ele);
+      if (ce.getAttribute('data-l') !== '6') { ce.innerHTML = ''; for (var w = 0; w < 6; w++) ce.appendChild(document.createElement('span')); ce.setAttribute('data-l', '6'); }
+      for (var i = 0; i < 6; i++) {
+        var lug = ce.childNodes[i], hh = i < elegidas.length ? bola(elegidas[i]) : '<span class="hueco"></span>';
+        if (lug.getAttribute('data-h') !== hh) { lug.innerHTML = hh; lug.setAttribute('data-h', hh); }
+      }
       $(cfg.cuenta).innerHTML = elegidas.length + ' de 6';
       $(cfg.guardar).disabled = elegidas.length !== 6; $(cfg.controlar).disabled = elegidas.length !== 6;
     }
