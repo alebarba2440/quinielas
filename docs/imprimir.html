@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imprimir extractos · Agencia Bertolini</title>
+<link rel="icon" href="favicon.ico?v=2">
+<style>
+  :root { --azul:#1c4f8c; --azul2:#2a64a8; --oro:#f6b40e; --linea:#d5dde8; --suave:#5b6b80; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; background:#eef3f9; color:#14202e; }
+
+  /* ---------- Panel de selección (solo pantalla) ---------- */
+  .panel { max-width:760px; margin:0 auto; padding:16px; }
+  .panel h1 { font-size:20px; margin:4px 0 14px; color:var(--azul); }
+  .caja { background:#fff; border:1px solid var(--linea); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .caja h2 { font-size:14px; margin:0 0 10px; color:var(--suave); text-transform:uppercase; letter-spacing:.04em; display:flex; justify-content:space-between; align-items:center; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { display:flex; align-items:center; gap:7px; border:1px solid var(--linea); border-radius:10px; padding:9px 12px; cursor:pointer; user-select:none; font-size:15px; background:#f8fafc; }
+  .chip input { width:18px; height:18px; accent-color:var(--azul); margin:0; }
+  .chip:has(input:checked) { border-color:var(--azul2); background:#e6effa; }
+  .mini { font-size:12px; background:none; border:1px solid var(--linea); border-radius:6px; padding:3px 8px; cursor:pointer; color:var(--suave); text-transform:none; letter-spacing:0; }
+  select { font-size:16px; padding:8px 10px; border-radius:8px; border:1px solid var(--linea); background:#fff; }
+  .atajos { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .atajos button { flex:1; min-width:120px; padding:10px; border-radius:10px; border:1px solid var(--linea); background:#fff; font-size:14px; cursor:pointer; }
+  .imprimir { width:100%; padding:18px; font-size:19px; font-weight:700; border:0; border-radius:14px; background:var(--azul); color:#fff; cursor:pointer; margin-bottom:12px; }
+  .imprimir:disabled { opacity:.5; }
+  .aviso { font-size:13px; color:var(--suave); margin:6px 0 0; }
+
+  /* ---------- Hoja ---------- */
+  .hoja { background:#fff; max-width:800px; margin:0 auto 30px; padding:18px 22px; box-shadow:0 4px 20px rgba(0,0,0,.08); }
+  .enc { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid var(--azul); padding-bottom:6px; margin-bottom:10px; }
+  .enc img { height:38px; }
+  .enc .t { text-align:right; }
+  .enc .t b { font-size:17px; color:var(--azul); display:block; }
+  .enc .t span { font-size:12px; color:var(--suave); }
+  .bloque { break-inside:avoid; page-break-inside:avoid; margin-bottom:12px; }
+  .bloque h3 { margin:0 0 4px; font-size:14px; background:var(--azul); color:#fff; padding:4px 8px; border-radius:4px; display:flex; justify-content:space-between; }
+  .bloque h3 small { font-weight:400; opacity:.85; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  .qn th, .qn td { border:1px solid var(--linea); text-align:center; padding:1px 3px; font-size:12px; }
+  .qn th { background:#f1f5fa; font-size:11px; }
+  .qn td.pos { color:var(--suave); font-size:10px; width:22px; background:#fafbfd; }
+  .qn tr.cab td { font-weight:800; font-size:13px; background:#fff7e0; }
+  .qn td.sep { border:0; width:8px; background:#fff; }
+  .poc .nums { display:flex; gap:5px; margin:4px 0; flex-wrap:wrap; }
+  .poc .nums b { border:2px solid var(--azul); border-radius:50%; width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-size:13px; }
+  .poc .mod { display:grid; grid-template-columns: 150px 1fr; gap:4px 12px; align-items:start; padding:5px 0; border-bottom:1px dashed var(--linea); }
+  .poc .mod:last-child { border-bottom:0; }
+  .poc .mod .nm { font-weight:700; font-size:13px; padding-top:7px; }
+  .poc .pr { font-size:11px; color:#334; table-layout:fixed; width:380px; }
+  .poc .pr td:nth-child(1) { width:80px; } .poc .pr td:nth-child(2) { width:110px; } .poc .pr td:nth-child(3) { text-align:right; }
+  .poc .pr td { padding:1px 6px 1px 0; }
+  .vac { color:#b42318; font-weight:600; }
+  .vacio { font-size:13px; color:var(--suave); padding:6px 0; }
+
+  @media print {
+    @page { size:A4; margin:10mm; }
+    body { background:#fff; }
+    .panel { display:none; }
+    .hoja { box-shadow:none; margin:0; padding:0; max-width:none; }
+    .bloque h3, .qn th, .qn tr.cab td, .qn td.pos { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h1>🖨 Imprimir extractos</h1>
+
+  <div class="caja">
+    <h2>Fecha</h2>
+    <select id="fecha"></select>
+    <p class="aviso" id="avisoFecha"></p>
+  </div>
+
+  <div class="atajos">
+    <button data-atajo="todo">Todo</button>
+    <button data-atajo="quiniela">Solo Quiniela</button>
+    <button data-atajo="poceados">Solo Poceados</button>
+  </div>
+
+  <div class="caja">
+    <h2>Quiniela – turnos <button class="mini" data-grupo="turno">Todos / ninguno</button></h2>
+    <div class="chips" id="turnos"></div>
+  </div>
+  <div class="caja">
+    <h2>Quiniela – loterías <button class="mini" data-grupo="loteria">Todas / ninguna</button></h2>
+    <div class="chips" id="loterias"></div>
+  </div>
+  <div class="caja">
+    <h2>Poceados <button class="mini" data-grupo="poceado">Todos / ninguno</button></h2>
+    <div class="chips" id="poceados"></div>
+  </div>
+
+  <button class="imprimir" id="btnImprimir">🖨 Imprimir / Guardar PDF</button>
+  <p class="aviso">Para guardarlo como PDF, en la ventana de imprimir elegí <b>"Guardar como PDF"</b> como impresora. Abajo ves cómo va a salir la hoja.</p>
+</div>
+
+<div class="hoja" id="hoja"></div>
+
+<script>
+const TURNOS = [
+  { id:'previa', nombre:'La Previa', hora:'10:15' },
+  { id:'primera', nombre:'La Primera', hora:'12:00' },
+  { id:'matutina', nombre:'Matutina', hora:'15:00' },
+  { id:'vespertina', nombre:'Vespertina', hora:'18:00' },
+  { id:'nocturna', nombre:'Nocturna', hora:'21:00' },
+];
+// Mismo orden y nombres que la página principal.
+const LOTERIAS = [
+  { id:'ciudad', nombre:'Ciudad' },
+  { id:'provincia', nombre:'Buenos Aires' },
+  { id:'santafe', nombre:'Santa Fe' },
+  { id:'oro', nombre:'Oro' },
+  { id:'entrerios', nombre:'Entre Ríos' },
+  { id:'cordoba', nombre:'Córdoba' },
+];
+const POCEADOS = [
+  { id:'quini6', nombre:'Quini 6', archivo:'quini6.json' },
+  { id:'brinco', nombre:'Brinco', archivo:'brinco.json' },
+  { id:'loto', nombre:'Loto', archivo:'loto.json' },
+];
+
+const K = 'imprimir_sel_v1';
+const DEF = { turno: TURNOS.map(t => t.id), loteria: LOTERIAS.map(l => l.id), poceado: POCEADOS.map(p => p.id) };
+let sel;
+try { sel = Object.assign({}, DEF, JSON.parse(localStorage.getItem(K) || '{}')); } catch { sel = { ...DEF }; }
+const guardar = () => { try { localStorage.setItem(K, JSON.stringify(sel)); } catch {} };
+
+const $ = s => document.querySelector(s);
+const nocache = () => '?t=' + Date.now();
+const cache = {};
+const traer = async f => {
+  if (!(f in cache)) cache[f] = fetch('data/' + f + nocache(), { cache:'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  return cache[f];
+};
+const fechaLarga = iso => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('es-AR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+};
+const fechaCorta = iso => iso.split('-').reverse().join('/');
+const plata = x => x == null ? '' : '$ ' + Number(x).toLocaleString('es-AR', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const ver = (lot, n) => (lot === 'oro' && n && n.length > 3 ? n.slice(-3) : n);
+
+// ---------- Panel ----------
+function chips(cont, lista, grupo) {
+  $(cont).innerHTML = lista.map(x => `<label class="chip"><input type="checkbox" data-g="${grupo}" value="${x.id}" ${sel[grupo].includes(x.id) ? 'checked' : ''}>${x.nombre}</label>`).join('');
+}
+function pintarPanel() {
+  chips('#turnos', TURNOS, 'turno');
+  chips('#loterias', LOTERIAS, 'loteria');
+  chips('#poceados', POCEADOS, 'poceado');
+}
+document.addEventListener('change', e => {
+  const g = e.target.dataset.g; if (!g) return;
+  sel[g] = [...document.querySelectorAll(`input[data-g="${g}"]:checked`)].map(i => i.value);
+  guardar(); armar();
+});
+document.addEventListener('click', e => {
+  const g = e.target.dataset.grupo;
+  if (g) { const todos = DEF[g]; sel[g] = sel[g].length === todos.length ? [] : [...todos]; guardar(); pintarPanel(); armar(); }
+  const a = e.target.dataset.atajo;
+  if (a) {
+    sel.turno = a === 'poceados' ? [] : [...DEF.turno];
+    sel.loteria = sel.loteria.length ? sel.loteria : [...DEF.loteria];
+    sel.poceado = a === 'quiniela' ? [] : [...DEF.poceado];
+    guardar(); pintarPanel(); armar();
+  }
+});
+$('#fecha').onchange = armar;
+
+// ---------- Hoja ----------
+function tablaTurno(turno, res, lots) {
+  const cols = lots.filter(l => res[l.id] && res[l.id][turno.id] && res[l.id][turno.id].numeros && res[l.id][turno.id].numeros.some(Boolean));
+  if (!cols.length) return '';
+  const num = (l, i) => ver(l.id, (res[l.id][turno.id].numeros[i] || ''));
+  const sorteo = cols.map(l => res[l.id][turno.id].sorteo).find(Boolean);
+  // 1-10 a la izquierda, 11-20 a la derecha, como el extracto en papel.
+  let filas = '';
+  for (let i = 0; i < 10; i++) {
+    filas += `<tr${i === 0 ? ' class="cab"' : ''}><td class="pos">${i + 1}</td>${cols.map(l => `<td>${num(l, i)}</td>`).join('')}`
+           + `<td class="sep"></td><td class="pos">${i + 11}</td>${cols.map(l => `<td>${num(l, i + 10)}</td>`).join('')}</tr>`;
+  }
+  const cab = cols.map(l => `<th>${l.nombre}</th>`).join('');
+  return `<div class="bloque"><h3>${turno.nombre} <small>${turno.hora} hs${sorteo ? ' · Sorteo ' + sorteo : ''}</small></h3>
+    <table class="qn"><thead><tr><th></th>${cab}<th class="sep" style="border:0;background:#fff"></th><th></th>${cab}</tr></thead><tbody>${filas}</tbody></table></div>`;
+}
+
+function bloquePoceado(p, s) {
+  const mods = Object.values(s.modalidades || {}).map(m => {
+    const nums = m.numeros ? `<div class="nums">${m.numeros.map(n => `<b>${String(n).padStart(2, '0')}</b>`).join('')}</div>` : '';
+    const pr = (m.premios || []).map(x => `<tr><td>${x.aciertos} aciertos</td><td>${x.ganadores ? x.ganadores.toLocaleString('es-AR') + ' gan.' : '<span class="vac">VACANTE</span>'}</td><td>${plata(x.premio)}</td></tr>`).join('');
+    return `<div class="mod"><div class="nm">${m.nombre}</div><div>${nums}${pr ? `<table class="pr">${pr}</table>` : ''}</div></div>`;
+  }).join('');
+  return `<div class="bloque poc"><h3>${p.nombre}${s.plus ? ' Plus' : ''} <small>Sorteo ${s.sorteo} · ${fechaCorta(s.fecha)}</small></h3>${mods}</div>`;
+}
+
+let armando = 0;
+async function armar() {
+  const yo = ++armando;
+  const fecha = $('#fecha').value;
+  if (!fecha) return;
+  const lots = LOTERIAS.filter(l => sel.loteria.includes(l.id));
+  const turnos = TURNOS.filter(t => sel.turno.includes(t.id));
+  const pocs = POCEADOS.filter(p => sel.poceado.includes(p.id));
+
+  let html = `<div class="enc"><img src="logo-bertolini.png" alt="Agencia Bertolini" onerror="this.style.display='none'">
+    <div class="t"><b>Extractos oficiales</b><span>${fechaLarga(fecha)}</span></div></div>`;
+
+  if (turnos.length && lots.length) {
+    const dia = await traer(fecha + '.json');
+    const res = (dia && dia.resultados) || {};
+    const tablas = turnos.map(t => tablaTurno(t, res, lots)).filter(Boolean);
+    html += tablas.length ? tablas.join('') : `<p class="vacio">Todavía no hay resultados de quiniela para esta fecha.</p>`;
+  }
+
+  for (const p of pocs) {
+    const d = await traer(p.archivo);
+    // El último sorteo hasta la fecha elegida (los poceados no salen todos los días).
+    const s = d && (d.sorteos || []).filter(x => x.fecha <= fecha).sort((a, b) => b.fecha.localeCompare(a.fecha) || (b.sorteo - a.sorteo))[0];
+    if (s) html += bloquePoceado(p, s);
+  }
+  if (yo === armando) $('#hoja').innerHTML = html;
+}
+
+$('#btnImprimir').onclick = async () => {
+  $('#btnImprimir').disabled = true;
+  await armar();
+  // Espera a que cargue el logo antes de imprimir.
+  const img = $('#hoja img');
+  if (img && !img.complete) await new Promise(r => { img.onload = img.onerror = r; setTimeout(r, 1500); });
+  window.print();
+  $('#btnImprimir').disabled = false;
+};
+
+// ---------- Inicio ----------
+(async () => {
+  pintarPanel();
+  const idx = await traer('indice.json');
+  const fechas = (idx && idx.fechas) || [];
+  $('#fecha').innerHTML = fechas.map(f => `<option value="${f}">${fechaLarga(f)}</option>`).join('');
+  $('#avisoFecha').textContent = fechas.length ? '' : 'No se pudo cargar la lista de fechas.';
+  const q = new URLSearchParams(location.search);
+  if (q.get('fecha') && fechas.includes(q.get('fecha'))) $('#fecha').value = q.get('fecha');
+  await armar();
+  // imprimir.html?auto=1 → imprime apenas abre (para un acceso directo de "un click").
+  if (q.get('auto') === '1') $('#btnImprimir').click();
+})();
+</script>
+</body>
+</html>
