@@ -767,6 +767,8 @@ setInterval(cargar, 120000);
     }
     /* carteles sin fondo (Pubi y Quini 6 nueva): fondo mas oscuro y desenfocado (la tele vieja ignora el desenfoque) */
     var sinFondo = !!((it.img && Q6N[it.img]) || (it.c && (it.c.tipo === 'pubi' || (it.c.tipo === 'numeros' && it.c.fondo === 'martha'))));
+    /* en celular sin desenfoque ni fondo extra oscuro: se siguen viendo los numeros detras */
+    if (window.matchMedia && (matchMedia("(max-width: 760px)").matches || matchMedia("(pointer: coarse) and (max-height: 500px)").matches)) sinFondo = false;
     cont.style.background = sinFondo ? 'rgba(0,0,0,.7)' : '';
     cont.style.webkitBackdropFilter = sinFondo ? 'blur(6px)' : ''; cont.style.backdropFilter = sinFondo ? 'blur(6px)' : '';
     mostrando = true;
