@@ -1265,7 +1265,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     if (j === 'loto' && s.plus != null) extra += '<div class="caja"><b>Número Plus</b><span class="plus">' + s.plus + '</span></div>';
     var px = d.proximo;
     if (px && px.fecha && px.fecha > s.fecha) extra += '<div class="prox"><div class="prox-izq"><b>Próximo sorteo</b><span>' + fechaCorta(px.fecha) + (px.hora ? ' · ' + px.hora + ' hs' : '') + '</span></div>' + (px.pozo ? '<div class="prox-der"><small>Pozo estimado</small><strong>' + plata(px.pozo) + '</strong></div>' : '') + '</div>';
-    return '<section class="hoja pozo">' + cabecera('Extracto de ' + cfg.nombre, fechaLarga(s.fecha)) +
+    return '<section class="hoja pozo' + (cfg.orden.length < 3 ? ' pocos' : '') + '">' + cabecera('Extracto de ' + cfg.nombre, fechaLarga(s.fecha)) +
       '<div class="juego"><img src="' + logoPozo(cfg.logo) + '" alt="' + cfg.nombre + '"><span>Sorteo Nº ' + s.sorteo + '</span></div>' +
       bloques + (extra ? '<div class="extras">' + extra + '</div>' : '') + PIE + '</section>';
   }
@@ -1290,6 +1290,13 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     'footer{position:absolute;left:0;right:0;bottom:0;font-size:8pt;text-align:center;color:#777}' +
     '.juego{text-align:center;margin:0 0 4mm}.juego img{height:21mm;width:auto;vertical-align:middle}' +
     '.juego span{display:block;margin-top:2mm;font-size:12pt;font-weight:800;letter-spacing:2pt;text-transform:uppercase;color:#333}' +
+    '.hoja.pozo{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;padding-bottom:6mm}' +
+    '.pozo .mod{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex:1 1 auto;flex:1 1 auto;max-height:62mm}' +
+    '.pozo .extras,.pozo .juego,.pozo header{-webkit-flex:none;flex:none}' +
+    '.pozo .mod-izq{-webkit-flex:none;flex:none;width:54%}.pozo .mod-der{-webkit-flex:1;flex:1}' +
+    '.pocos .mod{-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:stretch;align-items:stretch;-webkit-justify-content:center;justify-content:center;max-height:none;padding:5mm 8mm}' +
+    '.pocos .mod-izq{width:100%;text-align:center}.pocos .mod-der{padding:5mm 0 0;-webkit-flex:none;flex:none}' +
+    '.pocos .bolas i{width:21mm;height:21mm;line-height:20mm;font-size:28pt;margin:0 2mm}.pocos .mod h2{font-size:22pt;margin-bottom:4mm}.pocos table.prem{font-size:14pt}.pocos .prem th{font-size:10pt}' +
     '.mod{display:table;width:100%;table-layout:fixed;margin:0 0 3.2mm;border:.4mm solid #222;border-radius:3mm;padding:3.2mm 5mm}' +
     '.mod-izq,.mod-der{display:table-cell;vertical-align:middle}.mod-izq{width:54%}.mod-der{padding-left:4mm}' +
     '.mod h2{margin:0 0 3mm;font-size:16pt;font-weight:800;letter-spacing:1.5pt;text-transform:uppercase}' +
