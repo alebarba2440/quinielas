@@ -173,6 +173,9 @@ footer { text-align: center; color: var(--suave); font-size: .8rem; margin-top: 
   .volver { order: 2; }
 }
 .plus { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 4px; font-weight: 800; color: var(--suave); }
+.plus-caja { grid-column: 1 / -1; border-color: #ffd23f !important; }
+.plus-caja .plus { margin: 0; font-size: 1.3rem; }
+.plus-nota { text-align: center; margin: 6px 0 0; color: var(--suave); font-size: .85rem; }
 .plus b { color: #ffd23f; letter-spacing: .08em; }
 .plus span { width: 44px; height: 44px; line-height: 44px; border-radius: 50%; background: #ffd23f; color: #111; font-weight: 900; font-size: 24px; text-align: center; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.45); }
 .plata small.cent { font-size: .75em; font-weight: inherit; opacity: .85; }
@@ -317,7 +320,6 @@ function pintar() {
     if (!md) return;
     html += '<article class="tarjeta"><h2>' + m.nombre + '' + '</h2>';
     if (md.numeros) html += '<div class="bolillas">' + md.numeros.map(function (n) { return bola(n, 'grande'); }).join('') + '</div>';
-    if (m.id === 'tradicional' && actual.plus != null) html += '<div class="plus">Número <b>PLUS</b> <span>' + actual.plus + '</span></div>';
     var of = actual.oficial;
     if (of && of.estado === 'distinto' && of.modalidades.indexOf(m.id) >= 0 && of.numeros && of.numeros[m.id])
       html += '<div class="dif-oficial">Extracto oficial de Santa Fe:<div class="bolillas">' + of.numeros[m.id].map(function (n) { return bola(n, 'chica'); }).join('') + '</div></div>';
@@ -331,6 +333,8 @@ function pintar() {
     }
     html += '</article>';
   });
+  // Número Plus (11/12): uno solo por sorteo, igual para todas las modalidades -> cuadro aparte abajo
+  if (actual.plus != null) html += '<article class="tarjeta plus-caja"><div class="plus">Número <b>PLUS</b> <span>' + actual.plus + '</span></div><p class="plus-nota">Es el mismo para todas las modalidades</p></article>';
   poner(g, html);
   var ofi = document.getElementById('oficial'), o = actual.oficial;
   ofi.className = 'oficial' + (o && o.estado === 'distinto' ? ' distinto' : '');

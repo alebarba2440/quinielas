@@ -121,6 +121,13 @@ table { border-collapse: collapse; }
 .plusb i { display: inline-block; vertical-align: middle; font-style: normal; font-weight: 900; font-size: 1.2em; letter-spacing: .06em; color: #ffd23f; margin-right: .3em; }
 .plusb b { display: inline-block; vertical-align: middle; width: 1.5em; height: 1.5em; line-height: 1.5em; text-align: center; font-size: 3.1em; font-weight: 900; color: #111; background: #ffd23f;
   -webkit-border-radius: 50%; border-radius: 50%; border: .07em solid #fff; -webkit-box-shadow: 0 4px 10px rgba(0,0,0,.5); box-shadow: 0 4px 10px rgba(0,0,0,.5); }
+/* Número Plus en cuadro aparte (11/12) */
+.plusbox { text-align: center; background: #1c1c1c; background: rgba(0,0,0,.5); border: .12em solid #ffd23f; padding: .35em .6em; margin: -.2em 0 .8em; line-height: 1;
+  -webkit-border-radius: .7em; -moz-border-radius: .7em; border-radius: .7em; white-space: nowrap; }
+.plusbox i { display: inline-block; vertical-align: middle; font-style: normal; font-weight: 900; font-size: 1.9em; letter-spacing: .06em; color: #ffd23f; }
+.plusbox b { display: inline-block; vertical-align: middle; width: 1.45em; height: 1.45em; line-height: 1.45em; text-align: center; font-size: 2.6em; font-weight: 900; color: #111; background: #ffd23f; margin: 0 .35em;
+  -webkit-border-radius: 50%; border-radius: 50%; border: .07em solid #fff; -webkit-box-shadow: 0 4px 10px rgba(0,0,0,.5); box-shadow: 0 4px 10px rgba(0,0,0,.5); }
+.plusbox small { display: inline-block; vertical-align: middle; font-size: 1.1em; font-weight: bold; color: #ccc; margin-left: .8em; }
 .cent { font-size: .7em; }
 .bola img.foto { position: absolute; left: -2%; top: -2%; width: 104%; height: 104%; border: 0; }
 .tablero td.r { width: 26%; text-align: right; -webkit-border-radius: 0 .7em .7em 0; border-radius: 0 .7em .7em 0; }
@@ -644,8 +651,10 @@ function dibujarLt() {
   var s = LT && LT.sorteos && (LT.sorteos[SEL.lt] || LT.sorteos[0]), s0 = LT && LT.sorteos && LT.sorteos[0];
   if (!s) return;
   var m = s.modalidades || {};
-  var h = banda('lt', 'LOTO PLUS', s) + '<table class="tablero">' + fila('Tradicional', m.tradicional, false, null, s.plus) + fila('Match', m.match) +
+  var h = banda('lt', 'LOTO PLUS', s) + '<table class="tablero">' + fila('Tradicional', m.tradicional) + fila('Match', m.match) +
     fila('Desquite', m.desquite) + fila('Sale o Sale', m.salesale, true) + '</table>';
+  // Número Plus (11/12): es uno solo por sorteo, igual para todas las modalidades -> cuadro aparte abajo
+  if (s.plus != null) h += '<div class="plusbox"><i>N&Uacute;MERO</i><b>' + s.plus + '</b><i>PLUS</i><small>para todas las modalidades</small></div>';
   var pr = LT.proximo;
   if (pr && pr.fecha && pr.sorteo > s0.sorteo) {
     var falta = minutosHasta(pr.fecha, pr.hora || '22:00');
