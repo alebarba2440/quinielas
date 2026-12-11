@@ -2,7 +2,8 @@ name: Quini 6 y Brinco
 
 # Trae el último sorteo del Quini 6 (miércoles y domingos 21:15) y lo guarda en docs/data/quini6.json,
 # y el del Brinco (domingos 21:00) en docs/data/brinco.json (brinco/fuente-brinco.js, fuera de scripts/
-# para no reiniciar el robot de las quinielas).
+# para no reiniciar el robot de las quinielas) y el del Loto Plus (miércoles y sábados 22:00) en
+# docs/data/loto.json (loto/fuente-loto.js, también fuera de scripts/).
 # Corre varias veces la noche del sorteo (los premios se publican un rato después de las bolillas)
 # y una vez por día de respaldo. Horarios en UTC (Argentina = UTC-3).
 # Como los horarios programados de GitHub a veces no se disparan (la noche del 2/12 no corrió ninguno),
@@ -14,10 +15,11 @@ name: Quini 6 y Brinco
 on:
   schedule:
     - cron: '*/15 0-3 * * 1,4'   # dom y mié de 21:00 a 0:45 (Argentina), respaldo
+    - cron: '*/15 1-3 * * 0'     # sáb de 22:00 a 0:45 (Loto), respaldo
     - cron: '0 11,15 * * *'      # 8:00 y 12:00 todos los días, respaldo
   push:
     branches: [main]
-    paths: ['scripts/fuente-quini6.js', 'brinco/**', '.github/workflows/quini6.yml']
+    paths: ['scripts/fuente-quini6.js', 'brinco/**', 'loto/**', '.github/workflows/quini6.yml']
   workflow_dispatch:
     inputs:
       cadena:
@@ -49,10 +51,10 @@ jobs:
           AHORA=$(TZ=America/Argentina/Buenos_Aires date +%H:%M)
           M=$(( 10#${AHORA%:*}*60 + 10#${AHORA#*:} ))
           INI=$(( 21*60+20 ))
-          # Ventana: miércoles y domingos desde las 21:20, y hasta la 1:00 del día siguiente (jueves / lunes)
+          # Ventana: miércoles, sábados (Loto) y domingos desde las 21:20, y hasta la 1:00 del día siguiente
           VENTANA=0
-          if { [ "$DIA" -eq 3 ] || [ "$DIA" -eq 7 ]; } && [ $M -ge $INI ]; then VENTANA=1; fi
-          if { [ "$DIA" -eq 4 ] || [ "$DIA" -eq 1 ]; } && [ $M -lt 60 ]; then VENTANA=1; fi
+          if { [ "$DIA" -eq 3 ] || [ "$DIA" -eq 6 ] || [ "$DIA" -eq 7 ]; } && [ $M -ge $INI ]; then VENTANA=1; fi
+          if { [ "$DIA" -eq 4 ] || [ "$DIA" -eq 7 ] || [ "$DIA" -eq 1 ]; } && [ $M -lt 60 ]; then VENTANA=1; fi
           # Botón "Activar ahora" del panel (juntosapp.com.ar/panel): busca hasta 4 horas desde que se tocó
           ACT=$(curl -s --max-time 10 https://juntosapp.com.ar/panel/api.php | jq -r '.activar.poceados // 0' 2>/dev/null || echo 0)
           ACT=$(( ${ACT:-0} / 1000 )) 2>/dev/null || ACT=0
@@ -63,9 +65,9 @@ jobs:
             echo "dormir=0" >> $GITHUB_OUTPUT
             echo "Reviso ahora ($AHORA, día $DIA, ventana $VENTANA)"
           else
-            # Minutos hasta el próximo miércoles o domingo a las 21:20
+            # Minutos hasta el próximo miércoles, sábado o domingo a las 21:20
             D=$DIA; ESPERA=$(( INI - M ))
-            while ! { [ "$D" -eq 3 ] || [ "$D" -eq 7 ]; } || [ $ESPERA -le 0 ]; do
+            while ! { [ "$D" -eq 3 ] || [ "$D" -eq 6 ] || [ "$D" -eq 7 ]; } || [ $ESPERA -le 0 ]; do
               D=$(( D % 7 + 1 )); ESPERA=$(( ESPERA + 1440 ))
             done
             [ $ESPERA -gt 340 ] && ESPERA=340
@@ -107,7 +109,7 @@ jobs:
         if: ${{ steps.hora.outputs.dormir == '0' || steps.espera.outputs.manual == '1' }}
         with:
           node-version: 22
-      - name: Leer el Quini 6 y el Brinco y publicar
+      - name: Leer el Quini 6, el Brinco y el Loto y publicar
         if: ${{ steps.hora.outputs.dormir == '0' || steps.espera.outputs.manual == '1' }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -122,10 +124,12 @@ jobs:
           DIA=$(TZ=America/Argentina/Buenos_Aires date -d '-1 hour' +%u)
           listo() {
             node -e '
-              const fs = require("fs"), f = process.argv[1], dom = process.argv[2] === "7";
-              const q = JSON.parse(fs.readFileSync("docs/data/quini6.json")).sorteos[0] || {};
-              let ok = q.fecha === f && q.oficial && q.oficial.premios;
-              if (dom) { const b = (JSON.parse(fs.readFileSync("docs/data/brinco.json")).sorteos || [])[0] || {}; ok = ok && b.fecha === f; }
+              const fs = require("fs"), f = process.argv[1], d = process.argv[2];
+              const leer = (a) => { try { return (JSON.parse(fs.readFileSync(a)).sorteos || [])[0] || {}; } catch (e) { return {}; } };
+              let ok = true;
+              if (d === "3" || d === "7") { const q = leer("docs/data/quini6.json"); ok = q.fecha === f && q.oficial && q.oficial.premios; }
+              if (d === "7") { const b = leer("docs/data/brinco.json"); ok = ok && b.fecha === f; }
+              if (d === "3" || d === "6") { const l = leer("docs/data/loto.json"); ok = ok && l.fecha === f && l.modalidades && l.modalidades.tradicional && (l.modalidades.tradicional.premios || []).length > 0; }
               process.exit(ok ? 0 : 1);' "$FECHA" "$DIA"
           }
           # Vigilante: si el robot de las quinielas no está corriendo ni en cola (y su última corrida
@@ -143,6 +147,7 @@ jobs:
             git pull -q --rebase || true
             node scripts/fuente-quini6.js --git || echo "Quini 6: error en esta pasada"
             node brinco/fuente-brinco.js --git || echo "Brinco: error en esta pasada"
+            node loto/fuente-loto.js --git || echo "Loto: error en esta pasada"
             [ -z "$CADENA" ] && break
             AHORA=$(TZ=America/Argentina/Buenos_Aires date +%H:%M)
             M=$(( 10#${AHORA%:*}*60 + 10#${AHORA#*:} ))
@@ -157,7 +162,7 @@ jobs:
               if [ $(date +%s) -ge $HASTA ]; then echo "Se terminó el tiempo de la búsqueda manual"; break; fi
               sleep 300; continue
             fi
-            if { [ "$DIA" -ne 3 ] && [ "$DIA" -ne 7 ]; }; then break; fi   # no es noche de sorteo (corrida de respaldo)
+            if { [ "$DIA" -ne 3 ] && [ "$DIA" -ne 6 ] && [ "$DIA" -ne 7 ]; }; then break; fi   # no es noche de sorteo (corrida de respaldo)
             if listo; then
               # Completo: espera acá hasta la 1:00 así la siguiente corrida ya duerme hasta el próximo sorteo
               if [ $M -ge $(( 21*60 )) ]; then R=$(( 1440 - M + 60 )); else R=$(( 60 - M )); fi
