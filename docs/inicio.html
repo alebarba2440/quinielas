@@ -165,6 +165,7 @@ header { text-align: center; padding: 6px 0 4px; }
 /* Hace cuánto */
 .respuesta { margin-top: 14px; text-align: center; font-weight: 800; font-size: 1.15rem; line-height: 1.5; }
 .respuesta .gr { display: block; font-size: 2.3rem; font-weight: 900; text-shadow: 0 4px 20px rgba(59,130,246,.6); }
+.cargando { color: rgba(255,255,255,.55); font-weight: 700; }
 .respuesta small { display: block; font-size: .85rem; color: rgba(255,255,255,.6); font-weight: 700; }
 
 /* Como en /q6: el tablero en un cuadro y "Tu jugada" aparte, con los números grandes */
@@ -579,7 +580,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   <section class="panel-p" id="pHace">
     <div class="caja">
       <h2 class="caja-tit">¿Hace cuánto no sale?</h2>
-      <p class="caja-sub" id="hSub">Buscá un número en los últimos sorteos.</p>
+      <p class="caja-sub" id="hSub">Buscá un número en los sorteos de los últimos 3 años.</p>
       <form class="form" id="formHace" autocomplete="off">
         <div class="campo num"><label for="hNum">Número</label><input class="grande" id="hNum" inputmode="numeric" maxlength="4" placeholder="00"></div>
         <div class="campo"><label for="hLot">Lotería</label><select id="hLot"></select></div>
@@ -625,6 +626,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     };
     x.send();
   }
+  var HIST = {}, HIST_EST = 0, HIST_INFO = null; // historial de 3 años (¿Hace cuánto?): 0 sin pedir, 1 bajando, 2 listo, 3 no se pudo
   function conDato(e, attr) { var b = e.target || e.srcElement; while (b && b.getAttribute && !b.getAttribute(attr)) b = b.parentNode; return b && b.getAttribute ? b : null; }
 
   /* ---------- Pestañas ---------- */
@@ -637,6 +639,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     }
     // Dirección completa: en juntosapp la página tiene <base> a GitHub y un '#…' suelto llevaba a los resultados
     try { location.replace(String(location.href).split('#')[0] + '#' + id.slice(1).toLowerCase()); } catch (e) {}
+    if (id === 'pHace') cargarHistorial();
   }
   $('pestanas').onclick = function (e) { var b = conDato(e, 'data-p'); if (b) { elegirPestana(b.getAttribute('data-p')); window.scrollTo(0, 0); } };
   $('pInicio').onclick = function (e) { var b = conDato(e, 'data-ir'); if (b) { elegirPestana(b.getAttribute('data-ir')); window.scrollTo(0, 0); } };
@@ -1012,35 +1015,102 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   }
   $('sRes').onclick = aJugada; $('sTabla').onclick = aJugada;
 
-  /* ---------- ¿Hace cuánto no sale? (con los días que hay en la web, sin base de datos aparte) ---------- */
+  /* ---------- ¿Hace cuánto no sale? (días del robot + historial del año actual y los 2 anteriores) ---------- */
+  // Historial: data/historial.json (índice) y data/historial-AAAA.json, uno por año (lo arma historial/historial.js).
+  // En cada año: dias[fecha][turno] = 6 textos de 80 cifras (20 números seguidos) en el orden de "lots"; la Oro va como "-123".
+  // Se baja recién al abrir esta pestaña (son ~2 MB) y queda en caché del navegador hasta que cambia.
+  function pedirFijo(url, ok, mal) { // sin el parámetro que evita la caché (el archivo cambia una vez por día)
+    var x = new XMLHttpRequest();
+    x.open('GET', url, true);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      if (x.status >= 200 && x.status < 300) { var d = null; try { d = JSON.parse(x.responseText); } catch (e) {} if (d) { ok(d); return; } }
+      if (mal) mal();
+    };
+    x.send();
+  }
+  function cargarHistorial() {
+    if (HIST_EST === 1 || HIST_EST === 2) return;
+    HIST_EST = 1;
+    pedir('data/historial.json', function (ind) {
+      var anios = (ind && ind.anios) || [], faltan = anios.length, v = encodeURIComponent(ind.actualizado || '');
+      if (!faltan) { HIST_EST = 3; return; }
+      HIST_INFO = ind;
+      function uno() { if (--faltan) return; HIST_EST = 2; subtituloHace(); if (soloNum($('hNum').value)) haceCuanto(); }
+      for (var i = 0; i < anios.length; i++) pedirFijo('data/historial-' + anios[i] + '.json?v=' + v, function (h) {
+        var lots = h.lots || [];
+        for (var f in h.dias) {
+          var d = h.dias[f], o = {};
+          for (var t in d) { o[t] = {}; for (var k = 0; k < lots.length; k++) if (d[t][k]) o[t][lots[k]] = d[t][k]; }
+          HIST[f] = o;
+        }
+        uno();
+      }, uno);
+    }, function () { HIST_EST = 3; });
+  }
+  // Un número de un extracto (texto de 4: la Oro "-123"), sea de los días del robot (lista) o del historial (texto seguido)
+  function extracto(f, t, l) {
+    var d = DIAS[f] && DIAS[f][t] && DIAS[f][t][l];
+    if (d) return d;
+    var h = HIST[f] && HIST[f][t] && HIST[f][t][l];
+    return h || null;
+  }
+  function numeroEn(ex, p) { return typeof ex === 'string' ? ex.substr(p * 4, 4) : ex[p]; }
+  function sorteosTodos() { // del más nuevo al más viejo: [{f, t}] con los días del robot y el historial
+    var vistos = {}, fs = [], out = [], f, t;
+    for (f in DIAS) { vistos[f] = 1; fs.push(f); }
+    for (f in HIST) if (!vistos[f]) fs.push(f);
+    fs.sort(); fs.reverse();
+    for (var i = 0; i < fs.length; i++) for (var j = TURNOS.length - 1; j >= 0; j--) {
+      t = TURNOS[j][0];
+      if ((DIAS[fs[i]] && DIAS[fs[i]][t]) || (HIST[fs[i]] && HIST[fs[i]][t])) out.push({ f: fs[i], t: t });
+    }
+    return out;
+  }
+  function fechaAnio(f) { var a = String(f).slice(0, 4), hoy = String(new Date().getFullYear()); return fechaLinda(f) + (a !== hoy ? '/' + a : ''); }
+  function diasDesde(f) {
+    var p = String(f).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]), h = new Date();
+    return Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()).getTime() - d.getTime()) / 864e5);
+  }
+  function subtituloHace() {
+    var s = sorteosTodos(); if (!s.length) return;
+    $('hSub').innerHTML = 'Buscá un número en ' + s.length + ' sorteos, desde el ' + fechaAnio(s[s.length - 1].f) + '.' +
+      (HIST_EST === 1 ? ' <span class="cargando">Cargando 3 años…</span>' : '');
+  }
   opciones($('hLot'), LOTERIAS, 'Todas');
   $('hLot').value = 'ciudad';
   function haceCuanto(e) {
     if (e && e.preventDefault) e.preventDefault();
+    cargarHistorial();
     var num = soloNum($('hNum').value), lot = $('hLot').value, ubi = +$('hUbi').value, k = num.length;
     if (!num) { $('hRes').innerHTML = ''; return false; }
-    var lista = sorteos(), lots = [], cuenta = 0, veces = 0, ultimo = null;
+    var lista = sorteosTodos(), lots = [], cuenta = 0, veces = 0, ultimo = null, viejo = '';
     for (var z = 0; z < LOTERIAS.length; z++) if (!lot || lot === LOTERIAS[z][0]) lots.push(LOTERIAS[z][0]);
     for (var i = 0; i < lista.length; i++) {
       var s = lista[i], hubo = false;
       for (var a = 0; a < lots.length; a++) {
-        var ex = DIAS[s.f][s.t][lots[a]]; if (!ex) continue;
-        hubo = true;
-        for (var p = 0; p < ubi; p++) if (ex[p].slice(4 - k) === num) { veces++; if (!ultimo) ultimo = { f: s.f, t: s.t, l: lots[a], pos: p + 1, hace: cuenta }; }
+        var ex = extracto(s.f, s.t, lots[a]); if (!ex) continue;
+        hubo = true; viejo = s.f;
+        for (var p = 0; p < ubi; p++) {
+          var v = numeroEn(ex, p);
+          if (v && v.length >= k && v.slice(v.length - k) === num) { veces++; if (!ultimo) ultimo = { f: s.f, t: s.t, l: lots[a], pos: p + 1, hace: cuenta }; }
+        }
       }
       if (hubo && !ultimo) cuenta++;
     }
     var donde = (lot ? nombre(LOTERIAS, lot) : 'todas las loterías') + (ubi === 1 ? ', a la cabeza' : ', en los 20');
-    var desde = lista.length ? fechaLinda(lista[lista.length - 1].f) : '';
-    var h;
+    var desde = viejo ? fechaAnio(viejo) : '';
+    var nd, h;
     if (ultimo) {
+      nd = diasDesde(ultimo.f);
       h = '<span class="gr">' + (ultimo.hace === 0 ? '¡Salió en el último sorteo!' : 'Hace ' + ultimo.hace + ' sorteo' + (ultimo.hace === 1 ? '' : 's')) + '</span>' +
-        'El <b>' + esc(num) + '</b> salió el <b>' + fechaLinda(ultimo.f) + '</b> en la <b>' + nombre(TURNOS, ultimo.t) + '</b> de ' + nombre(LOTERIAS, ultimo.l) +
+        'El <b>' + esc(num) + '</b> salió el <b>' + fechaAnio(ultimo.f) + '</b>' + (nd > 1 ? ' (hace ' + nd + ' días)' : '') + ' en la <b>' + nombre(TURNOS, ultimo.t) + '</b> de ' + nombre(LOTERIAS, ultimo.l) +
         (ultimo.pos === 1 ? ' (a la cabeza)' : ' (puesto ' + ultimo.pos + ')') + '.' +
         '<small>' + donde + '. Salió ' + veces + ' ' + (veces === 1 ? 'vez' : 'veces') + ' desde el ' + desde + '.</small>';
     } else {
       h = '<span class="gr">Más de ' + cuenta + ' sorteos</span>No salió desde el ' + desde + ' en ' + donde + '.';
     }
+    if (HIST_EST === 1) h += '<small class="cargando">Cargando los sorteos de los últimos 3 años…</small>';
     $('hRes').innerHTML = h;
     return false;
   }
@@ -1057,8 +1127,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     var ant = $('jDia').value; opciones($('jDia'), lista); if (ant) $('jDia').value = ant;
     dibujarJugadas();
     mostrarCabezas();
-    var s = sorteos();
-    if (s.length) $('hSub').innerHTML = 'Buscá un número en los últimos ' + s.length + ' sorteos (desde el ' + fechaLinda(s[s.length - 1].f) + ').';
+    subtituloHace();
     if (soloNum($('hNum').value)) haceCuanto();
   }
   function cargarTodo() {
