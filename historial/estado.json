@@ -1,8 +1,9 @@
 {
  "ciudad": {
-  "min": 49282,
+  "min": 48803,
   "max": 53281,
-  "fechaMin": "2024-04-24"
+  "fechaMin": "2024-01-02",
+  "completo": true
  },
  "oro": {}
 }
