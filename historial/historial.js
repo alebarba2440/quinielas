@@ -165,8 +165,18 @@ async function desdeCiudad(maxDia) {
 
 // 3. Oro (Montevideo) por fecha
 async function desdeOro() {
-  const { resultadosOro } = require('../scripts/fuente-oro.js'); // solo se lee
+  const { parsearOro } = require('../scripts/fuente-oro.js'); // solo se lee
+  // La página de Uruguay escribe los días 1 a 9 con cero ("05 de marzo") y "setiembre":
+  // se normaliza antes de usar el lector del robot (que busca "5 de marzo" y "septiembre").
+  const URL_ORO = process.env.ORO_URL || 'https://www.loteria.gub.uy/ver_resultados.php';
+  const resultadosOro = async (fecha) => {
+    const [y, m, d] = fecha.split('-').map(Number);
+    let html = await pedirHtml(`${URL_ORO}?vdia=${d}&vmes=${m}&vano=${y}`);
+    html = html.replace(/\b0(\d)(\s+de\s+)/gi, '$1$2').replace(/setiembre/gi, 'septiembre');
+    return parsearOro(html, fecha);
+  };
   const o = estado.oro;
+  if (o.version !== 2) { o.sin = []; o.version = 2; } // la 1ª carga marcó mal los días 1-9 y septiembre
   o.sin = o.sin || []; // fechas revisadas sin sorteo (feriados de Uruguay)
   const sin = new Set(o.sin);
   const fechas = [];
@@ -195,6 +205,29 @@ async function desdeOro() {
   }
   o.sin = [...sin].sort();
   console.log(`Oro: ${pedidos} días pedidos.`);
+}
+
+function pedirHtml(url) {
+  const https = require('node:https');
+  return new Promise((ok, mal) => {
+    const req = https.get(url, {
+      agent: false,
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36', Accept: 'text/html,*/*', Connection: 'close' },
+      timeout: 20000,
+    }, (res) => {
+      const partes = [];
+      res.on('data', (c) => partes.push(c));
+      res.on('end', () => {
+        if (res.statusCode < 200 || res.statusCode >= 300) return mal(new Error(`DNLQ respondió ${res.statusCode}`));
+        const buf = Buffer.concat(partes);
+        let html = buf.toString('utf8');
+        if (html.includes('\ufffd')) html = buf.toString('latin1');
+        ok(html);
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error('DNLQ: tardó demasiado')));
+    req.on('error', mal);
+  });
 }
 
 function guardar(final) {
