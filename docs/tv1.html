@@ -603,6 +603,11 @@ function ubicarLogo() {
   var sp = v.getElementsByTagName('span')[0];
   if (!sp) return;
   var fs = parseFloat(document.body.style.fontSize) || 16;
+  // (12/12) Antes de medir se vuelve todo a su tamaño normal (logo y 'Sorteo ...'). Si no, cada vez que se llamaba
+  // (cada 2 s) medía lo que había dejado la vez anterior y quedaba yendo y viniendo: la fecha y 'Sorteo' daban saltitos
+  var lgJ = el(LOGOS_J[vista]), as0 = v.getElementsByTagName('a');
+  if (lgJ) lgJ.style.height = '';
+  for (var i0 = 0; i0 < as0.length; i0++) if (as0[i0].className === 'selS') { as0[i0].style.fontSize = ''; as0[i0].style.width = ''; as0[i0].style.lineHeight = ''; }
   // el texto va abajo de todo del renglón (tiene relleno arriba): se mide desde su borde de abajo
   var top = arribaDe(sp) + sp.offsetHeight - Math.round(fs * 1.7 * 1.3) - jc.offsetHeight + Math.round(fs * 0.8);
   // Celular parado: un poco más de aire entre el logo del juego y 'Sorteo ...' (pedido 7/12)
@@ -611,9 +616,7 @@ function ubicarLogo() {
   else top -= Math.round(fs * 1.2);   // en PC y tele también un poco de aire (pedido 7/12)
   // (12/12) Si el logo no entra arriba (pasaba con el Loto en pantallas bajas: 'PLUS' quedaba tapado por 'Sorteo ...'),
   // se achica el logo lo justo para que entre, en vez de dejarlo pisado
-  var lgJ = el(LOGOS_J[vista]);
   if (lgJ) {
-    lgJ.style.height = '';
     if (top < 0 && lgJ.offsetHeight) {
       var hN = lgJ.offsetHeight + top;
       if (hN > lgJ.offsetHeight * 0.5) { lgJ.style.height = hN + 'px'; top = 0; }
