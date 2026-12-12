@@ -1010,7 +1010,32 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
 @keyframes avisoGira { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 #avisoNum .p { font-weight: 800; color: #ffd9d9; }
 #avisoNum .m { font-weight: 900; letter-spacing: .12em; color: #fff; opacity: .85; }
-@media print { #avisoQ6 { display: none !important; } }
+@media print { #avisoQ6, #propCel { display: none !important; } }
+/* propagandas del celular (pedido 11/12): franja fija abajo, solo en celular, pasan de a una; se cargan en el panel */
+#propCel { display: none; }
+@media (max-width: 760px) {
+  #propCel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #0d0d0d; border-top: 2px solid #c4161c; padding: 6px 8px 6px; box-shadow: 0 -6px 18px rgba(0,0,0,.6); text-align: center; }
+  #propCel .pc { position: relative; margin: 0 auto; overflow: hidden; border-radius: 12px; -webkit-border-radius: 12px; }
+  #propCel .pc img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #propCel .pc img.foto { position: static; display: block; width: auto; height: auto; max-width: 100%; margin: 0 auto; }
+  #propCel .pc b { position: absolute; text-align: center; font-family: Nunito, Arial, sans-serif; font-weight: 900; white-space: nowrap; color: #c4161c; }
+  #propCel .pc b.c { color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  #propCel .num { text-align: center; color: #fff; font-family: Nunito, Arial, sans-serif; background: #3a0507; }
+  #propCel .num .t { font-weight: 900; letter-spacing: .06em; text-shadow: 0 0 .4em #ff2a31; }
+  #propCel .num .cn, #propCel .num .pn { text-align: center; font-weight: 900; white-space: nowrap; }
+  #propCel .num .cn { color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,.45); }
+  #propCel .num .pn { color: #8f0d12; }
+  #propCel .num .p { font-weight: 800; color: #ffd9d9; }
+  #propCel .num .pe, #propCel .num .ce, #propCel .num .pt { position: absolute; border-radius: 50%; text-align: center; font-weight: 900; box-sizing: border-box; }
+  #propCel .num .pt { color: #111; z-index: 1; }
+  #propCel .num .pe { background: #fff; border: 2px solid #c4161c; }
+  #propCel .num .ce { background: #c4161c; color: #fff; border: 3px solid #fff; z-index: 2; }
+  #propCel .pts { line-height: 8px; margin-top: 5px; }
+  #propCel .pts i { display: inline-block; width: 7px; height: 7px; border-radius: 4px; background: #555; margin: 0 4px; }
+  #propCel .pts i.on { background: #c4161c; }
+  body.conProp > footer, body.conProp main ~ footer { display: none !important; }
+}
+
 </style>
 <div id="avisoQ6"><img id="avisoQ6m" src="img/quini6-miercoles.jpg" alt="Hoy sortea Quini 6 - Cierra 19:45 hs"><img id="avisoQ6s" src="img/quini6-sabado.jpg" alt="Juga y gana Quini 6 - Cierra hoy"><img id="avisoFoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div id="avisoNum"></div><img id="avisoQ6mN" class="nueva" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Hoy sortea Quini 6"><img id="avisoQ6sN" class="nueva" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Juga y gana Quini 6"><div id="avisoPubi"><img id="avisoPubiImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><b></b></div><div id="avisoMartha"><img id="avisoMarthaImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><span id="marthaNums"></span></div><div id="avisoReloj"><i></i><b></b></div></div>
 <script type="text/javascript">
@@ -1119,14 +1144,14 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   }
   /* numeros sobre 'El dato de Martha': centro (rojo) y 5 petalos en el orden de la flor (arriba y a la derecha); medidas sobre img/martha.png */
   var MARTHA_P = [[0.7165, 0.4929, 0.1116], [0.7107, 0.1388, 0.0661], [0.9174, 0.3952, 0.0686], [0.8421, 0.7776, 0.0677], [0.5934, 0.7762, 0.0656], [0.5165, 0.3938, 0.0683]];
-  function numerosMartha(el, n, t) {
+  function numerosMartha(el, n, t, destino) {
     var h = '', i;
     for (i = 0; i < n.length && i < 6; i++) {
       var p = MARTHA_P[i], s = String(n[i] || ''), r = t.w * p[2], d = Math.round(2 * r) + 'px';
       var fs = r * [1.3, 1.3, 1.15, 0.85, 0.66, 0.55][Math.min(5, s.length)];
       h += '<b' + (i === 0 ? ' class="c"' : '') + ' style="left:' + Math.round(t.w * p[0] - r) + 'px;top:' + Math.round(t.h * p[1] - r) + 'px;width:' + d + ';height:' + d + ';line-height:' + d + ';font-size:' + Math.round(fs) + 'px">' + esc(s) + '</b>';
     }
-    document.getElementById('marthaNums').innerHTML = h;
+    (destino || document.getElementById('marthaNums')).innerHTML = h;
   }
   function ubicar(el, t) { el.style.width = t.w + 'px'; el.style.height = t.h + 'px'; el.style.left = t.x + 'px'; el.style.top = t.y + 'px'; el.style.display = 'block'; }
   function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -1265,6 +1290,60 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
       }
     }
   }
+  /* ---------- Propagandas del celular (pedido 11/12) ----------
+     Franja fija abajo de la pantalla, solo en celular; pasan de a una cada P.prop.seg segundos. Se cargan en la pestaña Propagandas del panel. */
+  var propEl = null, propVista = '', propI = 0, propDesde = 0;
+  function esCelular() { return !!(window.matchMedia && matchMedia('(max-width: 760px)').matches); }
+  function propDeHoy() {
+    var r = [], L = P.propagandas || [], dia = ar().getUTCDay();
+    for (var i = 0; i < L.length; i++) {
+      var c = L[i];
+      if (!c || !c.on || !tiene(c.dias, dia)) continue;
+      if (c.tipo === 'foto' && !c.foto) continue;
+      if (c.tipo === 'numeros' && (!c.numeros || !c.numeros.length)) continue;
+      if (c.tipo === 'pubi' && !c.numero) continue;
+      r.push(c);
+    }
+    return r;
+  }
+  function propDibujar(c, H) {
+    var W = (window.innerWidth || document.documentElement.clientWidth) - 16, d = document.createElement('div'), t, ratio;
+    d.className = 'pc';
+    if (c.tipo === 'foto') {
+      d.innerHTML = '<img class="foto" alt="" style="max-height:' + H + 'px" src="' + fotoURL(c.foto) + '">';
+      return d;
+    }
+    ratio = c.tipo === 'pubi' ? 2.2233 : c.fondo === 'martha' ? 1.7139 : 16 / 9;
+    t = { w: Math.min(W, Math.round(H * ratio)) }; t.h = Math.round(t.w / ratio);
+    d.style.width = t.w + 'px'; d.style.height = t.h + 'px';
+    if (c.tipo === 'pubi') { d.innerHTML = '<img alt="" src="' + PUBI + '"><b></b>'; numeroPubi(d, c.numero, t); }
+    else if (c.fondo === 'martha') { d.innerHTML = '<img alt="" src="' + MARTHA + '"><div></div>'; numerosMartha(d, c.numeros, t, d.getElementsByTagName('div')[0]); }
+    else { d.className = 'pc num'; armarNumeros(d, c, t); }
+    return d;
+  }
+  function propTick() {
+    var L = esCelular() ? propDeHoy() : [], ahora = new Date().getTime();
+    if (!L.length) {
+      if (propEl) { propEl.style.display = 'none'; document.body.className = document.body.className.replace(/\s*conProp/g, ''); document.body.style.paddingBottom = ''; }
+      propVista = ''; return;
+    }
+    if (!propEl) { propEl = document.createElement('div'); propEl.id = 'propCel'; document.body.appendChild(propEl); }
+    var seg = Math.max(2, (P.prop && P.prop.seg) || 6) * 1000;
+    if (propVista && ahora - propDesde >= seg) { propI++; propDesde = ahora; }
+    if (propI >= L.length) propI = 0;
+    var H = Math.min(150, Math.round((window.innerHeight || 700) * 0.2));
+    var clave = JSON.stringify(L[propI]) + '|' + propI + '/' + L.length + '|' + H + '|' + window.innerWidth;
+    if (clave === propVista) return;
+    if (!propVista) propDesde = ahora;
+    propVista = clave;
+    propEl.innerHTML = '';
+    propEl.appendChild(propDibujar(L[propI], H));
+    if (L.length > 1) { var pts = document.createElement('div'), ph = ''; pts.className = 'pts'; for (var k = 0; k < L.length; k++) ph += '<i' + (k === propI ? ' class="on"' : '') + '></i>'; pts.innerHTML = ph; propEl.appendChild(pts); }
+    propEl.style.display = 'block';
+    if (!/conProp/.test(document.body.className)) document.body.className += ' conProp';
+    document.body.style.paddingBottom = (H + 34) + 'px';
+  }
+  setInterval(propTick, 1000);
   var c0 = document.getElementById('avisoQ6');
   if (c0) c0.onclick = function () { c0.className = ''; c0.style.display = 'none'; mostrando = false; libreDesde = new Date().getTime() + PAUSA; };
   setInterval(tick, 1000);
