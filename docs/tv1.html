@@ -261,9 +261,11 @@ body { background: transparent; }
 #cambiaJuego a { display: inline-block; width: 33.33%; text-align: center; padding: 10px 0; color: #fff; font-weight: 900; letter-spacing: .06em;
   text-decoration: none; -webkit-border-radius: 3px 18px 3px 18px; border-radius: 3px 18px 3px 18px; }
 #cambiaJuego a.activo { background: #c4161c; background: linear-gradient(to right, #e11d24 0%, #7a0d11 100%); }
+/* (12/12) Mientras carga no se ve el logo del juego ni los tableros: aparecen cuando ya están en su tamaño y lugar (antes se veían grandes y después se achicaban/movían) */
+body.cargando #juegoCentro, body.cargando .vista, body.cargando #logoH { visibility: hidden; }
 </style>
 </head>
-<body>
+<body class="cargando">
 <div id="logoH" style="display:none"><img id="logoHimg" src="logo-bertolini.png" alt="Bertolini, Agencia Oficial 6310/000"></div>
 <table id="cab"><tr>
   <td style="width:7em"><img id="logo" src="logo-bertolini.png" alt=""></td>
@@ -586,8 +588,9 @@ function ajustar() {
   var sobra = h - (el('aviso').offsetTop + el('aviso').offsetHeight);
   el(v).style.marginTop = Math.max(0, Math.floor(sobra / 2) - 4) + 'px';
   ubicarLogo();
+  ubicarLogo();   // otra vez: 'Sorteo ...' cambió de ancho/letra y el logo quedaba 1-2 px corrido (se veía saltar)
   // el bolillero y la fecha se ubican enseguida (antes esperaban hasta 2 s y se veía el salto)
-  if (window.logoH) logoH();
+  if (typeof logoH === 'function') logoH();   // (12/12) window.logoH es también el div #logoH: antes tiraba error si los datos llegaban antes de leer el resto de la página
 }
 
 // Un juego por pantalla: Quini 6 y a los 10 segundos Brinco, y así
@@ -606,6 +609,16 @@ function ubicarLogo() {
   var alto = window.innerHeight || document.documentElement.clientHeight, ancho = window.innerWidth || document.documentElement.clientWidth;
   if (alto > ancho * 1.1) top -= Math.round(fs * 2.5);
   else top -= Math.round(fs * 1.2);   // en PC y tele también un poco de aire (pedido 7/12)
+  // (12/12) Si el logo no entra arriba (pasaba con el Loto en pantallas bajas: 'PLUS' quedaba tapado por 'Sorteo ...'),
+  // se achica el logo lo justo para que entre, en vez de dejarlo pisado
+  var lgJ = el(LOGOS_J[vista]);
+  if (lgJ) {
+    lgJ.style.height = '';
+    if (top < 0 && lgJ.offsetHeight) {
+      var hN = lgJ.offsetHeight + top;
+      if (hN > lgJ.offsetHeight * 0.5) { lgJ.style.height = hN + 'px'; top = 0; }
+    }
+  }
   jc.style.top = Math.max(0, top) + 'px';
   // 'Sorteo ...' del mismo ancho que el logo del juego (pedido 7/12); si el texto es más largo, manda el texto
   var lg = el(LOGOS_J[vista]), as = v.getElementsByTagName('a');
@@ -672,9 +685,9 @@ function dibujar() {
 }
 
 function cargar() {
-  pedir('data/quini6.json', function (d) { var pri = !Q6; Q6 = d; dibujar(); if (pri && vista === 0) aparecer('vistaQ6'); }, function () {});
-  pedir('data/brinco.json', function (d) { BR = d; dibujar(); }, function () {});
-  pedir('data/loto.json', function (d) { LT = d; dibujar(); }, function () {});
+  pedir('data/quini6.json', function (d) { Q6 = d; dibujar(); llego(); }, llego);
+  pedir('data/brinco.json', function (d) { BR = d; dibujar(); llego(); }, llego);
+  pedir('data/loto.json', function (d) { LT = d; dibujar(); llego(); }, llego);
 }
 
 // Punto de estado del robot (misma señal que la página normal y /tv): data/estado.json
@@ -757,6 +770,21 @@ setInterval(reloj, 15000);
 leerEstado();
 setInterval(crono, 1000);
 setInterval(ubicarLogo, 2000);
+// (12/12) Primera carga: se espera a los 3 archivos (o 4 s como mucho) y recién ahí se muestra todo,
+// ya con el tamaño final. Antes cada archivo que llegaba volvía a achicar/mover los logos.
+var faltan = 3, mostrado0 = false;
+function llego() { faltan--; if (faltan <= 0) mostrarYa(); }
+function mostrarYa() {
+  if (mostrado0) return;
+  if (!Q6 && !BR && !LT) { setTimeout(mostrarYa, 1000); return; }   // sin datos todavía: sigue esperando
+  mostrado0 = true;
+  if (!hayDatos(vista)) vista = siguiente(vista);
+  mostrar(vista);
+  document.body.className = document.body.className.replace(/\bcargando\b/, '');
+}
+setTimeout(function () { faltan = 0; mostrarYa(); }, 4000);
+// la letra Nunito llega después: cuando está, se vuelve a acomodar (si no, todo se corría unos píxeles)
+if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(function () { ajustar(); });
 cargar();
 // Recarga completa cada 6 horas por si la tele queda prendida días enteros
 setTimeout(function () { location.reload(); }, 6 * 3600000);
