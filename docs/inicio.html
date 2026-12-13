@@ -61,6 +61,22 @@ header { text-align: center; padding: 6px 0 4px; }
 .cab small { display: block; font-size: .72rem; font-weight: 800; color: #1e3a8a; text-transform: uppercase; letter-spacing: .04em; }
 .cab b { font-size: 1.5rem; font-weight: 900; letter-spacing: .04em; }
 
+/* Doble Chance (13/12): ticket no ganador de quiniela de Santa Fe que cobra el premio del día */
+.doble { margin: 14px auto 0; max-width: 900px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-flex-wrap: wrap; flex-wrap: wrap;
+  background: #fff; color: #111; border-radius: 4px 22px 4px 22px; padding: 10px 16px; box-shadow: 0 10px 30px -14px rgba(0,0,0,.8); }
+.doble .dc-tit { -webkit-flex: 0 0 auto; flex: 0 0 auto; padding-right: 16px; margin-right: 16px; border-right: 2px solid #dbeafe; line-height: 1.1; }
+.doble .dc-tit b { display: block; font-size: 1.35rem; font-weight: 900; letter-spacing: .04em; color: #1d4ed8; }
+.doble .dc-tit small { display: block; font-size: .78rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: .04em; margin-top: 3px; }
+.doble .dc-premio { -webkit-flex: 0 0 auto; flex: 0 0 auto; margin-right: 18px; font-size: 1.9rem; font-weight: 900; color: #15803d; letter-spacing: .01em; }
+.doble .dc-dat { -webkit-flex: 1 1 260px; flex: 1 1 260px; font-weight: 700; color: #334155; line-height: 1.35; }
+.doble .dc-dat b { color: #111; font-weight: 900; }
+@media (max-width: 560px) {
+  .doble { padding: 10px 12px; text-align: center; -webkit-justify-content: center; justify-content: center; }
+  .doble .dc-tit { padding: 0 0 6px; margin: 0 0 6px; border-right: 0; border-bottom: 2px solid #dbeafe; -webkit-flex-basis: 100%; flex-basis: 100%; }
+  .doble .dc-premio { margin: 0 0 4px; -webkit-flex-basis: 100%; flex-basis: 100%; font-size: 1.7rem; }
+  .doble .dc-dat { font-size: .92rem; }
+}
+
 /* Pestañas */
 .pestanas { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: center; justify-content: center; margin: 28px 0 0; }
 .pestana { margin: 4px; border: 1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.35); color: #fff; font-weight: 900; font-size: 1.05rem; letter-spacing: .05em;
@@ -412,6 +428,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     </nav>
 
     <div class="cabezas" id="cabezas" style="display:none"><div class="tit" id="cabezasTit"></div><div class="fila" id="cabezasFila"></div></div>
+    <div class="doble" id="doble" style="display:none"></div>
 
 
     <h2 class="poz-tit">Poceados: controlá tu jugada</h2>
@@ -686,6 +703,15 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     fs.sort(); fs.reverse();
     for (var i = 0; i < fs.length; i++) for (var j = TURNOS.length - 1; j >= 0; j--) if (DIAS[fs[i]][TURNOS[j][0]]) out.push({ f: fs[i], t: TURNOS[j][0] });
     return out;
+  }
+  /* Doble Chance (Lotería de Santa Fe, lun a sáb después de la Nocturna): data/doble.json lo llena el robot */
+  function mostrarDoble(d) {
+    var u = d && d.sorteos && d.sorteos[0]; if (!u || !u.ticket) return;
+    var donde = u.agencia ? 'Agencia <b>' + esc(u.agencia) + '</b>' + (u.localidad ? ' · ' + esc(u.localidad) : '') : '';
+    $('doble').innerHTML = '<div class="dc-tit"><b>DOBLE CHANCE</b><small>Sorteo ' + u.concurso + ' · ' + fechaLinda(u.fecha) + '</small></div>' +
+      (u.premio ? '<div class="dc-premio">' + plata(u.premio) + '</div>' : '') +
+      '<div class="dc-dat">Ganó el ticket <b>' + esc(u.ticket) + '</b>' + (u.turno ? ' de la ' + esc(u.turno) : '') + (donde ? '<br>' + donde : '') + '</div>';
+    $('doble').style.display = '';
   }
   function mostrarCabezas() {
     var s = sorteos(); if (!s.length) return;
@@ -1359,6 +1385,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     pedir('data/quini6.json', function (d) { Q6.datos(d); });
     pedir('data/brinco.json', function (d) { BR.datos(d); });
     pedir('data/loto.json', function (d) { LT.datos(d); });
+    pedir('data/doble.json', mostrarDoble);
   }
   dibujarJugadas();
   cargarTodo();

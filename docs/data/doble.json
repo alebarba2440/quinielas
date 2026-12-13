@@ -1,0 +1,18 @@
+{
+ "sorteos": [
+  {
+   "concurso": 1000,
+   "fecha": "2026-12-12",
+   "premio": 500000,
+   "ticket": "210039383",
+   "sorteoQuiniela": 12944,
+   "turno": "Nocturna",
+   "prescribe": "2026-12-28",
+   "agencia": "09271-018",
+   "localidad": "Santa Fe, Santa Fe",
+   "direccion": "B. Centenario M 6 L 8 Y 9",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01000_12_12_2026_22_10_13.pdf"
+  }
+ ],
+ "actualizado": "2026-12-13T13:00:00.000Z"
+}
