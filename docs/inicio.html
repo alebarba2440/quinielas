@@ -479,7 +479,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 .col .c-entrerios { border-color: #0e9f6e; } .col .c-entrerios small { background: #0e9f6e; }
 .col .c-cordoba { border-color: #1d5fd1; } .col .c-cordoba small { background: #1d5fd1; }
 /* PC: botones de poceados más altos para que los dos cuadros queden parejos */
-@media (min-width: 761px) { .col .pozo-it { padding-top: 24px; padding-bottom: 24px; } .col .pozo-it img { max-height: 70px; } }
+@media (min-width: 761px) { .col .pozo-it { padding-top: 30px; padding-bottom: 30px; } .col .pozo-it img { max-height: 70px; } }
 /* 13/12: Doble Chance con la localidad destacada */
 .doble .dc-loc { line-height: 1.05; margin-bottom: 4px; }
 .doble .dc-loc small { display: block; font-size: .7rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: #93c5fd; }
@@ -487,6 +487,15 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 .doble .dc-loc i { font-style: normal; font-weight: 800; font-size: .95rem; color: rgba(255,255,255,.7); margin-left: 6px; }
 .doble .dc-ag, .doble .dc-tk { font-size: .95rem; }
 .doble .dc-ag b { font-size: 1.1rem; }
+.doble .dc-premio { text-align: center; line-height: 1.1; }
+.doble .dc-premio small { display: block; margin-top: 4px; font-size: .9rem; font-weight: 800; color: rgba(255,255,255,.8); letter-spacing: 0; }
+.doble .dc-premio small b { color: #fff; font-size: 1.05rem; }
+@media (min-width: 561px) {
+  .col .doble .dc-tit { -webkit-flex-basis: 100%; flex-basis: 100%; border-right: 0; margin: 0 0 8px; padding: 0 0 6px; border-bottom: 2px solid rgba(147,197,253,.3); text-align: center; }
+  .col .doble { -webkit-justify-content: space-around; justify-content: space-around; }
+  .col .doble .dc-premio { margin-right: 10px; }
+  .col .doble .dc-dat { -webkit-flex: 0 1 auto; flex: 0 1 auto; text-align: center; }
+}
 </style>
 </head>
 <body>
@@ -796,10 +805,9 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     var loc = String(u.localidad || ''), coma = loc.indexOf(','), ciudad = coma > 0 ? loc.slice(0, coma) : loc, prov = coma > 0 ? loc.slice(coma + 1).replace(/^\s+/, '') : '';
     if (prov.toLowerCase() === ciudad.toLowerCase()) prov = ''; // "Santa Fe, Santa Fe": no repetir
     $('doble').innerHTML = '<div class="dc-tit"><b>DOBLE CHANCE</b><small>Sorteo ' + u.concurso + ' · ' + fechaLinda(u.fecha) + '</small></div>' +
-      (u.premio ? '<div class="dc-premio">' + plata(u.premio) + '</div>' : '') +
+      '<div class="dc-premio">' + (u.premio ? plata(u.premio) : '') + '<small>Ticket <b>' + esc(u.ticket) + '</b>' + (u.turno ? ' · ' + esc(u.turno) : '') + '</small></div>' +
       '<div class="dc-dat">' + (ciudad ? '<div class="dc-loc"><small>Salió en</small><b>' + esc(ciudad) + '</b>' + (prov ? '<i>' + esc(prov) + '</i>' : '') + '</div>' : '') +
-      (u.agencia ? '<div class="dc-ag">Agencia <b>' + esc(u.agencia) + '</b></div>' : '') +
-      '<div class="dc-tk">Ticket <b>' + esc(u.ticket) + '</b>' + (u.turno ? ' de la ' + esc(u.turno) : '') + '</div></div>';
+      (u.agencia ? '<div class="dc-ag">Agencia <b>' + esc(u.agencia) + '</b></div>' : '') + '</div>';
     $('doble').style.display = '';
   }
   function mostrarCabezas() {
