@@ -745,7 +745,8 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   var DIAS = {}, FECHAS_JSON = [];
   function guardarExtracto(f, t, l, nums) {
     if (!nums || nums.length !== 20) return;
-    for (var i = 0; i < 20; i++) if (!/^\d{4}$/.test(nums[i] || '')) return;
+    for (var i = 0; i < 20; i++) if (!(l === 'oro' ? /^\d{3,4}$/ : /^\d{4}$/).test(nums[i] || '')) return; // la Oro llega con 3 cifras
+    if (l === 'oro') { var o = []; for (var q = 0; q < 20; q++) o.push(nums[q].length === 3 ? '-' + nums[q] : nums[q]); nums = o; } // como en el historial: "-123"
     if (!DIAS[f]) DIAS[f] = {};
     if (!DIAS[f][t]) DIAS[f][t] = {};
     DIAS[f][t][l] = nums;
@@ -773,9 +774,11 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   function mostrarCabezas() {
     var s = sorteos(); if (!s.length) return;
     var u = s[0], ex = DIAS[u.f][u.t], h = '';
-    for (var i = 0; i < LOTERIAS.length; i++) {
-      var n = ex[LOTERIAS[i][0]]; if (!n) continue;
-      h += '<div class="cab"><small>' + LOTERIAS[i][1] + '</small><b>' + (LOTERIAS[i][0] === 'oro' ? n[0].slice(1) : n[0]) + '</b></div>';
+    // mismo orden que la tabla de resultados
+    var ORDEN = [['ciudad', 'Ciudad'], ['provincia', 'Buenos Aires'], ['santafe', 'Santa Fe'], ['oro', 'Oro'], ['entrerios', 'Entre Ríos'], ['cordoba', 'Córdoba']];
+    for (var i = 0; i < ORDEN.length; i++) {
+      var n = ex[ORDEN[i][0]]; if (!n) continue;
+      h += '<div class="cab c-' + ORDEN[i][0] + '"><small>' + ORDEN[i][1] + '</small><b>' + (ORDEN[i][0] === 'oro' ? n[0].slice(-3) : n[0]) + '</b></div>';
     }
     if (!h) return;
     $('cabezasTit').innerHTML = 'Últimas cabezas · ' + nombre(TURNOS, u.t) + ' del ' + fechaLinda(u.f);
