@@ -161,6 +161,8 @@ header { text-align: center; padding: 6px 0 4px; }
 .sueno:hover { background: rgba(59,130,246,.3); }
 .tabla-suenos { margin-top: 12px; }
 .tabla-suenos summary { cursor: pointer; text-align: center; font-weight: 900; color: #93c5fd; }
+.sueno i { font-style: normal; font-weight: 700; font-size: .72em; color: #93c5fd; margin-left: 6px; text-transform: uppercase; letter-spacing: .03em; }
+.mas-res { text-align: center; color: rgba(255,255,255,.6); font-weight: 700; font-size: .9rem; padding: 6px; width: 100%; }
 
 /* Hace cuánto */
 .respuesta { margin-top: 14px; text-align: center; font-weight: 800; font-size: 1.15rem; line-height: 1.5; }
@@ -569,10 +571,14 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   <section class="panel-p" id="pSuenos">
     <div class="caja">
       <h2 class="caja-tit">Soñé con…</h2>
-      <p class="caja-sub">Escribí lo que soñaste (o un número) y te decimos a qué jugarle. Tocalo para anotarlo en tus jugadas.</p>
-      <div class="form"><div class="campo" style="max-width:420px;-webkit-flex-basis:260px;flex-basis:260px"><label for="sTxt">Soñé con</label><input id="sTxt" placeholder="ej: perro, plata, agua, 47"></div></div>
+      <p class="caja-sub">Escribí lo que soñaste, un nombre, un oficio, un animal (o un número) y te decimos a qué jugarle. Tocalo para anotarlo en tus jugadas.</p>
+      <div class="form"><div class="campo" style="max-width:420px;-webkit-flex-basis:260px;flex-basis:260px"><label for="sTxt">Soñé con</label><input id="sTxt" placeholder="ej: perro, plata, Juan, albañil, 47"></div></div>
       <div class="suenos" id="sRes"></div>
       <details class="tabla-suenos"><summary>Ver la tabla completa (00 al 99)</summary><div class="suenos" id="sTabla"></div></details>
+      <details class="tabla-suenos" data-cat="nom"><summary>Ver los nombres (<span id="cuNom"></span>)</summary><div class="suenos" id="sNom"></div></details>
+      <details class="tabla-suenos" data-cat="ofi"><summary>Ver los oficios y profesiones</summary><div class="suenos" id="sOfi"></div></details>
+      <details class="tabla-suenos" data-cat="ani"><summary>Ver los animales</summary><div class="suenos" id="sAni"></div></details>
+      <details class="tabla-suenos" data-cat="mas"><summary>Ver más sueños (tabla nueva y otras)</summary><div class="suenos" id="sMas"></div></details>
     </div>
   </section>
 
@@ -969,22 +975,202 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     'La bocha', 'Las flores', 'La pelea', 'Mal tiempo', 'La iglesia', 'La linterna', 'El humo', 'Los piojos', 'El Papa', 'La rata',
     'El miedo', 'El excusado', 'El médico', 'El enamorado', 'El cementerio', 'Los anteojos', 'El marido', 'La mesa', 'La lavandera', 'Los hermanos'];
   // Palabras parecidas para encontrar el sueño aunque no se escriba igual
-  var EXTRA = { 0: 'huevo', 1: 'mar pileta rio nadar', 2: 'bebe hijo nene chico criatura', 4: 'dormir colchon', 5: 'gata gatito', 6: 'perra perrito can',
-    7: 'arma pistola tiro disparo', 8: 'fuego quemar', 9: 'rio', 10: 'tomar teta', 12: 'militar guerra policia', 13: 'mala suerte', 14: 'borracha alcohol tomar',
+  var EXTRA = { 0: 'huevo', 1: 'mar pileta rio nadar lago oceano canilla', 2: 'bebe hijo nene chico criatura pibe hijito', 4: 'dormir colchon siesta', 5: 'gata gatito', 6: 'perra perrito can',
+    7: 'arma pistola tiro disparo bala balazo', 8: 'fuego quemar', 9: 'rio', 10: 'tomar teta', 12: 'militar guerra policia ejercito', 13: 'mala suerte mufa', 14: 'borracha alcohol tomar ebrio',
     15: 'nena hija', 17: 'accidente', 18: 'herida', 19: 'pez pescar', 20: 'cumpleanos baile', 21: 'esposa novia', 22: 'locura', 23: 'cocina comida', 24: 'yegua',
     25: 'pollo', 26: 'misa', 27: 'pelo', 28: 'montana cerro', 31: 'luz electricidad', 32: 'plata dolar billete', 33: 'jesus dios', 35: 'pajaro', 37: 'diente muela',
-    39: 'tormenta llover', 40: 'padre sacerdote', 42: 'zapato zapatilla', 44: 'preso presa policia', 45: 'tomar', 46: 'tomate', 47: 'muerte velorio difunto finado cajon',
-    48: 'muerto hablando', 49: 'asado', 53: 'bote', 55: 'cancion cantar', 56: 'caer', 58: 'ahogar', 59: 'planta', 61: 'arma', 62: 'agua', 63: 'boda casarse',
-    64: 'llorar', 65: 'caza', 66: 'gusano', 67: 'serpiente', 69: 'vicio', 70: 'muerto', 71: 'caca mierda', 73: 'enfermo', 75: 'beso', 76: 'fuego',
-    77: 'piernas', 79: 'robo robar', 81: 'flor', 82: 'pelear golpe', 83: 'tormenta', 85: 'linterna', 89: 'raton', 90: 'susto', 91: 'bano inodoro',
-    92: 'doctor', 93: 'amor', 94: 'cementerio tumba', 95: 'lentes', 96: 'esposo', 99: 'hermano hermana' };
+    39: 'tormenta llover', 40: 'padre sacerdote', 42: 'zapato zapatilla', 44: 'preso presa policia', 45: 'tomar', 46: 'tomate', 47: 'muerte velorio difunto finado cajon ataud funeral',
+    48: 'muerto hablando', 49: 'asado', 53: 'bote', 55: 'cancion cantar', 56: 'caer', 58: 'ahogar', 59: 'planta', 61: 'arma', 62: 'agua', 63: 'boda casarse novios',
+    64: 'llorar', 65: 'caza', 66: 'gusano', 67: 'serpiente', 69: 'vicio', 70: 'muerto', 71: 'caca mierda popo', 73: 'enfermo enfermedad', 75: 'beso', 76: 'fuego',
+    77: 'piernas', 79: 'robo robar asalto', 81: 'flor', 82: 'pelear golpe pina trompada', 83: 'tormenta', 85: 'linterna', 89: 'raton', 90: 'susto', 91: 'bano inodoro',
+    92: 'doctor', 93: 'amor', 94: 'cementerio tumba sepultura', 95: 'lentes', 96: 'esposo', 99: 'hermano hermana' };
   function normal(s) {
     s = String(s || '').toLowerCase();
     var a = 'áàäâéèëêíìïîóòöôúùüûñ', b = 'aaaaeeeeiiiioooouuuun';
     for (var i = 0; i < a.length; i++) s = s.split(a.charAt(i)).join(b.charAt(i));
     return s;
   }
+  var MAS = {
+    mas: 'El abandono=28;Abuelos=98;El aceite=38;Amigos=94;Anillo de novia=95;El ascensor=87;El auto=02;El avión=51;' +
+      'El barro=33;La basura=65;El bigote=90;El boliche=73;La botella=88;La bruja=85;El calor=22;El campo=26;' +
+      'El cañón=10;El carilindo=15;El cartonero=37;La casa=78;La castaña=36;Los celos=70;El celular=31;Los chinos=81;' +
+      'El chisme=32;El cielo=13;El colectivo=79;La computadora=07;La convivencia=59;Corte de pelo=23;Los cuernos=76;' +
+      'El delivery=80;Descalzo=12;El desnudo=60;La despedida=93;El despertador=63;La deuda=69;El diablo=36;' +
+      'El diario=30;Los dólares=49;El dueño de casa=31;El embarazo=68;Embotellamiento=74;El encuentro=05;El enojo=25;' +
+      'La ensaladera=89;La escalera=91;La escuela=92;El espejo=77;El estrés=62;Mi ex=38;El examen=21;La familia=54;' +
+      'Famoso=16;La foto=35;El frío=58;El fútbol=83;Los gallegos=55;Gay=61;El gimnasio=11;La heladera=27;' +
+      'El homicidio=97;Lo inconfesable=01;Insectos=18;El jefe=72;La llamada=29;Llegar tarde=99;El manosanta=48;' +
+      'La mariposa=23;El mate=71;Los mellizos=98;La mentira=86;El microondas=09;El minero=11;La mordida=67;Nietos=89;' +
+      'La noticia=14;La operación=39;El oro=40;La oscuridad=67;El papel=88;Las pastas=43;El payaso=75;El pelado=04;' +
+      'El pis=56;La playa=82;Políticos=53;La puerta=24;La risa=41;La salida=45;La separación=47;El sexo=19;Stripper=17;' +
+      'La suegra=84;El supermercado=42;Tatuajes=10;El taxi=66;El televisor=03;La tentación=50;El trabajo=55;' +
+      'La traición=34;Vecinos=46;La venganza=20;La vergüenza=08;El viaje=57;La visita=96;Volar=44',
+    ofi: 'Actor=75;Afilador=41;Agricultor=66;Albañil=74;Almacenero=00;Ama de Casa=21;Arquitecto=84;Artesano=03;' +
+      'Astrólogo=28;Bailarina=20;Bancario=71;Barman=14;Bombero=08;Buscavidas=69;Cadete=87;Cajero=44;Cantante=26;' +
+      'Carnicero=49;Carpintero=51;Cartero=83;Cerrajero=79;Chapista=17;Chofer=18;Contador=34;Deportista=82;Diariero=72;' +
+      'Diseñador=09;Doméstica=52;Eclesiástico=33;Electricista=31;Empleado=96;Enfermera=77;Farmacéutico=29;Feriante=25;' +
+      'Ferretero=11;Ferroviario=43;Fletero=90;Florista=81;Fotógrafo=47;Fumigador=46;Funebrero=94;Gasista=91;Gomero=05;' +
+      'Gráfico=63;Guardavidas=58;Heladero=70;Herrero=04;Ingeniero=62;Jardinero=59;Jockey=24;Joyero=42;Jubilado=13;' +
+      'Kiosquero=89;Lavandero=98;Librero=68;Locutor=61;Maestro=02;Marinero=53;Masajista=56;Mecánico=85;Modista=15;' +
+      'Mozo=97;Músico=55;Obrero=64;Oculista=95;Panadero=50;Parrillero=86;Pedicura=73;Peluquero=27;Periodista=76;' +
+      'Pescador=19;Pintor=35;Planografista=30;Plomero=01;Político=67;Portero=45;Profesor=40;Prostituta=78;Psicólogo=22;' +
+      'Quinielero=32;Repostero=10;Sastre=88;Secretaria=16;Sodero=39;Tapicero=54;Taxista=65;Técnico=93;Telefonista=60;' +
+      'Tornero=80;Transportista=36;Vendedor=48;Veterinario=06;Viajante=99;Vidriero=38;Zapatero=57',
+    ani: 'Aguila=00;Antílope=03;Ardilla=36;Armiño=21;Bisonte=49;Boa=78;Buey=45;Búfalo=25;Burro=69;Caballo Blanco=24;' +
+      'Caballo de Carro=68;Caballo Negro=47;Cabra=92;Caimán=90;Camaleón=88;Camello=57;Canguro=52;Carnero=34;Castor=23;' +
+      'Cebra=13;Cerdo=41;Chacal=79;Chimpancé=48;Chinchilla=20;Ciervo=96;Cocodrilo=42;Comadreja=65;Conejo=51;Dragón=76;' +
+      'Dromedario=12;Elefante=55;Escuerzo=43;Foca=19;Gacela=15;Gato Angora=50;Gato Barcino=35;Gato Blanco=29;' +
+      'Gato Montés=28;Gato Negro=05;Gorila=44;Guanaco=01;Hiena=64;Hipopótamo=14;Iguana=73;Jabalí=22;Jaguar=80;' +
+      'Jirafa=77;Koala=37;Lagartija=84;Lagarto=39;León=63;Leopardo=75;Liebre=72;Llama=26;Lobo=56;Lobo Marino=53;' +
+      'Mamut=61;Marmota=97;Marta=60;Mono=99;Morsa=62;Mula=17;Mulita=91;Murciélago=31;Nutria=09;Oso Blanco=93;' +
+      'Oso Gris=98;Oso Hormiguero=87;Oso Negro=40;Oso Pardo=86;Oveja=33;Pantera Negra=74;Pecarí=85;Perezoso=04;' +
+      'Perro Blanco=06;Perro Negro=07;Potrillo=16;Puma=38;Reno=81;Rinoceronte=10;Sapo=58;Tapir=71;Ternero=02;Tigre=82;' +
+      'Toro=08;Tortuga=59;Víbora Cascabel=66;Vicuña=27;Visón=30;Vizcacha=70;Yacaré=94;Yarará=67;Zorro Azul=18;' +
+      'Zorro Gris=83;Zorro Plateado=32;Zorro Rojo=46',
+    nom: 'Abayubá=66;Abdón=36;Abel=71;Abelardo=18;Abraham=56;Ada=60;Adalberto=42;Adán=36;Adela=47;Adelaido=38;Adelina=89;' +
+      'Adelino=89;Adelio=80;Ademar=72;Adis=90;Adith=45;Adolfo=21;Adriana=66;Adriano=66;Agapito=44;Agenor=20;' +
+      'Agripina=01;Agueda=84;Agustín=57;Agustina=55;Aída=21;Alba=33;Albérrico=31;Albertina=15;Alberto=36;Albino=27;' +
+      'Alcibíades=81;Alcides=85;Alda=19;Aldo=01;Alejandra=34;Alejandro=34;Alejo=37;Alelí=48;Alexis=32;Alfonso=19;' +
+      'Alfredo=31;Alicia=31;Alida=96;Alionzo=51;Alma=94;Alpides=18;Alvaro=59;Amabilia=95;Amada=67;Amadeo=37;Amado=67;' +
+      'Amalia=47;Amalio=47;Amancio=91;Amanda=32;Amapola=19;Amaranto=11;Ambrosia=98;Ambrosio=98;Amelia=73;Ameliana=13;' +
+      'América=99;Américo=99;Amilcar=51;Aminta=26;Amira=46;Amiro=46;Amparo=51;Ana=02;Anabel=42;Anacleto=69;Anahí=55;' +
+      'Analía=01;Anastasia=87;Anastasio=87;Andrea=50;Andrés=90;Anelio=02;Ángel=05;Ángela=05;Angélica=81;Aníbal=83;' +
+      'Aniceto=84;Anselmo=80;Antenor=91;Antonia=39;Antonina=37;Antonio=43;Anuncia=15;Anunciación=01;Aparicio=17;' +
+      'Apolinario=13;Apolo=74;Apolonio=70;Aquilino=03;Arabela=41;Araceli=66;Aracía=62;Aramís=00;Arazati=55;Arcadio=33;' +
+      'Arcángel=58;Argentina=91;Argentino=91;Ariel=21;Ariosto=81;Aristóbulo=67;Aristóteles=64;Arley=20;Arlindo=13;' +
+      'Armando=75;Armonía=51;Arnaldo=20;Arnoldo=68;Arsencio=98;Arsenio=90;Artemio=01;Artigas=27;Arturo=91;Ascensión=07;' +
+      'Asdrúbal=05;Astrid=21;Astur=31;Asunción=57;Asunta=56;Atahualpa=60;Ataídes=48;Atalíbar=18;Atanasildo=03;' +
+      'Atanasio=07;Ataulfo=41;Atibe=80;Atilano=23;Atilia=95;Atilio=95;Atlántida=05;Augusta=30;Augusto=30;Aurelia=46;' +
+      'Aurelio=46;Auristela=33;Aurora=03;Avelina=52;Avelino=52;Axel=11;Azucena=37;Baldomero=47;Baltasar=62;Bárbara=30;' +
+      'Bartolomé=73;Bartolomeo=59;Basilia=07;Basilio=07;Basilisio=18;Bautista=04;Beatriz=83;Belarmina=10;Belda=16;' +
+      'Belisario=88;Belmiro=27;Beltrán=00;Benedicto=38;Benicia=90;Benicio=90;Benigno=47;Benito=82;Benjamín=71;' +
+      'Berengué=21;Bernabé=24;Bernarda=18;Bernardette=12;Bernardino=33;Bernardo=61;Berta=63;Bertoldo=72;Betina=94;' +
+      'Bety=58;Bibiana=00;Bienvenido=01;Blademir=04;Blanca=90;Blas=00;Bolívar=44;Bonifacio=35;Boris=88;Bradamante=99;' +
+      'Braulio=75;Brenda=14;Brígida=57;Brígido=57;Bruno=95;Buenaventura=06;Bustamante=51;Calixto=17;Camelia=53;' +
+      'Camila=35;Camilo=50;Cándido=96;Carina=01;Carla=22;Carlos=37;Carlota=68;Carmela=56;Carmelo=56;Carmen=21;' +
+      'Carola=13;Carolina=45;Casiana=47;Casiano=47;Casimira=44;Casimiro=44;Catalina=95;Catalino=95;Cayetano=84;' +
+      'Cecilia=39;Ceferino=83;Celania=11;Celedonio=04;Celeste=53;Celestino=00;Celia=32;Celina=67;Celino=67;Celmar=64;' +
+      'Celmiro=80;Celso=74;Cervantes=78;César=07;Cipriana=26;Cipriano=26;Ciriaca=57;Ciriaco=57;Cirilo=79;Cirio=83;' +
+      'Clara=77;Clarisa=60;Claudia=13;Claudio=79;Clebar=83;Clemente=47;Clementina=37;Cleto=99;Climaco=72;Clodoveo=08;' +
+      'Clorinda=81;Clota=68;Clotilde=44;Concepción=62;Conrado=26;Consolación=92;Constancia=16;Constante=55;' +
+      'Constantino=24;Consuelo=31;Cora=44;Coralio=67;Cornelia=77;Cornelio=77;Corradino=11;Cosme=15;Crisanto=97;' +
+      'Crisóstomo=26;Cristina=15;Cristóbal=52;Cupertino=08;Custodio=01;Cyro=77;Daisy=40;Dalel=08;Dalia=44;Dalila=83;' +
+      'Dalmiro=47;Damasio=19;Dámaso=58;Damián=58;Daniel=99;Daniela=26;Danila=91;Danilo=91;Dante=87;Danubio=29;Dany=20;' +
+      'Dardo=09;Darey=00;Dario=23;Darling=77;Darwin=31;David=59;Deborah=76;Dehair=72;Delba=18;Delfi=36;Delfina=95;' +
+      'Delfino=95;Delfo=13;Delia=25;Deliberto=42;Delmira=73;Delmiro=73;Demetria=54;Demetrio=54;Denisse=23;Deolinda=82;' +
+      'Deolindo=82;Deomar=81;Desiderio=31;Diamante=77;Diamantino=58;Diana=72;Diego=68;Dilba=77;Dina=22;Dinorah=89;' +
+      'Diógenes=70;Diolindo=75;Dionisia=36;Dionisio=36;Dogomar=39;Dolores=61;Dominga=82;Domingo=12;Donaldo=00;' +
+      'Donato=67;Dora=00;Doris=53;Dorotea=70;Doroteo=70;Douglas=60;Duilia=32;Duilio=32;Duvimioso=08;Ecilda=77;Eda=39;' +
+      'Edelbert=80;Edelina=70;Edelmira=40;Edelmiro=40;Edelweis=63;Edgard=75;Edilio=69;Edison=62;Edith=22;Edmundo=64;' +
+      'Edorilda=42;Eduardo=08;Eduviges=01;Efraín=10;Efren=24;Egisto=28;Eglis=13;Einir=88;Eladio=86;Elba=68;Elbio=81;' +
+      'Eleazar=61;Eleazaro=36;Electra=71;Elena=06;Eleonor=72;Eleuterio=24;Elia=86;Elianoro=83;Elías=31;Eliberto=49;' +
+      'Elida=19;Elido=37;Elina=68;Elio=44;Eliodoro=47;Elira=83;Elisa=49;Eliseo=42;Elizabeth=61;Elizardo=19;Elmira=21;' +
+      'Eloisa=29;Eloy=72;Elsa=72;Elvira=99;Ema=06;Emelinda=62;Emeterio=28;Emetersio=59;Emilia=36;Emiliano=65;Emilio=69;' +
+      'Emir=38;Encarnación=04;Engracia=00;Enid=15;Enilda=79;Enrique=78;Enriqueta=95;Enzo=77;Epifania=66;Epifanio=66;' +
+      'Epursi=11;Eraldo=13;Erardo=62;Erasmo=26;Ercilia=85;Ercilio=85;Ercolino=13;Erebo=77;Erico=25;Ermenesildo=87;' +
+      'Erminda=42;Erminia=82;Erminio=82;Ernestina=66;Ernesto=97;Ervan=24;Escolástica=05;Escolástico=05;Esmeralda=57;' +
+      'Esperanza=53;Estanislao=59;Esteban=05;Estefanía=71;Estela=44;Esther=98;Estrella=66;Euclides=52;Eudelia=34;' +
+      'Eudoro=69;Eudosio=08;Eufemia=63;Eufemio=63;Eufrasia=44;Eufronio=89;Eugenia=76;Eugenio=76;Eulalia=39;Eulogio=87;' +
+      'Eusebio=27;Eustaquia=99;Eustaquio=99;Eva=99;Evangelina=95;Evangelino=95;Evaristo=96;Ever=75;Exaltación=91;' +
+      'Exequiel=75;Expédito=93;Ezequiel=88;Fabián=95;Fabiana=40;Fabio=07;Fabiola=35;Facunda=58;Facundo=60;Fanny=65;' +
+      'Fausta=57;Faustina=65;Faustino=65;Fausto=81;Federico=85;Fedor=17;Felicia=56;Feliciana=61;Feliciano=61;' +
+      'Felicio=56;Felipe=70;Felisardo=71;Félix=42;Ferdinando=94;Fermín=30;Fermina=30;Fernando=80;Fidel=78;' +
+      'Filadelfio=93;Filogenia=81;Filomena=93;Filomeno=93;Finella=33;Flavio=05;Flora=94;Florencia=53;Florencio=42;' +
+      'Florentina=46;Florinda=50;Foad=33;Fortunato=84;Francisco=22;Franco=52;Franklin=46;Freddy=83;Fredesvindo=87;' +
+      'Froilán=66;Fructuoso=06;Fulgencio=27;Fulvio=05;Gabino=02;Gabito=52;Gabriel=29;Gaetano=93;Galileo=77;Gaspar=87;' +
+      'Gastón=92;Gaudenio=71;Genaro=57;Generosa=16;Generoso=16;Genoveva=54;Georgelina=27;Gerardo=63;Germán=17;' +
+      'Gerónimo=31;Gertrudis=46;Gervasio=25;Gianella=90;Gianni=53;Gilberto=39;Gilda=45;Gino=98;Giordano=19;Gisela=61;' +
+      'Gisifredo=92;Giulio=09;Gladys=42;Glauco=43;Gloria=32;Godofredo=73;Gonzalo=89;Gotardo=15;Gracia=45;Graciana=68;' +
+      'Graciano=68;Graciela=07;Gregoria=65;Gregorio=65;Griselda=40;Gualberto=69;Guido=19;Guillermina=49;Guillermino=49;' +
+      'Guillermo=85;Gumersindo=16;Gunter=21;Gustavo=96;Gutemberg=95;Guzmán=06;Hamlet=15;Haroldo=43;Haydeé=52;Heber=81;' +
+      'Hebert=73;Héctor=40;Helenio=10;Heleodoro=75;Helidya=85;Helios=28;Heraclio=55;Heráclito=65;Heriberto=28;' +
+      'Hermacia=02;Hérman=96;Hermenegildo=14;Hermes=93;Hermeto=64;Herminia=07;Hermógenes=48;Hernán=64;Higinio=53;' +
+      'Hilaria=54;Hilario=54;Hilarión=81;Hilda=26;Hildegard=13;Hipólito=97;Holmes=38;Homero=79;Honorato=70;Honoria=31;' +
+      'Honorio=31;Horacio=67;Hortensia=90;Huberto=14;Hugo=93;Humberto=57;Ida=43;Ider=02;Ignacia=82;Ignacio=62;Igor=61;' +
+      'Ilda=56;Ildefonso=67;Ildenaro=04;Ildes=39;Ilusión=71;Indalecio=03;Inés=54;Inocencia=98;Inocencio=98;Inocente=89;' +
+      'Iracema=34;Irene=29;Irina=63;Irineo=65;Iris=24;Irma=82;Isaac=38;Isabel=28;Isabelina=70;Isabelino=70;Isaías=16;' +
+      'Isaúl=09;Isidora=65;Isidoro=65;Isidro=78;Ismael=92;Ismar=07;Isolina=40;Israel=37;Iván=87;Ivano=94;Ivo=91;' +
+      'Ivonne=97;Jacinta=85;Jacinto=85;Jacobo=53;Jael=10;Jaime=82;Jamil=36;Janel=35;Jannette=72;Jaqueline=75;Javier=11;' +
+      'Javiera=07;Jenar=82;Jeremías=33;Jesualdo=13;Jesusa=43;Jezabel=12;Joaquín=23;Joaquina=23;Jorge=41;Jorgelina=15;' +
+      'José=33;Josefa=59;Josefina=49;Jovino=42;Jovita=22;Juan=45;Juana=23;Judith=43;Julia=09;Julián=47;Juliana=47;' +
+      'Julieta=40;Julio=18;Júpiter=74;Justa=41;Justina=57;Justino=57;Justo=41;Juvenal=25;Juvencio=78;Karen=76;' +
+      'Ladislao=57;Lamberto=41;Lastenia=68;Laudelina=80;Laudelino=80;Laura=69;Laureano=58;Laurinda=01;Lázaro=68;' +
+      'Leandro=69;Leo=30;Leofar=34;Leonardo=65;Leoncio=19;Leonel=05;Leonie=68;Leonilda=21;Leonor=55;Leopoldo=13;' +
+      'Leotina=76;Lérida=30;Leticia=71;Lía=38;Liberata=59;Liberato=59;Libertad=03;Libia=06;Liborio=58;Lidia=56;' +
+      'Ligia=92;Lila=81;Lilia=26;Lilián=28;Liliana=52;Lily=54;Linda=50;Lindamar=39;Lindolfo=24;Lindoro=76;Lino=30;' +
+      'Lira=95;Lirio=78;Livio=32;Lola=40;Longino=80;Loreley=02;Lorenzo=54;Lourdes=35;Lucas=51;Lucía=30;Luciana=52;' +
+      'Luciano=52;Lucidia=16;Lucila=65;Lucio=29;Lucrecia=04;Luis=24;Luján=09;Lyda=58;Lydia=15;Mabel=80;Magdalena=31;' +
+      'Magela=22;Magencio=81;Malvina=89;Manón=35;Manuel=34;Manuela=28;Marcela=69;Marcelina=93;Marcelino=93;Marcelo=69;' +
+      'Marcial=29;Marcos=15;Margarita=17;María=60;Marianela=05;Mariano=02;Maribel=85;Mariela=87;Marina=34;Mario=86;' +
+      'Marión=86;Marisa=22;Marita=48;Marlene=85;Marta=97;Martín=72;Maruja=32;Mateo=85;Matias=26;Matilde=55;Mauricia=56;' +
+      'Mauricio=56;Maurilio=33;Mauro=04;Máxima=80;Maximiliano=03;Maximio=07;Máximo=80;Mayra=48;Medardo=41;Melchor=68;' +
+      'Melesio=00;Meliton=74;Melquiades=96;Mercedes=50;Mery=49;Metodio=74;Micaela=63;Miguel=48;Milca=93;Milton=10;' +
+      'Mireya=89;Miriam=20;Mirta=19;Mirtha=63;Modesta=07;Modesto=07;Moisés=94;Mónica=04;Mónico=76;Muriel=75;Nadia=11;' +
+      'Nahir=63;Namy=24;Narciso=25;Nardo=55;Narina=90;Natalia=50;Natalio=96;Natividad=51;Nazarín=92;Nazario=66;' +
+      'Nefer=91;Nélida=39;Nelio=32;Nelly=64;Nelson=59;Nema=17;Nemesio=53;Nepomuceno=28;Nereida=16;Nereo=28;Nerida=06;' +
+      'Neris=76;Néstor=14;Ney=70;Nicanor=27;Nicasia=86;Nicasio=86;Niceforo=90;Nicodemo=12;Nicola=96;Nicolás=03;' +
+      'Nicolina=04;Nicolino=04;Nicomedes=36;Nieves=80;Nilbia=50;Nilda=52;Nilo=86;Nina=82;Noé=23;Noel=86;Noemí=08;' +
+      'Nora=39;Norberto=10;Norma=01;Nuncio=21;Obdulia=76;Obdulio=76;Oclides=41;Octaviano=22;Octavio=48;Odorico=51;' +
+      'Ofelia=70;Olegaria=92;Olegario=92;Olga=74;Olgides=26;Olguiz=11;Olimpia=98;Oliver=97;Olney=34;Omar=94;Ondino=10;' +
+      'Onésimo=07;Onofre=41;Onoria=77;Onorio=77;Orencio=34;Orestes=28;Orfilia=30;Oribe=09;Oriel=36;Oriol=99;Orlando=09;' +
+      'Orlinda=08;Oscar=79;Osima=84;Osiris=04;Osmán=15;Osmín=89;Osvaldo=16;Otelo=71;Otilio=06;Otto=24;Ovidio=81;' +
+      'Pabla=63;Pablo=26;Pacífico=14;Palmiro=86;Pancracio=43;Pascasio=84;Pascual=46;Patricia=82;Patricio=82;Paula=97;' +
+      'Paulino=34;Paulo=97;Pedro=32;Pelagio=78;Perla=18;Petrona=49;Pietro=49;Pilar=98;Pío=34;Plácido=10;Pola=61;' +
+      'Ponciano=67;Primitiva=48;Primitivo=48;Primo=23;Primo Daniel=66;Primo Luis=93;Prudencio=99;Pura=88;' +
+      'Purificación=02;Quintín=18;Radamés=67;Rafael=35;Rafaela=71;Raimunda=30;Raimundo=30;Ramiro=74;Ramón=06;Ramona=93;' +
+      'Raquel=18;Raúl=00;Rebeca=60;Reclús=98;Regia=64;Regina=25;Regulo=26;Reina=47;Relefa=20;Remigio=61;Remo=98;' +
+      'Renán=43;Renato=79;Reneé=45;Renio=58;Renzo=13;Reynaldo=96;Ricardo=74;Rigoleto=89;Rinaldo=19;Rino=91;Rita=71;' +
+      'Roberto=76;Robustiano=94;Rocío=35;Rodolfo=49;Rodrigo=28;Rogelio=53;Roger=02;Rolando=65;Roma=68;Román=73;' +
+      'Romanina=88;Romeo=49;Romildo=17;Romina=49;Romualdo=45;Rómulo=34;Ronald=18;Roque=50;Rosa=67;Rosalía=03;' +
+      'Rosamel=59;Rosario=73;Rosaura=76;Roselén=32;Rosendo=92;Rosina=52;Rotilio=16;Roxana=00;Rubén=56;Rudecindo=25;' +
+      'Rufino=23;Ruperto=96;Ruth=45;Rutilio=09;Sabino=10;Sady=23;Salomé=06;Salomón=14;Salustiano=07;Salvador=91;' +
+      'Samuel=23;Sandalia=60;Sandalio=60;Sandra=32;Sandro=83;Sansón=21;Santiago=79;Santina=94;Santos=25;Sara=38;' +
+      'Sarandí=04;Saturnino=11;Saturno=14;Saúl=84;Saulo=38;Saveno=88;Schubert=48;Sebastián=73;Secundino=29;Segunda=59;' +
+      'Segundo=59;Sélika=12;Selva=52;Senén=08;Senobio=12;Serafín=60;Serafina=60;Serapio=08;Sergio=84;Serrana=69;' +
+      'Servando=87;Severa=92;Severiano=50;Severino=14;Severo=92;Shirley=90;Sigfredo=21;Sigfrido=53;Sigismundo=66;' +
+      'Silda=86;Silvana=64;Silvestre=67;Silvia=73;Silvina=30;Silvino=30;Silvio=17;Simeón=57;Simón=22;Simplicio=03;' +
+      'Sinforoso=02;Siro=48;Sisebuta=83;Sixto=24;Sofía=51;Sol=66;Solana=69;Solange=95;Solano=69;Soledad=82;Sonia=70;' +
+      'Stella=44;Sulpicio=47;Susana=12;Susy=74;Tabaré=34;Tabobá=14;Tacuabé=23;Tadeo=22;Tancredo=43;Telésforo=69;' +
+      'Telmo=35;Teobaldo=09;Teodora=63;Teodoro=63;Teodosio=33;Teódulo=60;Teófila=54;Teófilo=54;Teótima=64;Teótimo=64;' +
+      'Terencio=25;Teresa=09;Tiburcio=39;Ticiano=05;Timoteo=76;Tío Ricardo=55;Tío Roberto=20;Tío Sergio=39;Tirso=12;' +
+      'Tiziano=97;Tobías=03;Tomás=72;Tomasa=72;Torcuato=33;Toribio=66;Trifón=84;Trinidad=24;Tula=11;Tydeo=54;' +
+      'Ubaldina=56;Ubaldo=55;Uberfil=14;Udolfo=36;Uldemar=54;Ulises=58;Universina=10;Urbano=51;Urusmán=49;Valentín=35;' +
+      'Valeria=79;Valeriano=20;Valmar=96;Velkor=48;Venancio=86;Ventura=04;Verísimo=16;Verónica=88;Vicencio=14;' +
+      'Vicente=46;Víctor=38;Victoria=25;Victoriana=59;Victoriano=59;Victorio=75;Vilma=98;Vilmar=17;Violeta=02;' +
+      'Violeto=02;Virgilio=87;Virginia=44;Viriato=09;Visitación=28;Vito=63;Viviana=20;Viviano=35;Vulpino=43;' +
+      'Waldemar=16;Walquiria=94;Walter=73;Wáshington=97;Wenceslada=06;Wenceslao=20;Werther=40;Wilde=25;Wilfredo=03;' +
+      'William=88;Wilman=27;Wilson=62;Winston=22;Yamandú=37;Yolanda=02;Zacarías=01;Zapicán=56;Zelmar=90;Zenaida=09;' +
+      'Zenobio=38;Zenón=45;Zitá=32;Zoe=76;Zoilo=27;Zoraida=34;Zósimo=50;Zulema=89;Zulma=70;Zumilda=45'
+  };
+  var CATN = { mas: '', ofi: 'oficio', ani: 'animal', nom: 'nombre' };
+  // Lista unica para buscar: [texto, numero, categoria, texto normalizado]
+  var TODOS = [];
+  (function () {
+    var c, i, par, k;
+    for (c in MAS) {
+      par = MAS[c].split(';');
+      for (i = 0; i < par.length; i++) {
+        k = par[i].lastIndexOf('=');
+        if (k > 0) TODOS.push([par[i].slice(0, k), +par[i].slice(k + 1), c, ' ' + normal(par[i].slice(0, k)) + ' ']);
+      }
+    }
+  })();
   function chip(n, grande) { return '<button type="button" class="sueno' + (grande ? ' uno' : '') + '" data-n="' + dos(n) + '"><b>' + dos(n) + '</b>' + SUENOS[n] + '</button>'; }
+  function chip2(t, sinTipo) { return '<button type="button" class="sueno" data-n="' + dos(t[1]) + '"><b>' + dos(t[1]) + '</b>' + t[0] + (CATN[t[2]] && !sinTipo ? '<i>' + CATN[t[2]] + '</i>' : '') + '</button>'; }
+  // Que tan bien coincide: 0 palabra exacta, 1 empieza igual, 2 la contiene, -1 no
+  function puntaje(txt, pal) {
+    var p, m, peor = 0;
+    for (p = 0; p < pal.length; p++) {
+      if (!pal[p].length) continue;
+      if (txt.indexOf(' ' + pal[p] + ' ') >= 0) m = 0;
+      else if (txt.indexOf(' ' + pal[p]) >= 0) m = 1;
+      else if (pal[p].length >= 3 && txt.indexOf(pal[p]) >= 0) m = 2;
+      else return -1;
+      if (m > peor) peor = m;
+    }
+    return peor;
+  }
+  var MAXRES = 80;
   function buscarSueno() {
     var q = normal($('sTxt').value).replace(/^\s+|\s+$/g, ''), h = '';
     if (!q) { $('sRes').innerHTML = ''; return; }
@@ -992,16 +1178,43 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
     if (dig && dig === q.replace(/\s/g, '')) {
       h = chip(+dig.slice(-2), true);
     } else {
-      var pal = q.split(/\s+/), vistos = 0;
-      for (var i = 0; i < 100; i++) {
-        var txt = ' ' + normal(SUENOS[i]) + ' ' + (EXTRA[i] || '') + ' ', ok = true;
-        for (var p = 0; p < pal.length; p++) if (pal[p].length && txt.indexOf(pal[p].length < 3 ? ' ' + pal[p] : pal[p]) < 0) { ok = false; break; }
-        if (ok) { h += chip(i, false); vistos++; }
+      var pal = q.split(/\s+/), grupos = [[], [], []], i, sc, tot = 0, mostrados = 0, g, j;
+      for (i = 0; i < 100; i++) {
+        sc = puntaje(' ' + normal(SUENOS[i]) + ' ' + (EXTRA[i] || '') + ' ', pal);
+        if (sc >= 0) grupos[sc].push(chip(i, false));
       }
-      if (!vistos) h = '<div class="vacio">No lo encontré en la tabla. Probá con otra palabra o mirá la tabla completa.</div>';
+      for (i = 0; i < TODOS.length; i++) {
+        sc = puntaje(TODOS[i][3], pal);
+        if (sc >= 0) grupos[sc].push(chip2(TODOS[i]));
+      }
+      for (g = 0; g < 3; g++) {
+        tot += grupos[g].length;
+        for (j = 0; j < grupos[g].length && mostrados < MAXRES; j++) { h += grupos[g][j]; mostrados++; }
+      }
+      if (!tot) h = '<div class="vacio">No lo encontré. Probá con otra palabra parecida o mirá las tablas de abajo.</div>';
+      else if (tot > mostrados) h += '<div class="mas-res">Y ' + (tot - mostrados) + ' más. Escribí un poco más para achicar la búsqueda.</div>';
     }
     $('sRes').innerHTML = h;
   }
+  // Las listas largas se arman recién cuando se abren (más liviano para PCs viejas)
+  function armarLista(cat, cont) {
+    if ($(cont).innerHTML) return;
+    var h = '', i;
+    for (i = 0; i < TODOS.length; i++) if (TODOS[i][2] === cat) h += chip2(TODOS[i], true);
+    $(cont).innerHTML = h;
+  }
+  (function () {
+    var cajas = [['nom', 'sNom'], ['ofi', 'sOfi'], ['ani', 'sAni'], ['mas', 'sMas']], i, n = 0;
+    for (i = 0; i < TODOS.length; i++) if (TODOS[i][2] === 'nom') n++;
+    $('cuNom').innerHTML = n;
+    for (i = 0; i < cajas.length; i++) (function (c) {
+      var d = $(c[1]).parentNode, s = d.getElementsByTagName('summary')[0];
+      var abrir = function () { armarLista(c[0], c[1]); };
+      if (d.addEventListener) d.addEventListener('toggle', abrir, false);
+      s.onclick = abrir;
+      $(c[1]).onclick = aJugada;
+    })(cajas[i]);
+  })();
   $('sTxt').onkeyup = buscarSueno;
   $('sTxt').oninput = buscarSueno;
   (function () { var h = ''; for (var i = 0; i < 100; i++) h += chip(i, false); $('sTabla').innerHTML = h; })();
