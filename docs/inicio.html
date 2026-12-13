@@ -460,6 +460,26 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 .pozo-it.lt { background: #15803d; background: linear-gradient(to right, #16a34a 0%, #14532d 100%); border-color: #22c55e; }
 .pozo-it { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); -webkit-box-shadow: 0 10px 24px -12px rgba(0,0,0,.9); box-shadow: 0 10px 24px -12px rgba(0,0,0,.9); }
 .col .pozo-it img { max-height: 62px; }
+/* 13/12 (V2): cabezas en tarjetas oscuras con franja del color de cada lotería, Doble Chance oscura */
+.col .cabezas { margin-top: 14px; }
+.col .cabezas .fila { display: block; margin: 8px -5px 0; font-size: 0; }
+.col .cab { display: inline-block; vertical-align: top; width: 31.33%; margin: 5px 1%; min-width: 0; font-size: 16px; text-align: center; }
+.col .doble { background: rgba(255,255,255,.06); color: #fff; border: 1px solid rgba(147,197,253,.45); box-shadow: none; margin-top: 14px; }
+.col .doble .dc-tit { border-color: rgba(147,197,253,.3); }
+.col .doble .dc-tit b { color: #fff; } .col .doble .dc-tit small { color: #93c5fd; }
+.col .doble .dc-premio { color: #4ade80; } .col .doble .dc-dat { color: rgba(255,255,255,.8); } .col .doble .dc-dat b { color: #fff; }
+/* V2 color de cada lotería */
+.col .cab { background: rgba(5,11,24,.7); border: 2px solid #888; color: #fff; padding: 0 0 8px; overflow: hidden; }
+.col .cab small { display: block; color: #fff; font-size: .8rem; padding: 4px 0; margin-bottom: 4px; }
+.col .cab b { font-size: 2.3rem; color: #fff; }
+.col .c-ciudad { border-color: #f5b800; } .col .c-ciudad small { background: #f5b800; color: #3a2a00; }
+.col .c-provincia { border-color: #00a3b4; } .col .c-provincia small { background: #00a3b4; }
+.col .c-santafe { border-color: #d62839; } .col .c-santafe small { background: #d62839; }
+.col .c-oro { border-color: #d4a017; } .col .c-oro small { background: #d4a017; color: #3a2a00; }
+.col .c-entrerios { border-color: #0e9f6e; } .col .c-entrerios small { background: #0e9f6e; }
+.col .c-cordoba { border-color: #1d5fd1; } .col .c-cordoba small { background: #1d5fd1; }
+/* PC: botones de poceados más altos para que los dos cuadros queden parejos */
+@media (min-width: 761px) { .col .pozo-it { padding-top: 24px; padding-bottom: 24px; } .col .pozo-it img { max-height: 70px; } }
 </style>
 </head>
 <body>
