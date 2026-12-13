@@ -2,8 +2,8 @@
  "sorteos": [
   {
    "sorteo": 3942,
-   "plus": 0,
    "fecha": "2026-12-09",
+   "plus": 0,
    "modalidades": {
     "tradicional": {
      "nombre": "Tradicional",
@@ -19,17 +19,17 @@
       {
        "aciertos": 6,
        "ganadores": 0,
-       "premio": 4996960116
+       "premio": 4996960115.57
       },
       {
        "aciertos": 5,
        "ganadores": 3,
-       "premio": 5052544
+       "premio": 5052544.2
       },
       {
        "aciertos": 4,
        "ganadores": 363,
-       "premio": 8351
+       "premio": 8351.31
       }
      ]
     },
@@ -47,17 +47,17 @@
       {
        "aciertos": 6,
        "ganadores": 0,
-       "premio": 2864860742
+       "premio": 2864860741.81
       },
       {
        "aciertos": 5,
        "ganadores": 14,
-       "premio": 1082688
+       "premio": 1082688.04
       },
       {
        "aciertos": 4,
        "ganadores": 592,
-       "premio": 5120
+       "premio": 5120.82
       }
      ]
     },
@@ -75,7 +75,7 @@
       {
        "aciertos": 6,
        "ganadores": 0,
-       "premio": 204285658
+       "premio": 204285657.6
       }
      ]
     },
@@ -93,7 +93,7 @@
       {
        "aciertos": 5,
        "ganadores": 5,
-       "premio": 7808477
+       "premio": 7808477.4
       }
      ]
     }
@@ -174,7 +174,7 @@
       {
        "aciertos": 6,
        "ganadores": 0,
-       "premio": 172945872.0
+       "premio": 172945872
       }
      ]
     },
@@ -192,14 +192,14 @@
       {
        "aciertos": 6,
        "ganadores": 1,
-       "premio": 57438648.0
+       "premio": 57438648
       }
      ]
     }
    }
   }
  ],
- "actualizado": "2026-12-10T17:30:00Z",
+ "actualizado": "2026-12-13T00:24:12.992Z",
  "fuente": "carga manual (quini-6-resultados.com.ar/loto)",
  "proximo": {
   "sorteo": 3943,
