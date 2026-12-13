@@ -209,6 +209,39 @@ header { text-align: center; padding: 6px 0 4px; }
 .cargando { color: rgba(255,255,255,.55); font-weight: 700; }
 .respuesta small { display: block; font-size: .85rem; color: rgba(255,255,255,.6); font-weight: 700; }
 
+
+/* Atrasados (13/12): ranking de números que más tardan en salir, con buscador */
+.caja + .caja { margin-top: 16px; }
+.at-orden { text-align: center; margin: 12px 0 4px; }
+.at-busca { max-width: 260px; margin: 8px auto 4px; }
+.at-busca input { text-align: center; }
+.at-nota { text-align: center; color: rgba(255,255,255,.55); font-size: .82rem; font-weight: 700; margin: 6px 0 8px; }
+.at-tabla { width: 100%; max-width: 760px; margin: 0 auto; border-collapse: separate; border-spacing: 0 5px; }
+.at-tabla th { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #93c5fd; padding: 0 6px 2px; text-align: left; }
+.at-tabla th.c, .at-tabla td.c { text-align: center; }
+.at-tabla td { background: rgba(255,255,255,.05); padding: 6px 8px; font-weight: 800; vertical-align: middle; }
+.at-tabla tr.at-f { cursor: pointer; }
+.at-tabla tr.at-f:hover td { background: rgba(59,130,246,.18); }
+.at-tabla td:first-child { border-radius: 4px 0 0 14px; } .at-tabla td:last-child { border-radius: 0 14px 4px 0; }
+.at-tabla tr.top td { background: rgba(29,78,216,.28); }
+.at-tabla tr.buscado td { background: rgba(255,255,255,.9); color: #0b1d4d; }
+.at-pos { color: rgba(255,255,255,.5); font-size: .85rem; width: 34px; }
+.at-num { width: 58px; }
+.at-n3 { display: inline-block; min-width: 54px; padding: 6px 8px; text-align: center; background: #fff; color: #0b1d4d; font-weight: 900; font-size: 1.1rem; border-radius: 4px 14px 4px 14px; }
+.at-sor b { font-size: 1.35rem; font-weight: 900; }
+.at-sor small { font-size: .75rem; color: rgba(255,255,255,.6); margin-left: 3px; }
+.at-barra { height: 6px; margin-top: 4px; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; }
+.at-barra i { display: block; height: 6px; background: #3b82f6; background: linear-gradient(to right, #60a5fa, #1d4ed8); border-radius: 3px; }
+.at-ult { font-size: .88rem; color: rgba(255,255,255,.8); }
+.at-ult small { display: block; font-size: .75rem; color: rgba(255,255,255,.5); }
+.at-vec { font-size: 1.05rem; }
+.buscado .at-pos, .buscado .at-sor small, .buscado .at-ult, .buscado .at-ult small { color: #1e3a8a; }
+.at-mas { text-align: center; margin-top: 8px; }
+@media (max-width: 560px) {
+  .at-tabla td { padding: 5px 5px; } .at-pos { width: 22px; font-size: .75rem; }
+  .at-sor b { font-size: 1.15rem; } .at-ult { font-size: .78rem; } .at-col-v { display: none; }
+}
+
 /* Como en /q6: el tablero en un cuadro y "Tu jugada" aparte, con los números grandes */
 .cuadro { max-width: 640px; margin: 0 auto; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); border-radius: 4px 22px 4px 22px; padding: 12px 10px 14px; }
 .cuadro + .cuadro { margin-top: 14px; }
@@ -774,6 +807,20 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
       </form>
       <div class="respuesta" id="hRes"></div>
     </div>
+    <div class="caja" id="atCaja">
+      <h2 class="caja-tit">Atrasados</h2>
+      <p class="caja-sub" id="atSub">Los números que hace más sorteos que no salen.</p>
+      <form class="form" id="formAt" autocomplete="off" onsubmit="return false">
+        <div class="campo"><label for="atLot">Lotería</label><select id="atLot"></select></div>
+        <div class="campo"><label for="atTur">Turno</label><select id="atTur"></select></div>
+        <div class="campo"><label for="atUbi">Ubicación</label><select id="atUbi"><option value="1">A la cabeza</option><option value="5">En los 5</option><option value="10">En los 10</option><option value="20">En los 20</option></select></div>
+        <div class="campo"><label for="atCif">Cifras</label><select id="atCif"><option value="2">2 cifras</option><option value="3">3 cifras</option></select></div>
+      </form>
+      <div class="at-orden"><button type="button" class="sub activa" id="atOrdA">Más atrasados</button><button type="button" class="sub" id="atOrdS">Más salidos</button></div>
+      <div class="campo at-busca"><label for="atBusca">Buscar número</label><input id="atBusca" inputmode="numeric" maxlength="3" placeholder="Ej: 27"></div>
+      <div class="at-nota">Tocá un número para anotarlo en tus jugadas.</div>
+      <div id="atRes"></div>
+    </div>
   </section>
 
   <footer>Mundo Quiniela · Jugá responsablemente. Prohibida la venta a menores de 18 años.</footer>
@@ -824,7 +871,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     }
     // Dirección completa: en juntosapp la página tiene <base> a GitHub y un '#…' suelto llevaba a los resultados
     try { location.replace(String(location.href).split('#')[0] + '#' + id.slice(1).toLowerCase()); } catch (e) {}
-    if (id === 'pHace') cargarHistorial();
+    if (id === 'pHace') { cargarHistorial(); calcularAtrasados(); }
   }
   $('pestanas').onclick = function (e) { var b = conDato(e, 'data-p'); if (b) { elegirPestana(b.getAttribute('data-p')); window.scrollTo(0, 0); } };
   $('pInicio').onclick = function (e) { var b = conDato(e, 'data-ir'); if (b) { elegirPestana(b.getAttribute('data-ir')); window.scrollTo(0, 0); } };
@@ -1451,7 +1498,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
       var anios = (ind && ind.anios) || [], faltan = anios.length, v = encodeURIComponent(ind.actualizado || '');
       if (!faltan) { HIST_EST = 3; return; }
       HIST_INFO = ind;
-      function uno() { if (--faltan) return; HIST_EST = 2; subtituloHace(); if (soloNum($('hNum').value)) haceCuanto(); }
+      function uno() { if (--faltan) return; HIST_EST = 2; subtituloHace(); if (soloNum($('hNum').value)) haceCuanto(); calcularAtrasados(); }
       for (var i = 0; i < anios.length; i++) pedirFijo('data/historial-' + anios[i] + '.json?v=' + v, function (h) {
         var lots = h.lots || [];
         for (var f in h.dias) {
@@ -1530,6 +1577,95 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     return false;
   }
   $('formHace').onsubmit = haceCuanto;
+
+  /* ---------- Atrasados (13/12): ranking con buscador, con el mismo historial de 3 años + días del robot ---------- */
+  var AT = { orden: 'a', ver: 20, filas: null, total: 0, desde: '' };
+  opciones($('atLot'), LOTERIAS, 'Todas'); $('atLot').value = 'ciudad';
+  opciones($('atTur'), TURNOS, 'Todos');
+  var TUR_CORTO = { previa: 'Previa', primera: 'Primera', matutina: 'Matutina', vespertina: 'Vespertina', nocturna: 'Nocturna' };
+  function calcularAtrasados() {
+    if (!AT) return; // todavía arrancando
+    var lot = $('atLot').value, tur = $('atTur').value, ubi = +$('atUbi').value, cif = +$('atCif').value;
+    var lista = sorteosTodos(), lots = [], st = {}, c = 0, viejo = '', i, a, p;
+    for (a = 0; a < LOTERIAS.length; a++) if (!lot || lot === LOTERIAS[a][0]) lots.push(LOTERIAS[a][0]);
+    for (i = 0; i < lista.length; i++) {
+      var s = lista[i], hubo = false;
+      if (tur && s.t !== tur) continue;
+      for (a = 0; a < lots.length; a++) {
+        var ex = extracto(s.f, s.t, lots[a]); if (!ex) continue;
+        hubo = true;
+        for (p = 0; p < ubi; p++) {
+          var v = numeroEn(ex, p); if (!v || v.length < cif) continue;
+          var k = v.slice(v.length - cif); if (k.charAt(0) === '-') continue;
+          var o = st[k];
+          if (!o) st[k] = { n: k, hace: c, f: s.f, t: s.t, l: lots[a], veces: 1 };
+          else o.veces++;
+        }
+      }
+      if (hubo) { c++; viejo = s.f; }
+    }
+    var filas = [], tope = cif === 3 ? 1000 : 100;
+    for (i = 0; i < tope; i++) {
+      var n = cif === 3 ? (i < 10 ? '00' : i < 100 ? '0' : '') + i : dos(i);
+      filas.push(st[n] || { n: n, hace: c, nunca: true, veces: 0 });
+    }
+    AT.filas = filas; AT.total = c; AT.desde = viejo; AT.cif = cif;
+    ordenarAtrasados();
+  }
+  function ordenarAtrasados() {
+    var f = AT.filas; if (!f) return;
+    if (AT.orden === 'a') f.sort(function (x, y) { return (y.hace - x.hace) || (x.veces - y.veces) || (x.n < y.n ? -1 : 1); });
+    else f.sort(function (x, y) { return (y.veces - x.veces) || (x.hace - y.hace) || (x.n < y.n ? -1 : 1); });
+    for (var i = 0; i < f.length; i++) f[i].pos = i + 1;
+    dibujarAtrasados();
+  }
+  function cuandoDias(d) { return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : 'hace ' + d + ' días'; }
+  function filaAt(r, max, top) {
+    var num = AT.cif === 2 ? bola(+r.n) : '<span class="at-n3">' + r.n + '</span>';
+    var ancho = max ? Math.max(3, Math.round(r.hace * 100 / max)) : 0;
+    var ult = r.nunca ? 'No salió desde el ' + fechaAnio(AT.desde) :
+      fechaAnio(r.f) + ' · ' + TUR_CORTO[r.t] + '<small>' + nombre(LOTERIAS, r.l) + ' · ' + cuandoDias(diasDesde(r.f)) + '</small>';
+    return '<tr class="at-f' + (top ? ' top' : '') + (r.busc ? ' buscado' : '') + '" data-n="' + r.n + '">' +
+      '<td class="at-pos c">' + r.pos + '</td><td class="at-num c">' + num + '</td>' +
+      '<td class="at-sor"><b>' + (r.nunca ? '+' : '') + r.hace + '</b><small>sorteo' + (r.hace === 1 ? '' : 's') + '</small><div class="at-barra"><i style="width:' + ancho + '%"></i></div></td>' +
+      '<td class="at-ult">' + ult + '</td><td class="at-vec c at-col-v">' + r.veces + '</td></tr>';
+  }
+  function dibujarAtrasados() {
+    var f = AT.filas; if (!f) return;
+    var b = soloNum($('atBusca').value), h = '', max = 0, i, vis = [];
+    for (i = 0; i < f.length; i++) { if (f[i].hace > max) max = f[i].hace; f[i].busc = false; }
+    if (b) {
+      for (i = 0; i < f.length; i++) {
+        var n = f[i].n, ok = b.length >= AT.cif ? n === b.slice(b.length - AT.cif) : n.slice(n.length - b.length) === b;
+        if (ok) { f[i].busc = b.length >= AT.cif; vis.push(f[i]); }
+      }
+    } else vis = f.slice(0, AT.ver);
+    if (!AT.total) { $('atRes').innerHTML = '<div class="at-nota">Cargando los sorteos…</div>'; return; }
+    if (!vis.length) h = '<div class="at-nota">No hay números que terminen en ' + esc(b) + '.</div>';
+    else {
+      h = '<table class="at-tabla"><tr><th class="c">#</th><th class="c">Nro</th><th>Sin salir</th><th>Última vez</th><th class="c at-col-v">Veces</th></tr>';
+      for (i = 0; i < vis.length; i++) h += filaAt(vis[i], max, !b && i < 3 && AT.orden === 'a');
+      h += '</table>';
+    }
+    if (!b && AT.ver < f.length) h += '<div class="at-mas"><button type="button" class="btn" id="atMas">Ver más</button></div>';
+    $('atRes').innerHTML = h;
+    var donde = ($('atLot').value ? nombre(LOTERIAS, $('atLot').value) : 'Todas las loterías') +
+      ($('atTur').value ? ', ' + nombre(TURNOS, $('atTur').value) : '');
+    $('atSub').innerHTML = donde + ': ' + AT.total + ' sorteos desde el ' + fechaAnio(AT.desde) + '.' +
+      (HIST_EST === 1 ? ' <span class="cargando">Cargando 3 años…</span>' : '');
+  }
+  function cambioAt() { AT.ver = 20; calcularAtrasados(); }
+  $('atLot').onchange = $('atTur').onchange = $('atUbi').onchange = $('atCif').onchange = cambioAt;
+  $('atCif').onchange = function () { $('atBusca').maxLength = +$('atCif').value; cambioAt(); };
+  $('atBusca').onkeyup = $('atBusca').oninput = function () { dibujarAtrasados(); };
+  $('atOrdA').onclick = function () { AT.orden = 'a'; AT.ver = 20; $('atOrdA').className = 'sub activa'; $('atOrdS').className = 'sub'; ordenarAtrasados(); };
+  $('atOrdS').onclick = function () { AT.orden = 's'; AT.ver = 20; $('atOrdS').className = 'sub activa'; $('atOrdA').className = 'sub'; ordenarAtrasados(); };
+  $('atRes').onclick = function (e) {
+    var t = e.target || e.srcElement;
+    if (t && t.id === 'atMas') { AT.ver += AT.cif === 3 ? 50 : 20; dibujarAtrasados(); return; }
+    aJugada(e);
+  };
+
   $('hLot').onchange = $('hUbi').onchange = function () { if (soloNum($('hNum').value)) haceCuanto(); };
 
   /* ---------- Arranque ---------- */
@@ -1544,6 +1680,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     mostrarCabezas();
     subtituloHace();
     if (soloNum($('hNum').value)) haceCuanto();
+    if ($('pHace').className.indexOf('activa') >= 0) calcularAtrasados();
   }
   function cargarTodo() {
     pedir('data/indice.json', function (ind) {
