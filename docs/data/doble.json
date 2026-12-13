@@ -12,7 +12,59 @@
    "localidad": "Santa Fe, Santa Fe",
    "direccion": "B. Centenario M 6 L 8 Y 9",
    "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01000_12_12_2026_22_10_13.pdf"
+  },
+  {
+   "concurso": 999,
+   "fecha": "2026-12-11",
+   "premio": 500000,
+   "ticket": "210033963",
+   "sorteoQuiniela": 8865,
+   "turno": "Matutina",
+   "prescribe": "2026-12-28",
+   "agencia": "07010-197",
+   "localidad": "Rosario, Santa Fe",
+   "direccion": "BV. BOUCHARD 2808",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00999_11_12_2026_21_58_54.pdf"
+  },
+  {
+   "concurso": 998,
+   "fecha": "2026-12-10",
+   "premio": 500000,
+   "ticket": "210037403",
+   "sorteoQuiniela": 12942,
+   "turno": "Nocturna",
+   "prescribe": "2026-12-28",
+   "agencia": "06474-000",
+   "localidad": "Santa Fe, Santa Fe",
+   "direccion": "RUTA 1 - KM. 2.5 1",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00998_10_12_2026_21_54_57.pdf"
+  },
+  {
+   "concurso": 997,
+   "fecha": "2026-12-09",
+   "premio": 500000,
+   "ticket": "210014227",
+   "sorteoQuiniela": 1429,
+   "turno": "La Previa",
+   "prescribe": "2026-12-24",
+   "agencia": "07165-021",
+   "localidad": "Rosario, Santa Fe",
+   "direccion": "RONDEAU 3138",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00997_09_12_2026_22_23_21.pdf"
+  },
+  {
+   "concurso": 996,
+   "fecha": "2026-12-07",
+   "premio": 500000,
+   "ticket": "210025151",
+   "sorteoQuiniela": 12940,
+   "turno": "Nocturna",
+   "prescribe": "2026-12-22",
+   "agencia": "07670-018",
+   "localidad": "Rosario, Santa Fe",
+   "direccion": "H. DE LA QUINTANA 3199",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00996_07_12_2026_21_53_17.pdf"
   }
  ],
- "actualizado": "2026-12-13T13:00:00.000Z"
+ "actualizado": "2026-12-13T12:55:17.205Z"
 }
