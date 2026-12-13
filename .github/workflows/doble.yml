@@ -1,0 +1,36 @@
+name: Doble Chance
+
+# Trae el ganador de la Doble Chance (Lotería de Santa Fe, lunes a sábado después de la Nocturna,
+# el extracto sale ~22:10) y lo guarda en docs/data/doble.json (lo muestra /principal).
+# Workflow aparte y lector fuera de scripts/: no reinicia el robot de las quinielas ni el de los poceados.
+# Horarios en UTC (Argentina = UTC-3): de 22:00 a 0:50 cada 10 minutos, más un respaldo a la mañana.
+
+on:
+  schedule:
+    - cron: '*/10 1-3 * * 0,2-6'   # lun a sáb de 22:00 a 0:50 (Argentina)
+    - cron: '0 11 * * *'           # 8:00 todos los días, respaldo
+  push:
+    branches: [main]
+    paths: ['doble/**', '.github/workflows/doble.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: doble
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar pdftotext
+        run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+      - name: Leer la Doble Chance y publicar
+        run: node doble/fuente-doble.js --git
