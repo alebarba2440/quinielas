@@ -517,6 +517,15 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 @media (max-width: 900px) { .titulo-img img { height: 48px; } }
 @media (max-width: 400px) { .titulo-img { padding: 0 4px; } .titulo-img img { height: auto; max-width: 88%; } }
 @media (min-width: 901px) { .titulo-img { -webkit-flex: 0 1 auto; flex: 0 1 auto; padding: 0 0 0 10px; text-align: left; } .top .menu { margin-left: auto; } }
+/* 13/12: VER RESULTADOS con colores invertidos: fondo blanco, letras azules y ENTRÁ azul */
+#btnResultados { background: #fff; background: linear-gradient(to right, #ffffff 0%, #dbeafe 100%); border-color: #2563eb; color: #1d4ed8;
+  -webkit-animation-name: llamarAz; animation-name: llamarAz; }
+#btnResultados b { color: #1d4ed8; }
+#btnResultados small { color: #1e3a8a; }
+#btnResultados .ir { color: #fff; background: #1d4ed8; background: linear-gradient(to right, #2563eb 0%, #0b1d4d 100%); }
+#btnResultados:after { background: -webkit-linear-gradient(left, rgba(59,130,246,0), rgba(59,130,246,.18), rgba(59,130,246,0)); background: linear-gradient(to right, rgba(59,130,246,0), rgba(59,130,246,.18), rgba(59,130,246,0)); }
+@-webkit-keyframes llamarAz { 0%,100% { -webkit-box-shadow: 0 0 0 0 rgba(96,165,250,.8), 0 18px 40px -14px rgba(59,130,246,.75); } 50% { -webkit-box-shadow: 0 0 0 10px rgba(96,165,250,0), 0 18px 40px -14px rgba(59,130,246,.75); } }
+@keyframes llamarAz { 0%,100% { box-shadow: 0 0 0 0 rgba(96,165,250,.8), 0 18px 40px -14px rgba(59,130,246,.75); } 50% { box-shadow: 0 0 0 10px rgba(96,165,250,0), 0 18px 40px -14px rgba(59,130,246,.75); } }
 </style>
 </head>
 <body>
