@@ -1,0 +1,38 @@
+name: Lotería y Poceada
+
+# Trae los extractos oficiales (PDF) de la Lotería de Santa Fe (billete, sábados 21:00) y de la
+# Poceada Federal (lunes a sábado) y los guarda en docs/data/loteria.json y docs/data/poceada.json
+# (los usa la hoja impresa de /principal, pestaña "Otros juegos").
+# Workflow aparte y lector fuera de scripts/: no reinicia el robot de las quinielas ni el de los poceados.
+# Horarios en UTC (Argentina = UTC-3): lunes a sábado de 15:00 a 23:40 cada 20 minutos, más un respaldo a la mañana.
+
+on:
+  schedule:
+    - cron: '*/20 18-23 * * 1-6'   # lun a sáb de 15:00 a 20:40 (Argentina)
+    - cron: '*/20 0-2 * * 0,2-6'   # lun a sáb de 21:00 a 23:40 (Argentina)
+    - cron: '30 11 * * *'          # 8:30 todos los días, respaldo
+  push:
+    branches: [main]
+    paths: ['otros/**', '.github/workflows/otros.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: otros
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar pdftotext
+        run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+      - name: Leer Lotería y Poceada y publicar
+        run: node otros/fuente-otros.js --git
