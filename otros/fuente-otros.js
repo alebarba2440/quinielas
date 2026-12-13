@@ -149,12 +149,12 @@ function guardar(nombre, d) {
   let datos = { sorteos: [] };
   try { datos = JSON.parse(fs.readFileSync(archivo, 'utf8')); } catch (e) { /* primera vez */ }
   const viejo = (datos.sorteos || []).find((s) => s.sorteo === d.sorteo);
-  const proximo = d.proximo; delete d.proximo;
-  if (viejo && JSON.stringify(viejo) === JSON.stringify(d) && JSON.stringify(datos.proximo || null) === JSON.stringify(proximo || null)) return false;
+  const proximo = d.proximo ? Object.assign({ sorteo: d.sorteo + 1 }, d.proximo) : null; delete d.proximo;
+  if (viejo && JSON.stringify(viejo) === JSON.stringify(d) && (!proximo || JSON.stringify(datos.proximo || null) === JSON.stringify(proximo))) return false;
   const porNro = new Map((datos.sorteos || []).map((s) => [s.sorteo, s]));
   porNro.set(d.sorteo, d);
   datos.sorteos = [...porNro.values()].sort((a, b) => b.sorteo - a.sorteo).slice(0, GUARDAR);
-  if (proximo && d.sorteo === datos.sorteos[0].sorteo) datos.proximo = Object.assign({ sorteo: d.sorteo + 1 }, proximo);
+  if (proximo && d.sorteo === datos.sorteos[0].sorteo) datos.proximo = proximo;
   datos.actualizado = new Date().toISOString();
   fs.writeFileSync(archivo, JSON.stringify(datos, null, 1) + '\n');
   console.log(`${nombre}: sorteo ${d.sorteo} del ${d.fecha} guardado`);
