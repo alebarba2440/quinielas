@@ -547,9 +547,9 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 @media (max-width: 420px) { .menu { padding-left: 8px; padding-right: 8px; } .menu .pestana { padding-left: 8px; padding-right: 8px; font-size: 13px; }
   .menu .pestana.activa:before { left: -8px; width: 8px; height: 8px; background: radial-gradient(circle at 0 0, transparent 7.5px, #0c1f45 8px); }
   .menu .pestana.activa:after { right: -8px; width: 8px; height: 8px; background: radial-gradient(circle at 100% 0, transparent 7.5px, #0c1f45 8px); } }
-/* 13/12: fondo de puntitos (sin líneas diagonales). Arriba del todo el color es parejo (#0c1f45) para que la pestaña elegida no se note: la pestaña usa el mismo color y los mismos puntitos fijos a la pantalla */
+/* 13/12: fondo de puntitos (sin líneas diagonales). Arriba del todo el color es parejo (#0c1f45) para que la pestaña elegida no se note: la pestaña usa el mismo color, sin puntitos */
 body::before { background: #0c1f45; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2722%27%20height%3D%2722%27%3E%3Ccircle%20cx%3D%2711%27%20cy%3D%2711%27%20r%3D%271.4%27%20fill%3D%27rgba%28147%2C197%2C253%2C.16%29%27/%3E%3C/svg%3E"), linear-gradient(180deg, #0c1f45 0, #0c1f45 150px, #081530 70%, #050b18 100%); background-size: 22px 22px, 100% 100%; background-attachment: scroll; }
-.menu .pestana.activa { background-color: #0c1f45; background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2722%27%20height%3D%2722%27%3E%3Ccircle%20cx%3D%2711%27%20cy%3D%2711%27%20r%3D%271.4%27%20fill%3D%27rgba%28147%2C197%2C253%2C.16%29%27/%3E%3C/svg%3E"); background-size: 22px 22px; background-attachment: fixed; background-position: 0 0; box-shadow: none; }
+.menu .pestana.activa { background: #0c1f45; box-shadow: none; }
 </style>
 </head>
 <body>
