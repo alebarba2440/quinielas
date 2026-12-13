@@ -1277,7 +1277,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
   function cabecera(titulo, sub) {
     return '<header><div class="marca"><img src="' + logoMQ() + '" alt="Mundo Quiniela"></div><div class="doc"><b>' + titulo + '</b><span>' + sub + '</span></div></header>';
   }
-  var PIE = '<footer>Resultados tomados de las fuentes oficiales. En caso de diferencia, vale el extracto oficial de cada lotería.</footer>';
+  var PIE = '<footer>Seguí todos los resultados en vivo en <b>mundoquiniela.com</b></footer>';
   function nums(d, l, t) { var x = d && d[l] && d[l][t]; return (x && x.numeros) || []; }
   function hayTurno(d, t) { for (var i = 0; i < LOTS.length; i++) { var n = nums(d, LOTS[i][0], t); for (var k = 0; k < n.length; k++) if (n[k]) return true; } return false; }
   function hojaQuiniela(d, f, t) {
