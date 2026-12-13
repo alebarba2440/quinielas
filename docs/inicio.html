@@ -1232,20 +1232,31 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     return s;
   }
   var MAS = {
-    mas: 'El abandono=28;Abuelos=98;El aceite=38;Amigos=94;Anillo de novia=95;El ascensor=87;El auto=02;El avión=51;' +
-      'El barro=33;La basura=65;El bigote=90;El boliche=73;La botella=88;La bruja=85;El calor=22;El campo=26;' +
-      'El cañón=10;El carilindo=15;El cartonero=37;La casa=78;La castaña=36;Los celos=70;El celular=31;Los chinos=81;' +
-      'El chisme=32;El cielo=13;El colectivo=79;La computadora=07;La convivencia=59;Corte de pelo=23;Los cuernos=76;' +
-      'El delivery=80;Descalzo=12;El desnudo=60;La despedida=93;El despertador=63;La deuda=69;El diablo=36;' +
-      'El diario=30;Los dólares=49;El dueño de casa=31;El embarazo=68;Embotellamiento=74;El encuentro=05;El enojo=25;' +
-      'La ensaladera=89;La escalera=91;La escuela=92;El espejo=77;El estrés=62;Mi ex=38;El examen=21;La familia=54;' +
-      'Famoso=16;La foto=35;El frío=58;El fútbol=83;Los gallegos=55;Gay=61;El gimnasio=11;La heladera=27;' +
-      'El homicidio=97;Lo inconfesable=01;Insectos=18;El jefe=72;La llamada=29;Llegar tarde=99;El manosanta=48;' +
-      'La mariposa=23;El mate=71;Los mellizos=98;La mentira=86;El microondas=09;El minero=11;La mordida=67;Nietos=89;' +
-      'La noticia=14;La operación=39;El oro=40;La oscuridad=67;El papel=88;Las pastas=43;El payaso=75;El pelado=04;' +
-      'El pis=56;La playa=82;Políticos=53;La puerta=24;La risa=41;La salida=45;La separación=47;El sexo=19;Stripper=17;' +
-      'La suegra=84;El supermercado=42;Tatuajes=10;El taxi=66;El televisor=03;La tentación=50;El trabajo=55;' +
-      'La traición=34;Vecinos=46;La venganza=20;La vergüenza=08;El viaje=57;La visita=96;Volar=44',
+    mas: 'El abandono=28;Abuelos=98;El aceite=38;Aeroplano=31;Afónico=14;Amigo=08;Amigos=94;Anciano=99;Anillo de novia=95;' +
+      'Aniversario=00;Apagón=51;Árbol=81;El ascensor=87;El auto=02;El avión=51;El barro=33;La basura=65;Beber ron=35;' +
+      'Beneficios=74;Beso de niño=52;Bicicleta=24;El bigote=90;Bizco=05;El boliche=73;La botella=88;La bruja=85;' +
+      'El calor=22;Caminar solo=81;Camino=28;El campo=26;El cañón=10;El carilindo=15;Carretilla=32;Carta=66;' +
+      'El cartonero=37;La casa=78;La castaña=36;Casualidad=76;Los celos=70;El celular=31;Los chinos=81;El chisme=32;' +
+      'Choque=56;El cielo=13;Cita=04;El colectivo=79;Compromiso=60;La computadora=07;Conocido=80;La convivencia=59;' +
+      'Corbata=20;Corte de pelo=23;La cruz=03;Cuenta bancaria=61;Los cuernos=76;El delivery=80;Derramar=90;Descalzo=12;' +
+      'Desconocido=96;El desnudo=60;Desorientado=93;La despedida=93;El despertador=63;La deuda=69;El diablo=36;' +
+      'El diario=30;Dinero fácil=46;Los dólares=49;Dolor de cabeza=16;Doma=38;Dormido=10;El dueño de casa=31;' +
+      'El embarazo=68;Embotellamiento=74;Enamorados=43;El encuentro=05;Engaño=62;El enojo=25;La ensaladera=89;' +
+      'Equivocarse=13;La escalera=91;La escuela=92;El espejo=77;Estrella=11;El estrés=62;Eucaliptus=37;Mi ex=38;' +
+      'El examen=21;Experimento=88;Fama=94;La familia=54;Famoso=16;Fósforos=55;La foto=35;Fotografía=78;El frío=58;' +
+      'Frutillas=86;El fútbol=83;Los gallegos=55;Ganancia=63;Gay=61;El gimnasio=11;La heladera=27;Hombre=74;' +
+      'El homicidio=97;Honores=97;Lo inconfesable=01;Infidelidad=70;Insectos=18;El jefe=72;Juguete=36;Justicia=19;' +
+      'Lastimarse=27;Litigios=75;La llamada=29;Llegar tarde=99;Luna=11;Madre=87;Mal en la vista=33;Manjar=11;' +
+      'El manosanta=48;La mariposa=23;El mate=71;Medias desiguales=24;Los mellizos=98;La mentira=86;El microondas=09;' +
+      'Militares=49;El minero=11;Moneda=07;La mordida=67;Mordida de perro=67;Multitud=58;Negocios=71;Nietos=89;' +
+      'La noticia=14;Obstáculo=79;Olvido=02;La operación=39;El oro=40;La oscuridad=67;Pájaro herido=64;El papel=88;' +
+      'Las pastas=43;El payaso=75;El pelado=04;Pelea con amigo=15;Perderse=17;Pérdida=12;Perfume=39;Periódico=03;' +
+      'Picadura de insecto=34;Picazón=37;Pintura=92;El pis=56;La playa=82;Poesía=69;Políticos=53;Puente=56;' +
+      'La puerta=24;Radiografía=82;Regalo=72;Relaciones=77;Reloj=95;Rengo=01;Repetido=23;La risa=41;Ropa=42;' +
+      'Ropa sucia=22;Sal=18;La salida=45;Salud=98;Secreto=89;La separación=47;El sexo=19;Sol=31;Solitario=26;' +
+      'Stripper=17;La suegra=84;El supermercado=42;Tatuajes=10;El taxi=66;El televisor=03;La tentación=50;' +
+      'El trabajo=55;La traición=34;Tren=53;Trueno=72;Uñas rotas=47;Utilidad=25;Vecinos=46;Vela=83;La venganza=20;' +
+      'La vergüenza=08;Vestido=21;El viaje=57;Viaje largo=57;La visita=96;Volar=44;Zapatos=42',
     ofi: 'Actor=75;Afilador=41;Agricultor=66;Albañil=74;Almacenero=00;Ama de Casa=21;Arquitecto=84;Artesano=03;' +
       'Astrólogo=28;Bailarina=20;Bancario=71;Barman=14;Bombero=08;Buscavidas=69;Cadete=87;Cajero=44;Cantante=26;' +
       'Carnicero=49;Carpintero=51;Cartero=83;Cerrajero=79;Chapista=17;Chofer=18;Contador=34;Deportista=82;Diariero=72;' +
@@ -1257,17 +1268,23 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
       'Pescador=19;Pintor=35;Planografista=30;Plomero=01;Político=67;Portero=45;Profesor=40;Prostituta=78;Psicólogo=22;' +
       'Quinielero=32;Repostero=10;Sastre=88;Secretaria=16;Sodero=39;Tapicero=54;Taxista=65;Técnico=93;Telefonista=60;' +
       'Tornero=80;Transportista=36;Vendedor=48;Veterinario=06;Viajante=99;Vidriero=38;Zapatero=57',
-    ani: 'Aguila=00;Antílope=03;Ardilla=36;Armiño=21;Bisonte=49;Boa=78;Buey=45;Búfalo=25;Burro=69;Caballo Blanco=24;' +
-      'Caballo de Carro=68;Caballo Negro=47;Cabra=92;Caimán=90;Camaleón=88;Camello=57;Canguro=52;Carnero=34;Castor=23;' +
-      'Cebra=13;Cerdo=41;Chacal=79;Chimpancé=48;Chinchilla=20;Ciervo=96;Cocodrilo=42;Comadreja=65;Conejo=51;Dragón=76;' +
-      'Dromedario=12;Elefante=55;Escuerzo=43;Foca=19;Gacela=15;Gato Angora=50;Gato Barcino=35;Gato Blanco=29;' +
-      'Gato Montés=28;Gato Negro=05;Gorila=44;Guanaco=01;Hiena=64;Hipopótamo=14;Iguana=73;Jabalí=22;Jaguar=80;' +
-      'Jirafa=77;Koala=37;Lagartija=84;Lagarto=39;León=63;Leopardo=75;Liebre=72;Llama=26;Lobo=56;Lobo Marino=53;' +
-      'Mamut=61;Marmota=97;Marta=60;Mono=99;Morsa=62;Mula=17;Mulita=91;Murciélago=31;Nutria=09;Oso Blanco=93;' +
-      'Oso Gris=98;Oso Hormiguero=87;Oso Negro=40;Oso Pardo=86;Oveja=33;Pantera Negra=74;Pecarí=85;Perezoso=04;' +
-      'Perro Blanco=06;Perro Negro=07;Potrillo=16;Puma=38;Reno=81;Rinoceronte=10;Sapo=58;Tapir=71;Ternero=02;Tigre=82;' +
-      'Toro=08;Tortuga=59;Víbora Cascabel=66;Vicuña=27;Visón=30;Vizcacha=70;Yacaré=94;Yarará=67;Zorro Azul=18;' +
-      'Zorro Gris=83;Zorro Plateado=32;Zorro Rojo=46',
+    ani: 'Abeja=02;Aguila=00;Anguila=16;Antílope=03;Apereá=80;Araña=98;Ardilla=36;Armiño=21;Avestruz=13;Avispa=68;' +
+      'Bagre=86;Ballena=33;Benteveo=19;Bisonte=49;Boa=78;Buey=45;Búfalo=25;Burro=69;Caballo Blanco=24;' +
+      'Caballo de Carro=68;Caballo Negro=47;Cabra=92;Caimán=90;Camaleón=88;Camello=57;Canario=28;Cangrejo=63;' +
+      'Canguro=52;Caracol=08;Carancho=59;Cardenal=79;Carnero=34;Carpincho=56;Castor=23;Cebra=13;Cerdo=41;Chacal=79;' +
+      'Chajá=84;Chimpancé=48;Chinche=50;Chinchilla=20;Chingolo=62;Chivo=90;Ciervo=96;Cigüeña=83;Cocodrilo=42;' +
+      'Comadreja=65;Conejo=51;Cordero=72;Corvina=52;Cotorra=03;Cucaracha=12;Cuervo=17;Dragón=76;Dromedario=12;' +
+      'Elefante=55;Escuerzo=43;Foca=19;Gacela=15;Gallineta=39;Gallo=93;Ganso=30;Garrapata=14;Gato Angora=50;' +
+      'Gato Barcino=35;Gato Blanco=29;Gato Montés=28;Gato Negro=05;Golondrina=76;Gorila=44;Gorrión=38;Grillo=36;' +
+      'Guanaco=01;Halcón=97;Hiena=64;Hipopótamo=14;Hormiga=10;Hornero=42;Iguana=73;Isoca=99;Jabalí=22;Jaguar=80;' +
+      'Jirafa=77;Koala=37;Lagartija=84;Lagarto=39;Langosta=70;Lechuza=46;León=63;Leopardo=75;Liebre=72;Llama=26;' +
+      'Lobo=56;Lobo Marino=53;Lombriz=66;Mamut=61;Marmota=97;Marta=60;Mojarra=26;Mono=99;Morsa=62;Mosca=43;Mosquito=31;' +
+      'Mula=17;Mulita=91;Murciélago=31;Novillo=40;Nutria=09;Oso=85;Oso Blanco=93;Oso Gris=98;Oso Hormiguero=87;' +
+      'Oso Negro=40;Oso Pardo=86;Oveja=33;Paloma=73;Pantera Negra=74;Pato=29;Pavo=07;Pecarí=85;Perdiz=11;Perezoso=04;' +
+      'Perro Blanco=06;Perro Negro=07;Picaflor=92;Piojo=87;Polilla=88;Potrillo=16;Pulga=58;Puma=38;Rana=15;Reno=81;' +
+      'Rinoceronte=10;Sapo=58;Tábano=64;Tapir=71;Tararira=67;Ternero=02;Tero=00;Tiburón=34;Tigre=82;Tordo=35;Toro=08;' +
+      'Tortuga=59;Vaquillona=20;Víbora Cascabel=66;Vicuña=27;Visón=30;Vizcacha=70;Yacaré=94;Yarará=67;Zorrillo=71;' +
+      'Zorro=23;Zorro Azul=18;Zorro Gris=83;Zorro Plateado=32;Zorro Rojo=46',
     nom: 'Abayubá=66;Abdón=36;Abel=71;Abelardo=18;Abraham=56;Ada=60;Adalberto=42;Adán=36;Adela=47;Adelaido=38;Adelina=89;' +
       'Adelino=89;Adelio=80;Ademar=72;Adis=90;Adith=45;Adolfo=21;Adriana=66;Adriano=66;Agapito=44;Agenor=20;' +
       'Agripina=01;Agueda=84;Agustín=57;Agustina=55;Aída=21;Alba=33;Albérrico=31;Albertina=15;Alberto=36;Albino=27;' +
@@ -1310,19 +1327,19 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
       'Emir=38;Encarnación=04;Engracia=00;Enid=15;Enilda=79;Enrique=78;Enriqueta=95;Enzo=77;Epifania=66;Epifanio=66;' +
       'Epursi=11;Eraldo=13;Erardo=62;Erasmo=26;Ercilia=85;Ercilio=85;Ercolino=13;Erebo=77;Erico=25;Ermenesildo=87;' +
       'Erminda=42;Erminia=82;Erminio=82;Ernestina=66;Ernesto=97;Ervan=24;Escolástica=05;Escolástico=05;Esmeralda=57;' +
-      'Esperanza=53;Estanislao=59;Esteban=05;Estefanía=71;Estela=44;Esther=98;Estrella=66;Euclides=52;Eudelia=34;' +
-      'Eudoro=69;Eudosio=08;Eufemia=63;Eufemio=63;Eufrasia=44;Eufronio=89;Eugenia=76;Eugenio=76;Eulalia=39;Eulogio=87;' +
-      'Eusebio=27;Eustaquia=99;Eustaquio=99;Eva=99;Evangelina=95;Evangelino=95;Evaristo=96;Ever=75;Exaltación=91;' +
-      'Exequiel=75;Expédito=93;Ezequiel=88;Fabián=95;Fabiana=40;Fabio=07;Fabiola=35;Facunda=58;Facundo=60;Fanny=65;' +
-      'Fausta=57;Faustina=65;Faustino=65;Fausto=81;Federico=85;Fedor=17;Felicia=56;Feliciana=61;Feliciano=61;' +
-      'Felicio=56;Felipe=70;Felisardo=71;Félix=42;Ferdinando=94;Fermín=30;Fermina=30;Fernando=80;Fidel=78;' +
-      'Filadelfio=93;Filogenia=81;Filomena=93;Filomeno=93;Finella=33;Flavio=05;Flora=94;Florencia=53;Florencio=42;' +
-      'Florentina=46;Florinda=50;Foad=33;Fortunato=84;Francisco=22;Franco=52;Franklin=46;Freddy=83;Fredesvindo=87;' +
-      'Froilán=66;Fructuoso=06;Fulgencio=27;Fulvio=05;Gabino=02;Gabito=52;Gabriel=29;Gaetano=93;Galileo=77;Gaspar=87;' +
-      'Gastón=92;Gaudenio=71;Genaro=57;Generosa=16;Generoso=16;Genoveva=54;Georgelina=27;Gerardo=63;Germán=17;' +
-      'Gerónimo=31;Gertrudis=46;Gervasio=25;Gianella=90;Gianni=53;Gilberto=39;Gilda=45;Gino=98;Giordano=19;Gisela=61;' +
-      'Gisifredo=92;Giulio=09;Gladys=42;Glauco=43;Gloria=32;Godofredo=73;Gonzalo=89;Gotardo=15;Gracia=45;Graciana=68;' +
-      'Graciano=68;Graciela=07;Gregoria=65;Gregorio=65;Griselda=40;Gualberto=69;Guido=19;Guillermina=49;Guillermino=49;' +
+      'Esperanza=53;Estanislao=59;Esteban=05;Estefanía=71;Estela=44;Esther=98;Euclides=52;Eudelia=34;Eudoro=69;' +
+      'Eudosio=08;Eufemia=63;Eufemio=63;Eufrasia=44;Eufronio=89;Eugenia=76;Eugenio=76;Eulalia=39;Eulogio=87;Eusebio=27;' +
+      'Eustaquia=99;Eustaquio=99;Eva=99;Evangelina=95;Evangelino=95;Evaristo=96;Ever=75;Exaltación=91;Exequiel=75;' +
+      'Expédito=93;Ezequiel=88;Fabián=95;Fabiana=40;Fabio=07;Fabiola=35;Facunda=58;Facundo=60;Fanny=65;Fausta=57;' +
+      'Faustina=65;Faustino=65;Fausto=81;Federico=85;Fedor=17;Felicia=56;Feliciana=61;Feliciano=61;Felicio=56;' +
+      'Felipe=70;Felisardo=71;Félix=42;Ferdinando=94;Fermín=30;Fermina=30;Fernando=80;Fidel=78;Filadelfio=93;' +
+      'Filogenia=81;Filomena=93;Filomeno=93;Finella=33;Flavio=05;Flora=94;Florencia=53;Florencio=42;Florentina=46;' +
+      'Florinda=50;Foad=33;Fortunato=84;Francisco=22;Franco=52;Franklin=46;Freddy=83;Fredesvindo=87;Froilán=66;' +
+      'Fructuoso=06;Fulgencio=27;Fulvio=05;Gabino=02;Gabito=52;Gabriel=29;Gaetano=93;Galileo=77;Gaspar=87;Gastón=92;' +
+      'Gaudenio=71;Genaro=57;Generosa=16;Generoso=16;Genoveva=54;Georgelina=27;Gerardo=63;Germán=17;Gerónimo=31;' +
+      'Gertrudis=46;Gervasio=25;Gianella=90;Gianni=53;Gilberto=39;Gilda=45;Gino=98;Giordano=19;Gisela=61;Gisifredo=92;' +
+      'Giulio=09;Gladys=42;Glauco=43;Gloria=32;Godofredo=73;Gonzalo=89;Gotardo=15;Gracia=45;Graciana=68;Graciano=68;' +
+      'Graciela=07;Gregoria=65;Gregorio=65;Griselda=40;Gualberto=69;Guido=19;Guillermina=49;Guillermino=49;' +
       'Guillermo=85;Gumersindo=16;Gunter=21;Gustavo=96;Gutemberg=95;Guzmán=06;Hamlet=15;Haroldo=43;Haydeé=52;Heber=81;' +
       'Hebert=73;Héctor=40;Helenio=10;Heleodoro=75;Helidya=85;Helios=28;Heraclio=55;Heráclito=65;Heriberto=28;' +
       'Hermacia=02;Hérman=96;Hermenegildo=14;Hermes=93;Hermeto=64;Herminia=07;Hermógenes=48;Hernán=64;Higinio=53;' +
@@ -1370,9 +1387,9 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
       'Segundo=59;Sélika=12;Selva=52;Senén=08;Senobio=12;Serafín=60;Serafina=60;Serapio=08;Sergio=84;Serrana=69;' +
       'Servando=87;Severa=92;Severiano=50;Severino=14;Severo=92;Shirley=90;Sigfredo=21;Sigfrido=53;Sigismundo=66;' +
       'Silda=86;Silvana=64;Silvestre=67;Silvia=73;Silvina=30;Silvino=30;Silvio=17;Simeón=57;Simón=22;Simplicio=03;' +
-      'Sinforoso=02;Siro=48;Sisebuta=83;Sixto=24;Sofía=51;Sol=66;Solana=69;Solange=95;Solano=69;Soledad=82;Sonia=70;' +
-      'Stella=44;Sulpicio=47;Susana=12;Susy=74;Tabaré=34;Tabobá=14;Tacuabé=23;Tadeo=22;Tancredo=43;Telésforo=69;' +
-      'Telmo=35;Teobaldo=09;Teodora=63;Teodoro=63;Teodosio=33;Teódulo=60;Teófila=54;Teófilo=54;Teótima=64;Teótimo=64;' +
+      'Sinforoso=02;Siro=48;Sisebuta=83;Sixto=24;Sofía=51;Solana=69;Solange=95;Solano=69;Soledad=82;Sonia=70;Stella=44;' +
+      'Sulpicio=47;Susana=12;Susy=74;Tabaré=34;Tabobá=14;Tacuabé=23;Tadeo=22;Tancredo=43;Telésforo=69;Telmo=35;' +
+      'Teobaldo=09;Teodora=63;Teodoro=63;Teodosio=33;Teódulo=60;Teófila=54;Teófilo=54;Teótima=64;Teótimo=64;' +
       'Terencio=25;Teresa=09;Tiburcio=39;Ticiano=05;Timoteo=76;Tío Ricardo=55;Tío Roberto=20;Tío Sergio=39;Tirso=12;' +
       'Tiziano=97;Tobías=03;Tomás=72;Tomasa=72;Torcuato=33;Toribio=66;Trifón=84;Trinidad=24;Tula=11;Tydeo=54;' +
       'Ubaldina=56;Ubaldo=55;Uberfil=14;Udolfo=36;Uldemar=54;Ulises=58;Universina=10;Urbano=51;Urusmán=49;Valentín=35;' +
