@@ -688,12 +688,14 @@ function dibujar() {
 }
 
 function cargar() {
-  pedir('data/quini6.json', function (d) { Q6 = d; dibujar(); llego(); }, function () { llego(); reintentar('data/quini6.json'); });
-  pedir('data/brinco.json', function (d) { BR = d; dibujar(); llego(); }, function () { llego(); reintentar('data/brinco.json'); });
-  pedir('data/loto.json', function (d) { LT = d; dibujar(); llego(); }, function () { llego(); reintentar('data/loto.json'); });
+  pedir('data/quini6.json', function (d) { if (bueno(d)) Q6 = d; else reintentar('data/quini6.json'); dibujar(); llego(); }, function () { llego(); reintentar('data/quini6.json'); });
+  pedir('data/brinco.json', function (d) { if (bueno(d)) BR = d; else reintentar('data/brinco.json'); dibujar(); llego(); }, function () { llego(); reintentar('data/brinco.json'); });
+  pedir('data/loto.json', function (d) { if (bueno(d)) LT = d; else reintentar('data/loto.json'); dibujar(); llego(); }, function () { llego(); reintentar('data/loto.json'); });
 }
 // (14/12) Si un archivo no llega (el servidor a veces tarda y falla), se vuelve a pedir a los 8 s
 // en vez de esperar 5 minutos; antes el Loto podía quedar en blanco con solo el logo.
+// Solo se cambia lo que se ve si el archivo nuevo trae sorteos; si no, queda el resultado anterior.
+function bueno(d) { return !!(d && d.sorteos && d.sorteos.length && d.sorteos[0]); }
 var REINTENTOS = {};
 function reintentar(url) {
   var n = (REINTENTOS[url] || 0) + 1;
@@ -701,6 +703,7 @@ function reintentar(url) {
   REINTENTOS[url] = n;
   setTimeout(function () {
     pedir(url, function (d) {
+      if (!bueno(d)) { reintentar(url); return; }
       REINTENTOS[url] = 0;
       if (url.indexOf('quini6') >= 0) Q6 = d; else if (url.indexOf('brinco') >= 0) BR = d; else LT = d;
       dibujar(); if (mostrado0) mostrar(vista); else mostrarYa();
