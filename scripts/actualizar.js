@@ -15,6 +15,9 @@ const oro = require('./fuente-oro');
 const iafas = require('./fuente-iafas');
 const sandiego = require('./fuente-sandiego');
 
+// Red de seguridad: un error suelto de una fuente (IAFAS, Uruguay, San Diego) no debe apagar el robot.
+process.on('unhandledRejection', (e) => console.warn(new Date().toISOString(), 'error suelto (sigo):', e && e.message || e));
+
 const HORARIOS = { previa: '10:15', primera: '12:00', matutina: '15:00', vespertina: '18:00', nocturna: '21:00' };
 const DATA_DIR = path.join(__dirname, '..', 'docs', 'data');
 

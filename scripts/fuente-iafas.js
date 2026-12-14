@@ -56,6 +56,8 @@ async function resultadosIafas() {
   const page = await b.newPage();
   try {
     const datos = page.waitForResponse((r) => /\/ultimoExtracto$/i.test(r.url()) && r.status() === 200, { timeout: 45000 });
+    // Si la página no carga, esta espera falla sola más tarde: sin este catch tiraba abajo todo el robot (11/12)
+    datos.catch(() => {});
     await page.goto(URL_PAGINA, { waitUntil: 'domcontentloaded', timeout: 45000 });
     const r = await datos;
     return parsearIafas(await r.json());
