@@ -35,7 +35,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 #selFecha option { color: #111; background: #fff; }
 #horaCaja { position: absolute; left: 18px; top: 50%; margin-top: -17px; height: 34px; line-height: 34px; font-size: 26px; color: #ccc; white-space: nowrap; }
 #horaCaja img { width: 26px; height: 26px; vertical-align: middle; margin: -4px 8px 0 0; }
-#pestanas { width: 100%; margin: 0; }
+#pestanas { width: 100%; margin: 0; position: relative; z-index: 7; } /* encima del logo (logoH z6 / marcaGrande z5): si no, Previa solo agarraba la punta (14/12) */
 #cab #celPestanas { padding: 4px 6px; }
 #pestanas td { padding: 0 3px; text-align: center; }
 #pestanas a { display: block; padding: 6px 2px; background: #b91c1c; color: #fff; text-decoration: none; font-size: 17px; font-weight: bold; border: 2px solid #b91c1c; }
@@ -650,6 +650,9 @@ function centrarPestanas() {
   if (!ti || !pe || !ti.offsetWidth) return;
   var ct = cajaDe(ti), cp = cajaDe(pe), nat = (cp.l + cp.r) / 2 - PEST_DX;
   PEST_DX = Math.round((ct.l + ct.r) / 2 - nat);
+  /* que no se salga por la izquierda (en pantallas angostas Previa quedaba afuera, 14/12) */
+  var natL = cp.l - (parseInt(pe.style.left, 10) || 0);
+  if (natL + PEST_DX < 2) PEST_DX = Math.round(2 - natL);
   pe.style.position = 'relative'; pe.style.left = PEST_DX + 'px';
 }
 logoH(); setInterval(logoH, 2000); window.onresize = (function (prev) { return function () { if (prev) prev(); logoH(); }; })(window.onresize);
