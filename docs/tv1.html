@@ -266,9 +266,9 @@ body.cargando #juegoCentro, body.cargando .vista, body.cargando #logoH { visibil
 </style>
 </head>
 <body class="cargando">
-<div id="logoH" style="display:none"><img id="logoHimg" src="logo-bertolini.png" alt="Bertolini, Agencia Oficial 6310/000"></div>
+<div id="logoH" style="display:none"><img id="logoHimg" src="logo-bertolini.png" onerror="var n=+(this.getAttribute('data-r')||0);if(n<5){this.setAttribute('data-r',n+1);var i=this,s=i.getAttribute('data-s')||i.src;i.setAttribute('data-s',s);setTimeout(function(){i.src=s+(s.indexOf('?')<0?'?':'&')+'r='+(n+1);},3000);}" alt="Bertolini, Agencia Oficial 6310/000"></div>
 <table id="cab"><tr>
-  <td style="width:7em"><img id="logo" src="logo-bertolini.png" alt=""></td>
+  <td style="width:7em"><img id="logo" src="logo-bertolini.png" onerror="var n=+(this.getAttribute('data-r')||0);if(n<5){this.setAttribute('data-r',n+1);var i=this,s=i.getAttribute('data-s')||i.src;i.setAttribute('data-s',s);setTimeout(function(){i.src=s+(s.indexOf('?')<0?'?':'&')+'r='+(n+1);},3000);}" alt=""></td>
   <td class="marca" style="width:22em"><b>BERTOLINI</b><br><span>AGENCIA OFICIAL 6310/000</span></td>
   <td id="juego">&nbsp;</td>
   <td style="width:18em"><div id="fecha">&nbsp;</div></td>
@@ -688,9 +688,24 @@ function dibujar() {
 }
 
 function cargar() {
-  pedir('data/quini6.json', function (d) { Q6 = d; dibujar(); llego(); }, llego);
-  pedir('data/brinco.json', function (d) { BR = d; dibujar(); llego(); }, llego);
-  pedir('data/loto.json', function (d) { LT = d; dibujar(); llego(); }, llego);
+  pedir('data/quini6.json', function (d) { Q6 = d; dibujar(); llego(); }, function () { llego(); reintentar('data/quini6.json'); });
+  pedir('data/brinco.json', function (d) { BR = d; dibujar(); llego(); }, function () { llego(); reintentar('data/brinco.json'); });
+  pedir('data/loto.json', function (d) { LT = d; dibujar(); llego(); }, function () { llego(); reintentar('data/loto.json'); });
+}
+// (14/12) Si un archivo no llega (el servidor a veces tarda y falla), se vuelve a pedir a los 8 s
+// en vez de esperar 5 minutos; antes el Loto podía quedar en blanco con solo el logo.
+var REINTENTOS = {};
+function reintentar(url) {
+  var n = (REINTENTOS[url] || 0) + 1;
+  if (n > 30) return;
+  REINTENTOS[url] = n;
+  setTimeout(function () {
+    pedir(url, function (d) {
+      REINTENTOS[url] = 0;
+      if (url.indexOf('quini6') >= 0) Q6 = d; else if (url.indexOf('brinco') >= 0) BR = d; else LT = d;
+      dibujar(); if (mostrado0) mostrar(vista); else mostrarYa();
+    }, function () { reintentar(url); });
+  }, n < 4 ? 8000 : 20000);
 }
 
 // Punto de estado del robot (misma señal que la página normal y /tv): data/estado.json
