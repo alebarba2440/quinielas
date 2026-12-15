@@ -244,6 +244,7 @@ body { background: transparent; }
 #fecha { font-size: 2em; }
 #irQuin { display: inline-block; font-size: .8em; font-weight: 900; letter-spacing: .08em; color: #fff; text-decoration: none; padding: .35em 1em; background: #c4161c; border: 2px solid #c4161c; -webkit-border-radius: .6em; border-radius: .6em; white-space: nowrap; }
 #irQuin:focus { border-color: #ffd35c; outline: none; }
+@media (max-width: 760px) { #irQuin { position: fixed; top: 10px; right: 10px; z-index: 40; font-size: 14px; padding: 8px 14px; } }
 #fecha { position: relative; z-index: 30; }  /* encima de #juegoCentro: si no, el botón no se puede tocar */
 #logoH { text-align: left; }
 /* logos en alta (2/12): mismo ancho que los anteriores */
