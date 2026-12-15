@@ -238,7 +238,9 @@ function renderSorteos() {
   $('#sorteos').innerHTML = SORTEOS.map((s) =>
     `<button class="sorteo ${s.id === sorteoActivo ? 'activo' : ''} ${haySorteo(s.id) ? '' : 'sin-datos'}" data-s="${s.id}">
       <span><b class="largo">${s.nombre}</b><b class="corto">${s.corto}</b></span>
-    </button>`).join('');
+    </button>`).join('') +
+    // PC (15/12): al final de las pestañas, botón a los poceados (en el celular está el switch de arriba)
+    '<button class="sorteo mq-poc" type="button" onclick="irPoceados()"><span><b>POCEADOS &#8250;</b></span></button>';
 }
 
 let grillaClave = null; // qué día y sorteo está dibujado en la grilla
@@ -394,7 +396,7 @@ $('#otraFecha').addEventListener('change', (e) => {
   elegirFecha(f);
 });
 $('#sorteos').addEventListener('click', (e) => {
-  const b = e.target.closest('.sorteo'); if (!b) return;
+  const b = e.target.closest('.sorteo'); if (!b || !b.dataset.s) return;
   sorteoActivo = b.dataset.s; sorteoElegidoAMano = true; renderSorteos(); renderGrilla();
 });
 // Atajos de teclado en PC: 1-5 o F1/F2/F3/F4/F6 cambian de turno (F5 sigue siendo actualizar)
@@ -1429,7 +1431,17 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   .mq-sw a.si { background: #c4161c; color: #fff; }
   .titulo-sorteo .fila-titulo { display: none !important; }
 }
-@media print { .mq-sw { display: none !important; } }
+@media print { .mq-sw, .mq-poc { display: none !important; } }
+/* PC (15/12): pestañas abreviadas (PREV PRIM MAT VESP NOCT) y al final POCEADOS */
+.mq-poc { display: none; }
+@media (min-width: 761px) {
+  #sorteos { grid-template-columns: repeat(5, 1fr) 1.5fr; }
+  #sorteos .sorteo .largo { display: none; }
+  #sorteos .sorteo .corto { display: inline; text-transform: uppercase; }
+  #sorteos .mq-poc { display: block; background: #f5b800 !important; background: linear-gradient(135deg, #ffd84d, #f59e0b) !important; border-color: #f5b800 !important; }
+  #sorteos .mq-poc span { color: #1a1200 !important; }
+  #sorteos .mq-poc:hover { filter: brightness(1.08); }
+}
 /* turnos sin sorteo (todavía no salió o no hubo): gris oscuro y no se pueden tocar (15/12) */
 #sorteos .sorteo.sin-datos { pointer-events: none; cursor: default; background: rgba(0,0,0,.35) !important; box-shadow: none !important; }
 #sorteos .sorteo.sin-datos span { color: #5b6472 !important; opacity: 1 !important; }
