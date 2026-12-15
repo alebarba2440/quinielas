@@ -516,7 +516,15 @@ var TELE_VIEJA = (function () {
   try { ok = !!(window.fetch && window.Promise && window.JSON); if (ok) eval('(function(){var f=()=>1;return f();})()'); } catch (e) { ok = false; }
   return !ok;
 })();
-if (TELE_VIEJA) document.documentElement.className += ' vieja';
+function teleVieja() { TELE_VIEJA = true; if (!/\bvieja\b/.test(document.documentElement.className)) document.documentElement.className += ' vieja'; }
+if (TELE_VIEJA) teleVieja();
+else if (!/[?&]anim=1/.test(location.search)) (function () {   // lenta: los relojes se atrasan mucho en los primeros 10 s
+  var antes = new Date().getTime(), atraso = 0, veces = 0;
+  var t = setInterval(function () {
+    var ahora = new Date().getTime(); atraso += Math.max(0, ahora - antes - 250); antes = ahora; veces++;
+    if (veces >= 40) { clearInterval(t); if (atraso / veces > 120) teleVieja(); }
+  }, 250);
+})();
 function girar(s, g) { var r = g ? 'rotate(' + g + 'deg)' : ''; s.transform = r; s.webkitTransform = r; s.msTransform = r; s.OTransform = r; s.MozTransform = r; }
 function aparecer(v) {
   var b = bolasDe(v), i, desde = [], demora = [], primera = null, padre = null, fila = -1, k = 0;

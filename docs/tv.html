@@ -186,6 +186,25 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 <div id="pie">&nbsp;<span class="pie-mq" style="display:none">Segu&iacute; todos los resultados en vivo en <b>mundoquiniela.com</b></span><span id="robotPunto" style="display:none"></span></div>
 
 <script type="text/javascript">
+// Tele vieja o lenta (15/12, pedido de Alejandro): sin animaciones. Vieja = el navegador no entiende fetch, Promise
+// o funciones flecha (la PC con Windows XP / Chrome 49 sí). Lenta = los relojes se atrasan mucho en los primeros 10 s.
+// ?anim=1 fuerza las animaciones y ?anim=0 las saca, para probar.
+var TELE_VIEJA = (function () {
+  if (/[?&]anim=1/.test(location.search)) return false;
+  if (/[?&]anim=0/.test(location.search)) return true;
+  var ok = false;
+  try { ok = !!(window.fetch && window.Promise && window.JSON); if (ok) eval('(function(){var f=()=>1;return f();})()'); } catch (e) { ok = false; }
+  return !ok;
+})();
+function teleVieja() { TELE_VIEJA = true; if (!/\bvieja\b/.test(document.documentElement.className)) document.documentElement.className += ' vieja'; }
+if (TELE_VIEJA) teleVieja();
+else if (!/[?&]anim=1/.test(location.search)) (function () {
+  var antes = new Date().getTime(), atraso = 0, veces = 0;
+  var t = setInterval(function () {
+    var ahora = new Date().getTime(); atraso += Math.max(0, ahora - antes - 250); antes = ahora; veces++;
+    if (veces >= 40) { clearInterval(t); if (atraso / veces > 120) teleVieja(); }
+  }, 250);
+})();
 var JURIS = [
   { id: 'ciudad', nombre: 'Ciudad', color: '#f07800' },
   { id: 'provincia', nombre: 'Buenos Aires', color: '#00a3b4' },
@@ -332,6 +351,7 @@ function celda(jid, pos, valor) {
 }
 var BRILLO = ['#ffc400', '#ffd54a', '#ffe17a', '#ffeca8', '#fff5d6'];
 function iluminar(id) {
+  if (TELE_VIEJA) { var c0 = el(id); if (c0) { c0.style.backgroundColor = BRILLO[0]; setTimeout(function () { var c1 = el(id); if (c1) c1.style.backgroundColor = ''; }, 4000); } return; }   /* tele vieja: se marca fijo un rato, sin parpadeo */
   var paso = 0;
   function sig() {
     var c = el(id);
@@ -351,6 +371,7 @@ function iluminar(id) {
 var cabIdx = 0;
 /* ola cifra por cifra, una quiniela por vez en orden; al llegar a la ultima empieza de nuevo (pedido 1/12) */
 function latir() {
+  if (TELE_VIEJA) { setTimeout(latir, 5000); return; }   /* tele vieja: sin ola */
   var t = el('res'), cs = [], espera = 800;
   if (t) {
     var bs = t.getElementsByTagName('b');
@@ -756,6 +777,7 @@ setTimeout(latir, 1000);
 var bordeOn = false;
 setInterval(function () {
   var b = el('nombreTurno');
+  if (TELE_VIEJA) { if (bordeOn) { bordeOn = false; if (b) b.className = 'ola'; } return; }   /* tele vieja: borde quieto */
   bordeOn = !bordeOn;
   if (b) b.className = bordeOn ? 'ola prendido' : 'ola';
 }, 1500);
@@ -797,6 +819,7 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
 <!-- Carteles (pedido 2/12): Quini 6 miercoles/sabado y carteles propios del panel (juntosapp.com.ar/panel).
      Cada uno con sus dias, cada cuanto sale y cuanto dura; nunca mientras se sortea una quiniela. -->
 <style type="text/css">
+.vieja *, .vieja #avisoQ6 { -webkit-transition: none !important; transition: none !important; -webkit-animation: none !important; animation: none !important; }   /* tele vieja o lenta (15/12) */
 #avisoQ6 { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 9999; background: rgba(0,0,0,.45); opacity: 0; -webkit-transition: opacity .4s; transition: opacity .4s; }
 #avisoQ6.ver { opacity: 1; }
 #avisoQ6 img, #avisoNum { position: absolute; border-radius: 22px; -webkit-border-radius: 22px; box-shadow: 0 10px 50px rgba(0,0,0,.7); }
