@@ -228,6 +228,9 @@ body { background: transparent; }
 @-webkit-keyframes latido { 0% { -webkit-transform: scale(1); } 50% { -webkit-transform: scale(1.035); } 100% { -webkit-transform: scale(1); } }
 @keyframes latido { 0% { transform: scale(1); } 50% { transform: scale(1.035); } 100% { transform: scale(1); } }
 .pie .badge .pozo { -webkit-animation: latido 2.4s ease-in-out infinite; animation: latido 2.4s ease-in-out infinite; }
+/* tele vieja (15/12): sin animaciones ni transiciones, para que no se ponga lenta */
+.vieja .pie .badge .pozo, .vieja #avisoReloj i { -webkit-animation: none; animation: none; }
+.vieja .bola, .vieja #avisoQ6 { -webkit-transition: none; transition: none; }
 /* hora grande abajo a la derecha, a la izquierda del punto del robot, con reloj (pedido 2/12) */
 #aviso #horaPie { position: absolute; right: 3.2em; top: 50%; margin-top: -.75em; height: 1.5em; line-height: 1.5em; white-space: nowrap; font-size: 1.6em; font-weight: bold; color: #fff; }
 #aviso #horaPie img { width: 1em; height: 1em; margin: -.15em .3em 0 0; vertical-align: middle; }
@@ -503,10 +506,22 @@ function bolasDe(v) {
 // Se mueven con 'left' relativo y setInterval (anda en la tele vieja); el giro usa transform
 // solo si la tele lo entiende (si no, igual entran deslizándose). No mueve el resto de la tabla.
 var caidaReloj = null;
+// Tele vieja (15/12, pedido de Alejandro: "está lenta"): sin animaciones. Se considera vieja si el navegador
+// no entiende fetch, Promise o funciones flecha (la PC con Windows XP / Chrome 49 sí las entiende).
+// ?anim=1 fuerza las animaciones y ?anim=0 las saca, para probar.
+var TELE_VIEJA = (function () {
+  if (/[?&]anim=1/.test(location.search)) return false;
+  if (/[?&]anim=0/.test(location.search)) return true;
+  var ok = false;
+  try { ok = !!(window.fetch && window.Promise && window.JSON); if (ok) eval('(function(){var f=()=>1;return f();})()'); } catch (e) { ok = false; }
+  return !ok;
+})();
+if (TELE_VIEJA) document.documentElement.className += ' vieja';
 function girar(s, g) { var r = g ? 'rotate(' + g + 'deg)' : ''; s.transform = r; s.webkitTransform = r; s.msTransform = r; s.OTransform = r; s.MozTransform = r; }
 function aparecer(v) {
   var b = bolasDe(v), i, desde = [], demora = [], primera = null, padre = null, fila = -1, k = 0;
   if (caidaReloj) { clearInterval(caidaReloj); caidaReloj = null; }
+  if (TELE_VIEJA) { for (i = 0; i < b.length; i++) { b[i].style.visibility = 'visible'; b[i].style.left = '0px'; } return; }   // tele vieja: aparecen quietas
   for (i = 0; i < b.length; i++) { b[i].style.visibility = 'hidden'; b[i].style.left = '0px'; girar(b[i].style, 0); }
   if (!b.length) return;
   var ancho = b[0].offsetWidth || 40, t0 = new Date().getTime(), DUR = 280, DEMORA = 280, INI = 100;
@@ -546,7 +561,7 @@ function vida() {
   var t = new Date().getTime(), v = VISTAS[vista], i;
   // (el número del pozo late con una animación CSS, más fluida: ver .pie .badge .pozo)
   // bolillas: solo cuando ya terminaron de entrar
-  if (!TRANSFORMA || caidaReloj) return;
+  if (!TRANSFORMA || caidaReloj || TELE_VIEJA) return;
   var b = bolasDe(v);
   for (i = 0; i < b.length; i++) {
     if (!ritmo[i]) ritmo[i] = { fase: Math.random() * 6.3, vel: 1200 + Math.random() * 1400, amp: 4 + Math.random() * 4 };
