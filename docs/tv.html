@@ -380,7 +380,6 @@ function dibujar() {
   for (var i = 0; i < SORTEOS.length; i++) if (SORTEOS[i].id === sorteo) s = SORTEOS[i];
   dibujarPestanas();
   el('titulo').innerHTML = '<b class="' + (bordeOn ? 'ola prendido' : 'ola') + '" id="nombreTurno">' + s.nombre + '</b>';
-  if (window.agMenu) agMenu();
   var jurs = jursDe(s.id);
   /* si el sorteo de hoy ya empezo, mostrar las tablas vacias (se llenan solas) en vez del cartel */
   var yaEmpezo = fecha === hoyAR() && horaDe(fecha, s.id) && horaDe(fecha, s.id) <= horaAR();
@@ -681,10 +680,10 @@ marca();
 setTimeout(marca, 1500);
 // Atajos de teclado: 1-5 (tambien teclado numerico) o F1/F2/F3/F4/F6 cambian de turno (F5 actualiza)
 // Ir a otra pantalla de la tele: en juntosapp.com.ar /tv <-> /tv1; en GitHub tv.html <-> tv1.html
-function irA(destino, extra) {
+function irA(destino) {
   var ruta = location.pathname;
-  if (/tv1?\.html$/.test(ruta)) location.href = ruta.replace(/tv1?\.html$/, destino + '.html') + (extra || '');
-  else location.href = '/' + destino + (extra || '');
+  if (/tv1?\.html$/.test(ruta)) location.href = ruta.replace(/tv1?\.html$/, destino + '.html');
+  else location.href = '/' + destino;
 }
 /* H hoy, A ayer, Z antes de ayer, X el anterior (dias con sorteo) */
 function irDia(d) {
@@ -1129,41 +1128,6 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
   if (c0) c0.onclick = function () { c0.className = ''; c0.style.display = 'none'; mostrando = false; libreDesde = new Date().getTime() + PAUSA; };
   setInterval(tick, 1000);
 })();
-</script>
-<!-- Menús TURNOS / POCEADOS arriba en vez de las pestañas (pedido 15/12); el nombre grande del turno queda igual. ES3 para teles viejas -->
-<style>
-#pestanas { display: none !important; }
-#agMm { position: absolute; left: 50%; top: 4px; width: 330px; margin-left: -165px; z-index: 20; text-align: center; white-space: nowrap; }
-#agMm .c { display: inline-block; position: relative; margin: 0 5px; vertical-align: top; text-align: left; }
-#agMm a.b { display: inline-block; padding: 4px 16px; border-radius: 10px; color: #fff; text-decoration: none; font-size: 14px; font-weight: bold; letter-spacing: 1px; background: #111; background: rgba(0,0,0,.45); border: 1px solid #555; border: 1px solid rgba(255,255,255,.22); }
-#agMm a.b.on { background: #c4161c; border-color: #c4161c; }
-#agMm a:focus { outline: none; border-color: #ffd35c; }
-#agMm .l { display: none; position: absolute; left: 0; top: 32px; min-width: 160px; padding: 5px; border-radius: 12px; background: #10141c; border: 1px solid #333; }
-#agMm .l a, #agMm .l span { display: block; padding: 7px 12px; border-radius: 8px; color: #e5e7eb; text-decoration: none; font-size: 16px; font-weight: bold; white-space: nowrap; }
-#agMm .l a.si { background: #c4161c; color: #fff; }
-#agMm .l span { color: #4b5563; }
-</style>
-<div id="agMm"><div class="c"><a href="#" class="b on" onclick="return agAbrir(0)">TURNOS &#9660;</a><div class="l" id="agL0"></div></div><div class="c"><a href="#" class="b" onclick="return agAbrir(1)">POCEADOS &#9660;</a><div class="l" id="agL1"><a href="#" onclick="irA('tv1', '#q6'); return false;">Quini 6</a><a href="#" onclick="irA('tv1', '#br'); return false;">Brinco</a><a href="#" onclick="irA('tv1', '#lt'); return false;">Loto</a></div></div></div>
-<script>
-function agAbrir(n) {
-  var a = document.getElementById('agL' + n), o = document.getElementById('agL' + (1 - n)), ab = a.style.display === 'block';
-  o.style.display = 'none'; a.style.display = ab ? 'none' : 'block';
-  if (!ab) { var x = a.getElementsByTagName('a'); if (x.length) try { x[0].focus(); } catch (e) {} }
-  return false;
-}
-function agIr(id) { document.getElementById('agL0').style.display = 'none'; var a = document.getElementById('p_' + id); if (a && a.onclick) a.onclick(); return false; }
-/* sin sorteo (todavía no salió o no hubo): gris y no se puede tocar */
-function agMenu() {
-  var l = document.getElementById('agL0'); if (!l) return;
-  var h = '', i, s, sin;
-  for (i = 0; i < SORTEOS.length; i++) {
-    s = SORTEOS[i]; sin = false;
-    try { sin = !tieneDatos(s.id) && !(fecha === hoyAR() && horaDe(fecha, s.id) && horaDe(fecha, s.id) <= horaAR()); } catch (e) {}
-    h += sin ? '<span>' + s.nombre + '</span>' : '<a href="#"' + (s.id === sorteo ? ' class="si"' : '') + ' onclick="return agIr(\'' + s.id + '\')">' + s.nombre + '</a>';
-  }
-  l.innerHTML = h;
-}
-(function () { var c = document.getElementById('agMm'); if (c && c.parentNode !== document.body) document.body.appendChild(c); try { if (fecha) agMenu(); } catch (e) {} })();
 </script>
 </body>
 
