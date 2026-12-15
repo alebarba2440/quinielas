@@ -248,7 +248,13 @@ body { background: transparent; }
 #irQuin { display: inline-block; font-size: .8em; font-weight: 900; letter-spacing: .08em; color: #fff; text-decoration: none; padding: .35em 1em; background: #c4161c; border: 2px solid #c4161c; -webkit-border-radius: .6em; border-radius: .6em; white-space: nowrap; }
 #irQuin:focus { border-color: #ffd35c; outline: none; }
 @media (max-width: 760px) { #irQuin { position: fixed; top: 10px; right: 10px; z-index: 40; font-size: 14px; padding: 8px 14px; } }
-#fecha { position: relative; z-index: 30; }  /* encima de #juegoCentro: si no, el botón no se puede tocar */
+#fecha { position: relative; z-index: 30; }
+/* pestañas de juego (15/12, prueba): tocar una la deja fija 1 minuto; tocarla otra vez vuelve a rotar */
+#pestJ { margin-top: .35em; font-size: .42em; white-space: nowrap; }
+#pestJ a { display: inline-block; margin-left: .3em; padding: .3em .7em; color: #fff; text-decoration: none; font-weight: 900; letter-spacing: .05em; background: rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.35); -webkit-border-radius: .5em; border-radius: .5em; }
+#pestJ a.si { background: #ffd35c; border-color: #ffd35c; color: #1a1200; }
+#pestJ a.fijo { background: #ffd35c; border-color: #fff; color: #1a1200; }
+@media (max-width: 760px) { #pestJ { position: fixed; top: 182px; left: 0; width: 100%; text-align: center; z-index: 40; font-size: 14px; margin: 0; } #pestJ a { margin: 0 .2em; padding: 6px 12px; } }  /* encima de #juegoCentro: si no, el botón no se puede tocar */
 #logoH { text-align: left; }
 /* logos en alta (2/12): mismo ancho que los anteriores */
 #humo img#logoQ6 { height: 8.6em; } #humo img#logoLt { height: 11.5em; } #humo img#logoBr { height: 12.2em; } /* (12/12) logos con borde blanco tipo sticker: un poco más altos porque la imagen suma el borde */ /* mismo ANCHO que el de Quini 6 (31.4em), pedido 7/12 */ /* bolillero pegado a la izquierda (pedido 2/12) */
@@ -667,6 +673,7 @@ function ubicarLogo() {
 }
 function mostrar(n) {
   vista = n;
+  marcarJ();
   for (var i = 0; i < 3; i++) {
     el(VISTAS[i]).style.display = n === i ? '' : 'none';
     // el logo del juego va grande en el encabezado
@@ -765,7 +772,8 @@ setInterval(punto, 15000);
 function reloj() {
   var d = ahoraAR();
   /* (15/12) en el lugar de la fecha va el botón para volver a las quinielas (pedido de Alejandro) */
-  if (!el('irQuin')) el('fecha').innerHTML = '<a href="#" id="irQuin" onclick="return irQuinielas()">&#8249; QUINIELAS</a>';
+  if (!el('irQuin')) { el('fecha').innerHTML = '<a href="#" id="irQuin" onclick="return irQuinielas()">&#8249; QUINIELAS</a>' +
+    '<div id="pestJ"><a href="#" onclick="return tocarJ(0)">QUINI 6</a><a href="#" onclick="return tocarJ(1)">BRINCO</a><a href="#" onclick="return tocarJ(2)">LOTO</a></div>'; marcarJ(); }
   el('reloj').innerHTML = dos(d.getUTCHours()) + ':' + dos(d.getUTCMinutes());
 }
 
@@ -783,7 +791,8 @@ function apagado(n) { var x = TIEMPOS[CLAVES[n]]; return x !== undefined && x !=
 var ultimaCarga = new Date().getTime(), proximoCambio = new Date().getTime() + 10000;
 setInterval(function () {
   var t = new Date().getTime();
-  if (t < proximoCambio) return;
+  if (FIJO >= 0 && t >= fijoHasta) { FIJO = -1; marcarJ(); }
+  if (t < proximoCambio || FIJO >= 0) return;
   proximoCambio = t + tiempoDe(siguiente(vista));
   if (t - ultimaCarga >= (nocheDeSorteo() ? 30000 : 300000)) { ultimaCarga = t; cargar(); }
   else { dibujarQ6(); dibujarBr(); dibujarLt(); }
@@ -791,6 +800,19 @@ setInterval(function () {
 }, 1000);
 // Con el teclado/control (1, 2, flechas) se cambia a mano; después sigue rotando
 function elegir(n) { proximoCambio = new Date().getTime() + tiempoDe(n); if (n !== vista) mostrar(n); }
+// Pestañas de juego (15/12): tocar una la deja fija 1 minuto; tocar la misma otra vez sigue rotando
+var FIJO = -1, fijoHasta = 0;
+function marcarJ() {
+  var p = el('pestJ'); if (!p) return;
+  var a = p.getElementsByTagName('a');
+  for (var i = 0; i < a.length; i++) a[i].className = i === FIJO ? 'fijo' : i === vista ? 'si' : '';
+}
+function tocarJ(n) {
+  if (FIJO === n) { FIJO = -1; proximoCambio = new Date().getTime() + tiempoDe(n); }
+  else { FIJO = n; fijoHasta = new Date().getTime() + 60000; if (n !== vista) mostrar(n); }
+  marcarJ();
+  return false;
+}
 // Ir a otra pantalla de la tele: en juntosapp.com.ar /tv1 <-> /tv; en GitHub tv1.html <-> tv.html
 function irA(destino, extra) {
   var ruta = location.pathname;
