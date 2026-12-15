@@ -160,6 +160,14 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 #logoH img { display: inline; border: 0; }
 #logoH { text-align: left; } /* solo el bolillero con placa, a la izquierda, como /tv1 (2/12) */
 #mgLogo img, #marcaGrande .marca { visibility: hidden; }
+/* propagandas abajo (15/12): hasta 3 fotos del panel en el renglon de abajo; la hora queda a la derecha */
+#pie.conProp { padding: 0; font-size: 0; overflow: hidden; }
+#propTV { display: none; position: absolute; left: 0; top: 0; bottom: 0; right: 200px; }
+#propTabla { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 8px 0; margin-top: 3px; }
+#propTabla td { padding: 0; vertical-align: middle; }
+#propTabla .lugar { background: #0d0d0d; border: 1px solid #444; border: 1px solid rgba(255,255,255,.22); -webkit-border-radius: 12px; border-radius: 12px; overflow: hidden; text-align: center; }
+#propTabla img { vertical-align: middle; border: 0; }
+@media (max-height: 800px) { #propTV { right: 160px; } }
 </style>
 <style type="text/css" id="ajuste"></style>
 </head>
@@ -412,7 +420,18 @@ function ajustar() {
   var alto = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
   var t = el('tabla');
   if (!alto || !t) return;
-  var libre = alto - t.offsetTop - el("pie").offsetHeight - 20;
+  var pie = el("pie"), libre;
+  /* propagandas abajo (15/12): el pie pasa a tener el alto de una fila y media; si no hay, queda como siempre */
+  if (window.propCuantasTV && window.propCuantasTV()) {
+    var total = alto - t.offsetTop - 20, fila0 = Math.floor((total - Math.max(22, Math.floor(total * 0.06)) - 6) / 10);
+    var S = Math.max(50, Math.round(fila0 * 1.4));
+    pie.className = 'conProp'; pie.style.height = S + 'px';
+    libre = total - S;
+    if (window.propPintarTV) window.propPintarTV(S);
+  } else {
+    pie.className = ''; pie.style.height = '';
+    libre = alto - t.offsetTop - pie.offsetHeight - 20;
+  }
   var ancho = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth || 1280;
   var cartas = 0, r = el('res');
   if (r && r.rows && r.rows[0]) cartas = r.rows[0].cells.length;
@@ -1051,6 +1070,60 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
       }
     }
   }
+  /* ---------- Propagandas abajo (pedido 15/12, como la prueba del 9/12) ----------
+     Solo fotos del panel que tienen "Tele" en Dónde sale. Hasta 3 a la vez en lugar del renglón de abajo;
+     con más de 3, cada lugar va pasando las suyas con el tiempo de cada una. */
+  var propSlots = [], propFirma = '', propN = 0;
+  function dos2(n) { return (n < 10 ? '0' : '') + n; }
+  function propDeAhora() {
+    var r = [], L = P.propagandas || [], d = ar(), dia = d.getUTCDay(), hm = dos2(d.getUTCHours()) + ':' + dos2(d.getUTCMinutes());
+    var hoy = d.getUTCFullYear() + '-' + dos2(d.getUTCMonth() + 1) + '-' + dos2(d.getUTCDate());
+    for (var i = 0; i < L.length; i++) {
+      var c = L[i];
+      if (!c || !c.on || !c.foto || (c.tipo && c.tipo !== 'foto') || !tiene(c.dias, dia)) continue;
+      if (c.donde && c.donde.length && !tiene(c.donde, 'tv')) continue;
+      if (c.vence && c.vence < hoy) continue;
+      var de = c.desde || '00:00', a = c.hasta || '24:00';
+      if (de <= a ? (hm < de || hm >= a) : (hm < de && hm >= a)) continue;
+      r.push(c);
+    }
+    return r;
+  }
+  function propSeg(c) { return Math.max(3, (c.seg * 1) || (P.prop && P.prop.seg) || 6) * 1000; }
+  /* ajustar() pregunta cuántas hay para dejarles lugar */
+  window.propCuantasTV = function () { return propN; };
+  window.propPintarTV = function (S) { propFirma = ''; propTick(S); };
+  function propTick(S) {
+    var L = propDeAhora(), ahora = new Date().getTime(), n = Math.min(3, L.length), s, k;
+    if (n !== propN) { propN = n; propFirma = ''; propSlots = []; if (window.ajustar) ajustar(); return; }
+    var caja = document.getElementById('propTV');
+    if (!n) { if (caja) caja.style.display = 'none'; return; }
+    var pie = document.getElementById('pie');
+    if (!caja && pie) { caja = document.createElement('div'); caja.id = 'propTV'; pie.insertBefore(caja, pie.firstChild); }
+    if (!caja) return;
+    var H = S || pie.offsetHeight || 80;
+    while (propSlots.length < n) propSlots.push({ i: propSlots.length, desde: ahora });
+    var clave = n + '|' + H + '|' + L.length;
+    for (k = 0; k < n; k++) {
+      var sl = propSlots[k], mios = [], pos = -1;
+      for (var j = k; j < L.length; j += n) { if (j === sl.i) pos = mios.length; mios.push(j); }
+      if (pos < 0) { sl.i = mios[0]; pos = 0; sl.desde = ahora; }
+      if (mios.length > 1 && ahora - sl.desde >= propSeg(L[sl.i])) { sl.i = mios[(pos + 1) % mios.length]; sl.desde = ahora; }
+      var c = L[sl.i];
+      clave += '|' + c.id + c.foto + c.ajuste;
+    }
+    if (clave === propFirma) return;
+    propFirma = clave;
+    var h = '<table id="propTabla" style="height:' + (H - 6) + 'px"><tr>', alto = H - 10;
+    for (k = 0; k < n; k++) {
+      var p = L[propSlots[k].i];
+      h += '<td><div class="lugar" style="height:' + alto + 'px;line-height:' + alto + 'px">' +
+        '<img src="' + fotoURL(p.foto) + '" alt="" style="' + (p.ajuste === 'ancho' ? 'width:100%' : 'max-width:100%;max-height:' + alto + 'px') + '"></div></td>';
+    }
+    caja.innerHTML = h + '</tr></table>';
+    caja.style.display = 'block';
+  }
+  setInterval(function () { propTick(); }, 1000);
   var c0 = document.getElementById('avisoQ6');
   if (c0) c0.onclick = function () { c0.className = ''; c0.style.display = 'none'; mostrando = false; libreDesde = new Date().getTime() + PAUSA; };
   setInterval(tick, 1000);
