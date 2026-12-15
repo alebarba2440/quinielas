@@ -242,6 +242,9 @@ body { background: transparent; }
 #cab #logo { visibility: hidden; }
 /* (2/12) fecha más grande; sorteo en recuadro blanco que abre los sorteos anteriores */
 #fecha { font-size: 2em; }
+#irQuin { display: inline-block; font-size: .8em; font-weight: 900; letter-spacing: .08em; color: #fff; text-decoration: none; padding: .35em 1em; background: #c4161c; border: 2px solid #c4161c; -webkit-border-radius: .6em; border-radius: .6em; white-space: nowrap; }
+#irQuin:focus { border-color: #ffd35c; outline: none; }
+#fecha { position: relative; z-index: 30; }  /* encima de #juegoCentro: si no, el botón no se puede tocar */
 #logoH { text-align: left; }
 /* logos en alta (2/12): mismo ancho que los anteriores */
 #humo img#logoQ6 { height: 8.6em; } #humo img#logoLt { height: 11.5em; } #humo img#logoBr { height: 12.2em; } /* (12/12) logos con borde blanco tipo sticker: un poco más altos porque la imagen suma el borde */ /* mismo ANCHO que el de Quini 6 (31.4em), pedido 7/12 */ /* bolillero pegado a la izquierda (pedido 2/12) */
@@ -737,7 +740,8 @@ setInterval(punto, 15000);
 
 function reloj() {
   var d = ahoraAR();
-  el('fecha').innerHTML = fechaLarga(hoyAR());
+  /* (15/12) en el lugar de la fecha va el botón para volver a las quinielas (pedido de Alejandro) */
+  if (!el('irQuin')) el('fecha').innerHTML = '<a href="#" id="irQuin" onclick="return irQuinielas()">&#8249; QUINIELAS</a>';
   el('reloj').innerHTML = dos(d.getUTCHours()) + ':' + dos(d.getUTCMinutes());
 }
 
@@ -769,6 +773,13 @@ function irA(destino, extra) {
   extra = extra || '';
   if (/tv1?\.html$/.test(ruta)) location.href = ruta.replace(/tv1?\.html$/, destino + '.html') + extra;
   else location.href = '/' + destino + extra;
+}
+// Botón QUINIELAS (15/12): vuelve a la página de quinielas de donde se vino (web o tele); si no se sabe, a la tele (/tv)
+function irQuinielas() {
+  var r = document.referrer || '';
+  if (r && r.indexOf(location.host) >= 0 && !/tv1|poceados/.test(r)) { location.href = r; return false; }
+  irA('tv');
+  return false;
 }
 // Teclas (pedido 14/12): Q quinielas (/tv), P poceados (esta, vuelve al Quini 6),
 // 1 Quini 6, 2 Brinco, 3 Loto, flechas cambian. Los demás números no hacen nada.
