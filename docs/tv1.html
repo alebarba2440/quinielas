@@ -248,7 +248,16 @@ body { background: transparent; }
 #irQuin { display: inline-block; font-size: .8em; font-weight: 900; letter-spacing: .08em; color: #fff; text-decoration: none; padding: .35em 1em; background: #c4161c; border: 2px solid #c4161c; -webkit-border-radius: .6em; border-radius: .6em; white-space: nowrap; }
 #irQuin:focus { border-color: #ffd35c; outline: none; }
 @media (max-width: 760px) { #irQuin { position: fixed; top: 10px; right: 10px; z-index: 40; font-size: 14px; padding: 8px 14px; } }
-#fecha { position: relative; z-index: 30; }  /* encima de #juegoCentro: si no, el botón no se puede tocar */
+#fecha { position: relative; z-index: 30; }
+/* pestañas de juego (15/12): como las de /tv. ▶ = rota sola (al entrar); tocar un juego lo deja fijo hasta tocar ▶ */
+#pestJ { margin-top: .35em; font-size: .42em; white-space: nowrap; }
+#pestJ a { display: inline-block; vertical-align: middle; margin-left: .3em; padding: .3em .8em; color: #eee; text-decoration: none; font-weight: 900; letter-spacing: .05em; background: #1b1b1b; background: rgba(255,255,255,.07); border: 2px solid #444; border-color: rgba(255,255,255,.22); -webkit-border-radius: 14px 3px 14px 3px; border-radius: 14px 3px 14px 3px; }
+#pestJ a.activo { background: #c4161c; color: #fff; border-color: #c4161c; }
+#pestJ a.viendo { border-color: #fff; color: #fff; }
+#pestJ a:focus { border-color: #ffd35c; outline: none; }
+#pestJ a#jPlay { padding-left: .9em; padding-right: .9em; }
+#pestJ .tri { display: inline-block; width: 0; height: 0; border-style: solid; border-width: .45em 0 .45em .75em; border-color: transparent transparent transparent #fff; vertical-align: -.1em; }
+@media (max-width: 760px) { #pestJ { display: none; } }   /* celular: no hace falta (pedido de Alejandro) */
 #logoH { text-align: left; }
 /* logos en alta (2/12): mismo ancho que los anteriores */
 #humo img#logoQ6 { height: 8.6em; } #humo img#logoLt { height: 11.5em; } #humo img#logoBr { height: 12.2em; } /* (12/12) logos con borde blanco tipo sticker: un poco más altos porque la imagen suma el borde */ /* mismo ANCHO que el de Quini 6 (31.4em), pedido 7/12 */ /* bolillero pegado a la izquierda (pedido 2/12) */
@@ -667,6 +676,7 @@ function ubicarLogo() {
 }
 function mostrar(n) {
   vista = n;
+  marcarJ();
   for (var i = 0; i < 3; i++) {
     el(VISTAS[i]).style.display = n === i ? '' : 'none';
     // el logo del juego va grande en el encabezado
@@ -765,7 +775,8 @@ setInterval(punto, 15000);
 function reloj() {
   var d = ahoraAR();
   /* (15/12) en el lugar de la fecha va el botón para volver a las quinielas (pedido de Alejandro) */
-  if (!el('irQuin')) el('fecha').innerHTML = '<a href="#" id="irQuin" onclick="return irQuinielas()">&#8249; QUINIELAS</a>';
+  if (!el('irQuin')) { el('fecha').innerHTML = '<a href="#" id="irQuin" onclick="return irQuinielas()">&#8249; QUINIELAS</a>' +
+    '<div id="pestJ"><a href="#" id="jPlay" onclick="return tocarPlay()"><i class="tri"></i></a><a href="#" onclick="return tocarJ(0)">QUINI 6</a><a href="#" onclick="return tocarJ(1)">BRINCO</a><a href="#" onclick="return tocarJ(2)">LOTO</a></div>'; marcarJ(); }
   el('reloj').innerHTML = dos(d.getUTCHours()) + ':' + dos(d.getUTCMinutes());
 }
 
@@ -783,7 +794,7 @@ function apagado(n) { var x = TIEMPOS[CLAVES[n]]; return x !== undefined && x !=
 var ultimaCarga = new Date().getTime(), proximoCambio = new Date().getTime() + 10000;
 setInterval(function () {
   var t = new Date().getTime();
-  if (t < proximoCambio) return;
+  if (t < proximoCambio || FIJO >= 0) return;
   proximoCambio = t + tiempoDe(siguiente(vista));
   if (t - ultimaCarga >= (nocheDeSorteo() ? 30000 : 300000)) { ultimaCarga = t; cargar(); }
   else { dibujarQ6(); dibujarBr(); dibujarLt(); }
@@ -791,6 +802,17 @@ setInterval(function () {
 }, 1000);
 // Con el teclado/control (1, 2, flechas) se cambia a mano; después sigue rotando
 function elegir(n) { proximoCambio = new Date().getTime() + tiempoDe(n); if (n !== vista) mostrar(n); }
+// Pestañas de juego (15/12, idea de Alejandro): al entrar está en ▶ (rota sola); tocar un juego lo deja fijo
+// hasta que se toque ▶ otra vez. El que se está viendo mientras rota queda con borde blanco.
+var FIJO = -1;
+function marcarJ() {
+  var p = el('pestJ'); if (!p) return;
+  var a = p.getElementsByTagName('a');
+  a[0].className = FIJO < 0 ? 'activo' : '';
+  for (var i = 1; i < a.length; i++) a[i].className = i - 1 === FIJO ? 'activo' : (FIJO < 0 && i - 1 === vista ? 'viendo' : '');
+}
+function tocarJ(n) { FIJO = n; if (n !== vista) mostrar(n); marcarJ(); return false; }
+function tocarPlay() { if (FIJO >= 0) { FIJO = -1; proximoCambio = new Date().getTime() + tiempoDe(vista); } marcarJ(); return false; }
 // Ir a otra pantalla de la tele: en juntosapp.com.ar /tv1 <-> /tv; en GitHub tv1.html <-> tv.html
 function irA(destino, extra) {
   var ruta = location.pathname;
