@@ -1,6 +1,19 @@
 {
  "sorteos": [
   {
+   "concurso": 1001,
+   "fecha": "2026-12-14",
+   "premio": 500000,
+   "ticket": "210023269",
+   "sorteoQuiniela": 8867,
+   "turno": "Matutina",
+   "prescribe": "2026-12-29",
+   "agencia": "06534-004",
+   "localidad": "Santa Fe, Santa Fe",
+   "direccion": "AVDA. GDOR FREYRE 2771",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01001_14_12_2026_21_56_58.pdf"
+  },
+  {
    "concurso": 1000,
    "fecha": "2026-12-12",
    "premio": 500000,
@@ -66,5 +79,5 @@
    "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00996_07_12_2026_21_53_17.pdf"
   }
  ],
- "actualizado": "2026-12-13T12:55:17.205Z"
+ "actualizado": "2026-12-15T08:15:54.937Z"
 }
