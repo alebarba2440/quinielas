@@ -1175,5 +1175,13 @@ logoH(); setInterval(logoH, 2000); window.onresize = (function (prev) { return f
   setInterval(marcar, 500);
 })();
 </script>
+<script>
+/* tv1.html#q6 / #br / #lt abre directo ese juego (lo usa el menú Poceados de /tv, 15/12) */
+(function () {
+  var M = { '#q6': 0, '#br': 1, '#lt': 2 }, t = 0;
+  function ir() { var n = M[location.hash]; if (n === undefined) return; if (mostrado0) { try { elegir(n); } catch (e) {} } else if (t++ < 60) setTimeout(ir, 250); }
+  setTimeout(ir, 300); window.onhashchange = function () { t = 0; ir(); };
+})();
+</script>
 </body>
 </html>
