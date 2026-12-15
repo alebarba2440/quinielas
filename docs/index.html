@@ -26,6 +26,7 @@
     <label class="tema-select" title="Elegir estilo"><span>Estilo</span><select id="selTema" aria-label="Elegir estilo"><option value="">Celeste (actual)</option><option value="noche-y-oro">Noche y oro</option><option value="verde-mesa">Verde mesa</option><option value="claro-limpio">Claro limpio</option><option value="rojo-y-negro">Rojo y negro</option><option value="celeste-y-negro">Celeste y negro</option><option value="grafito-neon">Grafito neón</option><option value="atardecer">Atardecer</option><option value="aurora">Aurora</option><option value="negro-y-oro">Negro y oro</option><option value="bandera">Bandera</option><option value="oceano">Océano</option><option value="galaxia">Galaxia</option></select></label>
     <div class="logo">AGENCIA BERTOLINI</div>
     <div class="logo-movil marca-logo" role="img" aria-label="Bertolini, Agencia Oficial 6310/000"><img src="logo-bertolini-sp.png" alt=""><div class="marca-txt"><b>BERTOLINI</b><span>AGENCIA OFICIAL 6310/000</span></div></div>
+    <nav class="mq-sw" aria-label="Quinielas o poceados"><a class="si" href="#" onclick="return false">QUINIELAS</a><a href="#" onclick="irPoceados(); return false">POCEADOS</a></nav>
   </div>
 </header>
 
@@ -415,8 +416,11 @@ document.addEventListener('keydown', function (e) {
   var t = e.target, tag = t && t.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
   e.preventDefault();
-  location.href = /juntosapp/.test(location.hostname) ? location.protocol + '//' + location.host + '/tv1' : 'tv1.html';   // absoluta: /quinielas de juntosapp tiene <base> a github (9/12)
+  irPoceados();
 }, true);
+function irPoceados() {
+  location.href = /juntosapp/.test(location.hostname) ? location.protocol + '//' + location.host + '/tv1' : 'tv1.html';   // absoluta: /quinielas de juntosapp tiene <base> a github (9/12)
+}
 // Letras en PC (pedido 1/12): H = hoy, A = ayer, Z = antes de ayer, X = el día anterior (días con sorteo)
 var TECLAS_DIA = { 72: 0, 65: 1, 90: 2, 88: 3 };
 document.addEventListener('keydown', function (e) {
@@ -1416,6 +1420,20 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   ubicar(); window.addEventListener('resize', ubicar); window.addEventListener('load', ubicar); setInterval(ubicar, 2000);
 })();
 </script>
+<style>
+/* Celular (pedido 15/12): switch QUINIELAS | POCEADOS debajo del logo, pestañas abreviadas y sin el renglón del nombre del turno */
+.mq-sw { display: none; }
+@media (max-width: 760px) {
+  .mq-sw { display: flex; gap: 3px; width: max-content; margin: 4px auto 10px; padding: 3px; border-radius: 999px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.2); }
+  .mq-sw a { font: 900 13px Nunito, Arial, sans-serif; letter-spacing: .08em; padding: 8px 18px; border-radius: 999px; color: #e5e7eb; text-decoration: none; white-space: nowrap; }
+  .mq-sw a.si { background: #c4161c; color: #fff; }
+  .titulo-sorteo .fila-titulo { display: none !important; }
+}
+@media print { .mq-sw { display: none !important; } }
+/* turnos sin sorteo (todavía no salió o no hubo): gris oscuro y no se pueden tocar (15/12) */
+#sorteos .sorteo.sin-datos { pointer-events: none; cursor: default; background: rgba(0,0,0,.35) !important; box-shadow: none !important; }
+#sorteos .sorteo.sin-datos span { color: #5b6472 !important; opacity: 1 !important; }
+</style>
 </body>
 
 </html>
