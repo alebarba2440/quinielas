@@ -1,6 +1,19 @@
 {
  "sorteos": [
   {
+   "concurso": 1002,
+   "fecha": "2026-12-15",
+   "premio": 500000,
+   "ticket": "210008457",
+   "sorteoQuiniela": 8958,
+   "turno": "Vespertina",
+   "prescribe": "2026-12-30",
+   "agencia": "09186-000",
+   "localidad": "Calchaquí, Santa Fe",
+   "direccion": "RIVADAVIA 87",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01002_15_12_2026_21_54_11.pdf"
+  },
+  {
    "concurso": 1001,
    "fecha": "2026-12-14",
    "premio": 500000,
@@ -79,5 +92,5 @@
    "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00996_07_12_2026_21_53_17.pdf"
   }
  ],
- "actualizado": "2026-12-15T08:15:54.937Z"
+ "actualizado": "2026-12-16T04:55:46.758Z"
 }
