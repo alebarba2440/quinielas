@@ -1032,7 +1032,9 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
 }
 @-webkit-keyframes propEntra { from { opacity: 0; } to { opacity: 1; } }
 @keyframes propEntra { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 760px) {
+/* celular acostado (16/12): también como celular (franja fija abajo), si no quedaba al final de la página */
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  #propPC { display: none !important; }
   #propCel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #0d0d0d; border-top: 2px solid #c4161c; padding: 6px 8px 6px; box-shadow: 0 -6px 18px rgba(0,0,0,.6); text-align: center; }
   #propCel .pc { display: block; position: relative; margin: 0 auto; overflow: hidden; border-radius: 12px; -webkit-border-radius: 12px; line-height: 0; -webkit-animation: propEntra .5s; animation: propEntra .5s; }
   #propCel .pc img { display: inline-block; width: auto; height: auto; max-width: 100%; border-radius: 12px; }
@@ -1302,7 +1304,7 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
      en el celular de a una (franja fija), en la PC hasta 3 a la vez arriba del pie. Cada una tiene su tiempo,
      días, horario, fecha de fin, dónde sale y qué abre al tocarla. */
   var propEl = null, propPC = null, propFirma = '', propI = 0, propDesde = 0, propSlots = [];
-  function esCelular() { return !!(window.matchMedia && matchMedia('(max-width: 760px)').matches); }
+  function esCelular() { return !!(window.matchMedia && matchMedia('(max-width: 760px), (max-height: 500px) and (pointer: coarse)').matches); }   /* también acostado (16/12) */
   function dos(n) { return (n < 10 ? '0' : '') + n; }
   function propDeAhora(donde) {
     var r = [], L = P.propagandas || [], d = ar(), dia = d.getUTCDay(), hm = dos(d.getUTCHours()) + ':' + dos(d.getUTCMinutes());
