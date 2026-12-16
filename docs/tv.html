@@ -170,6 +170,11 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 #propTabla .lugar { background: #0d0d0d; border: 1px solid #444; border: 1px solid rgba(255,255,255,.22); -webkit-border-radius: 12px; border-radius: 12px; overflow: hidden; text-align: center; }
 #propTabla img { vertical-align: middle; border: 0; }
 @media (max-height: 800px) { #propTV { right: 160px; } }
+#propTabla .lugar.libre { background: #000; background: rgba(0,0,0,.4); border: 1px dashed #666; border: 1px dashed rgba(255,255,255,.3); }
+#propTabla .libre table { border: 0; border-collapse: collapse; }
+#propTabla .libre td { line-height: 1.1; color: #fff; text-align: center; }
+#propTabla .libre b { font-weight: 900; letter-spacing: .08em; font-size: 1.3em; }
+#propTabla .libre small { color: #aaa; color: rgba(255,255,255,.6); font-size: .75em; }
 </style>
 <style type="text/css" id="ajuste"></style>
 </head>
@@ -1118,11 +1123,14 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
     return r;
   }
   function propSeg(c) { return Math.max(3, (c.seg * 1) || (P.prop && P.prop.seg) || 6) * 1000; }
+  /* hasta 3 fotos por propaganda (16/12): pasan todas y despues sigue la otra propaganda */
+  function propFotos(c) { var r = [c.foto], m = c.mas || [], i; for (i = 0; i < m.length && r.length < 3; i++) if (m[i]) r.push(m[i]); return r; }
   /* ajustar() pregunta cuántas hay para dejarles lugar */
   window.propCuantasTV = function () { return propN; };
   window.propPintarTV = function (S) { propFirma = ''; propTick(S); };
+  /* siempre 3 lugares (16/12): los libres dicen "Publicitá aquí" */
   function propTick(S) {
-    var L = propDeAhora(), ahora = new Date().getTime(), n = Math.min(3, L.length), s, k;
+    var L = propDeAhora(), ahora = new Date().getTime(), n = L.length ? 3 : 0, k;
     if (n !== propN) { propN = n; propFirma = ''; propSlots = []; if (window.ajustar) ajustar(); return; }
     var caja = document.getElementById('propTV');
     if (!n) { if (caja) caja.style.display = 'none'; return; }
@@ -1130,23 +1138,34 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
     if (!caja && pie) { caja = document.createElement('div'); caja.id = 'propTV'; pie.insertBefore(caja, pie.firstChild); }
     if (!caja) return;
     var H = S || pie.offsetHeight || 80;
-    while (propSlots.length < n) propSlots.push({ i: propSlots.length, desde: ahora });
-    var clave = n + '|' + H + '|' + L.length;
+    while (propSlots.length < n) propSlots.push({ i: -1, f: 0, desde: ahora });
+    var clave = H + '|' + L.length;
     for (k = 0; k < n; k++) {
       var sl = propSlots[k], mios = [], pos = -1;
       for (var j = k; j < L.length; j += n) { if (j === sl.i) pos = mios.length; mios.push(j); }
-      if (pos < 0) { sl.i = mios[0]; pos = 0; sl.desde = ahora; }
-      if (mios.length > 1 && ahora - sl.desde >= propSeg(L[sl.i])) { sl.i = mios[(pos + 1) % mios.length]; sl.desde = ahora; }
+      if (!mios.length) { sl.i = -1; clave += '|libre'; continue; }
+      if (pos < 0) { sl.i = mios[0]; sl.f = 0; pos = 0; sl.desde = ahora; }
+      if (sl.f >= propFotos(L[sl.i]).length) sl.f = 0;
+      if (ahora - sl.desde >= propSeg(L[sl.i])) {
+        if (sl.f + 1 < propFotos(L[sl.i]).length) sl.f++;
+        else { sl.f = 0; sl.i = mios[(pos + 1) % mios.length]; }
+        sl.desde = ahora;
+      }
       var c = L[sl.i];
-      clave += '|' + c.id + c.foto + c.ajuste;
+      clave += '|' + c.id + propFotos(c)[sl.f] + c.ajuste;
     }
     if (clave === propFirma) return;
     propFirma = clave;
     var h = '<table id="propTabla" style="height:' + (H - 6) + 'px"><tr>', alto = H - 10;
     for (k = 0; k < n; k++) {
+      if (propSlots[k].i < 0) {
+        h += '<td><div class="lugar libre" style="height:' + alto + 'px"><table width="100%" height="' + alto + '"><tr><td align="center" valign="middle" style="font-size:' + Math.max(12, Math.round(alto * 0.2)) + 'px">' +
+          '<b>PUBLICIT&Aacute; AQU&Iacute;</b><br><small>Tu marca en este lugar</small></td></tr></table></div></td>';
+        continue;
+      }
       var p = L[propSlots[k].i];
       h += '<td><div class="lugar" style="height:' + alto + 'px;line-height:' + alto + 'px">' +
-        '<img src="' + fotoURL(p.foto) + '" alt="" style="' + (p.ajuste === 'ancho' ? 'width:100%' : 'max-width:100%;max-height:' + alto + 'px') + '"></div></td>';
+        '<img src="' + fotoURL(propFotos(p)[propSlots[k].f] || p.foto) + '" alt="" style="' + (p.ajuste === 'ancho' ? 'width:100%' : 'max-width:100%;max-height:' + alto + 'px') + '"></div></td>';
     }
     caja.innerHTML = h + '</tr></table>';
     caja.style.display = 'block';

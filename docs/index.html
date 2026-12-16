@@ -1029,6 +1029,10 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   #propPC .pc:before { content: ""; display: inline-block; height: 100%; vertical-align: middle; }
   #propPC .pc.ancho img { width: 100%; height: 100%; max-height: none !important; object-fit: cover; }
   #propPC .pc.ancho:before { display: none; }
+  #propPC .lugar.vacio { border: 1px dashed rgba(255,255,255,.28); background: rgba(0,0,0,.35); }
+  #propPC .libre { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; text-align: center; width: 100%; }
+  #propPC .libre b { color: #fff; font-weight: 900; letter-spacing: .08em; font-size: 20px; line-height: 1.1; }
+  #propPC .libre small { color: rgba(255,255,255,.6); font-size: 12px; margin-top: 3px; }
 }
 @-webkit-keyframes propEntra { from { opacity: 0; } to { opacity: 1; } }
 @keyframes propEntra { from { opacity: 0; } to { opacity: 1; } }
@@ -1303,7 +1307,7 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
      Solo fotos que se suben en la pestaña Propagandas del panel. Van abajo sin tapar los resultados:
      en el celular de a una (franja fija), en la PC hasta 3 a la vez arriba del pie. Cada una tiene su tiempo,
      días, horario, fecha de fin, dónde sale y qué abre al tocarla. */
-  var propEl = null, propPC = null, propFirma = '', propI = 0, propDesde = 0, propSlots = [];
+  var propEl = null, propPC = null, propFirma = '', propI = 0, propF = 0, propDesde = 0, propSlots = [];
   function esCelular() { return !!(window.matchMedia && matchMedia('(max-width: 760px), (max-height: 500px) and (pointer: coarse)').matches); }   /* también acostado (16/12) */
   function dos(n) { return (n < 10 ? '0' : '') + n; }
   function propDeAhora(donde) {
@@ -1321,17 +1325,28 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
     return r;
   }
   function propSeg(c) { return Math.max(3, +c.seg || (P.prop && P.prop.seg) || 6) * 1000; }
+  /* hasta 3 fotos por propaganda (16/12): pasan todas (cada una su tiempo) y después sigue la otra propaganda */
+  function propFotos(c) { var r = [c.foto], m = c.mas || []; for (var i = 0; i < m.length && r.length < 3; i++) if (m[i]) r.push(m[i]); return r; }
+  /* avanza un lugar: sl = {i: propaganda, f: foto, desde}; mios = las propagandas de ese lugar */
+  function propAvanzar(sl, mios, L, ahora) {
+    if (sl.i === undefined || mios.indexOf(sl.i) < 0) { sl.i = mios[0]; sl.f = 0; sl.desde = ahora; }
+    if (sl.f >= propFotos(L[sl.i]).length) sl.f = 0;
+    if (ahora - sl.desde < propSeg(L[sl.i])) return;
+    if (sl.f + 1 < propFotos(L[sl.i]).length) sl.f++;
+    else { sl.f = 0; sl.i = mios[(mios.indexOf(sl.i) + 1) % mios.length]; }
+    sl.desde = ahora;
+  }
   function propLink(c) {
     if (!c.link || !c.toque) return '';
     if (c.toque === 'wsp') { var n = String(c.link).replace(/\D/g, '').replace(/^0+/, ''); return n ? 'https://wa.me/' + (/^54/.test(n) ? n : '549' + n) : ''; }
     return /^https?:\/\//i.test(c.link) ? c.link : 'https://' + c.link;
   }
   /* una foto en su lugar: entera (se ve toda) o llenando el ancho (recorta arriba y abajo) */
-  function propCaja(c, H) {
+  function propCaja(c, H, f) {
     var u = propLink(c), a = document.createElement(u ? 'a' : 'div');
     a.className = 'pc' + (c.ajuste === 'ancho' ? ' ancho' : '');
     if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; }
-    a.innerHTML = '<img alt="" src="' + fotoURL(c.foto) + '" style="max-height:' + H + 'px">';
+    a.innerHTML = '<img alt="" src="' + fotoURL(propFotos(c)[f || 0] || c.foto) + '" style="max-height:' + H + 'px">';
     return a;
   }
   function propQuitar() {
@@ -1341,19 +1356,21 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
     document.body.style.paddingBottom = '';
     propFirma = '';
   }
-  /* celular: una sola, pasa a la siguiente cuando termina su tiempo */
+  /* celular: una sola; pasan sus fotos y después la siguiente propaganda */
   function propCelular(L, ahora) {
     if (propPC) propPC.style.display = 'none';
     if (!propEl) { propEl = document.createElement('div'); propEl.id = 'propCel'; document.body.appendChild(propEl); }
-    if (propI >= L.length) propI = 0;
-    if (propFirma.indexOf('cel|') === 0 && ahora - propDesde >= propSeg(L[propI])) { propI = (propI + 1) % L.length; propDesde = ahora; }
+    if (propI >= L.length) { propI = 0; propF = 0; }
+    if (propFirma.indexOf('cel|') !== 0) { propDesde = ahora; propF = 0; }
+    var sl = { i: propI, f: propF, desde: propDesde }, todas = [];
+    for (var t = 0; t < L.length; t++) todas.push(t);
+    propAvanzar(sl, todas, L, ahora); propI = sl.i; propF = sl.f; propDesde = sl.desde;
     var H = Math.min(150, Math.round((window.innerHeight || 700) * 0.2));
-    var firma = 'cel|' + JSON.stringify(L[propI]) + '|' + propI + '/' + L.length + '|' + H + '|' + window.innerWidth;
+    var firma = 'cel|' + JSON.stringify(L[propI]) + '|' + propI + '/' + L.length + '|' + propF + '|' + H + '|' + window.innerWidth;
     if (firma === propFirma) return;
-    if (propFirma.indexOf('cel|') !== 0) propDesde = ahora;
     propFirma = firma;
     propEl.innerHTML = '';
-    var caja = propCaja(L[propI], H);
+    var caja = propCaja(L[propI], H, propF);
     if (L[propI].ajuste === 'ancho') caja.style.height = H + 'px';
     propEl.appendChild(caja);
     if (L.length > 1) { var pts = document.createElement('div'), ph = ''; pts.className = 'pts'; for (var k = 0; k < L.length; k++) ph += '<i' + (k === propI ? ' class="on"' : '') + '></i>'; pts.innerHTML = ph; propEl.appendChild(pts); }
@@ -1361,30 +1378,43 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
     if (!/conProp/.test(document.body.className)) document.body.className += ' conProp';
     document.body.style.paddingBottom = (H + (L.length > 1 ? 34 : 20)) + 'px';
   }
-  /* PC: hasta 3 lugares; con más de 3, cada lugar va pasando las suyas (la 1ª, 4ª, 7ª... en el primero) */
+  /* PC: siempre 3 lugares (16/12); los libres dicen "Publicitá aquí". Con más de 3, cada lugar va pasando
+     las suyas (la 1ª, 4ª, 7ª... en el primero), y de cada una primero todas sus fotos */
+  function propLibre(H) {
+    var d = document.createElement('div');
+    d.className = 'libre';
+    d.style.height = (H - 4) + 'px';
+    d.innerHTML = '<b>PUBLICIT\u00c1 AQU\u00cd</b><small>Tu marca en este lugar</small>';
+    return d;
+  }
   function propCompu(L, ahora) {
     if (propEl) propEl.style.display = 'none';
     document.body.className = document.body.className.replace(/\s*conProp/g, ''); document.body.style.paddingBottom = '';
     var pie = document.querySelector('body > footer');
     if (!pie) return;
     if (!propPC) { propPC = document.createElement('div'); propPC.id = 'propPC'; pie.parentNode.insertBefore(propPC, pie); }
-    var n = Math.min(3, L.length), H = Math.max(60, Math.min(120, Math.round((window.innerHeight || 800) * 0.11)));
-    var base = 'pc|' + n + '|' + H + '|' + L.length;
-    if (propFirma.split('#')[0] !== base) { propSlots = []; for (var s = 0; s < n; s++) propSlots.push({ i: s, desde: ahora }); }
+    var n = 3, H = Math.max(60, Math.min(120, Math.round((window.innerHeight || 800) * 0.11)));
+    var base = 'pc|' + H + '|' + L.length;
+    if (propFirma.split('#')[0] !== base) { propSlots = []; for (var s = 0; s < n; s++) propSlots.push({ desde: ahora }); }
     var ids = [];
     for (var k = 0; k < n; k++) {
       var sl = propSlots[k], mios = [];
       for (var j = k; j < L.length; j += n) mios.push(j);
-      if (mios.indexOf(sl.i) < 0) sl.i = mios[0];
-      if (mios.length > 1 && ahora - sl.desde >= propSeg(L[sl.i])) { sl.i = mios[(mios.indexOf(sl.i) + 1) % mios.length]; sl.desde = ahora; }
-      ids.push(JSON.stringify(L[sl.i]));
+      if (!mios.length) { sl.i = -1; ids.push('libre'); continue; }
+      propAvanzar(sl, mios, L, ahora);
+      ids.push(JSON.stringify(L[sl.i]) + '/' + sl.f);
     }
     var firma = base + '#' + ids.join('|');
     if (firma === propFirma) return;
     propFirma = firma;
     propPC.innerHTML = '';
     propPC.style.height = H + 'px';
-    for (var m = 0; m < n; m++) { var lugar = document.createElement('div'); lugar.className = 'lugar'; lugar.appendChild(propCaja(L[propSlots[m].i], H - 4)); propPC.appendChild(lugar); }
+    for (var m = 0; m < n; m++) {
+      var lugar = document.createElement('div'), z = propSlots[m];
+      lugar.className = 'lugar' + (z.i < 0 ? ' vacio' : '');
+      lugar.appendChild(z.i < 0 ? propLibre(H) : propCaja(L[z.i], H - 4, z.f));
+      propPC.appendChild(lugar);
+    }
     propPC.style.display = '';
   }
   function propTick() {
