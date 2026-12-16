@@ -170,6 +170,9 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 #propTabla .lugar { background: #0d0d0d; border: 1px solid #444; border: 1px solid rgba(255,255,255,.22); -webkit-border-radius: 12px; border-radius: 12px; overflow: hidden; text-align: center; }
 #propTabla img { vertical-align: middle; border: 0; }
 @media (max-height: 800px) { #propTV { right: 160px; } }
+/* con propagandas (16/12): sin hora ni punto del robot, las propagandas usan todo el ancho */
+#pie.conProp #horaCaja, #pie.conProp #robotPunto { display: none !important; }
+#pie.conProp #propTV { right: 0; }
 #propTabla .lugar.libre { background: #000; background: rgba(0,0,0,.4); border: 1px dashed #666; border: 1px dashed rgba(255,255,255,.3); }
 #propTabla .libre table { border: 0; border-collapse: collapse; }
 #propTabla .libre td { line-height: 1.1; color: #fff; text-align: center; }
@@ -454,8 +457,8 @@ function ajustar() {
   var pie = el("pie"), libre;
   /* propagandas abajo (15/12): el pie pasa a tener el alto de una fila y media; si no hay, queda como siempre */
   if (window.propCuantasTV && window.propCuantasTV()) {
-    var total = alto - t.offsetTop - 20, fila0 = Math.floor((total - Math.max(22, Math.floor(total * 0.06)) - 6) / 10);
-    var S = Math.max(50, Math.round(fila0 * 1.4));
+    var total = alto - t.offsetTop - 8, fila0 = Math.floor((total - Math.max(22, Math.floor(total * 0.06)) - 6) / 10);
+    var S = Math.max(56, Math.round(fila0 * 1.7));   /* mas altas y hasta abajo (pedido 16/12) */
     pie.className = 'conProp'; pie.style.height = S + 'px';
     libre = total - S;
     if (window.propPintarTV) window.propPintarTV(S);
