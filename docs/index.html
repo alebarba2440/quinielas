@@ -1033,6 +1033,9 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   #propPC .libre { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; text-align: center; width: 100%; }
   #propPC .libre b { color: #fff; font-weight: 900; letter-spacing: .08em; font-size: 20px; line-height: 1.1; }
   #propPC .libre small { color: rgba(255,255,255,.6); font-size: 12px; margin-top: 3px; }
+  /* con propagandas (16/12): sin el pie (hora y punto del robot), las propagandas más altas usan ese lugar */
+  body.sinPie > footer, body.sinPie main ~ footer { display: none !important; }
+  body.sinPie #propPC { margin-bottom: 8px; }
 }
 @-webkit-keyframes propEntra { from { opacity: 0; } to { opacity: 1; } }
 @keyframes propEntra { from { opacity: 0; } to { opacity: 1; } }
@@ -1352,13 +1355,14 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   function propQuitar() {
     if (propEl) propEl.style.display = 'none';
     if (propPC) propPC.style.display = 'none';
-    document.body.className = document.body.className.replace(/\s*conProp/g, '');
+    document.body.className = document.body.className.replace(/\s*(conProp|sinPie)/g, '');
     document.body.style.paddingBottom = '';
     propFirma = '';
   }
   /* celular: una sola; pasan sus fotos y después la siguiente propaganda */
   function propCelular(L, ahora) {
     if (propPC) propPC.style.display = 'none';
+    document.body.className = document.body.className.replace(/\s*sinPie/g, '');
     if (!propEl) { propEl = document.createElement('div'); propEl.id = 'propCel'; document.body.appendChild(propEl); }
     if (propI >= L.length) { propI = 0; propF = 0; }
     if (propFirma.indexOf('cel|') !== 0) { propDesde = ahora; propF = 0; }
@@ -1393,7 +1397,8 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
     var pie = document.querySelector('body > footer');
     if (!pie) return;
     if (!propPC) { propPC = document.createElement('div'); propPC.id = 'propPC'; pie.parentNode.insertBefore(propPC, pie); }
-    var n = 3, H = Math.max(60, Math.min(120, Math.round((window.innerHeight || 800) * 0.11)));
+    if (!/sinPie/.test(document.body.className)) document.body.className += ' sinPie';
+    var n = 3, H = Math.max(70, Math.min(160, Math.round((window.innerHeight || 800) * 0.14)));   /* más altas sin el pie (16/12) */
     var base = 'pc|' + H + '|' + L.length;
     if (propFirma.split('#')[0] !== base) { propSlots = []; for (var s = 0; s < n; s++) propSlots.push({ desde: ahora }); }
     var ids = [];
