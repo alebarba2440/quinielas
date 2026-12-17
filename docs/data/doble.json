@@ -1,6 +1,19 @@
 {
  "sorteos": [
   {
+   "concurso": 1003,
+   "fecha": "2026-12-16",
+   "premio": 500000,
+   "ticket": "210004367",
+   "sorteoQuiniela": 1435,
+   "turno": "La Previa",
+   "prescribe": "2026-12-31",
+   "agencia": "07231-102",
+   "localidad": "Villa Gobernador Gálvez, Santa Fe",
+   "direccion": "SAN MARTIN 1706",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01003_16_12_2026_22_25_24.pdf"
+  },
+  {
    "concurso": 1002,
    "fecha": "2026-12-15",
    "premio": 500000,
@@ -92,5 +105,5 @@
    "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00996_07_12_2026_21_53_17.pdf"
   }
  ],
- "actualizado": "2026-12-16T04:55:46.758Z"
+ "actualizado": "2026-12-17T06:55:55.697Z"
 }
