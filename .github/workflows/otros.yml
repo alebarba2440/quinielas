@@ -13,7 +13,7 @@ on:
     - cron: '30 11 * * *'          # 8:30 todos los días, respaldo
   push:
     branches: [main]
-    paths: ['otros/**', '.github/workflows/otros.yml']
+    paths: ['otros/**', 'loto/pozo-loto.js', '.github/workflows/otros.yml']
   workflow_dispatch:
 
 permissions:
@@ -36,3 +36,11 @@ jobs:
         run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
       - name: Leer Lotería y Poceada y publicar
         run: node otros/fuente-otros.js --git
+      # Pozo estimado del próximo Loto Plus (pedido 17/12): lo mira acá también, así aparece apenas
+      # lo publica la Lotería de Neuquén y no recién la noche del sorteo. Si falla, no frena lo demás.
+      - name: Pozo del próximo Loto
+        if: ${{ always() }}
+        continue-on-error: true
+        run: |
+          git pull -q --rebase || true
+          node loto/pozo-loto.js --git
