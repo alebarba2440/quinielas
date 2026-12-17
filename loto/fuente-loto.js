@@ -10,12 +10,14 @@
 //   node loto/fuente-loto.js --git    → además commitea y sube
 //
 // Guarda por sorteo: { sorteo, fecha, plus, modalidades: { tradicional, match, desquite, salesale } }
-// y "proximo" { sorteo, fecha, hora, pozo? } (el pozo, si ya estaba cargado, se respeta).
+// y "proximo" { sorteo, fecha, hora, pozo? }. El pozo lo trae loto/pozo-loto.js (Lotería de Neuquén);
+// si no lo encuentra, se respeta el que ya estaba cargado.
 
 const fs = require('node:fs');
 const path = require('node:path');
 const https = require('node:https');
 const { execSync } = require('node:child_process');
+const { leerPozo, aplicarPozo } = require('./pozo-loto.js');
 
 const URL_LOTO = process.env.LOTO_URL || 'https://www.quini-6-resultados.com.ar/loto/';
 const ARCHIVO = path.join(__dirname, '..', 'docs', 'data', 'loto.json');
@@ -171,6 +173,8 @@ async function actualizar() {
     datos.proximo = proximoSorteo(ult);
     if (viejoPozo) datos.proximo.pozo = viejoPozo;
   }
+  // Pozo estimado del próximo (Lotería de Neuquén, loto/pozo-loto.js). Si falla, queda el que había.
+  try { aplicarPozo(datos, await leerPozo()); } catch (e) { console.warn(`Pozo del Loto: ${e.message}`); }
   if (JSON.stringify([datos.sorteos, datos.proximo || null]) === antes) return false;
   datos.actualizado = new Date().toISOString();
   fs.writeFileSync(ARCHIVO, JSON.stringify(datos, null, 1) + '\n');
