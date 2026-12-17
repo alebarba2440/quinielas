@@ -397,11 +397,12 @@
    }
   }
  ],
- "actualizado": "2026-12-17T01:41:19.512Z",
+ "actualizado": "2026-12-17T22:23:43.325Z",
  "fuente": "carga manual (quini-6-resultados.com.ar/loto)",
  "proximo": {
   "sorteo": 3945,
   "fecha": "2026-12-19",
-  "hora": "22:00"
+  "hora": "22:00",
+  "pozo": 25316000000
  }
 }
