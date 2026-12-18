@@ -1,6 +1,52 @@
 {
  "sorteos": [
   {
+   "sorteo": 5841,
+   "fecha": "2026-12-17",
+   "hora": "21:17",
+   "caducidad": "2027-01-04",
+   "numeros": [
+    2,
+    6,
+    8,
+    18,
+    24,
+    26,
+    28,
+    30,
+    36,
+    60,
+    61,
+    66,
+    68,
+    70,
+    81,
+    85,
+    88,
+    92,
+    93,
+    99
+   ],
+   "premios": [
+    {
+     "aciertos": 8,
+     "ganadores": 0,
+     "premio": 356613806.25
+    },
+    {
+     "aciertos": 7,
+     "ganadores": 0,
+     "premio": 1471162.5
+    },
+    {
+     "aciertos": 6,
+     "ganadores": 4,
+     "premio": 151537.5
+    }
+   ],
+   "apuesta": 500
+  },
+  {
    "sorteo": 5839,
    "fecha": "2026-12-16",
    "hora": "21:17",
@@ -186,10 +232,10 @@
   }
  ],
  "proximo": {
-  "sorteo": 5840,
-  "fecha": "2026-12-17",
+  "sorteo": 5842,
+  "fecha": "2026-12-18",
   "hora": "15:00",
   "pozo": 361000000
  },
- "actualizado": "2026-12-17T03:58:52.766Z"
+ "actualizado": "2026-12-18T01:18:18.404Z"
 }
