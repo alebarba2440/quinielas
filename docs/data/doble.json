@@ -1,6 +1,19 @@
 {
  "sorteos": [
   {
+   "concurso": 1004,
+   "fecha": "2026-12-17",
+   "premio": 500000,
+   "ticket": "210066420",
+   "sorteoQuiniela": 12948,
+   "turno": "Nocturna",
+   "prescribe": "2027-01-04",
+   "agencia": "09024-012",
+   "localidad": "Gálvez, Santa Fe",
+   "direccion": "PASTEUR 345",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01004_17_12_2026_21_49_21.pdf"
+  },
+  {
    "concurso": 1003,
    "fecha": "2026-12-16",
    "premio": 500000,
@@ -105,5 +118,5 @@
    "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00996_07_12_2026_21_53_17.pdf"
   }
  ],
- "actualizado": "2026-12-17T06:55:55.697Z"
+ "actualizado": "2026-12-18T06:19:42.241Z"
 }
