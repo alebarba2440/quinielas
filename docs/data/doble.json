@@ -1,6 +1,19 @@
 {
  "sorteos": [
   {
+   "concurso": 1005,
+   "fecha": "2026-12-18",
+   "premio": 500000,
+   "ticket": "210024278",
+   "sorteoQuiniela": 5487,
+   "turno": "El Primero",
+   "prescribe": "2027-01-04",
+   "agencia": "07670-000",
+   "localidad": "Rosario, Santa Fe",
+   "direccion": "SAN MARTIN 4798",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01005_18_12_2026_22_01_11.pdf"
+  },
+  {
    "concurso": 1004,
    "fecha": "2026-12-17",
    "premio": 500000,
@@ -118,5 +131,5 @@
    "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00996_07_12_2026_21_53_17.pdf"
   }
  ],
- "actualizado": "2026-12-18T06:19:42.241Z"
+ "actualizado": "2026-12-19T05:57:53.538Z"
 }
