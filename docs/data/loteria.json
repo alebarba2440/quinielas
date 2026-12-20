@@ -1,6 +1,207 @@
 {
  "sorteos": [
   {
+   "sorteo": 4166,
+   "fecha": "2026-12-19",
+   "hora": "21:00",
+   "caducidad": "2027-01-18",
+   "premios": [
+    {
+     "ubicacion": 1,
+     "numero": "05996",
+     "premio": 66000000
+    },
+    {
+     "ubicacion": 2,
+     "numero": "10188",
+     "premio": 6600000
+    },
+    {
+     "ubicacion": 3,
+     "numero": "03127",
+     "premio": 3400000
+    },
+    {
+     "ubicacion": 4,
+     "numero": "51794",
+     "premio": 2400000
+    },
+    {
+     "ubicacion": 5,
+     "numero": "02815",
+     "premio": 1800000
+    },
+    {
+     "ubicacion": 6,
+     "numero": "00071",
+     "premio": 1500000
+    },
+    {
+     "ubicacion": 7,
+     "numero": "12362",
+     "premio": 1500000
+    },
+    {
+     "ubicacion": 8,
+     "numero": "16622",
+     "premio": 1500000
+    },
+    {
+     "ubicacion": 9,
+     "numero": "28244",
+     "premio": 1500000
+    },
+    {
+     "ubicacion": 10,
+     "numero": "12244",
+     "premio": 1500000
+    },
+    {
+     "ubicacion": 11,
+     "numero": "03983",
+     "premio": 720000
+    },
+    {
+     "ubicacion": 12,
+     "numero": "13653",
+     "premio": 720000
+    },
+    {
+     "ubicacion": 13,
+     "numero": "39956",
+     "premio": 720000
+    },
+    {
+     "ubicacion": 14,
+     "numero": "15855",
+     "premio": 720000
+    },
+    {
+     "ubicacion": 15,
+     "numero": "08523",
+     "premio": 720000
+    },
+    {
+     "ubicacion": 16,
+     "numero": "14989",
+     "premio": 720000
+    },
+    {
+     "ubicacion": 17,
+     "numero": "42580",
+     "premio": 720000
+    },
+    {
+     "ubicacion": 18,
+     "numero": "23721",
+     "premio": 720000
+    },
+    {
+     "ubicacion": 19,
+     "numero": "02867",
+     "premio": 720000
+    },
+    {
+     "ubicacion": 20,
+     "numero": "08788",
+     "premio": 720000
+    }
+   ],
+   "progresion": {
+    "numero": 2,
+    "premio": 8800
+   },
+   "tresCifras": {
+    "premio": 10000,
+    "numeros": [
+     "079",
+     "110",
+     "286",
+     "329",
+     "418",
+     "489",
+     "532",
+     "547",
+     "579",
+     "784"
+    ]
+   },
+   "terminaciones": [
+    {
+     "numero": "996",
+     "premio": 10000
+    },
+    {
+     "numero": "96",
+     "premio": 9000
+    },
+    {
+     "numero": "6",
+     "premio": 8800
+    }
+   ],
+   "aproximaciones": [
+    {
+     "del": 1,
+     "numero": "05996",
+     "filas": [
+      {
+       "premio": 264000,
+       "anterior": "05995",
+       "posterior": "05997"
+      },
+      {
+       "premio": 192000,
+       "anterior": "05994",
+       "posterior": "05998"
+      },
+      {
+       "premio": 144000,
+       "anterior": "05993",
+       "posterior": "05999"
+      },
+      {
+       "premio": 53000,
+       "anterior": "05992",
+       "posterior": "06000"
+      }
+     ]
+    },
+    {
+     "del": 2,
+     "numero": "10188",
+     "filas": [
+      {
+       "premio": 120000,
+       "anterior": "10187",
+       "posterior": "10189"
+      },
+      {
+       "premio": 50000,
+       "anterior": "10186",
+       "posterior": "10190"
+      }
+     ]
+    },
+    {
+     "del": 3,
+     "numero": "03127",
+     "filas": [
+      {
+       "premio": 51000,
+       "anterior": "03126",
+       "posterior": "03128"
+      },
+      {
+       "premio": 17000,
+       "anterior": "03125",
+       "posterior": "03129"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "sorteo": 4165,
    "fecha": "2026-12-12",
    "hora": "21:00",
@@ -203,9 +404,9 @@
   }
  ],
  "proximo": {
-  "sorteo": 4166,
-  "fecha": "2026-12-19",
+  "sorteo": 4167,
+  "fecha": "2026-12-26",
   "hora": "21:00"
  },
- "actualizado": "2026-12-13T17:58:20.601Z"
+ "actualizado": "2026-12-20T02:56:40.895Z"
 }
