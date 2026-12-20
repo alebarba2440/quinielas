@@ -1,6 +1,19 @@
 {
  "sorteos": [
   {
+   "concurso": 1006,
+   "fecha": "2026-12-19",
+   "premio": 500000,
+   "ticket": "210024443",
+   "sorteoQuiniela": 8962,
+   "turno": "Vespertina",
+   "prescribe": "2027-01-04",
+   "agencia": "08216-016",
+   "localidad": "Esperanza, Santa Fe",
+   "direccion": "RIVADAVIA 2494",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01006_19_12_2026_21_59_02.pdf"
+  },
+  {
    "concurso": 1005,
    "fecha": "2026-12-18",
    "premio": 500000,
@@ -131,5 +144,5 @@
    "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00996_07_12_2026_21_53_17.pdf"
   }
  ],
- "actualizado": "2026-12-19T05:57:53.538Z"
+ "actualizado": "2026-12-20T05:57:03.802Z"
 }
