@@ -208,6 +208,20 @@ button.fila span { display: block; overflow: hidden; white-space: nowrap; text-o
 .respuesta .gr { display: block; font-size: 2.3rem; font-weight: 900; text-shadow: 0 4px 20px rgba(59,130,246,.6); }
 .cargando { color: rgba(255,255,255,.55); font-weight: 700; }
 .respuesta small { display: block; font-size: .85rem; color: rgba(255,255,255,.6); font-weight: 700; }
+/* 21/12: una tarjeta por cada vez que salió ese último día (lotería, turno, número y puesto) */
+.salidas { margin: 14px 0 8px; font-size: 0; }
+.salida { display: inline-block; vertical-align: top; width: 210px; margin: 6px; overflow: hidden; background: #fff; color: #0b1d4d; border-radius: 4px 22px 4px 22px; line-height: 1.2; }
+.salida .s-lot { display: block; padding: 7px 8px; background: #1d4ed8; color: #fff; font-size: 1.15rem; font-weight: 900; }
+.salida .s-tur { display: block; padding-top: 8px; font-size: 1rem; font-weight: 800; }
+.salida .s-num { display: block; font-size: 2.2rem; font-weight: 900; letter-spacing: .04em; color: #94a3b8; }
+.salida .s-num b { color: #0b1d4d; }
+.salida .s-pos { display: block; margin: 2px 12px 12px; padding: 5px 6px; background: #0b1d4d; color: #fff; font-size: 1.15rem; font-weight: 900; border-radius: 4px 14px 4px 14px; }
+.salida .s-ciudad { background: #f5b800; color: #3a2a00; } .salida .s-provincia { background: #00a3b4; } .salida .s-santafe { background: #d62839; }
+.salida .s-oro { background: #d4a017; color: #3a2a00; } .salida .s-entrerios { background: #0e9f6e; } .salida .s-cordoba { background: #1d5fd1; }
+@media (max-width: 560px) {
+  .salida { width: 47%; margin: 1.5%; }
+  .salida .s-lot, .salida .s-pos { font-size: 1rem; } .salida .s-num { font-size: 1.9rem; } .salida .s-pos { margin: 2px 8px 10px; }
+}
 
 
 /* Atrasados (13/12): ranking de números que más tardan en salir, con buscador */
@@ -1575,12 +1589,23 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   }
   opciones($('hLot'), LOTERIAS, 'Todas');
   $('hLot').value = 'ciudad';
+  function tarjetasSalidas(sal, k) { // k = cifras buscadas, van resaltadas dentro del número completo
+    var h = '';
+    for (var i = 0; i < sal.length; i++) {
+      var x = sal[i], corte = x.v.length - k;
+      h += '<div class="salida"><span class="s-lot s-' + x.l + '">' + nombre(LOTERIAS, x.l) + '</span>' +
+        '<span class="s-tur">' + nombre(TURNOS, x.t) + '</span>' +
+        '<span class="s-num">' + esc(x.v.slice(0, corte)) + '<b>' + esc(x.v.slice(corte)) + '</b></span>' +
+        '<span class="s-pos">' + (x.pos === 1 ? 'A la cabeza' : 'Puesto ' + x.pos) + '</span></div>';
+    }
+    return h;
+  }
   function haceCuanto(e) {
     if (e && e.preventDefault) e.preventDefault();
     cargarHistorial();
     var num = soloNum($('hNum').value), lot = $('hLot').value, ubi = +$('hUbi').value, k = num.length;
     if (!num) { $('hRes').innerHTML = ''; return false; }
-    var lista = sorteosTodos(), lots = [], cuenta = 0, veces = 0, ultimo = null, viejo = '';
+    var lista = sorteosTodos(), lots = [], cuenta = 0, veces = 0, ultimo = null, salidas = [], viejo = '';
     for (var z = 0; z < LOTERIAS.length; z++) if (!lot || lot === LOTERIAS[z][0]) lots.push(LOTERIAS[z][0]);
     for (var i = 0; i < lista.length; i++) {
       var s = lista[i], hubo = false;
@@ -1589,7 +1614,11 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
         hubo = true; viejo = s.f;
         for (var p = 0; p < ubi; p++) {
           var v = numeroEn(ex, p);
-          if (v && v.length >= k && v.slice(v.length - k) === num) { veces++; if (!ultimo) ultimo = { f: s.f, t: s.t, l: lots[a], pos: p + 1, hace: cuenta }; }
+          if (v && v.length >= k && v.slice(v.length - k) === num) {
+            veces++;
+            if (!ultimo) ultimo = { f: s.f, hace: cuenta };
+            if (s.f === ultimo.f) salidas.push({ t: s.t, l: lots[a], pos: p + 1, v: v.replace('-', '') }); // todas las del último día que salió
+          }
         }
       }
       if (hubo && !ultimo) cuenta++;
@@ -1600,9 +1629,9 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     if (ultimo) {
       nd = diasDesde(ultimo.f);
       h = '<span class="gr">' + (ultimo.hace === 0 ? '¡Salió en el último sorteo!' : 'Hace ' + ultimo.hace + ' sorteo' + (ultimo.hace === 1 ? '' : 's')) + '</span>' +
-        'El <b>' + esc(num) + '</b> salió el <b>' + fechaAnio(ultimo.f) + '</b>' + (nd > 1 ? ' (hace ' + nd + ' días)' : '') + ' en la <b>' + nombre(TURNOS, ultimo.t) + '</b> de ' + nombre(LOTERIAS, ultimo.l) +
-        (ultimo.pos === 1 ? ' (a la cabeza)' : ' (puesto ' + ultimo.pos + ')') + '.' +
-        '<small>' + donde + '. Salió ' + veces + ' ' + (veces === 1 ? 'vez' : 'veces') + ' desde el ' + desde + '.</small>';
+        'El <b>' + esc(num) + '</b> salió <b>' + salidas.length + (salidas.length === 1 ? ' vez' : ' veces') + '</b> el <b>' + fechaAnio(ultimo.f) + '</b> (' + cuandoDias(nd) + ')' +
+        '<div class="salidas">' + tarjetasSalidas(salidas, k) + '</div>' +
+        '<small>' + donde + '. En total salió ' + veces + ' ' + (veces === 1 ? 'vez' : 'veces') + ' desde el ' + desde + '.</small>';
     } else {
       h = '<span class="gr">Más de ' + cuenta + ' sorteos</span>No salió desde el ' + desde + ' en ' + donde + '.';
     }
