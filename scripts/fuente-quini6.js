@@ -334,6 +334,7 @@ async function actualizar() {
   if (viejo) Object.keys(viejo.modalidades || {}).forEach((id) => {
     const m = ultimo.modalidades[id];
     if (m && !m.localidad && viejo.modalidades[id].localidad) m.localidad = viejo.modalidades[id].localidad;
+    if (m && !m.provincias && viejo.modalidades[id].provincias) m.provincias = viejo.modalidades[id].provincias;
   });
   verificar(ultimo, sf);
   porNro.set(ultimo.sorteo, ultimo);
