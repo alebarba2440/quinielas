@@ -209,6 +209,8 @@ button.fila span { display: block; overflow: hidden; white-space: nowrap; text-o
 .cargando { color: rgba(255,255,255,.55); font-weight: 700; }
 .respuesta small { display: block; font-size: .85rem; color: rgba(255,255,255,.6); font-weight: 700; }
 /* 21/12: una tarjeta por cada vez que salió ese último día (lotería, turno, número y puesto) */
+.s-fecha { display: inline-block; margin-top: 8px; padding: 8px 22px 10px; background: #fff; color: #0b1d4d; font-size: 1.9rem; font-weight: 900; line-height: 1.2; border-radius: 4px 22px 4px 22px; }
+.s-fecha i { display: block; font-style: normal; font-size: 1.1rem; font-weight: 900; color: #1d4ed8; text-transform: uppercase; letter-spacing: .05em; }
 .salidas { margin: 14px 0 8px; font-size: 0; }
 .salida { display: inline-block; vertical-align: top; width: 210px; margin: 6px; overflow: hidden; background: #fff; color: #0b1d4d; border-radius: 4px 22px 4px 22px; line-height: 1.2; }
 .salida .s-lot { display: block; padding: 7px 8px; background: #1d4ed8; color: #fff; font-size: 1.15rem; font-weight: 900; }
@@ -219,6 +221,7 @@ button.fila span { display: block; overflow: hidden; white-space: nowrap; text-o
 .salida .s-ciudad { background: #f5b800; color: #3a2a00; } .salida .s-provincia { background: #00a3b4; } .salida .s-santafe { background: #d62839; }
 .salida .s-oro { background: #d4a017; color: #3a2a00; } .salida .s-entrerios { background: #0e9f6e; } .salida .s-cordoba { background: #1d5fd1; }
 @media (max-width: 560px) {
+  .s-fecha { font-size: 1.45rem; padding: 8px 14px 9px; } .s-fecha i { font-size: 1rem; }
   .salida { width: 47%; margin: 1.5%; }
   .salida .s-lot, .salida .s-pos { font-size: 1rem; } .salida .s-num { font-size: 1.9rem; } .salida .s-pos { margin: 2px 8px 10px; }
 }
@@ -1589,6 +1592,12 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   }
   opciones($('hLot'), LOTERIAS, 'Todas');
   $('hLot').value = 'ciudad';
+  function fechaLarga(f) { // "Lunes 21 de diciembre" (con el año si no es el actual)
+    var p = String(f).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][d.getDay()] + ' ' + (+p[2]) + ' de ' +
+      ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][+p[1] - 1] +
+      (+p[0] !== new Date().getFullYear() ? ' de ' + p[0] : '');
+  }
   function tarjetasSalidas(sal, k) { // k = cifras buscadas, van resaltadas dentro del número completo
     var h = '';
     for (var i = 0; i < sal.length; i++) {
@@ -1629,7 +1638,8 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     if (ultimo) {
       nd = diasDesde(ultimo.f);
       h = '<span class="gr">' + (ultimo.hace === 0 ? '¡Salió en el último sorteo!' : 'Hace ' + ultimo.hace + ' sorteo' + (ultimo.hace === 1 ? '' : 's')) + '</span>' +
-        'El <b>' + esc(num) + '</b> salió <b>' + salidas.length + (salidas.length === 1 ? ' vez' : ' veces') + '</b> el <b>' + fechaAnio(ultimo.f) + '</b> (' + cuandoDias(nd) + ')' +
+        'El <b>' + esc(num) + '</b> salió <b>' + salidas.length + (salidas.length === 1 ? ' vez' : ' veces') + '</b> el' +
+        '<div><span class="s-fecha">' + fechaLarga(ultimo.f) + '<i>' + cuandoDias(nd) + '</i></span></div>' +
         '<div class="salidas">' + tarjetasSalidas(salidas, k) + '</div>' +
         '<small>' + donde + '. En total salió ' + veces + ' ' + (veces === 1 ? 'vez' : 'veces') + ' desde el ' + desde + '.</small>';
     } else {
