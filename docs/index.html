@@ -757,9 +757,7 @@ function renderCrono() {
   const c = $('#crono'), enJuego = turnoSorteando();
   if (enJuego) {
     // el turno arriba solo si se está mirando otra pestaña u otro día
-    // en celular el renglón del nombre está oculto: el turno va siempre (pedido 21/12)
-    const cel = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
-    $('#cronoEtq').textContent = (!cel && sorteoActivo === enJuego.id && mostrando === hoy()) ? '' : enJuego.nombre;
+    $('#cronoEtq').textContent = (sorteoActivo === enJuego.id && mostrando === hoy()) ? '' : enJuego.nombre;
     $('#cronoTiempo').textContent = 'SORTEANDO';
     c.className = 'cronometro sorteando';
     c.hidden = false;
@@ -1462,13 +1460,12 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
 })();
 </script>
 <style>
-/* Celular (pedido 15/12): switch QUINIELAS | POCEADOS debajo del logo, pestañas abreviadas y sin el renglón del nombre del turno */
+/* Celular (pedido 15/12): switch QUINIELAS | POCEADOS debajo del logo y pestañas abreviadas; el nombre del turno volvió (21/12) */
 .mq-sw { display: none; }
 @media (max-width: 760px) {
   .mq-sw { display: flex; gap: 3px; width: max-content; margin: 4px auto 10px; padding: 3px; border-radius: 999px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.2); }
   .mq-sw a { font: 900 13px Nunito, Arial, sans-serif; letter-spacing: .08em; padding: 8px 18px; border-radius: 999px; color: #e5e7eb; text-decoration: none; white-space: nowrap; }
   .mq-sw a.si { background: #c4161c; color: #fff; }
-  .titulo-sorteo .fila-titulo { display: none !important; }
 }
 @media print { .mq-sw, .mq-poc { display: none !important; } }
 /* PC (15/12): pestañas abreviadas (PREV PRIM MAT VESP NOCT) y al final POCEADOS */
