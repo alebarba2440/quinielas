@@ -1482,6 +1482,26 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
 #sorteos .sorteo.sin-datos { pointer-events: none; cursor: default; background: rgba(0,0,0,.35) !important; box-shadow: none !important; }
 #sorteos .sorteo.sin-datos span { color: #5b6472 !important; opacity: 1 !important; }
 </style>
+<script>
+// Cuenta esta pantalla en el panel cuando la página se abre por github.io (las de juntosapp ya traen su aviso). Marca propia del aparato, sin IP (21/12)
+(function () {
+  if (!/\.github\.io$/i.test(location.hostname)) return;
+  var ok = /^mq[a-z0-9]{12,16}$/, mia = '', ido = false, U = 'https://juntosapp.com.ar/tv/index.php?f=latido&p=web&g=github&';
+  function azar() { return (Math.random().toString(36) + '000000').substr(2, 7); }
+  function marca() {
+    if (mia) return mia;
+    var m = '';
+    try { m = localStorage.getItem('mqp') || ''; } catch (e) {}
+    if (!ok.test(m)) { m = 'mq' + azar() + azar(); try { localStorage.setItem('mqp', m); } catch (e) {} }
+    return mia = m.substr(2);
+  }
+  function mandar(x) { try { (new Image()).src = U + x + 'v=' + marca() + '&t=' + new Date().getTime(); } catch (e) {} }
+  function chau() { if (ido) return; ido = true; try { if (!(navigator.sendBeacon && navigator.sendBeacon(U + 'chau=1&v=' + marca()))) mandar('chau=1&'); } catch (e) {} }
+  function latido() { ido = false; mandar(''); }
+  if (window.addEventListener) { window.addEventListener('pagehide', chau, false); window.addEventListener('pageshow', function (e) { if (e && e.persisted) latido(); }, false); }
+  latido(); setInterval(latido, 20000);
+})();
+</script>
 </body>
 
 </html>
