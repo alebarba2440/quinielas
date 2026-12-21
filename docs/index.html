@@ -757,7 +757,9 @@ function renderCrono() {
   const c = $('#crono'), enJuego = turnoSorteando();
   if (enJuego) {
     // el turno arriba solo si se está mirando otra pestaña u otro día
-    $('#cronoEtq').textContent = (sorteoActivo === enJuego.id && mostrando === hoy()) ? '' : enJuego.nombre;
+    // en celular el renglón del nombre está oculto: el turno va siempre (pedido 21/12)
+    const cel = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
+    $('#cronoEtq').textContent = (!cel && sorteoActivo === enJuego.id && mostrando === hoy()) ? '' : enJuego.nombre;
     $('#cronoTiempo').textContent = 'SORTEANDO';
     c.className = 'cronometro sorteando';
     c.hidden = false;
