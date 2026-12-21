@@ -142,6 +142,7 @@ table { border-collapse: collapse; }
 .tablero tr.extra td.r small { font-size: 1em; }
 .tablero tr.extra td.r big { font-size: 1.5em; }
 .tablero td.r em.loc { color: #fff; font-size: 1.15em; }
+.tablero td.b .prov { display: block; white-space: normal; font-size: .95em; font-weight: bold; color: #fff; line-height: 1.2; margin-top: .3em; }
 .tablero tr.extra td.r big .cu { font-size: .7em; color: #fff; }
 .tablero.dos { border-spacing: 0 1.6em; margin-top: .2em; }
 .tablero.dos td { padding-top: 1.3em; padding-bottom: 1.3em; }
@@ -456,7 +457,9 @@ function fila(nombre, md, siempreSale, extra, plus) {
     // Dónde se jugó la boleta del pozo (si la fuente lo dice)
     if (g && g.aciertos === 6 && md.localidad) der += '<em class="loc">' + md.localidad + '</em>';
   }
-  return '<tr><td class="n"><b>' + nombre + '</b></td><td class="b">' + bolas(md && md.numeros) + (plus != null ? '<span class="plusb"><i>PLUS</i><b>' + plus + '</b></span>' : '') + '</td><td class="r">' + der + (extra || '') + '</td></tr>';
+  // Provincias de los ganadores (cargadas a mano, p. ej. Siempre Sale de Navidad 3436)
+  var prov = md && md.provincias ? '<span class="prov">' + md.provincias + '</span>' : '';
+  return '<tr><td class="n"><b>' + nombre + '</b></td><td class="b">' + bolas(md && md.numeros) + (plus != null ? '<span class="plusb"><i>PLUS</i><b>' + plus + '</b></span>' : '') + prov + '</td><td class="r">' + der + (extra || '') + '</td></tr>';
 }
 
 function dibujarQ6() {
