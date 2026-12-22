@@ -1,6 +1,19 @@
 {
  "sorteos": [
   {
+   "concurso": 1007,
+   "fecha": "2026-12-21",
+   "premio": 500000,
+   "ticket": "210060213",
+   "sorteoQuiniela": 12951,
+   "turno": "Nocturna",
+   "prescribe": "2027-01-05",
+   "agencia": "06310-014",
+   "localidad": "Santa Fe, Santa Fe",
+   "direccion": "RTO 12 DE INFANTERIA 4388",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01007_21_12_2026_22_08_20.pdf"
+  },
+  {
    "concurso": 1006,
    "fecha": "2026-12-19",
    "premio": 500000,
@@ -144,5 +157,5 @@
    "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00996_07_12_2026_21_53_17.pdf"
   }
  ],
- "actualizado": "2026-12-20T05:57:03.802Z"
+ "actualizado": "2026-12-22T07:22:40.269Z"
 }
