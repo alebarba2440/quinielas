@@ -3,7 +3,8 @@
   "min": 48803,
   "max": 53326,
   "fechaMin": "2024-01-02",
-  "completo": true
+  "completo": false,
+  "desde": "2020-01-01"
  },
  "oro": {
   "sin": [
