@@ -3,6 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- 22/12 (pedido de Alejandro): esta página queda para celulares y tablets; las PC y las teles, viejas o nuevas, pasan a la versión TV.
+       Solo en las webs oficiales (juntosapp.com.ar/quinielas y github.io): las páginas de agencia no cambian, porque su /tv
+       tiene límite de pantallas a la vez. Con ?normal=1 no salta. JavaScript viejo (ES3) por las teles viejas. -->
+  <script type="text/javascript">
+  (function () {
+    var L = location, juntos = /(^|\.)juntosapp\.com\.ar$/i.test(L.hostname) && /^\/(juntos\/)?quinielas(\/|$)/i.test(L.pathname);
+    if (!juntos && !/\.github\.io$/i.test(L.hostname)) return;
+    if (/[?&]normal=1/.test(L.search)) return;
+    var n = navigator, ua = n.userAgent || '', dedos = n.maxTouchPoints;
+    var tele = /smart-?tv|tizen|web0s|webos|netcast|hbbtv|bravia|viera|crkey|googletv|roku|vidaa|philipstv|\baft[a-z]|\btv\b/i.test(ua);
+    var movil = false;
+    if (!tele) {
+      if (/iphone|ipad|ipod|windows phone|blackberry|opera mini/i.test(ua)) movil = true;
+      else if (/android/i.test(ua)) movil = dedos !== 0;                        // Android sin pantalla táctil = tele o cajita
+      else if (/macintosh|linux/i.test(ua) && !/cros/i.test(ua)) movil = dedos > 1;   // iPad y tablets Android que se presentan como computadora
+      else movil = /mobi|tablet(?! pc)/i.test(ua);
+    }
+    // Desde github.io va a juntosapp por http, como el botón Versión TV: github.io/tv no trae las propagandas del panel y las teles viejas no abren https
+    if (!movil) L.replace((juntos ? L.protocol + '//' + L.host : 'http://juntosapp.com.ar') + '/tv');
+  })();
+  </script>
   <!-- Que el navegador del celular no convierta palabras, fechas o números en enlaces (a Google, al teléfono, al calendario) -->
   <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
   <meta name="x-apple-disable-message-reformatting">
