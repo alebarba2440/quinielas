@@ -1,26 +1,33 @@
 // Historial de la quiniela para "¿Hace cuánto no sale?" de /principal (docs/inicio.html).
 //
-// Guarda el año actual y los 2 anteriores, un archivo por año:
+// Guarda desde 2020 hasta hoy, un archivo por año:
 //   docs/data/historial-AAAA.json = { anio, lots: [...], dias: { "AAAA-MM-DD": { previa: [6 textos], ... } } }
 // Cada texto son los 20 números seguidos (80 cifras) de una lotería, en el orden de `lots`;
 // "" si ese día no hubo esa lotería. La Oro va con 3 cifras: se guarda como "-123" para que todo mida 4.
-//   docs/data/historial.json = índice chico { anios, desde, hasta, actualizado } que lee la página.
+//   docs/data/historial.json = índice chico { anios, desde, hasta, actualizado, v } que lee la página
+//                              (v = versión de cada año: los viejos no cambian y quedan en caché).
 //   historial/estado.json    = hasta dónde se llegó con cada fuente (para seguir en la próxima corrida).
 //
 // Fuentes:
 //   1. Los archivos del día que deja el robot (docs/data/AAAA-MM-DD.json, guarda solo 4 días).
 //   2. Lotería de la Ciudad por número de sorteo (resultados-data.php?sorteo=N): trae Ciudad,
-//      Buenos Aires, Santa Fe, Córdoba y Entre Ríos. Va hacia atrás hasta el 1/1 de hace 2 años
-//      y hacia adelante desde el último guardado (por si alguna noche no corrió).
+//      Buenos Aires, Santa Fe, Córdoba y Entre Ríos. Va hacia atrás hasta donde llega
+//      (fines de 2020; antes de diciembre de 2023 trae solo la Ciudad) y hacia adelante desde el
+//      último guardado (por si alguna noche no corrió).
 //   3. La Oro (Montevideo) por fecha en loteria.gub.uy.
+//   4. Lo que falta de 2020 a 2023: sitios de resultados por fecha, solo si dos coinciden (viejos.js).
+//
+// La carga hacia atrás de la Ciudad se hace solo cuando no hay sorteos (de 22:15 a 9:30 o domingo).
 //
 // Está FUERA de scripts/ a propósito: un cambio acá no reinicia al robot de resultados.
-// Solo LEE scripts/fuente.js y scripts/fuente-oro.js. Nunca pisa un dato que ya está.
+// Solo LEE scripts/fuente.js y scripts/fuente-oro.js. No pisa un dato que ya está
+// (salvo la Lotería de la Ciudad, que es oficial, sobre lo que vino de los sitios viejos).
 //
 //   node historial/historial.js [--minutos=300] [--git]
 
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { execSync } = require('node:child_process');
 
 const RAIZ = path.join(__dirname, '..');
@@ -40,8 +47,15 @@ const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 // Fecha de hoy en Argentina
 const HOY = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 const ANIO = Number(HOY.slice(0, 4));
-const ANIOS = [ANIO, ANIO - 1, ANIO - 2];
-const DESDE = `${ANIO - 2}-01-01`;
+const PRIMERO = 2020; // primer año que se guarda
+const ANIOS = [];
+for (let a = ANIO; a >= PRIMERO; a--) ANIOS.push(a);
+const DESDE = `${PRIMERO}-01-01`;
+const LEJOS = 60; // sorteos vacíos seguidos para dar por terminada la fuente
+function sinSorteos() { // de lunes a sábado entre 9:30 y 22:15 hay sorteos: no cargar la fuente oficial
+  const a = new Date(Date.now() - 3 * 3600e3), min = a.getUTCHours() * 60 + a.getUTCMinutes();
+  return a.getUTCDay() === 0 || min < 9 * 60 + 30 || min >= 22 * 60 + 15;
+}
 
 const archivoAnio = (a) => path.join(DATA, `historial-${a}.json`);
 function leerJson(f, def) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return def; } }
@@ -69,7 +83,8 @@ function texto(lot, numeros) {
   }
   return out;
 }
-function poner(fecha, turno, lot, numeros) {
+let corregidos = 0;
+function poner(fecha, turno, lot, numeros, oficial) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha || '') || fecha < DESDE || fecha > HOY) return false;
   const i = LOTS.indexOf(lot);
   if (i < 0 || !TURNOS.includes(turno)) return false;
@@ -79,7 +94,12 @@ function poner(fecha, turno, lot, numeros) {
   if (!h) return false;
   const dia = (h.dias[fecha] = h.dias[fecha] || {});
   const fila = (dia[turno] = dia[turno] || LOTS.map(() => ''));
-  if (fila[i]) return false;
+  if (fila[i] === t) return false;
+  if (fila[i]) { // solo la fuente oficial corrige, y solo lo que vino de los sitios viejos
+    if (!oficial || fecha >= '2024') return false;
+    console.log(`  corrijo ${fecha} ${turno} ${lot} con el extracto oficial`);
+    corregidos++;
+  }
   fila[i] = t;
   agregados++;
   return true;
@@ -113,7 +133,7 @@ async function unSorteo(fuente, n) {
 }
 function cargarSorteo(r) {
   if (!r || !r.fecha || !TURNOS.includes(r.turno)) return;
-  for (const [lot, nums] of Object.entries(r.jurisdicciones || {})) poner(r.fecha, r.turno, lot, nums);
+  for (const [lot, nums] of Object.entries(r.jurisdicciones || {})) poner(r.fecha, r.turno, lot, nums, true);
 }
 async function desdeCiudad(maxDia) {
   const fuente = require('../scripts/fuente.js'); // solo se lee
@@ -134,10 +154,11 @@ async function desdeCiudad(maxDia) {
     const r = await unSorteo(fuente, n);
     if (r !== undefined) { cargarSorteo(r); c.saltados = c.saltados.filter((x) => x !== n); }
   }
-  // Hacia atrás hasta el 1/1 de hace 2 años
+  // Hacia atrás hasta DESDE (o hasta donde tenga la fuente)
+  if (c.desde !== DESDE) { c.desde = DESDE; c.completo = false; }
   if (!c.min) { c.min = (maxDia || ANCLA) + 1; c.max = c.max || maxDia || ANCLA; }
   let pedidos = 0, vacios = 0, errores = 0, malos = 0;
-  while (!c.completo && c.min > 1 && quedaTiempo()) {
+  while (!c.completo && c.min > 1 && quedaTiempo() && sinSorteos()) {
     const n = c.min - 1;
     let r = await unSorteo(fuente, n);
     if (r === undefined) {
@@ -156,7 +177,11 @@ async function desdeCiudad(maxDia) {
       cargarSorteo(r);
       c.fechaMin = r.fecha;
       if (pedidos % 100 === 0) console.log(`  … sorteo ${n} = ${r.fecha} ${r.turno}`);
-    } else if (++vacios >= 60) { console.log(`60 sorteos seguidos vacíos antes del ${n}: corto.`); break; }
+    } else if (r !== undefined && ++vacios >= LEJOS) {
+      console.log(`${LEJOS} sorteos seguidos vacíos antes del ${n}: la fuente no tiene más.`);
+      c.completo = true;
+      break;
+    }
     if (pedidos % 1000 === 0) guardar(false);
     await espera(250);
   }
@@ -198,13 +223,54 @@ async function desdeOro() {
     pedidos++;
     let algo = false;
     for (const [t, nums] of Object.entries(r || {})) if (texto('oro', nums)) { poner(f, t, 'oro', nums); algo = true; }
-    // Más de 3 días atrás y sin nada: feriado, no volver a preguntar
-    if (!algo && f < new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10)) { sin.add(f); }
+    // Más de 3 días atrás: ya está lo que hay (feriado o un solo sorteo), no volver a preguntar
+    if (f < new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10)) { sin.add(f); }
     if (pedidos % 300 === 0) { console.log(`  … Oro ${f}`); o.sin = [...sin].sort(); guardar(false); }
     await espera(400);
   }
   o.sin = [...sin].sort();
   console.log(`Oro: ${pedidos} días pedidos.`);
+}
+
+// 4. Provincias de 2020 a 2023 (y la Ciudad de 2020), del día más nuevo al más viejo
+async function desdeViejos() {
+  const { unDia, fallas } = require('./viejos.js');
+  const v = (estado.viejos = estado.viejos || { voy: '2023-12-31', dudas: {}, pendientes: [] });
+  if (v.completo) return;
+  const lots = LOTS.filter((l) => l !== 'oro');
+  let dias = 0;
+  const hacer = async (f) => {
+    const dia = H[Number(f.slice(0, 4))].dias[f] || {};
+    let falla = false;
+    await Promise.all(lots.map(async (lot, i) => {
+      const faltan = TURNOS.filter((t) => !(dia[t] && dia[t][LOTS.indexOf(lot)]));
+      if (!faltan.length) return;
+      await espera(i * 250); // de a uno por vez, sin amontonar pedidos
+      const r = await unDia(lot, f, faltan);
+      for (const [t, nums] of Object.entries(r.seguros)) poner(f, t, lot, nums);
+      if (r.dudas.length) (v.dudas[f] = v.dudas[f] || {})[lot] = r.dudas;
+      if (r.falla) falla = true;
+    }));
+    await espera(700);
+    if (++dias % 50 === 0) console.log(`  … viejos ${f}: ${agregados} extractos`);
+    if (dias % 300 === 0) guardar(false);
+    return !falla;
+  };
+  const cortado = () => Object.values(fallas).some((n) => n >= 25);
+  while (v.voy >= DESDE && quedaTiempo() && !cortado()) {
+    const f = v.voy;
+    const d = new Date(`${f}T12:00:00Z`);
+    if (d.getUTCDay() !== 0 && !(await hacer(f))) v.pendientes.push(f);
+    v.voy = new Date(d.getTime() - 864e5).toISOString().slice(0, 10);
+  }
+  for (const f of v.pendientes.slice()) {
+    if (!quedaTiempo() || cortado()) break;
+    delete v.dudas[f];
+    if (await hacer(f)) v.pendientes = v.pendientes.filter((x) => x !== f);
+  }
+  if (cortado()) console.warn('Viejos: un sitio dejó de responder, sigo en la próxima corrida.');
+  if (v.voy < DESDE && !v.pendientes.length) v.completo = true;
+  console.log(`Viejos: ${dias} días, voy por ${v.voy}; ${Object.keys(v.dudas).length} días con dudas, ${v.pendientes.length} pendientes.`);
 }
 
 function pedirHtml(url) {
@@ -243,15 +309,17 @@ function guardar(final) {
     if (!desde || fs_[fs_.length - 1] < desde) desde = fs_[fs_.length - 1];
     fs.writeFileSync(archivoAnio(a), JSON.stringify({ anio: a, lots: LOTS, dias }));
   }
-  // Años viejos (más de 2 atrás) se borran
+  // Archivos de años anteriores a PRIMERO se borran
   for (const f of fs.readdirSync(DATA)) {
     const m = f.match(/^historial-(\d{4})\.json$/);
-    if (m && !ANIOS.includes(Number(m[1]))) { fs.unlinkSync(path.join(DATA, f)); console.log(`Borré ${f} (más de 2 años atrás).`); }
+    if (m && !ANIOS.includes(Number(m[1]))) { fs.unlinkSync(path.join(DATA, f)); console.log(`Borré ${f} (fuera del historial).`); }
   }
   const anios = ANIOS.filter((a) => fs.existsSync(archivoAnio(a)));
-  fs.writeFileSync(path.join(DATA, 'historial.json'), JSON.stringify({ anios, desde, hasta, dias: total, actualizado: new Date().toISOString() }));
+  const v = {};
+  for (const a of anios) v[a] = crypto.createHash('md5').update(fs.readFileSync(archivoAnio(a))).digest('hex').slice(0, 8);
+  fs.writeFileSync(path.join(DATA, 'historial.json'), JSON.stringify({ anios, desde, hasta, dias: total, actualizado: new Date().toISOString(), v }));
   fs.writeFileSync(ESTADO, JSON.stringify(estado, null, 1));
-  if (final) console.log(`Historial: ${total} días (${desde} a ${hasta}), ${agregados} extractos nuevos en esta corrida.`);
+  if (final) console.log(`Historial: ${total} días (${desde} a ${hasta}), ${agregados} extractos nuevos y ${corregidos} corregidos en esta corrida.`);
   if (USAR_GIT) subir();
 }
 
@@ -272,5 +340,6 @@ function subir() {
   try { await desdeCiudad(maxDia); } catch (e) { console.warn('Ciudad falló:', e.message); }
   guardar(false);
   if (!arg('sin-oro', false)) { try { await desdeOro(); } catch (e) { console.warn('Oro falló:', e.message); } }
+  if (!arg('sin-viejos', false)) { try { await desdeViejos(); } catch (e) { console.warn('Viejos falló:', e.message); } }
   guardar(true);
 })();
