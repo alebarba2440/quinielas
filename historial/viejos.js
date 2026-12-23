@@ -69,15 +69,16 @@ function esDeFecha(texto, fecha) {
   return re.test(texto);
 }
 
-// Los 20 números de un tramo de texto: "1 8367 2 3897 ..." en cualquier orden, o 20 números seguidos
+// Los 20 números de un tramo de texto: "1 8367 2 3897 ..." en cualquier orden, o 20 números seguidos.
+// Algún sitio escribe la Nocturna de Santa Fe con 5 cifras (07401): se usan las últimas 4, como el resto.
 function veinte(tramo) {
   const nums = Array(20).fill(null);
-  for (const m of tramo.matchAll(/(?<!\d)(\d{1,2})(?!\d)\D{1,6}?(\d{4})(?!\d)/g)) {
+  for (const m of tramo.matchAll(/(?<!\d)(\d{1,2})(?!\d)\D{1,6}?(\d{4,5})(?!\d)/g)) {
     const p = Number(m[1]);
-    if (p >= 1 && p <= 20 && nums[p - 1] === null) nums[p - 1] = m[2];
+    if (p >= 1 && p <= 20 && nums[p - 1] === null) nums[p - 1] = m[2].slice(-4);
   }
   if (nums.every(Boolean)) return nums;
-  const sueltos = tramo.match(/(?<!\d)\d{4}(?!\d)/g) || [];
+  const sueltos = (tramo.match(/(?<!\d)\d{4,5}(?!\d)/g) || []).map((n) => n.slice(-4));
   return sueltos.length === 20 ? sueltos : null;
 }
 

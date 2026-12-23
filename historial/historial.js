@@ -239,6 +239,10 @@ async function desdeOro() {
 async function desdeViejos() {
   const { unDia, fallas } = require('./viejos.js');
   const v = (estado.viejos = estado.viejos || { voy: '2023-12-31', dudas: {}, pendientes: [] });
+  if (v.version !== 2) { // la 1ª versión no leía los números de 5 cifras: se repasan los días con dudas
+    v.version = 2; v.completo = false;
+    v.pendientes = [...new Set(v.pendientes.concat(Object.keys(v.dudas)))];
+  }
   if (v.completo) return;
   const lots = LOTS.filter((l) => l !== 'oro');
   let dias = 0;

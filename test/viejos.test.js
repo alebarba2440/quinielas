@@ -21,3 +21,7 @@ test('si la página es de otra fecha o está incompleta no devuelve nada', () =>
   assert.deepStrictEqual(parsear(html, '2020-01-16'), {});
   assert.deepStrictEqual(parsear(`16/01/20 Nocturna ${NOC.slice(0, 19).map(fila).join('')}`, '2020-01-16'), {});
 });
+test('números escritos con 5 cifras: quedan las últimas 4', () => {
+  const html = `17/11/2021 <h2>Nocturna</h2><p>06794 Cabeza</p><table>${dosCol(NOC.map((n) => '0' + n))}</table>`;
+  assert.deepStrictEqual(parsear(html, '2021-11-17'), { nocturna: NOC });
+});
