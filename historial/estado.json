@@ -1,7 +1,7 @@
 {
  "ciudad": {
   "min": 44429,
-  "max": 53326,
+  "max": 53327,
   "fechaMin": "2020-11-19",
   "completo": true,
   "desde": "2020-01-01"
@@ -135,132 +135,6 @@
  "viejos": {
   "voy": "2019-12-31",
   "dudas": {
-   "2021-02-09": {
-    "provincia": [
-     "vespertina"
-    ]
-   },
-   "2020-12-19": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-11-21": {
-    "provincia": [
-     "vespertina"
-    ]
-   },
-   "2020-11-11": {
-    "provincia": [
-     "vespertina"
-    ]
-   },
-   "2020-10-31": {
-    "cordoba": [
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-10-30": {
-    "cordoba": [
-     "nocturna"
-    ]
-   },
-   "2020-10-12": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-09-26": {
-    "ciudad": [
-     "nocturna"
-    ],
-    "provincia": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "santafe": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "entrerios": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-09-25": {
-    "ciudad": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "provincia": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "santafe": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "entrerios": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-09-19": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
-    ]
-   },
-   "2020-09-12": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
-    ]
-   },
    "2020-09-09": {
     "cordoba": [
      "vespertina"
@@ -279,14 +153,6 @@
    "2020-09-05": {
     "santafe": [
      "nocturna"
-    ],
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
     ]
    },
    "2020-09-03": {
@@ -303,30 +169,19 @@
    "2020-08-31": {
     "santafe": [
      "primera"
-    ],
-    "entrerios": [
-     "nocturna"
     ]
    },
    "2020-08-29": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
-    ],
     "entrerios": [
      "vespertina"
     ]
    },
    "2020-08-28": {
-    "santafe": [
-     "nocturna"
-    ],
     "cordoba": [
      "vespertina"
+    ],
+    "santafe": [
+     "nocturna"
     ]
    },
    "2020-08-25": {
@@ -339,21 +194,11 @@
      "vespertina"
     ]
    },
-   "2020-08-22": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
-    ]
-   },
    "2020-08-21": {
-    "ciudad": [
+    "cordoba": [
      "vespertina"
     ],
-    "cordoba": [
+    "ciudad": [
      "vespertina"
     ]
    },
@@ -362,28 +207,9 @@
      "matutina"
     ]
    },
-   "2020-08-17": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
    "2020-08-15": {
-    "provincia": [
-     "vespertina"
-    ],
     "ciudad": [
      "nocturna"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
     ]
    },
    "2020-08-14": {
@@ -400,19 +226,11 @@
     ]
    },
    "2020-08-08": {
-    "ciudad": [
-     "nocturna"
-    ],
-    "provincia": [
-     "vespertina"
-    ],
     "santafe": [
      "nocturna"
     ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
+    "ciudad": [
+     "nocturna"
     ]
    },
    "2020-08-06": {
@@ -421,24 +239,16 @@
     ]
    },
    "2020-08-05": {
-    "provincia": [
-     "vespertina"
-    ],
     "entrerios": [
      "matutina"
+    ],
+    "provincia": [
+     "vespertina"
     ]
    },
    "2020-08-01": {
     "santafe": [
      "nocturna"
-    ],
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
     ]
    },
    "2020-07-31": {
@@ -446,77 +256,14 @@
      "vespertina"
     ]
    },
-   "2020-07-29": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-07-28": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-07-27": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-07-25": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
    "2020-07-24": {
     "santafe": [
      "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-07-23": {
     "santafe": [
      "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-07-22": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-07-21": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-07-20": {
@@ -525,236 +272,47 @@
     ],
     "ciudad": [
      "nocturna"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-07-18": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-07-17": {
-    "provincia": [
-     "vespertina"
-    ],
     "ciudad": [
      "nocturna"
     ],
     "santafe": [
      "vespertina",
      "nocturna"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-07-16": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
     "entrerios": [
      "nocturna"
     ]
    },
    "2020-07-15": {
-    "provincia": [
-     "vespertina"
-    ],
     "santafe": [
      "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-07-14": {
     "santafe": [
      "vespertina"
-    ],
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-07-13": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-07-11": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "provincia": [
-     "vespertina"
-    ]
-   },
-   "2020-07-10": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-07-09": {
     "provincia": [
      "nocturna"
-    ],
-    "cordoba": [
-     "matutina",
-     "nocturna"
-    ]
-   },
-   "2020-07-08": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-07-07": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-07-06": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-07-04": {
-    "provincia": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "santafe": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "entrerios": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-07-03": {
-    "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-07-02": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "provincia": [
-     "vespertina"
     ]
    },
    "2020-07-01": {
+    "santafe": [
+     "matutina"
+    ],
     "provincia": [
      "primera",
-     "matutina",
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "santafe": [
      "matutina"
     ]
    },
-   "2020-06-30": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
    "2020-06-27": {
-    "provincia": [
-     "vespertina"
-    ],
     "santafe": [
      "vespertina"
     ]
@@ -766,12 +324,6 @@
     ]
    },
    "2020-06-25": {
-    "santafe": [
-     "vespertina"
-    ],
-    "ciudad": [
-     "vespertina"
-    ],
     "cordoba": [
      "nocturna"
     ],
@@ -788,17 +340,14 @@
     ]
    },
    "2020-06-22": {
-    "ciudad": [
-     "matutina"
-    ],
     "entrerios": [
      "vespertina"
+    ],
+    "ciudad": [
+     "matutina"
     ]
    },
    "2020-06-20": {
-    "provincia": [
-     "vespertina"
-    ],
     "entrerios": [
      "primera"
     ]
@@ -810,25 +359,23 @@
    },
    "2020-06-15": {
     "provincia": [
-     "vespertina",
      "nocturna"
     ]
    },
    "2020-06-13": {
-    "provincia": [
-     "matutina",
-     "vespertina"
-    ],
     "cordoba": [
+     "matutina"
+    ],
+    "provincia": [
      "matutina"
     ]
    },
    "2020-06-12": {
-    "provincia": [
-     "primera"
-    ],
     "santafe": [
      "nocturna"
+    ],
+    "provincia": [
+     "primera"
     ]
    },
    "2020-06-11": {
@@ -854,495 +401,153 @@
    },
    "2020-06-06": {
     "santafe": [
-     "primera",
-     "vespertina",
      "nocturna"
-    ],
-    "cordoba": [
-     "vespertina"
-    ],
-    "entrerios": [
-     "primera",
-     "vespertina"
     ]
    },
    "2020-06-05": {
-    "entrerios": [
-     "primera"
-    ],
     "santafe": [
      "matutina"
+    ],
+    "entrerios": [
+     "primera"
     ]
    },
    "2020-06-02": {
-    "ciudad": [
+    "entrerios": [
      "matutina"
     ],
-    "entrerios": [
+    "ciudad": [
      "matutina"
     ]
    },
    "2020-06-01": {
-    "ciudad": [
-     "nocturna"
-    ],
     "entrerios": [
      "vespertina"
-    ]
-   },
-   "2020-05-30": {
-    "cordoba": [
-     "primera"
     ],
-    "entrerios": [
-     "primera"
+    "ciudad": [
+     "nocturna"
     ]
    },
    "2020-05-29": {
-    "ciudad": [
-     "primera",
-     "nocturna"
-    ],
     "cordoba": [
-     "primera",
      "vespertina"
     ],
-    "entrerios": [
-     "primera"
+    "ciudad": [
+     "nocturna"
     ]
    },
    "2020-05-28": {
-    "ciudad": [
-     "primera"
-    ],
     "cordoba": [
-     "primera",
      "nocturna"
-    ],
-    "entrerios": [
-     "primera"
-    ]
-   },
-   "2020-05-27": {
-    "entrerios": [
-     "primera"
-    ],
-    "ciudad": [
-     "primera"
-    ],
-    "cordoba": [
-     "primera"
-    ]
-   },
-   "2020-05-26": {
-    "ciudad": [
-     "primera"
-    ],
-    "cordoba": [
-     "primera"
-    ],
-    "entrerios": [
-     "primera"
     ]
    },
    "2020-05-23": {
     "santafe": [
      "nocturna"
-    ],
-    "cordoba": [
-     "primera"
-    ],
-    "entrerios": [
-     "primera"
-    ]
-   },
-   "2020-05-22": {
-    "cordoba": [
-     "primera"
-    ],
-    "entrerios": [
-     "primera"
-    ]
-   },
-   "2020-05-21": {
-    "cordoba": [
-     "primera"
-    ],
-    "entrerios": [
-     "primera"
     ]
    },
    "2020-05-20": {
-    "ciudad": [
+    "cordoba": [
      "matutina"
     ],
-    "entrerios": [
-     "primera"
-    ],
-    "cordoba": [
-     "primera",
+    "ciudad": [
      "matutina"
-    ]
-   },
-   "2020-05-19": {
-    "cordoba": [
-     "primera"
-    ]
-   },
-   "2020-05-18": {
-    "cordoba": [
-     "primera"
-    ]
-   },
-   "2020-05-16": {
-    "entrerios": [
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "santafe": [
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-05-15": {
-    "provincia": [
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "ciudad": [
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "santafe": [
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "entrerios": [
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-05-14": {
-    "provincia": [
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "santafe": [
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "ciudad": [
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "entrerios": [
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-05-13": {
-    "santafe": [
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "entrerios": [
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-05-12": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "entrerios": [
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-05-11": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-03-19": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
     "entrerios": [
      "primera"
-    ]
-   },
-   "2020-03-18": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
     ]
    },
    "2020-03-17": {
     "santafe": [
-     "nocturna"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
      "nocturna"
     ]
    },
    "2020-03-16": {
     "entrerios": [
      "nocturna"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-03-14": {
     "ciudad": [
      "matutina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-03-13": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-03-12": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-03-11": {
     "provincia": [
      "nocturna"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
     ]
    },
    "2020-03-10": {
     "ciudad": [
      "primera"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-03-09": {
-    "ciudad": [
-     "vespertina"
-    ],
     "provincia": [
      "matutina"
     ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
     "entrerios": [
      "matutina"
-    ]
-   },
-   "2020-03-07": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-03-06": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-03-05": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-03-04": {
-    "ciudad": [
-     "matutina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
-    ],
     "entrerios": [
      "vespertina",
      "nocturna"
+    ],
+    "ciudad": [
+     "matutina"
     ]
    },
    "2020-03-03": {
     "santafe": [
      "matutina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-03-02": {
     "santafe": [
-     "nocturna"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
      "nocturna"
     ]
    },
    "2020-02-29": {
     "ciudad": [
      "matutina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-02-28": {
     "santafe": [
      "primera"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-02-27": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-02-26": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
     ]
    },
    "2020-02-25": {
     "provincia": [
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
      "vespertina"
     ],
     "ciudad": [
      "primera"
-    ],
-    "entrerios": [
-     "matutina"
     ]
    },
    "2020-02-24": {
-    "ciudad": [
-     "primera"
-    ],
     "provincia": [
-     "matutina",
      "nocturna"
     ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
-    ],
-    "entrerios": [
-     "matutina"
+    "ciudad": [
+     "primera"
     ]
    },
    "2020-02-22": {
-    "ciudad": [
-     "matutina"
-    ],
     "provincia": [
      "primera"
     ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
+    "ciudad": [
+     "matutina"
     ]
    },
    "2020-02-21": {
     "ciudad": [
      "primera"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ],
     "entrerios": [
      "vespertina"
@@ -1351,84 +556,19 @@
    "2020-02-20": {
     "provincia": [
      "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-02-19": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
-    ],
     "provincia": [
      "matutina"
-    ]
-   },
-   "2020-02-18": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-02-17": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-02-15": {
     "provincia": [
      "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-02-14": {
-    "provincia": [
-     "nocturna"
-    ],
-    "santafe": [
-     "nocturna"
-    ],
-    "ciudad": [
-     "nocturna"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
-    ],
-    "entrerios": [
-     "nocturna"
-    ]
-   },
-   "2020-02-13": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-02-12": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
-    ],
     "entrerios": [
      "matutina"
     ]
@@ -1436,91 +576,40 @@
    "2020-02-11": {
     "provincia": [
      "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-02-10": {
     "santafe": [
      "nocturna"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-02-08": {
-    "provincia": [
-     "matutina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
     "santafe": [
      "vespertina"
-    ]
-   },
-   "2020-02-07": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
+    ],
+    "provincia": [
+     "matutina"
     ]
    },
    "2020-02-06": {
-    "ciudad": [
-     "vespertina"
-    ],
     "provincia": [
      "matutina"
     ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
+    "ciudad": [
+     "vespertina"
     ]
    },
    "2020-02-05": {
     "provincia": [
      "matutina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
-    ]
-   },
-   "2020-02-04": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-02-03": {
-    "ciudad": [
-     "matutina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
     "entrerios": [
      "vespertina"
+    ],
+    "ciudad": [
+     "matutina"
     ]
    },
    "2020-02-01": {
@@ -1529,58 +618,29 @@
     ],
     "santafe": [
      "primera"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-01-31": {
     "ciudad": [
      "primera"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-01-30": {
     "ciudad": [
      "primera"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-01-29": {
     "santafe": [
      "matutina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
     ]
    },
    "2020-01-28": {
-    "provincia": [
-     "primera"
-    ],
     "santafe": [
      "nocturna"
     ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
+    "provincia": [
+     "primera"
     ]
    },
    "2020-01-27": {
@@ -1589,204 +649,54 @@
     ],
     "santafe": [
      "primera"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-01-25": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-01-24": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-01-23": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
     "entrerios": [
-     "nocturna"
-    ]
-   },
-   "2020-01-22": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina"
-    ]
-   },
-   "2020-01-21": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
      "nocturna"
     ]
    },
    "2020-01-20": {
     "provincia": [
      "matutina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-01-18": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-01-17": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-01-16": {
     "provincia": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-01-15": {
-    "cordoba": [
-     "primera",
-     "matutina",
      "vespertina"
     ]
    },
    "2020-01-14": {
     "ciudad": [
      "matutina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-01-13": {
     "santafe": [
      "matutina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-01-11": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
     "santafe": [
      "nocturna"
     ]
    },
    "2020-01-10": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
     "entrerios": [
-     "nocturna"
-    ]
-   },
-   "2020-01-09": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
      "nocturna"
     ]
    },
    "2020-01-08": {
     "santafe": [
      "nocturna"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-01-07": {
     "provincia": [
      "primera"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-01-06": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-01-04": {
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2020-01-03": {
-    "provincia": [
-     "vespertina"
-    ],
-    "santafe": [
-     "vespertina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
-    ],
     "entrerios": [
      "primera"
     ]
@@ -1794,108 +704,27 @@
    "2020-01-02": {
     "provincia": [
      "matutina"
-    ],
-    "cordoba": [
-     "primera",
-     "matutina",
-     "vespertina",
-     "nocturna"
     ]
    },
    "2023-10-16": {
     "santafe": [
      "nocturna"
     ]
-   },
-   "2023-07-11": {
-    "provincia": [
-     "nocturna"
-    ]
-   },
-   "2022-04-07": {
-    "cordoba": [
-     "previa"
-    ]
-   },
-   "2022-04-06": {
-    "provincia": [
-     "previa"
-    ],
-    "entrerios": [
-     "previa"
-    ],
-    "santafe": [
-     "previa"
-    ],
-    "cordoba": [
-     "previa"
-    ]
-   },
-   "2022-04-05": {
-    "provincia": [
-     "previa"
-    ],
-    "entrerios": [
-     "previa"
-    ],
-    "santafe": [
-     "previa"
-    ],
-    "cordoba": [
-     "previa"
-    ]
-   },
-   "2022-04-04": {
-    "provincia": [
-     "previa"
-    ],
-    "santafe": [
-     "previa"
-    ],
-    "cordoba": [
-     "previa"
-    ],
-    "entrerios": [
-     "previa"
-    ]
-   },
-   "2022-04-01": {
-    "provincia": [
-     "previa"
-    ],
-    "santafe": [
-     "previa"
-    ],
-    "cordoba": [
-     "previa"
-    ],
-    "entrerios": [
-     "previa"
-    ]
-   },
-   "2021-11-30": {
-    "santafe": [
-     "nocturna"
-    ]
-   },
-   "2021-11-29": {
-    "santafe": [
-     "nocturna"
-    ]
-   },
-   "2021-03-19": {
-    "provincia": [
-     "nocturna"
-    ]
-   },
-   "2021-03-15": {
-    "provincia": [
-     "matutina"
-    ]
    }
   },
   "pendientes": [],
   "version": 2,
-  "completo": true
+  "completo": true,
+  "medida": {
+   "quinielanacional1": {
+    "bien": 389,
+    "mal": 11
+   },
+   "quinieleando": {
+    "bien": 397,
+    "mal": 2
+   }
+  },
+  "unicos": true
  }
 }
