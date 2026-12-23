@@ -1,8 +1,8 @@
 {
  "ciudad": {
-  "min": 45803,
+  "min": 45598,
   "max": 53326,
-  "fechaMin": "2021-12-21",
+  "fechaMin": "2021-10-22",
   "completo": false,
   "desde": "2020-01-01"
  },
@@ -1313,7 +1313,7 @@
   "version": 2
  },
  "viejos": {
-  "voy": "2021-04-22",
+  "voy": "2021-02-15",
   "dudas": {
    "2023-10-16": {
     "santafe": [
@@ -2177,6 +2177,257 @@
     ]
    },
    "2021-04-23": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-22": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-21": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-20": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-19": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-16": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-15": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-14": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-13": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-12": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-09": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-08": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-07": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-06": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-05": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-04-01": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-31": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-30": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-29": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-27": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-26": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-25": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-24": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-23": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-22": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-19": {
+    "provincia": [
+     "nocturna"
+    ],
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-18": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-17": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-16": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-15": {
+    "provincia": [
+     "matutina"
+    ],
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-12": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-11": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-10": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-09": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-08": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-05": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-04": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-03": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-02": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-03-01": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-02-26": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-02-25": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-02-24": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-02-23": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-02-22": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-02-19": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-02-18": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-02-17": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-02-16": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-02-15": {
     "santafe": [
      "nocturna"
     ]
