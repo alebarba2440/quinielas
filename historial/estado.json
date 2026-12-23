@@ -1,8 +1,8 @@
 {
  "ciudad": {
-  "min": 48134,
+  "min": 47803,
   "max": 53326,
-  "fechaMin": "2023-07-26",
+  "fechaMin": "2023-05-08",
   "completo": false,
   "desde": "2020-01-01"
  },
@@ -357,7 +357,7 @@
   "version": 2
  },
  "viejos": {
-  "voy": "2023-05-19",
+  "voy": "2023-01-23",
   "dudas": {
    "2023-10-16": {
     "santafe": [
