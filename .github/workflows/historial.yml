@@ -1,10 +1,10 @@
-name: Historial de quinielas (3 años)
+name: Historial de quinielas
 
 # Arma y mantiene el historial para "¿Hace cuánto no sale?" de /principal:
-# docs/data/historial-AAAA.json (año actual y los 2 anteriores) con historial/historial.js.
+# docs/data/historial-AAAA.json (desde 2020) con historial/historial.js.
 # Es un trabajo APARTE del robot de resultados (resultados.yml): no lo dispara ni lo cancela
 # (otro grupo de concurrencia y no toca scripts/). Corre de noche, cuando no hay sorteos.
-# La primera vez se arranca a mano (workflow_dispatch) para bajar los 3 años; después cada noche
+# La primera vez se arranca a mano (workflow_dispatch) para bajar todo; después cada noche
 # suma los días nuevos y sigue lo que haya quedado pendiente.
 
 on:
@@ -16,6 +16,10 @@ on:
       minutos:
         description: 'Minutos máximos de trabajo'
         default: '300'
+      ya:
+        description: 'Bajar la fuente oficial aunque sea horario de sorteos'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -36,6 +40,7 @@ jobs:
       - name: Armar historial
         env:
           MINUTOS: ${{ inputs.minutos || '90' }}
+          YA: ${{ inputs.ya || false }}
         run: |
           git config user.name "historial-quinielas"
           git config user.email "github-actions[bot]@users.noreply.github.com"
