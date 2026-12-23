@@ -280,6 +280,42 @@ async function desdeViejos() {
   console.log(`Viejos: ${dias} días, voy por ${v.voy}; ${Object.keys(v.dudas).length} días con dudas, ${v.pendientes.length} pendientes.`);
 }
 
+// Sorteos que tiene un solo sitio: primero se mide cuánto aciertan los sitios contra la Ciudad oficial
+async function sorteosDeUnSitio() {
+  const v = estado.viejos;
+  if (!v || !v.completo || v.unicos || !estado.ciudad.completo) return;
+  const { unicoSitio, medir } = require('./viejos.js');
+  const muestra = [];
+  for (const a of [2020, 2021, 2022]) {
+    const fs_ = Object.keys(H[a].dias).filter((f) => f >= estado.ciudad.fechaMin && !/-12-(24|31)$/.test(f)).sort();
+    for (let i = 0; i < fs_.length; i += a === 2020 ? 2 : 8) {
+      const turnos = {};
+      for (const [t, fila] of Object.entries(H[a].dias[fs_[i]])) if (fila[0]) turnos[t] = fila[0];
+      muestra.push({ fecha: fs_[i], lot: 'ciudad', turnos });
+    }
+  }
+  v.medida = await medir(muestra);
+  console.log('Aciertos contra el extracto oficial:', JSON.stringify(v.medida));
+  const confiables = Object.keys(v.medida).filter((s) => { const m = v.medida[s]; return m.bien >= 100 && m.bien / (m.bien + m.mal) >= 0.98; });
+  const existentes = new Set();
+  for (const a of ANIOS) for (const dia of Object.values(H[a].dias)) for (const fila of Object.values(dia)) for (const t of fila) if (t) existentes.add(t);
+  let nuevos = 0;
+  for (const f of Object.keys(v.dudas)) {
+    const quedan = {};
+    await Promise.all(Object.entries(v.dudas[f]).map(async ([lot, turnos]) => {
+      const { out, contradice } = await unicoSitio(lot, f, turnos, confiables);
+      for (const [t, nums] of Object.entries(out)) {
+        const x = texto(lot, nums);
+        if (x && !existentes.has(x) && poner(f, t, lot, nums)) { existentes.add(x); nuevos++; } else contradice.push(t);
+      }
+      if (contradice.length) quedan[lot] = contradice;
+    }));
+    if (Object.keys(quedan).length) v.dudas[f] = quedan; else delete v.dudas[f];
+  }
+  v.unicos = true;
+  console.log(`Sorteos de un solo sitio (${confiables.join(', ') || 'ninguno confiable'}): ${nuevos} agregados, ${Object.keys(v.dudas).length} días siguen con dudas.`);
+}
+
 // Extractos repetidos (dos loterías o turnos con los mismos 20 números): ver resolverRepetido
 async function sacarRepetidos() {
   if (!estado.viejos || !estado.viejos.completo || !estado.ciudad.completo) return;
@@ -376,6 +412,7 @@ function subir() {
     arg('sin-oro', false) ? null : parte('Oro', desdeOro),
     arg('sin-viejos', false) ? null : parte('Viejos', desdeViejos),
   ]);
+  try { await sorteosDeUnSitio(); } catch (e) { console.warn('Un solo sitio falló:', e.message); }
   try { await sacarRepetidos(); } catch (e) { console.warn('Repetidos falló:', e.message); }
   guardar(true);
 })();
