@@ -1893,12 +1893,26 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   function cargarDia(f, listo) {
     if (CACHE[f]) { turnosDe(f); if (listo) listo(); return; }
     turnosDe(f);
-    pedir('data/' + f + '.json', function (d) { CACHE[f] = d.resultados || {}; if ($('impDia').value === f) turnosDe(f); if (listo) listo(); }, function () { CACHE[f] = {}; turnosDe(f); if (listo) listo(); });
+    pedir('data/' + f + '.json', function (d) { CACHE[f] = acomodarOro(f, d.resultados || {}); if ($('impDia').value === f) turnosDe(f); if (listo) listo(); }, function () { CACHE[f] = {}; turnosDe(f); if (listo) listo(); });
   }
   $('impDia').onchange = function () { aviso(''); cargarDia(this.value); };
+  /* Días especiales (24 y 31/12): otros horarios, y la Oro de las 15 va con la Nocturna (no hay Matutina) */
+  var ESP = {};
+  function acomodarOro(f, res) {
+    var o = res.oro, e = ESP[f];
+    if (!e || e.matutina || !e.nocturna || !o || !o.matutina) return res;
+    if (!o.nocturna || o.nocturna.provisorio) o.nocturna = o.matutina;
+    o.matutina = null;
+    return res;
+  }
   function abrir() {
     aviso('');
     $('impModal').style.display = '';
+    // En juntosapp.com.ar/principal el calendario no está copiado: se lee de la web original
+    var conCal = function (c) { ESP = c.especiales || {}; abrirDias(); };
+    pedir('data/calendario.json', conCal, function () { pedir('https://alebarba2440.github.io/quinielas/data/calendario.json', conCal, abrirDias); });
+  }
+  function abrirDias() {
     pedir('data/indice.json', function (d) {
       FECHAS = (d.fechas || []).slice(0, 4);
       var h = '';
@@ -1944,7 +1958,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     }
     var th = ''; for (var c2 = 0; c2 < cols.length; c2++) th += '<th>' + cols[c2][0] + '</th>';
     return '<section class="hoja">' + cabecera('Extracto de Quiniela', fechaLarga(f)) +
-      '<div class="turno"><h1>' + tn[1] + '</h1><span>' + tn[2] + ' hs</span></div>' +
+      '<div class="turno"><h1>' + tn[1] + '</h1><span>' + ((ESP[f] && ESP[f][t]) || tn[2]) + ' hs</span></div>' +
       '<table class="qui"><thead><tr><th></th>' + th + '</tr></thead><tbody>' + filas + '</tbody></table>' + PIE + '</section>';
   }
   var POZOS = {
