@@ -300,6 +300,15 @@ function horaDe(f, id) {
   for (var k = 0; k < SORTEOS.length; k++) if (SORTEOS[k].id === id) return SORTEOS[k].hora;
   return null;
 }
+/* 24 y 31 de diciembre: no hay Matutina y la Nocturna es a las 15:00, junto con el unico sorteo de Montevideo
+   de ese dia (el robot lo guarda como matutina). La Oro se muestra en la Nocturna. */
+function acomodarOro(f, res) {
+  var o = res.oro;
+  if (!o || !o.matutina || horaDe(f, 'matutina') || !horaDe(f, 'nocturna')) return res;
+  if (!o.nocturna || o.nocturna.provisorio) o.nocturna = o.matutina;
+  o.matutina = null;
+  return res;
+}
 function tieneDatos(s) {
   for (var i = 0; i < JURIS.length; i++) {
     var n = numeros(JURIS[i].id, s);
@@ -570,7 +579,7 @@ function cargarIndice() {
     if (empezo && !enLista(fechas, hoy)) listaFechas = [hoy].concat(fechas);
     if (f !== fecha) { fecha = f; elegidoAMano = false; resultados = {}; }
     pedir('data/' + fecha + '.json', function (d) {
-      resultados = d.resultados || {};
+      resultados = acomodarOro(fecha, d.resultados || {});
       elegirSorteo();
       dibujar();
     }, function () { elegirSorteo(); dibujar(); });
@@ -639,7 +648,7 @@ function revisarHoy() {
   var f = hoyAR();
   if (fecha === f) return;
   pedir('data/' + f + '.json', function (d) {
-    var res = (d && d.resultados) || {};
+    var res = acomodarOro(f, (d && d.resultados) || {});
     for (var i = 0; i < SORTEOS.length; i++) {
       var s = SORTEOS[i].id; if (!horaDe(f, s)) continue;
       var completo = true;
