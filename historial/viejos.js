@@ -141,4 +141,19 @@ async function unDia(lot, fecha, faltan) {
   return { seguros, dudas, falla };
 }
 
-module.exports = { parsear, veinte, unDia, leer, fallas, SITIOS };
+// Los dos sitios principales a veces repiten el MISMO error: un extracto copiado en otra lotería u
+// otro turno. Dos extractos de 20 números iguales es imposible, así que se revisa el grupo repetido
+// con los sitios de desempate: vale el que da números distintos para todos y confirma al menos uno.
+// grupo: [{ fecha, turno, lot, oficial }], texto: los 20 números repetidos (lista).
+// Devuelve la lista de 20 números que va en cada uno, o null (= borrar) si no se pudo aclarar.
+async function resolverRepetido(grupo, nums) {
+  for (const s of DESEMPATE) {
+    const v = [];
+    for (const g of grupo) { const r = g.oficial ? { [g.turno]: nums } : await leer(s, g.lot, g.fecha); v.push((r && r[g.turno]) || null); }
+    if (v.some((x) => !x)) continue;
+    if (new Set(v.map((x) => x.join())).size === v.length && v.some((x) => igual(x, nums))) return v;
+  }
+  return grupo.map((g) => (g.oficial ? nums : null));
+}
+
+module.exports = { resolverRepetido, parsear, veinte, unDia, leer, fallas, SITIOS };

@@ -226,7 +226,8 @@ async function desdeOro() {
     let algo = false;
     for (const [t, nums] of Object.entries(r || {})) if (texto('oro', nums)) { poner(f, t, 'oro', nums); algo = true; }
     // Más de 3 días atrás: ya está lo que hay (feriado o un solo sorteo), no volver a preguntar
-    if (f < new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10)) { sin.add(f); }
+    const d2 = H[Number(f.slice(0, 4))].dias[f] || {}, ya = (t) => d2[t] && d2[t][LOTS.indexOf('oro')];
+    if (!(ya('nocturna') && (sab || ya('matutina'))) && f < new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10)) { sin.add(f); }
     if (pedidos % 300 === 0) { console.log(`  … Oro ${f}`); o.sin = [...sin].sort(); guardar(false); }
     await espera(400);
   }
@@ -273,6 +274,31 @@ async function desdeViejos() {
   if (cortado()) console.warn('Viejos: un sitio dejó de responder, sigo en la próxima corrida.');
   if (v.voy < DESDE && !v.pendientes.length) v.completo = true;
   console.log(`Viejos: ${dias} días, voy por ${v.voy}; ${Object.keys(v.dudas).length} días con dudas, ${v.pendientes.length} pendientes.`);
+}
+
+// Extractos repetidos (dos loterías o turnos con los mismos 20 números): ver resolverRepetido
+async function sacarRepetidos() {
+  if (!estado.viejos || !estado.viejos.completo || !estado.ciudad.completo) return;
+  const { resolverRepetido } = require('./viejos.js');
+  const donde = new Map();
+  for (const a of ANIOS) for (const [fecha, dia] of Object.entries(H[a].dias)) for (const [turno, fila] of Object.entries(dia)) fila.forEach((t, i) => {
+    if (!t || LOTS[i] === 'oro') return;
+    const oficial = fecha >= '2024' || (LOTS[i] === 'ciudad' && fecha >= estado.ciudad.fechaMin);
+    donde.set(t, (donde.get(t) || []).concat([{ fecha, turno, lot: LOTS[i], oficial }]));
+  });
+  let arreglados = 0, borrados = 0;
+  for (const [t, grupo] of donde) {
+    if (grupo.length < 2 || grupo.every((g) => g.oficial)) continue;
+    const v = await resolverRepetido(grupo, t.match(/.{4}/g));
+    grupo.forEach((g, k) => {
+      const nuevo = v[k] ? texto(g.lot, v[k]) : '';
+      if (nuevo === t) return;
+      H[Number(g.fecha.slice(0, 4))].dias[g.fecha][g.turno][LOTS.indexOf(g.lot)] = nuevo && !donde.has(nuevo) ? nuevo : '';
+      if (nuevo && !donde.has(nuevo)) arreglados++; else borrados++;
+      console.log(`  repetido ${g.fecha} ${g.turno} ${g.lot}: ${nuevo && !donde.has(nuevo) ? 'arreglado' : 'borrado'}`);
+    });
+  }
+  console.log(`Repetidos: ${arreglados} arreglados, ${borrados} borrados.`);
 }
 
 function pedirHtml(url) {
@@ -346,5 +372,6 @@ function subir() {
     arg('sin-oro', false) ? null : parte('Oro', desdeOro),
     arg('sin-viejos', false) ? null : parte('Viejos', desdeViejos),
   ]);
+  try { await sacarRepetidos(); } catch (e) { console.warn('Repetidos falló:', e.message); }
   guardar(true);
 })();
