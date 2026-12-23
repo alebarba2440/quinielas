@@ -150,11 +150,6 @@
      "matutina"
     ]
    },
-   "2020-09-05": {
-    "santafe": [
-     "nocturna"
-    ]
-   },
    "2020-09-03": {
     "ciudad": [
      "nocturna"
@@ -174,14 +169,6 @@
    "2020-08-29": {
     "entrerios": [
      "vespertina"
-    ]
-   },
-   "2020-08-28": {
-    "cordoba": [
-     "vespertina"
-    ],
-    "santafe": [
-     "nocturna"
     ]
    },
    "2020-08-25": {
@@ -244,11 +231,6 @@
     ],
     "provincia": [
      "vespertina"
-    ]
-   },
-   "2020-08-01": {
-    "santafe": [
-     "nocturna"
     ]
    },
    "2020-07-31": {
@@ -370,14 +352,6 @@
      "matutina"
     ]
    },
-   "2020-06-12": {
-    "santafe": [
-     "nocturna"
-    ],
-    "provincia": [
-     "primera"
-    ]
-   },
    "2020-06-11": {
     "cordoba": [
      "nocturna"
@@ -396,11 +370,6 @@
    "2020-06-08": {
     "cordoba": [
      "vespertina",
-     "nocturna"
-    ]
-   },
-   "2020-06-06": {
-    "santafe": [
      "nocturna"
     ]
    },
@@ -459,11 +428,6 @@
      "primera"
     ]
    },
-   "2020-03-17": {
-    "santafe": [
-     "nocturna"
-    ]
-   },
    "2020-03-16": {
     "entrerios": [
      "nocturna"
@@ -504,11 +468,6 @@
    "2020-03-03": {
     "santafe": [
      "matutina"
-    ]
-   },
-   "2020-03-02": {
-    "santafe": [
-     "nocturna"
     ]
    },
    "2020-02-29": {
@@ -578,11 +537,6 @@
      "vespertina"
     ]
    },
-   "2020-02-10": {
-    "santafe": [
-     "nocturna"
-    ]
-   },
    "2020-02-08": {
     "santafe": [
      "vespertina"
@@ -635,14 +589,6 @@
      "matutina"
     ]
    },
-   "2020-01-28": {
-    "santafe": [
-     "nocturna"
-    ],
-    "provincia": [
-     "primera"
-    ]
-   },
    "2020-01-27": {
     "provincia": [
      "primera"
@@ -676,18 +622,8 @@
      "matutina"
     ]
    },
-   "2020-01-11": {
-    "santafe": [
-     "nocturna"
-    ]
-   },
    "2020-01-10": {
     "entrerios": [
-     "nocturna"
-    ]
-   },
-   "2020-01-08": {
-    "santafe": [
      "nocturna"
     ]
    },
@@ -710,64 +646,115 @@
     "santafe": [
      "nocturna"
     ]
+   },
+   "2020-09-05": {
+    "provincia": [
+     "vespertina"
+    ],
+    "cordoba": [
+     "primera",
+     "matutina",
+     "vespertina"
+    ],
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2020-08-28": {
+    "santafe": [
+     "nocturna"
+    ],
+    "cordoba": [
+     "vespertina"
+    ]
+   },
+   "2020-08-01": {
+    "santafe": [
+     "nocturna"
+    ],
+    "cordoba": [
+     "primera",
+     "matutina",
+     "vespertina"
+    ],
+    "provincia": [
+     "vespertina"
+    ]
+   },
+   "2020-06-12": {
+    "provincia": [
+     "primera"
+    ],
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2020-06-06": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2020-03-17": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2020-03-02": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2020-02-10": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2020-01-28": {
+    "provincia": [
+     "primera"
+    ],
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2020-01-11": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2020-01-08": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-11-30": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2021-11-29": {
+    "santafe": [
+     "nocturna"
+    ]
+   },
+   "2022-04-04": {
+    "provincia": [
+     "previa"
+    ],
+    "santafe": [
+     "previa"
+    ],
+    "cordoba": [
+     "previa"
+    ],
+    "entrerios": [
+     "previa"
+    ]
    }
   },
-  "pendientes": [
-   "2020-09-05",
-   "2020-08-28",
-   "2020-08-01",
-   "2020-06-12",
-   "2020-06-06",
-   "2020-03-17",
-   "2020-03-02",
-   "2020-02-10",
-   "2020-01-28",
-   "2020-01-11",
-   "2020-01-08",
-   "2021-11-30",
-   "2021-11-29",
-   "2021-11-27",
-   "2021-11-13",
-   "2021-11-06",
-   "2021-10-30",
-   "2021-10-23",
-   "2021-10-16",
-   "2021-10-09",
-   "2021-10-02",
-   "2021-09-25",
-   "2021-09-18",
-   "2021-09-16",
-   "2021-09-11",
-   "2021-09-04",
-   "2021-08-28",
-   "2021-08-21",
-   "2021-08-18",
-   "2021-08-14",
-   "2021-08-07",
-   "2021-07-31",
-   "2021-07-24",
-   "2021-07-17",
-   "2021-07-10",
-   "2021-07-03",
-   "2021-06-19",
-   "2021-05-22",
-   "2021-05-15",
-   "2021-05-08",
-   "2021-04-17",
-   "2021-04-10",
-   "2021-04-03",
-   "2021-03-20",
-   "2021-03-13",
-   "2021-03-06",
-   "2021-02-27",
-   "2021-02-20",
-   "2022-09-05",
-   "2022-06-07",
-   "2022-04-04",
-   "2022-01-05"
-  ],
+  "pendientes": [],
   "version": 2,
-  "completo": false,
+  "completo": true,
   "medida": {
    "quinielanacional1": {
     "bien": 389,
