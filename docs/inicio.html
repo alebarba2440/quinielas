@@ -834,7 +834,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   <section class="panel-p" id="pHace">
     <div class="caja">
       <h2 class="caja-tit">¿Hace cuánto no sale?</h2>
-      <p class="caja-sub" id="hSub">Buscá un número en los sorteos de los últimos 3 años.</p>
+      <p class="caja-sub" id="hSub">Buscá un número en los sorteos desde 2020.</p>
       <form class="form" id="formHace" autocomplete="off">
         <div class="campo num"><label for="hNum">Número</label><input class="grande" id="hNum" inputmode="numeric" maxlength="4" placeholder="00"></div>
         <div class="campo"><label for="hLot">Lotería</label><select id="hLot"></select></div>
@@ -894,7 +894,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     };
     x.send();
   }
-  var HIST = {}, HIST_EST = 0, HIST_INFO = null; // historial de 3 años (¿Hace cuánto?): 0 sin pedir, 1 bajando, 2 listo, 3 no se pudo
+  var HIST = {}, HIST_EST = 0, HIST_INFO = null; // historial desde 2020 (¿Hace cuánto?): 0 sin pedir, 1 bajando, 2 listo, 3 no se pudo
   function conDato(e, attr) { var b = e.target || e.srcElement; while (b && b.getAttribute && !b.getAttribute(attr)) b = b.parentNode; return b && b.getAttribute ? b : null; }
 
   /* ---------- Pestañas ---------- */
@@ -1530,10 +1530,11 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   }
   $('sRes').onclick = aJugada;
 
-  /* ---------- ¿Hace cuánto no sale? (días del robot + historial del año actual y los 2 anteriores) ---------- */
+  /* ---------- ¿Hace cuánto no sale? (días del robot + historial desde 2020) ---------- */
   // Historial: data/historial.json (índice) y data/historial-AAAA.json, uno por año (lo arma historial/historial.js).
   // En cada año: dias[fecha][turno] = 6 textos de 80 cifras (20 números seguidos) en el orden de "lots"; la Oro va como "-123".
-  // Se baja recién al abrir esta pestaña (son ~2 MB) y queda en caché del navegador hasta que cambia.
+  // Se baja recién al abrir esta pestaña, del año más nuevo al más viejo (~0,3 MB comprimido cada uno), y se va mostrando.
+  // Cada año lleva su versión (ind.v): los viejos no cambian y quedan en la caché del navegador.
   function pedirFijo(url, ok, mal) { // sin el parámetro que evita la caché (el archivo cambia una vez por día)
     var x = new XMLHttpRequest();
     x.open('GET', url, true);
@@ -1548,19 +1549,30 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     if (HIST_EST === 1 || HIST_EST === 2) return;
     HIST_EST = 1;
     pedir('data/historial.json', function (ind) {
-      var anios = (ind && ind.anios) || [], faltan = anios.length, v = encodeURIComponent(ind.actualizado || '');
-      if (!faltan) { HIST_EST = 3; return; }
+      var anios = ((ind && ind.anios) || []).slice().sort().reverse(), i = 0, reintento = false;
+      if (!anios.length) { HIST_EST = 3; return; }
       HIST_INFO = ind;
-      function uno() { if (--faltan) return; HIST_EST = 2; subtituloHace(); if (soloNum($('hNum').value)) haceCuanto(); calcularAtrasados(); }
-      for (var i = 0; i < anios.length; i++) pedirFijo('data/historial-' + anios[i] + '.json?v=' + v, function (h) {
-        var lots = h.lots || [];
-        for (var f in h.dias) {
-          var d = h.dias[f], o = {};
-          for (var t in d) { o[t] = {}; for (var k = 0; k < lots.length; k++) if (d[t][k]) o[t][lots[k]] = d[t][k]; }
-          HIST[f] = o;
-        }
-        uno();
-      }, uno);
+      function mostrar() { subtituloHace(); if (soloNum($('hNum').value)) haceCuanto(); calcularAtrasados(); }
+      function fin() { HIST_EST = 2; mostrar(); }
+      function uno() {
+        var a = anios[i], v = (ind.v && ind.v[a]) || ind.actualizado || '';
+        pedirFijo('data/historial-' + a + '.json?v=' + encodeURIComponent(v), function (h) {
+          var lots = h.lots || [];
+          for (var f in h.dias) {
+            var d = h.dias[f], o = {};
+            for (var t in d) { o[t] = {}; for (var k = 0; k < lots.length; k++) if (d[t][k]) o[t][lots[k]] = d[t][k]; }
+            HIST[f] = o;
+          }
+          i++; reintento = false;
+          if (i >= anios.length) { fin(); return; }
+          mostrar();
+          setTimeout(uno, 30); // deja respirar a las PC viejas entre un año y otro
+        }, function () {
+          if (reintento) { fin(); return; } // sin este año no se siguen los anteriores: quedaría un hueco en la cuenta
+          reintento = true; setTimeout(uno, 3000);
+        });
+      }
+      uno();
     }, function () { HIST_EST = 3; });
   }
   // Un número de un extracto (texto de 4: la Oro "-123"), sea de los días del robot (lista) o del historial (texto seguido)
@@ -1590,7 +1602,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   function subtituloHace() {
     var s = sorteosTodos(); if (!s.length) return;
     $('hSub').innerHTML = 'Buscá un número en ' + s.length + ' sorteos, desde el ' + fechaAnio(s[s.length - 1].f) + '.' +
-      (HIST_EST === 1 ? ' <span class="cargando">Cargando 3 años…</span>' : '');
+      (HIST_EST === 1 ? ' <span class="cargando">Cargando más años…</span>' : '');
   }
   opciones($('hLot'), LOTERIAS, 'Todas');
   $('hLot').value = 'ciudad';
@@ -1647,13 +1659,13 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     } else {
       h = '<span class="gr">Más de ' + cuenta + ' sorteos</span>No salió desde el ' + desde + ' en ' + donde + '.';
     }
-    if (HIST_EST === 1) h += '<small class="cargando">Cargando los sorteos de los últimos 3 años…</small>';
+    if (HIST_EST === 1) h += '<small class="cargando">Cargando los sorteos desde 2020…</small>';
     $('hRes').innerHTML = h;
     return false;
   }
   $('formHace').onsubmit = haceCuanto;
 
-  /* ---------- Atrasados (13/12): ranking con buscador, con el mismo historial de 3 años + días del robot ---------- */
+  /* ---------- Atrasados (13/12): ranking con buscador, con el mismo historial desde 2020 + días del robot ---------- */
   var AT = { orden: 'a', ver: 20, filas: null, total: 0, desde: '' };
   opciones($('atLot'), LOTERIAS, 'Todas'); $('atLot').value = 'ciudad';
   opciones($('atTur'), TURNOS, 'Todos');
@@ -1727,7 +1739,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     var donde = ($('atLot').value ? nombre(LOTERIAS, $('atLot').value) : 'Todas las loterías') +
       ($('atTur').value ? ', ' + nombre(TURNOS, $('atTur').value) : '');
     $('atSub').innerHTML = donde + ': ' + AT.total + ' sorteos desde el ' + fechaAnio(AT.desde) + '.' +
-      (HIST_EST === 1 ? ' <span class="cargando">Cargando 3 años…</span>' : '');
+      (HIST_EST === 1 ? ' <span class="cargando">Cargando más años…</span>' : '');
   }
   function cambioAt() { AT.ver = 20; calcularAtrasados(); }
   $('atLot').onchange = $('atTur').onchange = $('atUbi').onchange = $('atCif').onchange = cambioAt;
