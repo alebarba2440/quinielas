@@ -16,6 +16,10 @@ on:
       minutos:
         description: 'Minutos máximos de trabajo'
         default: '300'
+      ya:
+        description: 'Bajar la fuente oficial aunque sea horario de sorteos'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -36,6 +40,7 @@ jobs:
       - name: Armar historial
         env:
           MINUTOS: ${{ inputs.minutos || '90' }}
+          YA: ${{ inputs.ya || false }}
         run: |
           git config user.name "historial-quinielas"
           git config user.email "github-actions[bot]@users.noreply.github.com"

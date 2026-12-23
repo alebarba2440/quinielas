@@ -52,7 +52,9 @@ const ANIOS = [];
 for (let a = ANIO; a >= PRIMERO; a--) ANIOS.push(a);
 const DESDE = `${PRIMERO}-01-01`;
 const LEJOS = 60; // sorteos vacíos seguidos para dar por terminada la fuente
+const YA = process.env.YA === 'true'; // pedido a mano: no esperar a la noche
 function sinSorteos() { // de lunes a sábado entre 9:30 y 22:15 hay sorteos: no cargar la fuente oficial
+  if (YA) return true;
   const a = new Date(Date.now() - 3 * 3600e3), min = a.getUTCHours() * 60 + a.getUTCMinutes();
   return a.getUTCDay() === 0 || min < 9 * 60 + 30 || min >= 22 * 60 + 15;
 }
@@ -337,9 +339,12 @@ function subir() {
 
 (async () => {
   const maxDia = desdeArchivosDia();
-  try { await desdeCiudad(maxDia); } catch (e) { console.warn('Ciudad falló:', e.message); }
-  guardar(false);
-  if (!arg('sin-oro', false)) { try { await desdeOro(); } catch (e) { console.warn('Oro falló:', e.message); } }
-  if (!arg('sin-viejos', false)) { try { await desdeViejos(); } catch (e) { console.warn('Viejos falló:', e.message); } }
+  // Las tres fuentes son sitios distintos: se bajan a la vez
+  const parte = (nombre, f) => f().catch((e) => console.warn(`${nombre} falló:`, e.message));
+  await Promise.all([
+    parte('Ciudad', () => desdeCiudad(maxDia)),
+    arg('sin-oro', false) ? null : parte('Oro', desdeOro),
+    arg('sin-viejos', false) ? null : parte('Viejos', desdeViejos),
+  ]);
   guardar(true);
 })();
