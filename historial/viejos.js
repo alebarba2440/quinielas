@@ -4,8 +4,9 @@
 // diciembre de 2023, trae únicamente los números de la Ciudad. Lo que falta se saca de sitios
 // que guardan los resultados por fecha. Como ninguno es oficial y a veces se equivocan
 // (ej.: quinielanacional1 tiene la Matutina de Buenos Aires repetida en Santa Fe el 14/10/2022),
-// un extracto se guarda SOLO si dos sitios distintos traen los mismos 20 números.
-// Lo que no coincide queda anotado en estado.viejos.dudas y no se publica.
+// un extracto se guarda si dos sitios distintos traen los mismos 20 números. Si lo tiene uno solo,
+// se acepta únicamente de un sitio que acierte el 98% o más contra los extractos oficiales de la
+// Ciudad. Lo que se contradice queda anotado en estado.viejos.dudas y no se publica.
 
 const https = require('node:https');
 
@@ -157,4 +158,30 @@ async function resolverRepetido(grupo, nums) {
   return grupo.map((g) => (g.oficial ? nums : null));
 }
 
-module.exports = { resolverRepetido, parsear, veinte, unDia, leer, fallas, SITIOS };
+// Un solo sitio tiene ese sorteo (en 2020 pasa mucho con Córdoba): vale si ningún otro dice algo distinto
+// y si el sitio demostró ser confiable contra los extractos oficiales de la Ciudad (ver medir).
+async function unicoSitio(lot, fecha, turnos, confiables) {
+  const out = {}, contradice = [];
+  const leidos = {};
+  for (const s of PRINCIPALES.concat(DESEMPATE)) leidos[s] = await leer(s, lot, fecha);
+  for (const t of turnos) {
+    const con = Object.keys(leidos).filter((s) => leidos[s] && leidos[s][t]);
+    const distintos = new Set(con.map((s) => leidos[s][t].join()));
+    if (distintos.size > 1) contradice.push(t);
+    else if (con.length > 1 || (con.length === 1 && confiables.includes(con[0]))) out[t] = leidos[con[0]][t];
+  }
+  return { out, contradice };
+}
+
+// Compara cada sitio principal con extractos oficiales: { sitio: { bien, mal } }
+async function medir(oficiales) { // [{ fecha, lot, turnos: { turno: 'texto de 80' } }]
+  const cuenta = {};
+  for (const s of PRINCIPALES) cuenta[s] = { bien: 0, mal: 0 };
+  for (const o of oficiales) await Promise.all(PRINCIPALES.map(async (s) => {
+    const r = (await leer(s, o.lot, o.fecha)) || {};
+    for (const [t, x] of Object.entries(o.turnos)) if (r[t]) cuenta[s][r[t].join('') === x ? 'bien' : 'mal']++;
+  }));
+  return cuenta;
+}
+
+module.exports = { unicoSitio, medir, resolverRepetido, parsear, veinte, unDia, leer, fallas, SITIOS };
