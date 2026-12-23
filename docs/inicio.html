@@ -51,7 +51,7 @@ header { text-align: center; padding: 6px 0 4px; }
 .grande-btn .ir { position: absolute; right: 18px; top: 50%; margin-top: -18px; width: 36px; height: 36px; line-height: 34px; text-align: center; border-radius: 50%; background: rgba(255,255,255,.18); font-weight: 900; font-size: 22px; }
 .chicos { text-align: center; margin-top: 4px; font-weight: 800; color: rgba(255,255,255,.75); }
 .chicos a { display: inline-block; margin: 4px 6px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); text-decoration: none; color: #fff; }
-.chicos a:hover { background: rgba(59,130,246,.3); }
+.chicos a:hover { -webkit-transform: scale(1.04); transform: scale(1.04); }
 
 /* Últimas cabezas */
 .cabezas { margin: 16px auto 0; max-width: 900px; text-align: center; }
@@ -174,20 +174,20 @@ header { text-align: center; padding: 6px 0 4px; }
 .sueno { margin: 4px; display: inline-block; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); padding: 4px 12px 4px 4px; font-weight: 800; cursor: pointer; color: #fff; font-size: 1rem; }
 .sueno b { display: inline-block; min-width: 2.2em; text-align: center; background: #fff; color: #1d4ed8; border-radius: 999px; padding: 3px 6px; margin-right: 8px; font-weight: 900; }
 .sueno.uno { font-size: 1.4rem; background: rgba(59,130,246,.25); border-color: #3b82f6; }
-.sueno:hover { background: rgba(59,130,246,.3); }
+.sueno:hover { -webkit-transform: scale(1.04); transform: scale(1.04); }
 .cuadros-tit { text-align: center; font-weight: 900; color: #93c5fd; margin: 18px 0 4px; text-transform: uppercase; letter-spacing: .06em; font-size: .9rem; }
 .cuadros { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: center; justify-content: center; margin: 0 -5px; }
 .sc { -webkit-flex: 0 0 150px; flex: 0 0 150px; width: 150px; margin: 5px; padding: 14px 8px 12px; text-align: center; cursor: pointer; color: #fff; font-family: inherit; background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.14); border-radius: 4px 22px 4px 22px; }
 .sc img { display: block; width: 72px; height: 72px; margin: 0 auto 8px; }
 .sc b { display: block; font-size: 1.1rem; font-weight: 900; }
 .sc small { display: block; font-size: .8rem; font-weight: 700; color: rgba(255,255,255,.65); margin-top: 2px; }
-.sc:hover { background: rgba(59,130,246,.2); }
+.sc:hover { -webkit-transform: scale(1.04); transform: scale(1.04); }
 .sc.activo { background: rgba(59,130,246,.3); border-color: #3b82f6; }
 .lista-cuadro { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.14); }
 .lista-tit { text-align: center; font-weight: 900; font-size: 1.15rem; }
 .columnas { margin-top: 10px; -webkit-column-count: 4; -moz-column-count: 4; column-count: 4; -webkit-column-gap: 22px; -moz-column-gap: 22px; column-gap: 22px; text-align: left; }
 button.fila { display: block; width: 100%; overflow: hidden; margin: 0; padding: 5px 4px; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.1); color: #fff; font-family: inherit; font-size: 1rem; font-weight: 800; text-align: left; cursor: pointer; -webkit-column-break-inside: avoid; page-break-inside: avoid; break-inside: avoid; }
-button.fila:hover { background: rgba(59,130,246,.25); }
+button.fila:hover { -webkit-transform: scale(1.02); transform: scale(1.02); }
 button.fila b { float: right; min-width: 2.2em; text-align: center; background: #fff; color: #1d4ed8; border-radius: 3px 10px 3px 10px; padding: 1px 6px; margin-left: 8px; font-weight: 900; }
 button.fila.num b { float: left; margin: 0 10px 0 0; }
 button.fila span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.5; }
@@ -237,8 +237,10 @@ button.fila span { display: block; overflow: hidden; white-space: nowrap; text-o
 .at-tabla th { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #93c5fd; padding: 0 6px 2px; text-align: left; }
 .at-tabla th.c, .at-tabla td.c { text-align: center; }
 .at-tabla td { background: rgba(255,255,255,.05); padding: 6px 8px; font-weight: 800; vertical-align: middle; }
-.at-tabla tr.at-f { cursor: pointer; }
-.at-tabla tr.at-f:hover td { background: rgba(59,130,246,.18); }
+.at-tabla tr.at-f { cursor: pointer; -webkit-transition: -webkit-transform .15s; transition: transform .15s; }
+/* Al pasar el mouse: solo un movimiento chico, sin cambiar colores (así el texto se lee siempre) */
+.at-tabla tr.at-f:hover { -webkit-transform: scale(1.02); transform: scale(1.02); }
+.chicos a, .sueno, .sc, button.fila, .mas-it, .btn-imp, .tele-c { -webkit-transition: -webkit-transform .15s; transition: transform .15s; }
 .at-tabla td:first-child { border-radius: 4px 0 0 14px; } .at-tabla td:last-child { border-radius: 0 14px 4px 0; }
 .at-tabla tr.top td { background: rgba(29,78,216,.28); }
 .at-tabla tr.buscado td { background: rgba(255,255,255,.9); color: #0b1d4d; }
@@ -337,7 +339,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 .mas { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 18px -6px 0; }
 .mas-it { -webkit-flex: 1 1 200px; flex: 1 1 200px; margin: 6px; display: block; text-align: left; text-decoration: none; color: #fff; cursor: pointer; font-family: inherit;
   background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); border-left: 4px solid #3b82f6; border-radius: 4px 18px 4px 18px; padding: 12px 16px; }
-.mas-it:hover { background: rgba(59,130,246,.18); }
+.mas-it:hover { -webkit-transform: scale(1.02); transform: scale(1.02); }
 .mas-it b { display: block; font-size: 1.15rem; font-weight: 900; }
 .mas-it small { display: block; font-size: .9rem; font-weight: 700; color: rgba(255,255,255,.65); }
 @media (max-width: 900px) {
@@ -467,7 +469,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 }
 /* Botón Imprimir y modal (11/12): quinielas o poceados en hoja A4 con el logo Mundo Quiniela */
 .btn-imp { -webkit-order: 2; order: 2; margin-left: 8px; display: inline-block; padding: 9px 14px; border: 1px solid rgba(147,197,253,.55); border-radius: 4px 14px 4px 14px; background: rgba(59,130,246,.14); color: #fff; font-weight: 800; font-size: .95rem; cursor: pointer; white-space: nowrap; }
-.btn-imp:hover { background: rgba(59,130,246,.32); }
+.btn-imp:hover { -webkit-transform: scale(1.02); transform: scale(1.02); }
 .btn-imp svg { vertical-align: -3px; margin-right: 6px; }
 .menu { -webkit-order: 1; order: 1; }
 @media (max-width: 900px) { .btn-imp { margin-left: auto; padding: 8px 11px; font-size: .88rem; } .menu { -webkit-order: 3; order: 3; } }
@@ -504,7 +506,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 .col .pozo-it { display: block; margin: 0 0 10px; padding: 8px 10px; }
 .col .pozo-it img { max-height: 54px; }
 .tele-c { display: block; margin-top: 2px; text-align: center; padding: 10px; border-radius: 4px 14px 4px 14px; border: 1px solid rgba(147,197,253,.5); background: rgba(59,130,246,.14); color: #fff; font-weight: 800; text-decoration: none; }
-.tele-c:hover { background: rgba(59,130,246,.32); }
+.tele-c:hover { -webkit-transform: scale(1.02); transform: scale(1.02); }
 /* Botón VER RESULTADOS: el que más tiene que llamar la atención (se adapta solo a celular, PC vieja y tele) */
 #btnResultados { border: 3px solid #ffffff; padding-right: 130px;
   -webkit-animation: llamar 1.8s ease-in-out infinite; animation: llamar 1.8s ease-in-out infinite; }
