@@ -1,6 +1,105 @@
 {
  "sorteos": [
   {
+   "sorteo": 3946,
+   "fecha": "2026-12-23",
+   "plus": 3,
+   "modalidades": {
+    "tradicional": {
+     "nombre": "Tradicional",
+     "numeros": [
+      10,
+      13,
+      18,
+      26,
+      38,
+      43
+     ],
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 5183287943.91
+      },
+      {
+       "aciertos": 5,
+       "ganadores": 4,
+       "premio": 4690134.9
+      },
+      {
+       "aciertos": 4,
+       "ganadores": 269,
+       "premio": 13948.36
+      }
+     ]
+    },
+    "match": {
+     "nombre": "Match",
+     "numeros": [
+      4,
+      10,
+      11,
+      29,
+      37,
+      44
+     ],
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 3051188570.15
+      },
+      {
+       "aciertos": 5,
+       "ganadores": 7,
+       "premio": 2680077.09
+      },
+      {
+       "aciertos": 4,
+       "ganadores": 239,
+       "premio": 15699.2
+      }
+     ]
+    },
+    "desquite": {
+     "nombre": "Desquite",
+     "numeros": [
+      0,
+      8,
+      20,
+      27,
+      31,
+      40
+     ],
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 387408830.4
+      }
+     ]
+    },
+    "salesale": {
+     "nombre": "Sale o Sale",
+     "numeros": [
+      1,
+      10,
+      18,
+      31,
+      32,
+      33
+     ],
+     "premios": [
+      {
+       "aciertos": 5,
+       "ganadores": 6,
+       "premio": 8053767
+      }
+     ]
+    }
+   }
+  },
+  {
    "sorteo": 3945,
    "fecha": "2026-12-19",
    "plus": 0,
@@ -496,12 +595,11 @@
    }
   }
  ],
- "actualizado": "2026-12-21T20:21:42.659Z",
+ "actualizado": "2026-12-24T01:28:08.941Z",
  "fuente": "carga manual (quini-6-resultados.com.ar/loto)",
  "proximo": {
-  "sorteo": 3946,
-  "fecha": "2026-12-23",
-  "hora": "22:00",
-  "pozo": 25821000000
+  "sorteo": 3947,
+  "fecha": "2026-12-26",
+  "hora": "22:00"
  }
 }
