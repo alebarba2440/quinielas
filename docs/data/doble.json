@@ -1,6 +1,19 @@
 {
  "sorteos": [
   {
+   "concurso": 1010,
+   "fecha": "2026-12-24",
+   "premio": 500000,
+   "ticket": "210016956",
+   "sorteoQuiniela": 5492,
+   "turno": "El Primero",
+   "prescribe": "2027-01-08",
+   "agencia": "08774-003",
+   "localidad": "Esperanza, Santa Fe",
+   "direccion": "BELGRANO 1602",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01010_24_12_2026_15_58_56.pdf"
+  },
+  {
    "concurso": 1009,
    "fecha": "2026-12-23",
    "premio": 500000,
@@ -183,5 +196,5 @@
    "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00996_07_12_2026_21_53_17.pdf"
   }
  ],
- "actualizado": "2026-12-24T07:08:07.819Z"
+ "actualizado": "2026-12-25T07:29:09.761Z"
 }
