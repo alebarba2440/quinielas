@@ -1,6 +1,52 @@
 {
  "sorteos": [
   {
+   "sorteo": 5852,
+   "fecha": "2026-12-24",
+   "hora": "15:18",
+   "caducidad": "2027-01-08",
+   "numeros": [
+    0,
+    5,
+    13,
+    16,
+    19,
+    23,
+    24,
+    34,
+    38,
+    41,
+    44,
+    62,
+    64,
+    65,
+    68,
+    74,
+    75,
+    82,
+    86,
+    90
+   ],
+   "premios": [
+    {
+     "aciertos": 8,
+     "ganadores": 0,
+     "premio": 365030741.25
+    },
+    {
+     "aciertos": 7,
+     "ganadores": 0,
+     "premio": 1198935
+    },
+    {
+     "aciertos": 6,
+     "ganadores": 3,
+     "premio": 129990
+    }
+   ],
+   "apuesta": 500
+  },
+  {
    "sorteo": 5851,
    "fecha": "2026-12-23",
    "hora": "21:18",
@@ -413,59 +459,13 @@
     }
    ],
    "apuesta": 500
-  },
-  {
-   "sorteo": 5833,
-   "fecha": "2026-12-12",
-   "hora": "21:16",
-   "caducidad": "2026-12-28",
-   "numeros": [
-    0,
-    9,
-    13,
-    25,
-    27,
-    29,
-    39,
-    40,
-    45,
-    48,
-    49,
-    52,
-    55,
-    64,
-    65,
-    69,
-    76,
-    90,
-    93,
-    94
-   ],
-   "premios": [
-    {
-     "aciertos": 8,
-     "ganadores": 0,
-     "premio": 351091451.25
-    },
-    {
-     "aciertos": 7,
-     "ganadores": 0,
-     "premio": 1092217.5
-    },
-    {
-     "aciertos": 6,
-     "ganadores": 4,
-     "premio": 111060
-    }
-   ],
-   "apuesta": 500
   }
  ],
  "proximo": {
-  "sorteo": 5852,
-  "fecha": "2026-12-24",
+  "sorteo": 5853,
+  "fecha": "2026-12-26",
   "hora": "15:00",
   "pozo": 370000000
  },
- "actualizado": "2026-12-24T03:03:42.398Z"
+ "actualizado": "2026-12-25T02:46:03.032Z"
 }
