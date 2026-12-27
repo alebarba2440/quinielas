@@ -174,10 +174,13 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 #pie.conProp #horaCaja, #pie.conProp #robotPunto { display: none !important; }
 #pie.conProp #propTV { right: 0; }
 #propTabla .lugar.libre { background: #000; background: rgba(0,0,0,.4); border: 1px dashed #666; border: 1px dashed rgba(255,255,255,.3); }
-#propTabla .libre table { border: 0; border-collapse: collapse; }
-#propTabla .libre td { line-height: 1.1; color: #fff; text-align: center; }
-#propTabla .libre b { font-weight: 900; letter-spacing: .08em; font-size: 1.3em; }
-#propTabla .libre small { color: #aaa; color: rgba(255,255,255,.6); font-size: .75em; }
+#propTabla .libre table { border: 0; border-collapse: collapse; width: 100%; }
+#propTabla .libre td { padding: 0; line-height: 1.15; color: #fff; text-align: center; white-space: nowrap; }
+#propTabla .libre b { display: block; font-weight: 900; letter-spacing: .04em; }
+#propTabla .libre b.ig { color: #ffd35c; letter-spacing: 0; }
+#propTabla .libre small { display: block; font-weight: 700; color: #ddd; }
+#propTabla .libre a { display: block; color: #fff; text-decoration: none; }
+#propTabla .libre img { display: block; margin: 0 4px 0 0; -webkit-border-radius: 6px; border-radius: 6px; }
 </style>
 <style type="text/css" id="ajuste"></style>
 </head>
@@ -1150,6 +1153,17 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
   function propFotos(c) { var r = [c.foto], m = c.mas || [], i; for (i = 0; i < m.length && r.length < 3; i++) if (m[i]) r.push(m[i]); return r; }
   /* clic (27/12): las PC también ven esta página; en ellas la foto abre el WhatsApp o la web que se cargó en el panel. En las teles no hace nada */
   var ES_PC = /Windows NT|Macintosh|X11|CrOS/.test(navigator.userAgent) && !/TV|Tizen|Web0S|NetCast|BRAVIA|HbbTV|CrKey|AFT|Android/i.test(navigator.userAgent);
+  /* lugares libres (27/12, pedido): la dirección de Instagram para leer y el QR para escanear (abre el mensaje directo a
+     mundoquiniela.ok, lo mismo que el clic en la PC). La medida es la del lugar: todo sale en proporción al alto */
+  var PUBLICITA = 'https://ig.me/m/mundoquiniela.ok', PUBLICITA_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVwAAAFcAQAAAACsbTuBAAABRUlEQVR42u2bUQ4CIQxEiRfg/rfkBqsuhQ7sJuqnmUeM0aVfzct02mo5vj+tEEwwwQT34DJPfX9+PYz3ulwd7VF+OAT/e/DJRg1SAoY6mKnLFWx4shGiMYSii8l2BRvubHTRaPkVNmBDwQgTAhuwcfEb/Ql+AzaWPmV70ad4s7F3tafZuGt4SZ2jbkyD0Ycbs40NVNANbzZUN2L81Z1GKYMTUudXU4ZEqIDk1SwxsOHKxiwoAYOMRkcYqbNkY6sjNVct+A38hupGWlPhBDZMe9gm843r6AO/wXzjkF2b9LP4DWpKFBEddKAb6IboRq7bpt9gLmqsG6kPa7ei6zbYcGTjbg+bfUq2uqTOkY1EokuHUDGvYMOcjcVytFVYYAM2trLS2LXhN+5+S6ztDGx49ynpN2QDOwSE1FnPN/gnF8EEE/wp+AkbEHs6VP68tQAAAABJRU5ErkJggg==';
+  function libreHTML(alto, clic) {
+    var q = Math.max(30, alto - 8), f = function (x) { return 'font-size:' + Math.round(alto * x) + 'px'; };
+    return (clic ? '<a href="' + PUBLICITA + '" target="_blank" rel="noopener">' : '') +
+      '<table width="100%" height="' + alto + '"><tr><td align="center" valign="middle">' +
+      '<b style="' + f(0.26) + '">PUBLICIT&Aacute; AQU&Iacute;</b><small style="' + f(0.15) + '">Escribinos por Instagram</small>' +
+      '<b class="ig" style="' + f(0.255) + '">@mundoquiniela.ok</b></td><td align="right" valign="middle" style="width:' + (q + 4) + 'px">' +
+      '<img src="' + PUBLICITA_QR + '" alt="QR de Instagram" style="width:' + q + 'px;height:' + q + 'px"></td></tr></table>' + (clic ? '</a>' : '');
+  }
   function propLink(c) {
     if (!ES_PC || !c.link || !c.toque) return '';
     var u = String(c.link), n;
@@ -1208,8 +1222,7 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
     var h = '<table id="propTabla" style="height:' + (H - 6) + 'px"><tr>', alto = med.h, caj = '<td><div class="lugar', est = '" style="width:' + med.w + 'px;height:' + alto + 'px;margin:0 auto';
     for (k = 0; k < n; k++) {
       if (propSlots[k].i < 0) {
-        h += caj + ' libre' + est + '"><table width="100%" height="' + alto + '"><tr><td align="center" valign="middle" style="font-size:' + Math.max(12, Math.round(alto * 0.2)) + 'px">' +
-          '<b>PUBLICIT&Aacute; AQU&Iacute;</b><br><small>Tu marca en este lugar</small></td></tr></table></div></td>';
+        h += caj + ' libre' + est + '">' + libreHTML(alto, ES_PC) + '</div></td>';
         continue;
       }
       var p = L[propSlots[k].i], u = propLink(p);
