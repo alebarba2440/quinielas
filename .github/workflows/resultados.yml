@@ -59,8 +59,8 @@ jobs:
           INI=$(( 9*60+50 )); FIN=$(( 22*60+15 ))
           # Miércoles y sábados la Nocturna de Santa Fe sale después del Quini 6: se vigila hasta las 23:15 (pedido 2/12)
           if [ "$DIA" -eq 3 ] || [ "$DIA" -eq 6 ]; then FIN=$(( 23*60+15 )); fi
-          # Botón "Activar ahora" del panel (juntosapp.com.ar/panel): vigila hasta 4 horas desde que se tocó
-          ACT=$(curl -s --max-time 10 https://juntosapp.com.ar/panel/api.php | jq -r '.activar.quinielas // 0' 2>/dev/null || echo 0)
+          # Botón "Activar ahora" del panel (mundoquiniela.com/panel): vigila hasta 4 horas desde que se tocó
+          ACT=$(curl -s --max-time 10 https://mundoquiniela.com/panel/api.php | jq -r '.activar.quinielas // 0' 2>/dev/null || echo 0)
           ACT=$(( ${ACT:-0} / 1000 )) 2>/dev/null || ACT=0
           MANUAL=0
           if [ $(( ACT + 14400 )) -gt $(date +%s) ]; then
@@ -105,7 +105,7 @@ jobs:
           while [ $(date +%s) -lt $HASTA ]; do
             sleep 60; i=$(( i + 1 ))
             if [ $(( i % 5 )) -eq 0 ]; then vigilar || true; fi
-            ACT=$(curl -s --max-time 5 https://juntosapp.com.ar/panel/api.php | jq -r '.activar.quinielas // 0' 2>/dev/null || echo 0)
+            ACT=$(curl -s --max-time 5 https://mundoquiniela.com/panel/api.php | jq -r '.activar.quinielas // 0' 2>/dev/null || echo 0)
             ACT=$(( ${ACT:-0} / 1000 )) 2>/dev/null || ACT=0
             if [ $ACT -gt $INICIO ]; then
               echo "manual=1" >> $GITHUB_OUTPUT; echo "act=$ACT" >> $GITHUB_OUTPUT

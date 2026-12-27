@@ -17,10 +17,10 @@ const https = require('node:https');
 
 const URL_BRINCO = process.env.BRINCO_URL || 'https://www.quini-6-resultados.com.ar/brinco/brincoresultados.aspx';
 // Pozo estimado del próximo Brinco: portada de la Lotería de Santa Fe ("PRÓXIMO POZO $900 MILLONES Sortea 06/12"
-// en el bloque con fondo Fondo-Banner-Slider-Brinco). Si no le responde a GitHub, se pide por juntosapp.com.ar/tv1/pozos.php.
+// en el bloque con fondo Fondo-Banner-Slider-Brinco). Si no le responde a GitHub, se pide por mundoquiniela.com/tv1/pozos.php.
 const PORTADA = process.env.BRINCO_POZO_URL
   ? [process.env.BRINCO_POZO_URL]
-  : ['https://www.loteriasantafe.gov.ar/', 'https://juntosapp.com.ar/tv1/pozos.php'];
+  : ['https://www.loteriasantafe.gov.ar/', 'https://mundoquiniela.com/tv1/pozos.php'];
 const ARCHIVO = path.join(__dirname, '..', 'docs', 'data', 'brinco.json');
 const GUARDAR = 10;
 

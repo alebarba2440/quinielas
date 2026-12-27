@@ -914,7 +914,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
       bs[i].className = 'pestana' + (act ? ' activa' : '');
       $(p).className = 'panel-p' + (act ? ' activa' : '');
     }
-    // Dirección completa: en juntosapp la página tiene <base> a GitHub y un '#…' suelto llevaba a los resultados
+    // Dirección completa: en mundoquiniela la página tiene <base> a GitHub y un '#…' suelto llevaba a los resultados
     try { location.replace(String(location.href).split('#')[0] + '#' + id.slice(1).toLowerCase()); } catch (e) {}
     if (id === 'pHace') { cargarHistorial(); calcularAtrasados(); }
   }
@@ -1823,7 +1823,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   // PC vieja: Windows XP / Vista (Windows NT 5.x o 6.0) también va a la versión TV (pedido 10/12)
   var ua = navigator.userAgent || '';
   if (/Windows NT (5\.|6\.0)/.test(ua)) ok = false;
-  if (!ok) { var b = document.getElementById('btnResultados'); if (b) b.href = 'http://juntosapp.com.ar/tv'; }
+  if (!ok) { var b = document.getElementById('btnResultados'); if (b) b.href = 'http://mundoquiniela.com/tv'; }
 })();
 </script>
 <div class="pf-ver" id="pfVer" role="dialog" aria-label="Pantallas del programa" style="display:none">
@@ -1954,7 +1954,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   function abrir() {
     aviso('');
     $('impModal').style.display = '';
-    // En juntosapp.com.ar/principal el calendario no está copiado: se lee de la web original
+    // En mundoquiniela.com/principal el calendario no está copiado: se lee de la web original
     var conCal = function (c) { ESP = c.especiales || {}; abrirDias(); };
     pedir('data/calendario.json', conCal, function () { pedir('https://alebarba2440.github.io/quinielas/data/calendario.json', conCal, abrirDias); });
   }

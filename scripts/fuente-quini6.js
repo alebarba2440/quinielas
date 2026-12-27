@@ -16,10 +16,10 @@ const BASE = process.env.QUINI6_URL || 'https://www.quini-6-resultados.com.ar';
 // Extracto oficial de la Lotería de Santa Fe (segunda fuente: para verificar, y por si la primera falla).
 // Lo suben ~media hora después del sorteo.
 // El servidor de Santa Fe no le responde a GitHub (EE.UU.), así que después se prueba por
-// juntosapp.com.ar/q6/santafe.php (hosting en Argentina, repo inventario-casa), que lo trae de ahí.
+// mundoquiniela.com/q6/santafe.php (hosting en Argentina, repo inventario-casa), que lo trae de ahí.
 const SANTAFE = process.env.QUINI6_SF_URL
   ? [process.env.QUINI6_SF_URL]
-  : ['https://apps.loteriasantafe.gov.ar:8443/Extractos/paginas/mostrarQuini6.xhtml?display=0', 'https://juntosapp.com.ar/q6/santafe.php'];
+  : ['https://apps.loteriasantafe.gov.ar:8443/Extractos/paginas/mostrarQuini6.xhtml?display=0', 'https://mundoquiniela.com/q6/santafe.php'];
 const ARCHIVO = path.join(__dirname, '..', 'docs', 'data', 'quini6.json');
 const GUARDAR = 10; // sorteos que se guardan (para controlar jugadas de sorteos anteriores)
 
