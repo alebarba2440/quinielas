@@ -1541,6 +1541,8 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   #sorteos .mq-poc:hover { filter: brightness(1.08); }
 }
 /* turnos sin sorteo (todavía no salió o no hubo): gris oscuro y no se pueden tocar (15/12) */
+/* cuenta regresiva con el mismo fondo gris de los turnos no elegidos (pedido 27/12) */
+.cronometro { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 14px 3px 14px 3px; padding: 4px 14px 3px; text-align: center; }
 #sorteos .sorteo.sin-datos { pointer-events: none; cursor: default; background: rgba(0,0,0,.35) !important; box-shadow: none !important; }
 #sorteos .sorteo.sin-datos span { color: #5b6472 !important; opacity: 1 !important; }
 </style>
