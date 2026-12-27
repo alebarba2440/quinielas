@@ -419,6 +419,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 .ag-btn i { display: inline-block; width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 50%; background: #fff; color: #16a34a; font-style: normal; font-size: 15px; margin-right: 8px; vertical-align: middle; }
 .ag-btn.am { background: #0ea5e9; background: linear-gradient(to right, #38bdf8 0%, #0369a1 100%); -webkit-box-shadow: 0 10px 24px -10px rgba(56,189,248,.9); box-shadow: 0 10px 24px -10px rgba(56,189,248,.9); }
 .ag-btn.am i { color: #0284c7; }
+.ag-aviso { margin: 10px 0 0; font-size: .9rem; font-weight: 700; line-height: 1.35; color: #fff; }
 /* Ejemplo: mini web de una agencia inventada */
 .demo { -webkit-flex: 0 0 214px; flex: 0 0 214px; width: 214px; margin-left: 14px; border-radius: 10px; overflow: hidden; background: #fff; color: #111;
   -webkit-transform: rotate(2deg); transform: rotate(2deg); -webkit-box-shadow: 0 16px 30px -8px rgba(0,0,0,.7); box-shadow: 0 16px 30px -8px rgba(0,0,0,.7); }
@@ -700,7 +701,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
               <div class="demo-wa"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASgAAAEoAQAAAADDfFG0AAAB5klEQVR4nO2ay24rMQxDD4v5/19mF3p40qRAN3esC1hBEDvmghBkWpIt8wf7+gvooA7q3VwB5vzGf3bPsKeyfx51kX4RRgBGAuS1Mpb9Hn+h8IzCWcYgC/fKVPZbUTKAkbX24gBeg1FChHC9umw3rzmoC26eMaDQsYq2Tbymou7n4/unIFPZb4mvnxmrZSxrOWws+y3+Uh6HmU6IFDEBof9j2T+PUicS6SYqj8CqwVj2W1CRnpbPhKUSfkLWJrPfgXLIfuzHqom4JRWj2T+NMtgShMekpWHKUBvM/mHU1ftOtkq0LFfuuonXZFSKu0LfhVyHIxLaxmsqyn1AOs9G9brPfvyAyoLRugt/7NMTXy8WTlHKVrVx+pej928ogYUUOX4KvapV6G28RqJWfK2mYRZBkdpv4jUVFY16d/feMclprp3+RFtolmscWzHDjUrFxrLfld9LKMrI8FGlFtG3GM1+C8rIYFUdRDrt6P2bOVWL1Y0gZSyXffRr2dUyz7qATNmK8ujkX3e7uvgxsuuKqPfk0ftXkzsFQ11md/Kl0/96tdv9dvXr81B0Pgs48fULKjWsBmrp/y/YP4S6fsyX4p/77U/2er9dFWS8PDn3j59RkrRaExAHZd9AnvdMN9N5j3lQ/xD1DWyl9RyJIDn6AAAAAElFTkSuQmCC" alt=""><span><b>¡Jugá por WhatsApp!</b><small>Escaneá y mandá tu jugada</small></span></div>
             </div>
           </div>
-          <a class="ag-btn ag-wa" data-msj="Hola, tengo una agencia y quiero mi página de resultados en Mundo Quiniela." href="#"><i>&#9990;</i>Quiero mi página</a>
+          <a class="ag-btn ag-ig" data-msj="Hola, tengo una agencia y quiero mi página de resultados en Mundo Quiniela." href="https://www.instagram.com/mundoquiniela.ok/"><i>&#9993;</i>Quiero mi página</a>
         </div>
         <div class="ag-card prog">
           <h3>Programa de gestión <span>para tu agencia</span></h3>
@@ -720,7 +721,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
               <a class="pf-1" id="pfPasa" href="img/programa/registrar.jpg" aria-label="Pantallas del programa Gestión Quiniela"><img class="va" src="img/programa/registrar-chica.jpg" data-g="img/programa/registrar.jpg" width="480" height="300" alt="Registrar"><img src="img/programa/caja-chica.jpg" data-g="img/programa/caja.jpg" width="480" height="300" alt="Caja diaria"><img src="img/programa/clientes-chica.jpg" data-g="img/programa/clientes.jpg" width="480" height="300" alt="Clientes"><img src="img/programa/estadisticas-chica.jpg" data-g="img/programa/estadisticas.jpg" width="480" height="300" alt="Estadísticas"></a>
             </div>
           </div>
-          <a class="ag-btn am ag-wa" data-msj="Hola, me interesa el programa Gestión Quiniela para mi agencia." href="#"><i>&#9990;</i>Quiero el programa</a>
+          <a class="ag-btn am ag-ig" data-msj="Hola, me interesa el programa Gestión Quiniela para mi agencia." href="https://www.instagram.com/mundoquiniela.ok/"><i>&#9993;</i>Quiero el programa</a>
         </div>
       </div>
     </div>
@@ -1803,15 +1804,34 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
 })();
 </script>
 <script>
-/* Oferta para agencias: botones a WhatsApp. Poner acá el número (con 549 + característica, sin 0 ni 15). */
+/* Oferta para agencias (27/12, pedido): los botones abren los mensajes de Instagram con un texto según cuál se tocó.
+   ig.me/m abre el chat solo en la app del celular (en la web de PC no anda: ahí va al perfil). El ?text= no lo
+   documenta Instagram y puede no salir escrito: por eso el mensaje además se copia, para pegarlo. */
 (function () {
-  var WHATSAPP = '';
-  var bs = document.querySelectorAll ? document.querySelectorAll('.ag-wa') : [];
-  for (var i = 0; i < bs.length; i++) {
-    var m = bs[i].getAttribute('data-msj') || '';
-    if (WHATSAPP) { bs[i].href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(m); bs[i].target = '_blank'; bs[i].rel = 'noopener'; }
-    else { bs[i].onclick = function () { return false; }; }
+  var CUENTA = 'mundoquiniela.ok', ua = navigator.userAgent || '';
+  var movil = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  function copiar(t) {
+    var c = document.createElement('textarea'), ok = false;
+    c.value = t; c.setAttribute('readonly', ''); c.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.appendChild(c);
+    try { c.select(); if (c.setSelectionRange) c.setSelectionRange(0, t.length); ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(c);
+    return ok;
   }
+  function poner(b) {
+    var m = b.getAttribute('data-msj') || '', aviso = null;
+    b.href = movil ? 'https://ig.me/m/' + CUENTA + '?text=' + encodeURIComponent(m) : 'https://www.instagram.com/' + CUENTA + '/';
+    b.target = '_blank'; b.rel = 'noopener';
+    b.onclick = function () {
+      var ok = copiar(m);
+      if (!aviso) { aviso = document.createElement('p'); aviso.className = 'ag-aviso'; b.parentNode.insertBefore(aviso, b.nextSibling); }
+      aviso.innerHTML = '';
+      aviso.appendChild(document.createTextNode((ok ? (movil ? 'Si el mensaje no aparece escrito, pegalo: ya está copiado. ' : 'Tocá "Mensaje" en Instagram y pegalo: ya está copiado. ') :
+        'Escribinos a @' + CUENTA + ': ') + '\u201C' + m + '\u201D'));
+    };
+  }
+  var bs = document.querySelectorAll ? document.querySelectorAll('.ag-ig') : [];
+  for (var i = 0; i < bs.length; i++) poner(bs[i]);
 })();
 </script>
 <script>
