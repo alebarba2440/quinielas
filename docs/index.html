@@ -1428,9 +1428,9 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
     d.innerHTML = libreHTML(H - 2, true);
     return d;
   }
-  /* lugares libres (27/12, pedido): la dirección de Instagram para leer y el QR para escanear (abre el mensaje directo a
+  /* lugares libres (27/12, pedido): la dirección de Instagram para leer y el QR para escanear (abre el mensaje directo; en PC el clic va al perfil, ig.me no anda en la web) a
      mundoquiniela.ok, lo mismo que el clic en la PC). La medida es la del lugar: todo sale en proporción al alto */
-  var PUBLICITA = 'https://ig.me/m/mundoquiniela.ok', PUBLICITA_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVwAAAFcAQAAAACsbTuBAAABRUlEQVR42u2bUQ4CIQxEiRfg/rfkBqsuhQ7sJuqnmUeM0aVfzct02mo5vj+tEEwwwQT34DJPfX9+PYz3ulwd7VF+OAT/e/DJRg1SAoY6mKnLFWx4shGiMYSii8l2BRvubHTRaPkVNmBDwQgTAhuwcfEb/Ql+AzaWPmV70ad4s7F3tafZuGt4SZ2jbkyD0Ycbs40NVNANbzZUN2L81Z1GKYMTUudXU4ZEqIDk1SwxsOHKxiwoAYOMRkcYqbNkY6sjNVct+A38hupGWlPhBDZMe9gm843r6AO/wXzjkF2b9LP4DWpKFBEddKAb6IboRq7bpt9gLmqsG6kPa7ei6zbYcGTjbg+bfUq2uqTOkY1EokuHUDGvYMOcjcVytFVYYAM2trLS2LXhN+5+S6ztDGx49ynpN2QDOwSE1FnPN/gnF8EEE/wp+AkbEHs6VP68tQAAAABJRU5ErkJggg==';
+  var PUBLICITA = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 ? 'https://ig.me/m/mundoquiniela.ok' : 'https://www.instagram.com/mundoquiniela.ok/', PUBLICITA_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVwAAAFcAQAAAACsbTuBAAABRUlEQVR42u2bUQ4CIQxEiRfg/rfkBqsuhQ7sJuqnmUeM0aVfzct02mo5vj+tEEwwwQT34DJPfX9+PYz3ulwd7VF+OAT/e/DJRg1SAoY6mKnLFWx4shGiMYSii8l2BRvubHTRaPkVNmBDwQgTAhuwcfEb/Ql+AzaWPmV70ad4s7F3tafZuGt4SZ2jbkyD0Ycbs40NVNANbzZUN2L81Z1GKYMTUudXU4ZEqIDk1SwxsOHKxiwoAYOMRkcYqbNkY6sjNVct+A38hupGWlPhBDZMe9gm843r6AO/wXzjkF2b9LP4DWpKFBEddKAb6IboRq7bpt9gLmqsG6kPa7ei6zbYcGTjbg+bfUq2uqTOkY1EokuHUDGvYMOcjcVytFVYYAM2trLS2LXhN+5+S6ztDGx49ynpN2QDOwSE1FnPN/gnF8EEE/wp+AkbEHs6VP68tQAAAABJRU5ErkJggg==';
   function libreHTML(alto, clic) {
     var q = Math.max(30, alto - 8), f = function (x) { return 'font-size:' + Math.round(alto * x) + 'px'; };
     return (clic ? '<a href="' + PUBLICITA + '" target="_blank" rel="noopener">' : '') +
