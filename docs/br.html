@@ -509,8 +509,8 @@ setInterval(cargar, 120000);
 #avisoNum .cn, #avisoNum .pn { text-align: center; font-weight: 900; white-space: nowrap; }
 #avisoNum .cn { color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,.45); }
 #avisoNum .pn { color: #8f0d12; }
-#avisoReloj { display: none; position: absolute; border-radius: 50%; -webkit-border-radius: 50%; background: rgba(0,0,0,.55); z-index: 3; }
-#avisoReloj i { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 50%; -webkit-border-radius: 50%; border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; -webkit-animation: avisoGira 1s linear infinite; animation: avisoGira 1s linear infinite; }
+#avisoReloj { display: none; position: absolute; border-radius: 50%; -webkit-border-radius: 50%; background: rgba(0,0,0,.55); z-index: 3; cursor: pointer; }
+#avisoReloj i { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 50%; -webkit-border-radius: 50%; border: 2px solid rgba(255,255,255,.25); border-top-color: #fff; -webkit-animation: avisoGira 1s linear infinite; animation: avisoGira 1s linear infinite; }
 #avisoReloj b { position: absolute; left: 0; right: 0; top: 0; text-align: center; color: #fff; font-weight: 900; font-family: Nunito, Arial, sans-serif; }
 @-webkit-keyframes avisoGira { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
 @keyframes avisoGira { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -661,20 +661,18 @@ setInterval(cargar, 120000);
     el.innerHTML = h;
   }
   /* loader arriba a la derecha de cada cartel: ruedita que gira y los segundos que faltan para que se vaya solo */
-  var relojT = null;
-  function ponerReloj(dura) {
+  /* circulito chico con una X (27/12, pedido): antes eran los segundos en grande. Tocar el cartel o la X lo cierra */
+  function ponerReloj() {
     var r = document.getElementById('avisoReloj'), cont = document.getElementById('avisoQ6'), hijos = cont.childNodes, el = null, i;
     if (!r) return;
     for (i = 0; i < hijos.length; i++) if (hijos[i].style && hijos[i].style.display === 'block' && hijos[i] !== r) el = hijos[i];
     if (!el) return;
     var x = parseInt(el.style.left, 10), y = parseInt(el.style.top, 10), w = parseInt(el.style.width, 10);
-    var S = Math.max(30, Math.min(64, Math.round(w * 0.06))), m = Math.round(S * 0.3), seg = dura;
-    r.style.width = S + 'px'; r.style.height = S + 'px'; r.style.left = (x + w - S - m) + 'px'; r.style.top = (y + m) + 'px';
+    var S = Math.max(22, Math.min(30, Math.round(w * 0.028))), m = Math.round(S * 0.35), arriba = y >= S + 5;   /* si hay lugar va afuera, arriba de la esquina: no tapa nada del cartel */
+    r.style.width = S + 'px'; r.style.height = S + 'px'; r.style.left = (x + w - S - m) + 'px'; r.style.top = (arriba ? y - S - 5 : y + m) + 'px';
     var b = r.getElementsByTagName('b')[0];
-    b.style.lineHeight = S + 'px'; b.style.fontSize = Math.round(S * 0.42) + 'px'; b.innerHTML = seg;
+    b.style.lineHeight = S + 'px'; b.style.fontSize = Math.round(S * 0.7) + 'px'; b.innerHTML = '&times;';
     r.style.display = 'block';
-    if (relojT) clearInterval(relojT);
-    relojT = setInterval(function () { seg--; if (seg <= 0) { clearInterval(relojT); relojT = null; seg = 0; } b.innerHTML = seg; }, 1000);
   }
   /* la flor dibujada de antes (mas de 6 numeros) */
   /* cartel de numeros cargados a mano en el panel: flor con el numero principal al centro y las combinaciones en los petalos */
@@ -751,7 +749,7 @@ setInterval(cargar, 120000);
     cont.style.webkitBackdropFilter = sinFondo ? 'blur(6px)' : ''; cont.style.backdropFilter = sinFondo ? 'blur(6px)' : '';
     mostrando = true;
     cont.style.display = 'block';
-    ponerReloj(Math.max(2, it.dura || 4));
+    ponerReloj();
     setTimeout(function () { cont.className = 'ver'; }, 30);
     setTimeout(function () { cont.className = ''; setTimeout(function () { cont.style.display = 'none'; mostrando = false; libreDesde = new Date().getTime() + PAUSA; }, 450); }, Math.max(2, it.dura || 4) * 1000);
   }
