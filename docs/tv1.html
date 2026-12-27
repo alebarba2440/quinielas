@@ -250,6 +250,11 @@ body { background: transparent; }
 #irQuin:focus { border-color: #ffd35c; outline: none; }
 @media (max-width: 760px) { #irQuin { position: fixed; top: 10px; right: 10px; z-index: 40; font-size: 14px; padding: 8px 14px; } }
 #fecha { position: relative; z-index: 30; }
+/* Celular parado (pedido 27/12): logo chico a la izquierda y switch QUINIELAS | POCEADOS a la derecha, con las mismas medidas que la página de quinielas. Lo prende y ubica logoH() */
+#swCel { display: none; position: absolute; right: 16px; z-index: 40; padding: 3px; font-size: 0; white-space: nowrap; background: #111; background: rgba(0,0,0,.45); border: 1px solid #555; border: 1px solid rgba(255,255,255,.2); -webkit-border-radius: 999px; border-radius: 999px; }
+#swCel a { display: inline-block; padding: 9px 12px; font-size: 12px; font-size: min(12px, 3.1vw); line-height: 18px; font-weight: 900; letter-spacing: .05em; color: #e5e7eb; text-decoration: none; -webkit-border-radius: 999px; border-radius: 999px; }
+#swCel a.si { background: #c4161c; color: #fff; }
+body.celParado #irQuin { display: none; }
 /* pestañas de juego (15/12): como las de /tv. ▶ = rota sola (al entrar); tocar un juego lo deja fijo hasta tocar ▶ */
 #pestJ { margin-top: .35em; font-size: .42em; white-space: nowrap; }
 #pestJ a { display: inline-block; vertical-align: middle; margin-left: .3em; padding: .3em .8em; color: #eee; text-decoration: none; font-weight: 900; letter-spacing: .05em; background: #1b1b1b; background: rgba(255,255,255,.07); border: 2px solid #444; border-color: rgba(255,255,255,.22); -webkit-border-radius: 14px 3px 14px 3px; border-radius: 14px 3px 14px 3px; }
@@ -302,6 +307,7 @@ body.cargando #juegoCentro, body.cargando .vista, body.cargando #logoH { visibil
 </head>
 <body class="cargando">
 <div id="logoH" style="display:none"><img id="logoHimg" src="logo-bertolini.png" onerror="var n=+(this.getAttribute('data-r')||0);if(n<5){this.setAttribute('data-r',n+1);var i=this,s=i.getAttribute('data-s')||i.src;i.setAttribute('data-s',s);setTimeout(function(){i.src=s+(s.indexOf('?')<0?'?':'&')+'r='+(n+1);},3000);}" alt="Bertolini, Agencia Oficial 6310/000"></div>
+<div id="swCel"><a href="#" onclick="return irQuinCel()">QUINIELAS</a><a class="si" href="#" onclick="return false">POCEADOS</a></div>
 <table id="cab"><tr>
   <td style="width:7em"><img id="logo" src="logo-bertolini.png" onerror="var n=+(this.getAttribute('data-r')||0);if(n<5){this.setAttribute('data-r',n+1);var i=this,s=i.getAttribute('data-s')||i.src;i.setAttribute('data-s',s);setTimeout(function(){i.src=s+(s.indexOf('?')<0?'?':'&')+'r='+(n+1);},3000);}" alt=""></td>
   <td class="marca" style="width:22em"><b>BERTOLINI</b><br><span>AGENCIA OFICIAL 6310/000</span></td>
@@ -850,6 +856,8 @@ function irQuinielas() {
   irA('tv');
   return false;
 }
+// Switch del celular (27/12): siempre a la página normal de quinielas (la de la tele no entra en un celular). En las agencias './' es su página
+function irQuinCel() { location.href = /^\/tv1(\/|$)/.test(location.pathname) ? '/quinielas' : './'; return false; }
 // Teclas (pedido 14/12): Q quinielas (/tv), P poceados (esta, vuelve al Quini 6),
 // 1 Quini 6, 2 Brinco, 3 Loto, flechas cambian. Los demás números no hacen nada.
 document.onkeydown = function (ev) {
@@ -1312,16 +1320,37 @@ function ubicarLogoH(L, R, T, B) {
 function logoH() {
   var lg = el('logo'), m = null, t = null, tds = document.getElementsByTagName('td'), tbs = document.getElementsByTagName('table');
   for (var i = 0; i < tds.length; i++) if (tds[i].className === 'marca') { m = tds[i]; break; }
-  for (var j = 0; j < tbs.length; j++) if (tbs[j].className === 'tablero' && tbs[j].offsetHeight > 0) { t = tbs[j]; break; }
+  var alto = window.innerHeight || document.documentElement.clientHeight, ancho = window.innerWidth || document.documentElement.clientWidth, parado = alto > ancho * 1.1 && ancho <= 760;
+  // el tablero del Brinco es 'tablero dos': en el celular también cuenta; en la tele el logo queda donde lo dejó el Quini 6
+  for (var j = 0; j < tbs.length; j++) if ((tbs[j].className === 'tablero' || (parado && tbs[j].className === 'tablero dos')) && tbs[j].offsetHeight > 0) { t = tbs[j]; break; }
   if (!lg || !m) return;
   var fs = parseFloat(document.body.style.fontSize) || 16, cl = cajaDe(lg), cm = cajaDe(m);
   if (!t) return; // sin tablas todavía no se muestra (así no aparece de un tamaño y después cambia)
   var abajo = cajaDe(t).t - 6;
-  // Celular parado: el hueco de arriba es enorme; el bolillero no pasa de un tamaño parecido al de la tele
-  var alto = window.innerHeight || document.documentElement.clientHeight, ancho = window.innerWidth || document.documentElement.clientWidth;
   var hu0 = el('humo'), lc = el('logoH');
-  if (alto > ancho * 1.1 && hu0 && hu0.offsetHeight) {
-    // Celular parado: sobra lugar arriba; el bolillero va centrado arriba del logo del juego, sin pisarlo
+  var sw = el('swCel'), cel = parado && hu0 && hu0.offsetHeight;
+  if (sw) {
+    sw.style.display = cel ? 'block' : 'none';
+    var bc = document.body.className.replace(/\s*\bcelParado\b/, '') + (cel ? ' celParado' : '');
+    if (bc !== document.body.className) document.body.className = bc;
+  }
+  if (cel) {
+    // Celular parado (27/12): arriba van el logo chico a la izquierda y el switch a la derecha; abajo, el logo del juego y los resultados
+    var hL = Math.min(96, Math.round(ancho * .25)), v1 = el(VISTAS[vista]), im1 = el('logoHimg');
+    if (v1 && lc && im1) {
+      for (var k = 0; k < 2; k++) {   // dos vueltas: al mover la vista, el logo del juego puede cambiar de alto
+        var d1 = Math.round(cajaDe(hu0).t - (10 + hL + 12));
+        if (Math.abs(d1) <= 2) break;
+        v1.style.marginTop = ((parseFloat(v1.style.marginTop) || 0) - d1) + 'px';   // puede quedar negativo: el Brinco trae más aire arriba
+        ubicarLogo();
+      }
+      var pr = im1.naturalWidth && im1.naturalHeight ? im1.naturalWidth / im1.naturalHeight : 1.0309, wL = Math.min(Math.round(hL * pr), Math.round((ancho - 32) * .41), sw.offsetLeft - 24), hI = Math.round(wL / pr);
+      lc.style.textAlign = 'left'; lc.style.left = '16px'; lc.style.top = Math.round(10 + (hL - hI) / 2) + 'px'; lc.style.width = wL + 'px'; lc.style.display = 'block';
+      im1.style.width = wL + 'px'; im1.style.height = hI + 'px';
+      sw.style.top = Math.round(10 + (hL - sw.offsetHeight) / 2) + 'px';
+    }
+  } else if (alto > ancho * 1.1 && hu0 && hu0.offsetHeight) {
+    // Tablet parada: sobra lugar arriba; el bolillero va centrado arriba del logo del juego, sin pisarlo
     var b2 = cajaDe(hu0).t - fs * 1.5;
     if (lc) lc.style.textAlign = 'center';
     ubicarLogoH(0, ancho, Math.max(4, b2 - fs * 34), b2);
