@@ -3,11 +3,16 @@
 // que el Quini 6 y el Brinco. No es la fuente oficial (vale el extracto oficial).
 // Se lee como texto plano (sin depender de clases del HTML) para que un cambio de diseño no lo rompa.
 //
+// La página suele poner primero los 5 y 4 aciertos como "Vacante $0" (pasó el 19/12 y el 26/12): esas filas no se
+// guardan (no se muestran como dato final) y completo() da false, así los robots vuelven a mirar hasta que estén.
+// Como a veces siguen en $0 al día siguiente, lo que falte se completa con TuJugada (mismo sorteo y mismos números).
+//
 // Está FUERA de scripts/ a propósito: un cambio en scripts/** reinicia el robot de las quinielas.
 // Lo corre el workflow quini6.yml (robot de poceados), miércoles y sábados de noche.
 //
 //   node loto/fuente-loto.js          → actualiza docs/data/loto.json
 //   node loto/fuente-loto.js --git    → además commitea y sube
+//   node loto/fuente-loto.js --git --si-falta → solo si al último sorteo (de un día anterior) le faltan premios
 //
 // Guarda por sorteo: { sorteo, fecha, plus, modalidades: { tradicional, match, desquite, salesale } }
 // y "proximo" { sorteo, fecha, hora, pozo? }. El pozo lo trae loto/pozo-loto.js (Lotería de Neuquén);
@@ -17,7 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const https = require('node:https');
 const { execSync } = require('node:child_process');
-const { leerPozo, aplicarPozo } = require('./pozo-loto.js');
+const { leerPozo, aplicarPozo, URL_RESPALDO, textoConEnlaces } = require('./pozo-loto.js');
 
 const URL_LOTO = process.env.LOTO_URL || 'https://www.quini-6-resultados.com.ar/loto/';
 const ARCHIVO = path.join(__dirname, '..', 'docs', 'data', 'loto.json');
@@ -117,8 +122,9 @@ function parsearLoto(html) {
     let f;
     while ((f = re.exec(tras))) {
       const vac = /vacante/i.test(f[2]);
-      if (!premios.some((x) => x.aciertos === Number(f[1])))
-        premios.push({ aciertos: Number(f[1]), ganadores: vac ? 0 : entero(f[2]), premio: plata(f[3]) });
+      const fila = { aciertos: Number(f[1]), ganadores: vac ? 0 : entero(f[2]), premio: plata(f[3]) };
+      if (!fila.ganadores && !fila.premio) continue;   // todavía sin cargar en la página
+      if (!premios.some((x) => x.aciertos === fila.aciertos)) premios.push(fila);
     }
     modalidades[MODS[i].id] = { nombre: MODS[i].nombre, numeros, premios };
   });
@@ -140,6 +146,51 @@ function proximoSorteo(ultimo) {
   return { sorteo: ultimo.sorteo + 1, fecha: d.toISOString().slice(0, 10), hora: '22:00' };
 }
 
+// Agrega a s las filas de premios que ya estaban guardadas y que la página ahora no trae
+function unirPremios(s, viejo) {
+  MODS.forEach(({ id }) => {
+    const ahora = s.modalidades[id].premios;
+    const antes = (viejo.modalidades && viejo.modalidades[id] && viejo.modalidades[id].premios) || [];
+    s.modalidades[id].premios = ahora.concat(antes.filter((x) => (x.ganadores || x.premio) && !ahora.some((y) => y.aciertos === x.aciertos)))
+      .sort((a, b) => b.aciertos - a.aciertos);
+  });
+}
+
+// Premios de TuJugada ("LOTO PLUS Nro: 3947 ... TRADICIONAL 14 19 25 33 37 40 PREMIOS SORTEO TRADICIONAL Cant Gan.
+// Premio $ 6 Vac. $ 5.227.338.830 5 1 $ 19.734.521 ...") → { sorteo, modalidades: { id: { numeros, premios } } } o null
+function parsearRespaldo(html) {
+  const t = textoConEnlaces(html).replace(/\[\[[^\]]*\]\]/g, ' ').replace(/\s+/g, ' ');
+  const n = t.match(/LOTO\s+PLUS\s+Nro\.?\s*:?\s*(\d{4})\b/i);
+  if (!n) return null;
+  const modalidades = {};
+  MODS.forEach(({ id, nombre }) => {
+    const m = t.match(new RegExp(nombre + '((?: \\d{1,2}){6}) PREMIOS (?:SORTEO )?' + nombre + ' (.*?)(?=PREMIOS |PR[OÓ]XIMO POZO|$)', 'i'));
+    if (!m) return;
+    const premios = [...m[2].matchAll(/\b([3-6]) (Vac\w*\.?|\d[\d.]*) \$ ?(\d[\d.,]*)/gi)]
+      .map((f) => ({ aciertos: Number(f[1]), ganadores: /^vac/i.test(f[2]) ? 0 : entero(f[2]), premio: plata(f[3]) }));
+    modalidades[id] = { numeros: seis(m[1]), premios };
+  });
+  return { sorteo: Number(n[1]), modalidades };
+}
+
+// Completa en s los premios que falten con el respaldo, solo si es el mismo sorteo y los mismos seis números
+function completarConRespaldo(s, r) {
+  if (!r || r.sorteo !== s.sorteo) return;
+  const iguales = {};
+  MODS.forEach(({ id }) => {
+    const m = r.modalidades[id];
+    if (m && m.numeros && m.numeros.join() === s.modalidades[id].numeros.join()) iguales[id] = m;
+  });
+  unirPremios(s, { modalidades: iguales });
+}
+
+// ¿Están todos los premios? Tradicional y Match pagan 6, 5 y 4 aciertos; Desquite y Sale o Sale, uno solo.
+function completo(s) {
+  const tiene = (id, ac) => (((s && s.modalidades && s.modalidades[id]) || {}).premios || [])
+    .some((p) => (p.ganadores || p.premio) && (!ac || p.aciertos === ac));
+  return ['tradicional', 'match'].every((id) => [6, 5, 4].every((ac) => tiene(id, ac))) && tiene('desquite') && tiene('salesale');
+}
+
 function leerArchivo() {
   try { return JSON.parse(fs.readFileSync(ARCHIVO, 'utf8')); } catch { return { sorteos: [] }; }
 }
@@ -159,14 +210,14 @@ async function actualizar() {
   // Si la página todavía no tiene los premios (o el plus), no borrar lo que ya había
   const viejo = porNro.get(s.sorteo);
   if (viejo) {
-    MODS.forEach(({ id }) => {
-      if (!s.modalidades[id].premios.length && viejo.modalidades && viejo.modalidades[id] && viejo.modalidades[id].premios)
-        s.modalidades[id].premios = viejo.modalidades[id].premios;
-      // Filas en "Vacante $0": la página todavía no cargó esos ganadores (pasó el 26/12). Queda lo que ya había.
-      const antes = (viejo.modalidades && viejo.modalidades[id] && viejo.modalidades[id].premios) || [];
-      s.modalidades[id].premios = s.modalidades[id].premios.map((x) => (!x.ganadores && !x.premio && antes.find((y) => y.aciertos === x.aciertos)) || x);
-    });
+    unirPremios(s, viejo);
     if (s.plus == null && viejo.plus != null) s.plus = viejo.plus;
+  }
+  if (!completo(s)) {
+    try {
+      completarConRespaldo(s, parsearRespaldo(await pedirHtml(URL_RESPALDO)));
+      console.log(`Faltaban premios; con ${URL_RESPALDO}: ${completo(s) ? 'completos' : 'todavía faltan'} ${JSON.stringify(s.modalidades)}`);
+    } catch (e) { console.warn(`Respaldo de premios del Loto: ${e.message}`); }
   }
   porNro.set(s.sorteo, s);
   datos.sorteos = [...porNro.values()].sort((a, b) => b.sorteo - a.sorteo).slice(0, GUARDAR);
@@ -195,7 +246,16 @@ function publicar() {
   console.log('Publicado');
 }
 
-if (require.main === module) {
+// Para --si-falta: el último sorteo es de un día anterior (la misma noche lo mira el robot de poceados) y está incompleto
+function faltanPremios(datos, hoy) {
+  const u = datos.sorteos && datos.sorteos[0];
+  return !!u && u.fecha < hoy && !completo(u);
+}
+
+const HOY = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);   // Argentina = UTC-3
+if (require.main === module && process.argv.includes('--si-falta') && !faltanPremios(leerArchivo(), HOY)) {
+  console.log('Premios del Loto: no falta ninguno');
+} else if (require.main === module) {
   actualizar()
     .then((cambio) => {
       if (!cambio) return console.log('Sin cambios');
@@ -204,4 +264,4 @@ if (require.main === module) {
     .catch((e) => { console.error(e.message); process.exit(1); });
 }
 
-module.exports = { parsearLoto, plata, proximoSorteo };
+module.exports = { parsearRespaldo, completarConRespaldo, parsearLoto, plata, proximoSorteo, unirPremios, completo, faltanPremios };

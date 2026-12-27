@@ -36,6 +36,13 @@ jobs:
         run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
       - name: Leer Lotería y Poceada y publicar
         run: node otros/fuente-otros.js --git
+      # Premios del Loto que la página no tenía la noche del sorteo (27/12): vuelve a mirar hasta que estén todos.
+      - name: Premios del Loto que faltan
+        if: ${{ always() }}
+        continue-on-error: true
+        run: |
+          git pull -q --rebase || true
+          node loto/fuente-loto.js --git --si-falta
       # Pozo estimado del próximo Loto Plus (pedido 17/12): lo mira acá también, así aparece apenas
       # lo publica la Lotería de Neuquén y no recién la noche del sorteo. Si falla, no frena lo demás.
       - name: Pozo del próximo Loto

@@ -166,4 +166,4 @@ if (require.main === module) {
     .catch((e) => { console.error(`Pozo del Loto: ${e.message}`); process.exit(1); });
 }
 
-module.exports = { parsearPozoLoto, parsearPozoRespaldo, aplicarPozo, leerPozo };
+module.exports = { URL_RESPALDO, textoConEnlaces, parsearPozoLoto, parsearPozoRespaldo, aplicarPozo, leerPozo };
