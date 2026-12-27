@@ -625,6 +625,24 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 /* 13/12: fondo de panal (hexágonos finitos, sin líneas diagonales). Arriba del todo el color es parejo (#0c1f45) para que la pestaña elegida no se note: la pestaña usa el mismo color, sin puntitos */
 body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 0, #0c1f45 110px, rgba(12,31,69,0) 260px), url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2756%27%20height%3D%2797%27%3E%3Cpath%20d%3D%27M28%200%20L56%2016%20L56%2048%20L28%2064%20L0%2048%20L0%2016%20Z%20M28%2064%20L28%2097%27%20fill%3D%27none%27%20stroke%3D%27rgba%28147%2C197%2C253%2C.06%29%27%20stroke-width%3D%271.5%27/%3E%3C/svg%3E"), linear-gradient(180deg, #0c1f45 0, #0c1f45 150px, #081530 70%, #050b18 100%); background-size: auto, 56px 97px, auto; background-attachment: scroll; }
 .menu .pestana.activa { background: #0c1f45; box-shadow: none; }
+/* Pantallas reales del programa de gestión (27/12) */
+.demo.prog .pf-1 { display: block; margin: 0; }
+.demo.prog .pf-1 img { display: block; width: 100%; height: auto; }
+.pf-tit { margin: 14px 0 6px; font-weight: 900; }
+.pf-tit small { font-weight: 700; color: rgba(255,255,255,.65); margin-left: 6px; }
+.pf-fila { margin: 0 -4px 8px; font-size: 0; }
+.pf-fila .pf { display: inline-block; vertical-align: top; width: 25%; padding: 4px; text-decoration: none; color: #fff; }
+.pf-fila .pf img { display: block; width: 100%; height: auto; border-radius: 3px 10px 3px 10px; border: 1px solid rgba(125,211,252,.45); }
+.pf-fila .pf:hover img, .pf-fila .pf:focus img { border-color: #7dd3fc; }
+.pf-fila .pf span { display: block; margin-top: 4px; font-size: 12px; line-height: 1.2; font-weight: 800; text-align: center; }
+.pf-ver { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9999; background: #020612; background: rgba(2,6,18,.94); text-align: center; }
+.pf-ver img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; margin: auto; max-width: 94%; max-height: 80%; width: auto; height: auto; border-radius: 6px; }
+.pf-ver p { position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; font-weight: 800; }
+.pf-ver button { position: absolute; z-index: 2; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: #0369a1; color: #fff; font-size: 24px; line-height: 46px; cursor: pointer; }
+.pf-x { top: 10px; right: 10px; }
+.pf-ant { left: 10px; top: 50%; margin-top: -23px; }
+.pf-sig { right: 10px; top: 50%; margin-top: -23px; }
+@media (max-width: 560px) { .pf-fila .pf { width: 50%; } .pf-ver button.pf-ant, .pf-ver button.pf-sig { top: auto; bottom: 44px; } .pf-tit small { display: block; margin-left: 0; } }
 </style>
 </head>
 <body>
@@ -703,13 +721,22 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
               <li>Estadísticas</li>
               <li class="ymas">y más</li>
             </ul>
-            <div class="demo prog" aria-hidden="true">
+            <div class="demo prog">
               <div class="demo-bar"><i></i><i></i><i></i>Gestión Quiniela</div>
-              <div class="demo-cab"><span class="demo-logo">GQ</span><span><b>GESTIÓN QUINIELA</b><small>CAJA DEL DÍA</small></span></div>
-              <div class="demo-kpis"><span class="demo-kpi"><small>VENTAS</small><b>$ 842k</b></span><span class="demo-kpi"><small>COMISIÓN</small><b>$ 67k</b></span><span class="demo-kpi"><small>CLIENTES</small><b>128</b></span></div>
-              <div class="demo-barras"><i style="height:40%"></i><i style="height:65%"></i><i style="height:52%"></i><i style="height:88%"></i><i style="height:74%"></i><i style="height:96%"></i></div>
-              <div class="demo-filas"><div>Fiados <b class="f">$ 48.300</b></div><div>Pagos <b>$ 62.500</b></div><div>Gastos <b class="g">$ 21.750</b></div></div>
+              <a class="pf pf-1" href="img/programa/inicio.jpg" data-t="Panel de gestión"><img src="img/programa/inicio-chica.jpg" width="480" height="300" alt="Panel de gestión, pantalla del programa Gestión Quiniela" loading="lazy"></a>
             </div>
+          </div>
+          <!-- Pantallas reales del programa, con datos inventados -->
+          <div class="pf-tit">Así se ve el programa <small>Tocá una imagen para agrandarla</small></div>
+          <div class="pf-fila">
+            <a class="pf" href="img/programa/registrar.jpg" data-t="Registrar"><img src="img/programa/registrar-chica.jpg" width="480" height="300" alt="Registrar, pantalla del programa Gestión Quiniela" loading="lazy"><span>Registrar</span></a>
+            <a class="pf" href="img/programa/caja.jpg" data-t="Caja diaria"><img src="img/programa/caja-chica.jpg" width="480" height="300" alt="Caja diaria, pantalla del programa Gestión Quiniela" loading="lazy"><span>Caja diaria</span></a>
+            <a class="pf" href="img/programa/clientes.jpg" data-t="Clientes"><img src="img/programa/clientes-chica.jpg" width="480" height="300" alt="Clientes, pantalla del programa Gestión Quiniela" loading="lazy"><span>Clientes</span></a>
+            <a class="pf" href="img/programa/historial.jpg" data-t="Cuentas corrientes"><img src="img/programa/historial-chica.jpg" width="480" height="300" alt="Cuentas corrientes, pantalla del programa Gestión Quiniela" loading="lazy"><span>Cuentas corrientes</span></a>
+            <a class="pf" href="img/programa/fijos.jpg" data-t="Fijos semanales"><img src="img/programa/fijos-chica.jpg" width="480" height="300" alt="Fijos semanales, pantalla del programa Gestión Quiniela" loading="lazy"><span>Fijos semanales</span></a>
+            <a class="pf" href="img/programa/pagos.jpg" data-t="Pagos al centro"><img src="img/programa/pagos-chica.jpg" width="480" height="300" alt="Pagos al centro, pantalla del programa Gestión Quiniela" loading="lazy"><span>Pagos al centro</span></a>
+            <a class="pf" href="img/programa/comisiones.jpg" data-t="Comisiones"><img src="img/programa/comisiones-chica.jpg" width="480" height="300" alt="Comisiones, pantalla del programa Gestión Quiniela" loading="lazy"><span>Comisiones</span></a>
+            <a class="pf" href="img/programa/estadisticas.jpg" data-t="Estadísticas"><img src="img/programa/estadisticas-chica.jpg" width="480" height="300" alt="Estadísticas, pantalla del programa Gestión Quiniela" loading="lazy"><span>Estadísticas</span></a>
           </div>
           <a class="ag-btn am ag-wa" data-msj="Hola, me interesa el programa Gestión Quiniela para mi agencia." href="#"><i>&#9990;</i>Quiero el programa</a>
         </div>
@@ -1815,6 +1842,38 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   var ua = navigator.userAgent || '';
   if (/Windows NT (5\.|6\.0)/.test(ua)) ok = false;
   if (!ok) { var b = document.getElementById('btnResultados'); if (b) b.href = 'http://juntosapp.com.ar/tv'; }
+})();
+</script>
+<div class="pf-ver" id="pfVer" role="dialog" aria-label="Pantallas del programa" style="display:none">
+  <button type="button" class="pf-x" id="pfX" aria-label="Cerrar">&#215;</button>
+  <button type="button" class="pf-ant" id="pfAnt" aria-label="Anterior">&#8249;</button>
+  <button type="button" class="pf-sig" id="pfSig" aria-label="Siguiente">&#8250;</button>
+  <img id="pfImg" alt=""><p id="pfTxt"></p>
+</div>
+<script>
+/* Pantallas del programa: se agrandan al tocarlas. Si algo falla, el enlace abre la imagen igual. */
+(function () {
+  var fs = document.querySelectorAll ? document.querySelectorAll('a.pf') : [];
+  var ver = document.getElementById('pfVer'), img = document.getElementById('pfImg'), txt = document.getElementById('pfTxt'), n = 0, desde = null;
+  if (!fs.length) return;
+  function mostrar(i) {
+    n = (i + fs.length) % fs.length;
+    var t = fs[n].getAttribute('data-t');
+    img.src = fs[n].href; img.alt = t;
+    txt.innerHTML = t + ' (' + (n + 1) + ' de ' + fs.length + ')';
+    ver.style.display = 'block';
+  }
+  function cerrar() { ver.style.display = 'none'; if (desde) desde.focus(); }
+  function abrir(i) { fs[i].onclick = function () { desde = fs[i]; mostrar(i); document.getElementById('pfX').focus(); return false; }; }
+  for (var i = 0; i < fs.length; i++) abrir(i);
+  document.getElementById('pfX').onclick = cerrar;
+  document.getElementById('pfAnt').onclick = function () { mostrar(n - 1); };
+  document.getElementById('pfSig').onclick = function () { mostrar(n + 1); };
+  ver.onclick = function (e) { e = e || window.event; if ((e.target || e.srcElement) === ver) cerrar(); };
+  if (document.addEventListener) document.addEventListener('keydown', function (e) {
+    if (ver.style.display === 'none') return;
+    if (e.keyCode === 27) cerrar(); else if (e.keyCode === 37) mostrar(n - 1); else if (e.keyCode === 39) mostrar(n + 1);
+  });
 })();
 </script>
 <div class="imp-modal" id="impModal" style="display:none">
