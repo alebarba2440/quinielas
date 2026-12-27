@@ -129,7 +129,9 @@ async function leerPozo(proximo) {
   } catch (e) { console.warn(`Pozo del Loto: ${e.message}`); }
   // Con un pozo ya cargado para este sorteo no hace falta el respaldo
   if (proximo.pozo) return null;
-  const r = parsearPozoRespaldo(await pedirHtml(URL_RESPALDO));
+  const html = await pedirHtml(URL_RESPALDO);
+  const r = parsearPozoRespaldo(html);
+  if (!r) console.warn('No entendí el respaldo. Texto (para ajustar el lector): ' + textoConEnlaces(html).slice(0, 6000));
   console.log(`Pozo del Loto, respaldo (${URL_RESPALDO}): ${JSON.stringify(r)}`);
   return r && r.sorteo + 1 === proximo.sorteo ? { fecha: proximo.fecha, pozo: r.pozo } : null;
 }
