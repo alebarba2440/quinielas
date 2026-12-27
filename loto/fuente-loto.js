@@ -162,6 +162,9 @@ async function actualizar() {
     MODS.forEach(({ id }) => {
       if (!s.modalidades[id].premios.length && viejo.modalidades && viejo.modalidades[id] && viejo.modalidades[id].premios)
         s.modalidades[id].premios = viejo.modalidades[id].premios;
+      // Filas en "Vacante $0": la página todavía no cargó esos ganadores (pasó el 26/12). Queda lo que ya había.
+      const antes = (viejo.modalidades && viejo.modalidades[id] && viejo.modalidades[id].premios) || [];
+      s.modalidades[id].premios = s.modalidades[id].premios.map((x) => (!x.ganadores && !x.premio && antes.find((y) => y.aciertos === x.aciertos)) || x);
     });
     if (s.plus == null && viejo.plus != null) s.plus = viejo.plus;
   }
