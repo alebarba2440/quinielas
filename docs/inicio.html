@@ -625,6 +625,18 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 /* 13/12: fondo de panal (hexágonos finitos, sin líneas diagonales). Arriba del todo el color es parejo (#0c1f45) para que la pestaña elegida no se note: la pestaña usa el mismo color, sin puntitos */
 body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 0, #0c1f45 110px, rgba(12,31,69,0) 260px), url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2756%27%20height%3D%2797%27%3E%3Cpath%20d%3D%27M28%200%20L56%2016%20L56%2048%20L28%2064%20L0%2048%20L0%2016%20Z%20M28%2064%20L28%2097%27%20fill%3D%27none%27%20stroke%3D%27rgba%28147%2C197%2C253%2C.06%29%27%20stroke-width%3D%271.5%27/%3E%3C/svg%3E"), linear-gradient(180deg, #0c1f45 0, #0c1f45 150px, #081530 70%, #050b18 100%); background-size: auto, 56px 97px, auto; background-attachment: scroll; }
 .menu .pestana.activa { background: #0c1f45; box-shadow: none; }
+/* Pantallas reales del programa de gestión (27/12) */
+.demo.prog .pf-1 { display: block; position: relative; margin: 0; padding-bottom: 62.5%; background: #050b18; }
+.demo.prog .pf-1 img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; -webkit-transition: opacity .2s; transition: opacity .2s; }
+.demo.prog .pf-1 img.va { opacity: 1; }
+.pf-ver { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9999; background: #020612; background: rgba(2,6,18,.94); text-align: center; }
+.pf-ver img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; margin: auto; max-width: 94%; max-height: 80%; width: auto; height: auto; border-radius: 6px; }
+.pf-ver p { position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; font-weight: 800; }
+.pf-ver button { position: absolute; z-index: 2; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: #0369a1; color: #fff; font-size: 24px; line-height: 46px; cursor: pointer; }
+.pf-x { top: 10px; right: 10px; }
+.pf-ant { left: 10px; top: 50%; margin-top: -23px; }
+.pf-sig { right: 10px; top: 50%; margin-top: -23px; }
+@media (max-width: 560px) { .pf-ver button.pf-ant, .pf-ver button.pf-sig { top: auto; bottom: 44px; } }
 </style>
 </head>
 <body>
@@ -703,12 +715,9 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
               <li>Estadísticas</li>
               <li class="ymas">y más</li>
             </ul>
-            <div class="demo prog" aria-hidden="true">
+            <div class="demo prog">
               <div class="demo-bar"><i></i><i></i><i></i>Gestión Quiniela</div>
-              <div class="demo-cab"><span class="demo-logo">GQ</span><span><b>GESTIÓN QUINIELA</b><small>CAJA DEL DÍA</small></span></div>
-              <div class="demo-kpis"><span class="demo-kpi"><small>VENTAS</small><b>$ 842k</b></span><span class="demo-kpi"><small>COMISIÓN</small><b>$ 67k</b></span><span class="demo-kpi"><small>CLIENTES</small><b>128</b></span></div>
-              <div class="demo-barras"><i style="height:40%"></i><i style="height:65%"></i><i style="height:52%"></i><i style="height:88%"></i><i style="height:74%"></i><i style="height:96%"></i></div>
-              <div class="demo-filas"><div>Fiados <b class="f">$ 48.300</b></div><div>Pagos <b>$ 62.500</b></div><div>Gastos <b class="g">$ 21.750</b></div></div>
+              <a class="pf-1" id="pfPasa" href="img/programa/registrar.jpg" aria-label="Pantallas del programa Gestión Quiniela"><img class="va" src="img/programa/registrar-chica.jpg" data-g="img/programa/registrar.jpg" width="480" height="300" alt="Registrar"><img src="img/programa/caja-chica.jpg" data-g="img/programa/caja.jpg" width="480" height="300" alt="Caja diaria"><img src="img/programa/clientes-chica.jpg" data-g="img/programa/clientes.jpg" width="480" height="300" alt="Clientes"><img src="img/programa/estadisticas-chica.jpg" data-g="img/programa/estadisticas.jpg" width="480" height="300" alt="Estadísticas"></a>
             </div>
           </div>
           <a class="ag-btn am ag-wa" data-msj="Hola, me interesa el programa Gestión Quiniela para mi agencia." href="#"><i>&#9990;</i>Quiero el programa</a>
@@ -1815,6 +1824,43 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   var ua = navigator.userAgent || '';
   if (/Windows NT (5\.|6\.0)/.test(ua)) ok = false;
   if (!ok) { var b = document.getElementById('btnResultados'); if (b) b.href = 'http://juntosapp.com.ar/tv'; }
+})();
+</script>
+<div class="pf-ver" id="pfVer" role="dialog" aria-label="Pantallas del programa" style="display:none">
+  <button type="button" class="pf-x" id="pfX" aria-label="Cerrar">&#215;</button>
+  <button type="button" class="pf-ant" id="pfAnt" aria-label="Anterior">&#8249;</button>
+  <button type="button" class="pf-sig" id="pfSig" aria-label="Siguiente">&#8250;</button>
+  <img id="pfImg" alt=""><p id="pfTxt"></p>
+</div>
+<script>
+/* Pantallas reales del programa (datos inventados): van pasando solas, una por segundo, y se agrandan al tocarlas.
+   Si algo falla, el enlace abre la imagen igual. */
+(function () {
+  var pasa = document.getElementById('pfPasa'), fs = pasa.getElementsByTagName('img'), va = 0, n = 0;
+  var ver = document.getElementById('pfVer'), img = document.getElementById('pfImg'), txt = document.getElementById('pfTxt');
+  function mostrar(i) {
+    n = (i + fs.length) % fs.length;
+    img.src = fs[n].getAttribute('data-g'); img.alt = fs[n].alt;
+    txt.innerHTML = fs[n].alt + ' (' + (n + 1) + ' de ' + fs.length + ')';
+    ver.style.display = 'block';
+  }
+  function cerrar() { ver.style.display = 'none'; pasa.focus(); }
+  setInterval(function () {
+    if (ver.style.display !== 'none') return;
+    var sig = (va + 1) % fs.length;
+    if (!fs[sig].complete) return;
+    fs[va].className = ''; va = sig; fs[va].className = 'va';
+    pasa.href = fs[va].getAttribute('data-g');
+  }, 1000);
+  pasa.onclick = function () { mostrar(va); document.getElementById('pfX').focus(); return false; };
+  document.getElementById('pfX').onclick = cerrar;
+  document.getElementById('pfAnt').onclick = function () { mostrar(n - 1); };
+  document.getElementById('pfSig').onclick = function () { mostrar(n + 1); };
+  ver.onclick = function (e) { e = e || window.event; if ((e.target || e.srcElement) === ver) cerrar(); };
+  if (document.addEventListener) document.addEventListener('keydown', function (e) {
+    if (ver.style.display === 'none') return;
+    if (e.keyCode === 27) cerrar(); else if (e.keyCode === 37) mostrar(n - 1); else if (e.keyCode === 39) mostrar(n + 1);
+  });
 })();
 </script>
 <div class="imp-modal" id="impModal" style="display:none">
