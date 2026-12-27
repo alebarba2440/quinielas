@@ -198,6 +198,8 @@ body { background: transparent; }
 .banda, .banda.q6, .banda.br { margin-top: 0; padding-top: 0; padding-bottom: .3em; min-height: 4.6em; }
 .banda span { padding-top: 1.2em; }
 .banda .cierre { margin-top: -2.4em; }
+/* cuenta regresiva con el mismo fondo gris de las pestañas no elegidas (pedido 27/12) */
+.cierre.con { background: #1b1b1b; background: rgba(255,255,255,.07); border: 2px solid #444; border: 2px solid rgba(255,255,255,.22); -webkit-border-radius: .8em .2em .8em .2em; border-radius: .8em .2em .8em .2em; padding: .25em 1em .2em; margin-top: -2.8em !important; text-align: center; }
 .tablero { margin-top: .2em; }
 /* logo y fecha más arriba (2/12) */
 #cab td { padding-top: .2em; padding-bottom: 0; vertical-align: top; }
@@ -464,9 +466,9 @@ function crono() {
     var c = el('cierre_' + cl[i]);
     if (!c) continue;
     var x = cierreDe(cl[i]);
-    if (!x) { c.innerHTML = ''; continue; }
+    if (!x) { c.className = 'cierre'; c.innerHTML = ''; continue; }
     var hh = Math.floor(x.falta / 3600), mm = Math.floor(x.falta % 3600 / 60), ss = x.falta % 60;
-    c.className = 'cierre' + (x.falta < 600 ? ' pronto' : '');
+    c.className = 'cierre con' + (x.falta < 600 ? ' pronto' : '');
     c.innerHTML = '<small>Cierra hoy ' + x.hora + ' hs</small><b>' + dos(hh) + ':' + dos(mm) + ':' + dos(ss) + '</b>';
   }
 }
@@ -1218,7 +1220,7 @@ setTimeout(function () { location.reload(); }, 6 * 3600000);
     var q = Math.max(30, alto - 8), f = function (x) { return 'font-size:' + Math.round(alto * x) + 'px'; };
     return (clic ? '<a href="' + PUBLICITA + '" target="_blank" rel="noopener">' : '') +
       '<table width="100%" height="' + alto + '"><tr><td align="center" valign="middle">' +
-      '<b style="' + f(0.26) + '">PUBLICIT&Aacute; AQU&Iacute;</b><small style="' + f(0.15) + '">Escribinos por Instagram</small>' +
+      '<b style="' + f(0.26) + '">PUBLICIT&Aacute; AC&Aacute;</b><small style="' + f(0.15) + '">Escribinos por Instagram</small>' +
       '<b class="ig" style="' + f(0.255) + '">@mundoquiniela.ok</b></td><td align="right" valign="middle" style="width:' + (q + 4) + 'px">' +
       '<img src="' + PUBLICITA_QR + '" alt="QR de Instagram" style="width:' + q + 'px;height:' + q + 'px"></td></tr></table>' + (clic ? '</a>' : '');
   }
@@ -1248,7 +1250,7 @@ setTimeout(function () { location.reload(); }, 6 * 3600000);
     for (i = 0; i < libres.length; i++) { m = 0; for (k = 1; k < 3; k++) if (r[k].length < r[m].length) m = k; r[m].push(libres[i]); }
     return r;
   }
-  /* siempre 3 lugares (16/12): los libres dicen "Publicitá aquí" */
+  /* siempre 3 lugares (16/12): los libres dicen "Publicitá acá" */
   function propTick() {
     var L = propDeAhora(), ahora = new Date().getTime(), cel = esCel(), n = L.length ? (cel ? 1 : 3) : 0, k;
     /* celular acostado: no hay alto para los resultados y la propaganda; mandan los resultados */
