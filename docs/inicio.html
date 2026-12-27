@@ -626,8 +626,9 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 0, #0c1f45 110px, rgba(12,31,69,0) 260px), url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2756%27%20height%3D%2797%27%3E%3Cpath%20d%3D%27M28%200%20L56%2016%20L56%2048%20L28%2064%20L0%2048%20L0%2016%20Z%20M28%2064%20L28%2097%27%20fill%3D%27none%27%20stroke%3D%27rgba%28147%2C197%2C253%2C.06%29%27%20stroke-width%3D%271.5%27/%3E%3C/svg%3E"), linear-gradient(180deg, #0c1f45 0, #0c1f45 150px, #081530 70%, #050b18 100%); background-size: auto, 56px 97px, auto; background-attachment: scroll; }
 .menu .pestana.activa { background: #0c1f45; box-shadow: none; }
 /* Pantallas reales del programa de gestión (27/12) */
-.demo.prog .pf-1 { display: block; margin: 0; }
-.demo.prog .pf-1 img { display: block; width: 100%; height: auto; }
+.demo.prog .pf-1 { display: block; position: relative; margin: 0; padding-bottom: 62.5%; background: #050b18; }
+.demo.prog .pf-1 img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; -webkit-transition: opacity .2s; transition: opacity .2s; }
+.demo.prog .pf-1 img.va { opacity: 1; }
 .pf-tit { margin: 14px 0 6px; font-weight: 900; }
 .pf-tit small { font-weight: 700; color: rgba(255,255,255,.65); margin-left: 6px; }
 .pf-fila { margin: 0 -4px 8px; font-size: 0; }
@@ -723,7 +724,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
             </ul>
             <div class="demo prog">
               <div class="demo-bar"><i></i><i></i><i></i>Gestión Quiniela</div>
-              <a class="pf pf-1" href="img/programa/inicio.jpg" data-t="Panel de gestión"><img src="img/programa/inicio-chica.jpg" width="480" height="300" alt="Panel de gestión, pantalla del programa Gestión Quiniela" loading="lazy"></a>
+              <a class="pf-1" id="pfPasa" href="img/programa/registrar.jpg" aria-label="Pantallas del programa Gestión Quiniela"><img class="va" src="img/programa/registrar-chica.jpg" data-g="img/programa/registrar.jpg" width="480" height="300" alt="Registrar"><img src="img/programa/caja-chica.jpg" data-g="img/programa/caja.jpg" width="480" height="300" alt="Caja diaria"><img src="img/programa/clientes-chica.jpg" data-g="img/programa/clientes.jpg" width="480" height="300" alt="Clientes"><img src="img/programa/estadisticas-chica.jpg" data-g="img/programa/estadisticas.jpg" width="480" height="300" alt="Estadísticas"></a>
             </div>
           </div>
           <!-- Pantallas reales del programa, con datos inventados -->
@@ -1867,6 +1868,18 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   function abrir(i) { fs[i].onclick = function () { desde = fs[i]; mostrar(i); document.getElementById('pfX').focus(); return false; }; }
   for (var i = 0; i < fs.length; i++) abrir(i);
   document.getElementById('pfX').onclick = cerrar;
+  // La imagen de arriba va pasando sola, una por segundo (se frena con una imagen agrandada)
+  var pasa = document.getElementById('pfPasa'), pi = pasa.getElementsByTagName('img'), va = 0;
+  setInterval(function () {
+    if (ver.style.display !== 'none') return;
+    var sig = (va + 1) % pi.length;
+    if (!pi[sig].complete) return;
+    pi[va].className = ''; va = sig; pi[va].className = 'va';
+    pasa.href = pi[va].getAttribute('data-g');
+  }, 1000);
+  pasa.onclick = function () {
+    for (var j = 0; j < fs.length; j++) if (fs[j].href === pasa.href) { desde = pasa; mostrar(j); document.getElementById('pfX').focus(); return false; }
+  };
   document.getElementById('pfAnt').onclick = function () { mostrar(n - 1); };
   document.getElementById('pfSig').onclick = function () { mostrar(n + 1); };
   ver.onclick = function (e) { e = e || window.event; if ((e.target || e.srcElement) === ver) cerrar(); };
