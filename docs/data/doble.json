@@ -1,6 +1,19 @@
 {
  "sorteos": [
   {
+   "concurso": 1011,
+   "fecha": "2026-12-26",
+   "premio": 500000,
+   "ticket": "210094440",
+   "sorteoQuiniela": 12955,
+   "turno": "Nocturna",
+   "prescribe": "2027-01-11",
+   "agencia": "07010-109",
+   "localidad": "Rosario, Santa Fe",
+   "direccion": "JUAN JOSE PASO 6639",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01011_26_12_2026_22_14_23.pdf"
+  },
+  {
    "concurso": 1010,
    "fecha": "2026-12-24",
    "premio": 500000,
@@ -181,20 +194,7 @@
    "localidad": "Rosario, Santa Fe",
    "direccion": "RONDEAU 3138",
    "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00997_09_12_2026_22_23_21.pdf"
-  },
-  {
-   "concurso": 996,
-   "fecha": "2026-12-07",
-   "premio": 500000,
-   "ticket": "210025151",
-   "sorteoQuiniela": 12940,
-   "turno": "Nocturna",
-   "prescribe": "2026-12-22",
-   "agencia": "07670-018",
-   "localidad": "Rosario, Santa Fe",
-   "direccion": "H. DE LA QUINTANA 3199",
-   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00996_07_12_2026_21_53_17.pdf"
   }
  ],
- "actualizado": "2026-12-25T07:29:09.761Z"
+ "actualizado": "2026-12-27T06:54:13.063Z"
 }
