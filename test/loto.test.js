@@ -40,7 +40,7 @@ test('respaldo: lee el pozo y a qué sorteo sigue', () => {
   assert.strictEqual(parsearPozoRespaldo('<p>LOTO PLUS Nro: 3947</p>'), null);
 });
 
-const { parsearLoto, unirPremios, completo, faltanPremios } = require('../loto/fuente-loto.js');
+const { parsearLoto, parsearRespaldo, completarConRespaldo, unirPremios, completo, faltanPremios } = require('../loto/fuente-loto.js');
 const pagLoto = (t5, t4) => `<h2>Sorteo N° 3947 del 26/12/2026</h2><p>NUMERO PLUS: 4</p>
 <h3>TRADICIONAL</h3><p>14 19 25 33 37 40</p><table><tr><th>Aciertos</th><th>Ganadores</th><th>Premio</th></tr><tr><td>6</td><td>Vacante</td><td>$5.227.338.830,00</td></tr><tr><td>5</td><td>${t5}</td></tr><tr><td>4</td><td>${t4}</td></tr></table>
 <h3>MATCH</h3><p>00 14 15 31 37 45</p><table><tr><th>Aciertos</th></tr><tr><td>6</td><td>Vacante</td><td>$3.095.239.457,00</td></tr><tr><td>5</td><td>2</td><td>$9.867.260,70</td></tr><tr><td>4</td><td>126</td><td>$31.324,63</td></tr></table>
@@ -64,4 +64,26 @@ test('con todos los premios queda completo, y una lectura incompleta no los borr
   unirPremios(otra, s);
   assert.deepStrictEqual(otra.modalidades, s.modalidades);
   assert.strictEqual(completo(null), false);
+});
+
+// Texto real de TuJugada (27/12)
+const TUJUGADA = `<h1>LOTO PLUS</h1> Nro: 3947 - 26/12/2026 <b>TRADICIONAL</b> 14 19 25 33 37 40 PREMIOS SORTEO TRADICIONAL Cant Gan. Premio $ 6 Vac. $ 5.227.338.830 5 1 $ 19.734.521 4 343 $ 11.507 N&uacute;mero plus: 4 Obteniendo 6 aciertos en cualquiera de las modalidades se agrega un premio x 2 .
+MATCH 0 14 15 31 37 45 PREMIOS SORTEO MATCH Cant Gan. Premio $ 6 Vac. $ 3.095.239.457 5 2 $ 9.867.260 4 126 $ 31.324 DESQUITE 0 20 22 33 42 44 PREMIOS SORTEO DESQUITE Cant Gan. Premio $ 6 1 $ 430.702.085
+SALE O SALE 3 7 14 16 18 23 PREMIOS SALE O SALE Cant Gan. Premio $ 5 24 $ 2.117.972 PROXIMO POZO LOTO PLUS $ 25.321.000.000`;
+
+test('los premios que faltan se completan con el respaldo', () => {
+  const s = parsearLoto(CEROS);
+  completarConRespaldo(s, parsearRespaldo(TUJUGADA));
+  assert.deepStrictEqual(s.modalidades.tradicional.premios, [
+    { aciertos: 6, ganadores: 0, premio: 5227338830 }, { aciertos: 5, ganadores: 1, premio: 19734521 }, { aciertos: 4, ganadores: 343, premio: 11507 }]);
+  assert.strictEqual(s.modalidades.match.premios[1].premio, 9867260.7); // lo que ya estaba no se toca
+  assert.strictEqual(completo(s), true);
+});
+
+test('el respaldo no se usa si es otro sorteo o tiene otros números', () => {
+  const a = parsearLoto(CEROS), b = parsearLoto(CEROS);
+  completarConRespaldo(a, parsearRespaldo(TUJUGADA.replace('3947', '3946')));
+  completarConRespaldo(b, parsearRespaldo(TUJUGADA.replace('14 19 25', '15 19 25')));
+  assert.strictEqual(completo(a), false);
+  assert.strictEqual(completo(b), false);
 });
