@@ -1158,7 +1158,7 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
     var q = Math.max(30, alto - 8), f = function (x) { return 'font-size:' + Math.round(alto * x) + 'px'; };
     return (clic ? '<a href="' + PUBLICITA + '" target="_blank" rel="noopener">' : '') +
       '<table width="100%" height="' + alto + '"><tr><td align="center" valign="middle">' +
-      '<b style="' + f(0.26) + '">PUBLICIT&Aacute; AQU&Iacute;</b><small style="' + f(0.15) + '">Escribinos por Instagram</small>' +
+      '<b style="' + f(0.26) + '">PUBLICIT&Aacute; AC&Aacute;</b><small style="' + f(0.15) + '">Escribinos por Instagram</small>' +
       '<b class="ig" style="' + f(0.255) + '">@mundoquiniela.ok</b></td><td align="right" valign="middle" style="width:' + (q + 4) + 'px">' +
       '<img src="' + PUBLICITA_QR + '" alt="QR de Instagram" style="width:' + q + 'px;height:' + q + 'px"></td></tr></table>' + (clic ? '</a>' : '');
   }
@@ -1189,7 +1189,7 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
     for (i = 0; i < libres.length; i++) { m = 0; for (k = 1; k < 3; k++) if (r[k].length < r[m].length) m = k; r[m].push(libres[i]); }
     return r;
   }
-  /* siempre 3 lugares (16/12): los libres dicen "Publicitá aquí" */
+  /* siempre 3 lugares (16/12): los libres dicen "Publicitá acá" */
   function propTick(S) {
     var L = propDeAhora(), ahora = new Date().getTime(), n = L.length ? 3 : 0, k;
     if (n !== propN) { propN = n; propFirma = ''; propSlots = []; if (window.ajustar) ajustar(); return; }
