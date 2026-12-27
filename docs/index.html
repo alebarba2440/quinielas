@@ -1052,7 +1052,7 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
 #propCel { display: none; }
 #propPC { display: none; }
 @media (min-width: 761px) {
-  #propPC { display: -webkit-box; display: -webkit-flex; display: flex; gap: 8px; margin: 4px 12px 0; }
+  #propPC { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; gap: 8px; margin: 4px 12px 0; }
   #propPC .lugar { -webkit-box-flex: 1; -webkit-flex: 1 1 0; flex: 1 1 0; min-width: 0; background: #0d0d0d; border: 1px solid rgba(255,255,255,.18); border-radius: 12px; overflow: hidden; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
   #propPC .pc { display: block; width: 100%; height: 100%; text-align: center; line-height: 0; -webkit-animation: propEntra .5s; animation: propEntra .5s; }
   #propPC .pc img { max-width: 100%; height: auto; width: auto; vertical-align: middle; }
@@ -1435,7 +1435,8 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
     if (!pie) return;
     if (!propPC) { propPC = document.createElement('div'); propPC.id = 'propPC'; pie.parentNode.insertBefore(propPC, pie); }
     if (!/sinPie/.test(document.body.className)) document.body.className += ' sinPie';
-    var n = 3, H = Math.max(70, Math.min(160, Math.round((window.innerHeight || 800) * 0.14)));   /* más altas sin el pie (16/12) */
+    var n = 3, ancho = Math.floor(((document.documentElement.clientWidth || window.innerWidth) - 40) / 3);
+    var H = Math.min(Math.round((ancho - 2) / 4) + 2, Math.max(70, Math.min(160, Math.round((window.innerHeight || 800) * 0.14))));   /* 4 a 1 (27/12): la foto de 1200 x 300 entra justa */
     var base = 'pc|' + H + '|' + L.length;
     if (propFirma.split('#')[0] !== base) { propSlots = []; for (var s = 0; s < n; s++) propSlots.push({ desde: ahora }); }
     var ids = [], reparto = propLugares(L);
@@ -1452,8 +1453,9 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
     propPC.style.height = H + 'px';
     for (var m = 0; m < n; m++) {
       var lugar = document.createElement('div'), z = propSlots[m];
+      lugar.style.maxWidth = ((H - 2) * 4 + 2) + 'px';
       lugar.className = 'lugar' + (z.i < 0 ? ' vacio' : '');
-      lugar.appendChild(z.i < 0 ? propLibre(H) : propCaja(L[z.i], H - 4, z.f));
+      lugar.appendChild(z.i < 0 ? propLibre(H) : propCaja(L[z.i], H - 2, z.f));
       propPC.appendChild(lugar);
     }
     propPC.style.display = '';
