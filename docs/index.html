@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- 22/12 (pedido de Alejandro): esta página queda para celulares y tablets; las PC y las teles, viejas o nuevas, pasan a la versión TV.
-       Solo en las webs oficiales (juntosapp.com.ar/quinielas y github.io): las páginas de agencia no cambian, porque su /tv
+       Solo en las webs oficiales (mundoquiniela.com/quinielas y github.io): las páginas de agencia no cambian, porque su /tv
        tiene límite de pantallas a la vez. Con ?normal=1 no salta. JavaScript viejo (ES3) por las teles viejas. -->
   <script type="text/javascript">
   (function () {
-    var L = location, juntos = /(^|\.)juntosapp\.com\.ar$/i.test(L.hostname) && /^\/(juntos\/)?quinielas(\/|$)/i.test(L.pathname);
+    var L = location, juntos = /(^|\.)mundoquiniela\.com$/i.test(L.hostname) && /^\/(juntos\/)?quinielas(\/|$)/i.test(L.pathname);
     if (!juntos && !/\.github\.io$/i.test(L.hostname)) return;
     if (/[?&]normal=1/.test(L.search)) return;
     var n = navigator, ua = n.userAgent || '', dedos = n.maxTouchPoints;
@@ -20,8 +20,8 @@
       else if (/macintosh|linux/i.test(ua) && !/cros/i.test(ua)) movil = dedos > 1;   // iPad y tablets Android que se presentan como computadora
       else movil = /mobi|tablet(?! pc)/i.test(ua);
     }
-    // Desde github.io va a juntosapp por http, como el botón Versión TV: github.io/tv no trae las propagandas del panel y las teles viejas no abren https
-    if (!movil) L.replace((juntos ? L.protocol + '//' + L.host : 'http://juntosapp.com.ar') + '/tv');
+    // Desde github.io va a mundoquiniela.com por http, como el botón Versión TV: github.io/tv no trae las propagandas del panel y las teles viejas no abren https
+    if (!movil) L.replace((juntos ? L.protocol + '//' + L.host : 'http://mundoquiniela.com') + '/tv');
   })();
   </script>
   <!-- Que el navegador del celular no convierta palabras, fechas o números en enlaces (a Google, al teléfono, al calendario) -->
@@ -251,7 +251,7 @@ function leerCalendario() {
   const a = fetch('data/calendario.json?t=' + Date.now()).then((r) => r.json()).then((c) => { if (c && c.sinSorteos) calOficial = c; }).catch(() => {});
   // el panel puede tardar: como mucho 4 s, si no se sigue con lo que hay
   const b = Promise.race([
-    fetch('https://juntosapp.com.ar/panel/api.php?t=' + Date.now()).then((r) => r.json()).then((p) => { if (p && typeof p === 'object') calPanel = p.cal || {}; }).catch(() => {}),
+    fetch('https://mundoquiniela.com/panel/api.php?t=' + Date.now()).then((r) => r.json()).then((p) => { if (p && typeof p === 'object') calPanel = p.cal || {}; }).catch(() => {}),
     new Promise((ok) => setTimeout(ok, 4000)),
   ]);
   return Promise.all([a, b]).then(() => { CAL = mezclarCal(calOficial || {}, calPanel || {}); });
@@ -451,7 +451,7 @@ document.addEventListener('keydown', function (e) {
   irPoceados();
 }, true);
 function irPoceados() {
-  location.href = /juntosapp/.test(location.hostname) ? location.protocol + '//' + location.host + '/tv1' : 'tv1.html';   // absoluta: /quinielas de juntosapp tiene <base> a github (9/12)
+  location.href = /mundoquiniela/.test(location.hostname) ? location.protocol + '//' + location.host + '/tv1' : 'tv1.html';   // absoluta: /quinielas de mundoquiniela tiene <base> a github (9/12)
 }
 // Letras en PC (pedido 1/12): H = hoy, A = ayer, Z = antes de ayer, X = el día anterior (días con sorteo)
 var TECLAS_DIA = { 72: 0, 65: 1, 90: 2, 88: 3 };
@@ -1014,7 +1014,7 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   setTimeout(ola, 1000);
 })();
 </script>
-<!-- Carteles (pedido 2/12): Quini 6 miercoles/sabado y carteles propios del panel (juntosapp.com.ar/panel).
+<!-- Carteles (pedido 2/12): Quini 6 miercoles/sabado y carteles propios del panel (mundoquiniela.com/panel).
      Cada uno con sus dias, cada cuanto sale y cuanto dura; nunca mientras se sortea una quiniela. -->
 <style type="text/css">
 #avisoQ6 { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 9999; background: rgba(0,0,0,.45); opacity: 0; -webkit-transition: opacity .4s; transition: opacity .4s; }
@@ -1091,16 +1091,16 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   /* Ajustes del panel; si no responde, quedan estos (los carteles del Quini 6 como estaban) */
   var P = { avisoMiercoles: true, avisoSabado: true, q6: { mie: { cada: 1, dura: 4 }, sab: { cada: 1, dura: 4 } }, carteles: [] };
   var recargaVista = null, proximo = {}, mostrando = false, libreDesde = 0, PAUSA = 20000; /* entre un cartel y otro, al menos 20 s */
-  /* la tele entra por el proxy de juntosapp: esta cadena la reescribe el proxy igual que los datos */
+  /* la tele entra por el proxy de mundoquiniela: esta cadena la reescribe el proxy igual que los datos */
   var FLOR = ['img/flor-16x9.jpg', 'img/flor-1x1.jpg'];
   var PX = "pedir('data/".substring(7);
-  /* dibujo del cartel Pubi: en la tele va por el proxy de juntosapp (la tele no abre https); se baja recien cuando le toca salir */
+  /* dibujo del cartel Pubi: en la tele va por el proxy de mundoquiniela (la tele no abre https); se baja recien cuando le toca salir */
   var PUBI = PX === 'data/' ? 'img/pubi.png?v=4' : PX.replace('data/', '') + 'img/pubi.png';
   var MARTHA = PX === 'data/' ? 'img/martha.png?v=3' : PX.replace('data/', '') + 'img/martha-tv.png&v=3';
   /* imagenes nuevas del Quini 6 (se eligen en el panel): en la tele por el proxy; se bajan recien cuando les toca salir */
   var Q6N = { avisoQ6mN: 'quini6-miercoles-nueva', avisoQ6sN: 'quini6-sabado-nueva' };
   function q6URL(id) { return PX === 'data/' ? 'img/' + Q6N[id] + '' + '.png?v=8' : PX.replace('data/', '') + 'img/' + Q6N[id] + '' + '.png&v=8'; }
-  function fotoURL(id) { return PX === 'data/' ? 'https://juntosapp.com.ar/panel/api.php?foto=' + id : PX + id; }
+  function fotoURL(id) { return PX === 'data/' ? 'https://mundoquiniela.com/panel/api.php?foto=' + id : PX + id; }
   function aplicarPanel(p) {
     if (!p) return;
     P = p;
@@ -1117,7 +1117,7 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
       if (x.readyState !== 4 || x.status !== 200) return;
       try { aplicarPanel(JSON.parse(x.responseText)); } catch (e) {}
     };
-    x.open('GET', 'https://juntosapp.com.ar/panel/api.php?t=' + new Date().getTime(), true);
+    x.open('GET', 'https://mundoquiniela.com/panel/api.php?t=' + new Date().getTime(), true);
     x.send(null);
   }
   leerPanel(); setInterval(leerPanel, 60000);
@@ -1521,10 +1521,10 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
 #sorteos .sorteo.sin-datos span { color: #5b6472 !important; opacity: 1 !important; }
 </style>
 <script>
-// Cuenta esta pantalla en el panel cuando la página se abre por github.io (las de juntosapp ya traen su aviso). Marca propia del aparato, sin IP (21/12)
+// Cuenta esta pantalla en el panel cuando la página se abre por github.io (las de mundoquiniela ya traen su aviso). Marca propia del aparato, sin IP (21/12)
 (function () {
   if (!/\.github\.io$/i.test(location.hostname)) return;
-  var ok = /^mq[a-z0-9]{12,16}$/, mia = '', ido = false, U = 'https://juntosapp.com.ar/tv/index.php?f=latido&p=web&g=github&';
+  var ok = /^mq[a-z0-9]{12,16}$/, mia = '', ido = false, U = 'https://mundoquiniela.com/tv/index.php?f=latido&p=web&g=github&';
   function azar() { return (Math.random().toString(36) + '000000').substr(2, 7); }
   function marca() {
     if (mia) return mia;

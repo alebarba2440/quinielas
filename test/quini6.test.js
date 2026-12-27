@@ -108,7 +108,7 @@ test('Santa Fe a medias no se usa', () => {
   assert.equal(parsearSantaFe('<p>Sorteo 3430 Tradicional 22 30 33</p>'), null);
 });
 
-// Formato real del extracto de Santa Fe (visto por juntosapp.com.ar/q6/santafe.php el 1/12/2026)
+// Formato real del extracto de Santa Fe (visto por mundoquiniela.com/q6/santafe.php el 1/12/2026)
 const SANTAFE_REAL = `<title>Extracto Quini6</title><div>Procesando...</div><h2>Quini 6</h2>
 <ul><li>Noviembre 2026</li><li>Octubre 2026</li></ul><ul><li>Domingo 29 - 3430</li><li>Miércoles 25 - 3429</li><li>Domingo 22 - 3428</li></ul>
 <a href="https://jasper2.loteriasantafe.gov.ar/visualizaExtracto.php?param_ID_sor=4003430">Ver extracto oficial</a>

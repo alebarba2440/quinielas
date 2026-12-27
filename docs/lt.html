@@ -219,7 +219,7 @@ html.mq .marca img { height: 84px; }
     var mqM = document.querySelector('.marca'), mqV = document.querySelector('.volver');
     mqM.setAttribute('aria-label', 'Mundo Quiniela');
     mqM.innerHTML = '<img src="img/logo-mundo-quiniela.png" alt="Mundo Quiniela">';
-    mqV.href = /juntosapp\.com\.ar$/.test(location.hostname) ? location.protocol + '//' + location.host + '/principal' : 'inicio.html'; mqV.textContent = 'Inicio';
+    mqV.href = /mundoquiniela\.com$/.test(location.hostname) ? location.protocol + '//' + location.host + '/principal' : 'inicio.html'; mqV.textContent = 'Inicio';
     document.title = document.title.replace('Agencia Bertolini', 'Mundo Quiniela');
   }
   </script>
@@ -506,7 +506,7 @@ pintarJugadas();
 cargar();
 setInterval(cargar, 120000);
 </script>
-<!-- Carteles (pedido 2/12): Quini 6 miercoles/sabado y carteles propios del panel (juntosapp.com.ar/panel).
+<!-- Carteles (pedido 2/12): Quini 6 miercoles/sabado y carteles propios del panel (mundoquiniela.com/panel).
      Cada uno con sus dias, cada cuanto sale y cuanto dura; nunca mientras se sortea una quiniela. -->
 <style type="text/css">
 #avisoQ6 { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 9999; background: rgba(0,0,0,.45); opacity: 0; -webkit-transition: opacity .4s; transition: opacity .4s; }
@@ -549,16 +549,16 @@ setInterval(cargar, 120000);
   /* Ajustes del panel; si no responde, quedan estos (los carteles del Quini 6 como estaban) */
   var P = { avisoMiercoles: true, avisoSabado: true, q6: { mie: { cada: 1, dura: 4 }, sab: { cada: 1, dura: 4 } }, carteles: [] };
   var recargaVista = null, proximo = {}, mostrando = false, libreDesde = 0, PAUSA = 20000; /* entre un cartel y otro, al menos 20 s */
-  /* la tele entra por el proxy de juntosapp: esta cadena la reescribe el proxy igual que los datos */
+  /* la tele entra por el proxy de mundoquiniela: esta cadena la reescribe el proxy igual que los datos */
   var FLOR = ['img/flor-16x9.jpg', 'img/flor-1x1.jpg'];
   var PX = "pedir('data/".substring(7);
-  /* dibujo del cartel Pubi: en la tele va por el proxy de juntosapp (la tele no abre https); se baja recien cuando le toca salir */
+  /* dibujo del cartel Pubi: en la tele va por el proxy de mundoquiniela (la tele no abre https); se baja recien cuando le toca salir */
   var PUBI = PX === 'data/' ? 'img/pubi.png?v=4' : PX.replace('data/', '') + 'img/pubi.png';
   var MARTHA = PX === 'data/' ? 'img/martha.png?v=3' : PX.replace('data/', '') + 'img/martha-tv.png&v=3';
   /* imagenes nuevas del Quini 6 (se eligen en el panel): en la tele por el proxy; se bajan recien cuando les toca salir */
   var Q6N = { avisoQ6mN: 'quini6-miercoles-nueva', avisoQ6sN: 'quini6-sabado-nueva' };
   function q6URL(id) { return PX === 'data/' ? 'img/' + Q6N[id] + '' + '.png?v=8' : PX.replace('data/', '') + 'img/' + Q6N[id] + '' + '.png&v=8'; }
-  function fotoURL(id) { return PX === 'data/' ? 'https://juntosapp.com.ar/panel/api.php?foto=' + id : PX + id; }
+  function fotoURL(id) { return PX === 'data/' ? 'https://mundoquiniela.com/panel/api.php?foto=' + id : PX + id; }
   function aplicarPanel(p) {
     if (!p) return;
     P = p;
@@ -575,7 +575,7 @@ setInterval(cargar, 120000);
       if (x.readyState !== 4 || x.status !== 200) return;
       try { aplicarPanel(JSON.parse(x.responseText)); } catch (e) {}
     };
-    x.open('GET', 'https://juntosapp.com.ar/panel/api.php?t=' + new Date().getTime(), true);
+    x.open('GET', 'https://mundoquiniela.com/panel/api.php?t=' + new Date().getTime(), true);
     x.send(null);
   }
   leerPanel(); setInterval(leerPanel, 60000);
@@ -800,10 +800,10 @@ setInterval(cargar, 120000);
 })();
 </script>
 <script>
-// Cuenta esta pantalla en el panel cuando la página se abre por github.io (las de juntosapp ya traen su aviso). Marca propia del aparato, sin IP (21/12)
+// Cuenta esta pantalla en el panel cuando la página se abre por github.io (las de mundoquiniela ya traen su aviso). Marca propia del aparato, sin IP (21/12)
 (function () {
   if (!/\.github\.io$/i.test(location.hostname)) return;
-  var ok = /^mq[a-z0-9]{12,16}$/, mia = '', ido = false, U = 'https://juntosapp.com.ar/tv/index.php?f=latido&p=web&g=github&';
+  var ok = /^mq[a-z0-9]{12,16}$/, mia = '', ido = false, U = 'https://mundoquiniela.com/tv/index.php?f=latido&p=web&g=github&';
   function azar() { return (Math.random().toString(36) + '000000').substr(2, 7); }
   function marca() {
     if (mia) return mia;
