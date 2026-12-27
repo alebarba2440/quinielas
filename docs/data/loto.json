@@ -23,13 +23,13 @@
       },
       {
        "aciertos": 5,
-       "ganadores": 0,
-       "premio": 0
+       "ganadores": 1,
+       "premio": 19734521.4
       },
       {
        "aciertos": 4,
-       "ganadores": 0,
-       "premio": 0
+       "ganadores": 343,
+       "premio": 11507
       }
      ]
     },
@@ -51,13 +51,13 @@
       },
       {
        "aciertos": 5,
-       "ganadores": 0,
-       "premio": 0
+       "ganadores": 2,
+       "premio": 9867260.7
       },
       {
        "aciertos": 4,
-       "ganadores": 0,
-       "premio": 0
+       "ganadores": 126,
+       "premio": 31324.63
       }
      ]
     },
@@ -694,11 +694,12 @@
    }
   }
  ],
- "actualizado": "2026-12-27T01:46:40.022Z",
+ "actualizado": "2026-12-27T17:36:51.489Z",
  "fuente": "carga manual (quini-6-resultados.com.ar/loto)",
  "proximo": {
   "sorteo": 3948,
   "fecha": "2026-12-30",
-  "hora": "22:00"
+  "hora": "22:00",
+  "pozo": 25321000000
  }
 }

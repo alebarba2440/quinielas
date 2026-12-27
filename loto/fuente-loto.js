@@ -162,6 +162,9 @@ async function actualizar() {
     MODS.forEach(({ id }) => {
       if (!s.modalidades[id].premios.length && viejo.modalidades && viejo.modalidades[id] && viejo.modalidades[id].premios)
         s.modalidades[id].premios = viejo.modalidades[id].premios;
+      // Filas en "Vacante $0": la página todavía no cargó esos ganadores (pasó el 26/12). Queda lo que ya había.
+      const antes = (viejo.modalidades && viejo.modalidades[id] && viejo.modalidades[id].premios) || [];
+      s.modalidades[id].premios = s.modalidades[id].premios.map((x) => (!x.ganadores && !x.premio && antes.find((y) => y.aciertos === x.aciertos)) || x);
     });
     if (s.plus == null && viejo.plus != null) s.plus = viejo.plus;
   }
@@ -173,8 +176,8 @@ async function actualizar() {
     datos.proximo = proximoSorteo(ult);
     if (viejoPozo) datos.proximo.pozo = viejoPozo;
   }
-  // Pozo estimado del próximo (Lotería de Neuquén, loto/pozo-loto.js). Si falla, queda el que había.
-  try { aplicarPozo(datos, await leerPozo()); } catch (e) { console.warn(`Pozo del Loto: ${e.message}`); }
+  // Pozo estimado del próximo (loto/pozo-loto.js: Lotería de Neuquén y, si tarda, TuJugada). Si falla, queda el que había.
+  try { aplicarPozo(datos, await leerPozo(datos.proximo)); } catch (e) { console.warn(`Pozo del Loto: ${e.message}`); }
   if (JSON.stringify([datos.sorteos, datos.proximo || null]) === antes) return false;
   datos.actualizado = new Date().toISOString();
   fs.writeFileSync(ARCHIVO, JSON.stringify(datos, null, 1) + '\n');
