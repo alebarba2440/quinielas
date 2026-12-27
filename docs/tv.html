@@ -1147,9 +1147,25 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
   function propSeg(c) { return Math.max(3, (c.seg * 1) || (P.prop && P.prop.seg) || 6) * 1000; }
   /* hasta 3 fotos por propaganda (16/12): pasan todas y despues sigue la otra propaganda */
   function propFotos(c) { var r = [c.foto], m = c.mas || [], i; for (i = 0; i < m.length && r.length < 3; i++) if (m[i]) r.push(m[i]); return r; }
+  /* clic (27/12): las PC también ven esta página; en ellas la foto abre el WhatsApp o la web que se cargó en el panel. En las teles no hace nada */
+  var ES_PC = /Windows NT|Macintosh|X11|CrOS/.test(navigator.userAgent) && !/TV|Tizen|Web0S|NetCast|BRAVIA|HbbTV|CrKey|AFT|Android/i.test(navigator.userAgent);
+  function propLink(c) {
+    if (!ES_PC || !c.link || !c.toque) return '';
+    var u = String(c.link), n;
+    if (c.toque === 'wsp') { n = u.replace(/\D/g, '').replace(/^0+/, ''); return n ? 'https://wa.me/' + (/^54/.test(n) ? n : '549' + n) : ''; }
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    return u.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
   /* ajustar() pregunta cuántas hay para dejarles lugar */
   window.propCuantasTV = function () { return propN; };
   window.propPintarTV = function (S) { propFirma = ''; propTick(S); };
+  /* en cuál de los 3 lugares va cada una (27/12): el que se eligió en el panel (lugar 1, 2 o 3); las que no tienen, al más vacío */
+  function propLugares(L) {
+    var r = [[], [], []], libres = [], i, k, m;
+    for (i = 0; i < L.length; i++) { k = L[i].lugar * 1; if (k >= 1 && k <= 3) r[k - 1].push(i); else libres.push(i); }
+    for (i = 0; i < libres.length; i++) { m = 0; for (k = 1; k < 3; k++) if (r[k].length < r[m].length) m = k; r[m].push(libres[i]); }
+    return r;
+  }
   /* siempre 3 lugares (16/12): los libres dicen "Publicitá aquí" */
   function propTick(S) {
     var L = propDeAhora(), ahora = new Date().getTime(), n = L.length ? 3 : 0, k;
@@ -1161,10 +1177,10 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
     if (!caja) return;
     var H = S || pie.offsetHeight || 80;
     while (propSlots.length < n) propSlots.push({ i: -1, f: 0, desde: ahora });
-    var clave = H + '|' + L.length;
+    var clave = H + '|' + L.length, reparto = propLugares(L);
     for (k = 0; k < n; k++) {
-      var sl = propSlots[k], mios = [], pos = -1;
-      for (var j = k; j < L.length; j += n) { if (j === sl.i) pos = mios.length; mios.push(j); }
+      var sl = propSlots[k], mios = reparto[k], pos = -1;
+      for (var j = 0; j < mios.length; j++) if (mios[j] === sl.i) pos = j;
       if (!mios.length) { sl.i = -1; clave += '|libre'; continue; }
       if (pos < 0) { sl.i = mios[0]; sl.f = 0; pos = 0; sl.desde = ahora; }
       if (sl.f >= propFotos(L[sl.i]).length) sl.f = 0;
@@ -1174,7 +1190,7 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
         sl.desde = ahora;
       }
       var c = L[sl.i];
-      clave += '|' + c.id + propFotos(c)[sl.f] + c.ajuste;
+      clave += '|' + c.id + propFotos(c)[sl.f] + c.ajuste + propLink(c);
     }
     if (clave === propFirma) return;
     propFirma = clave;
@@ -1185,9 +1201,9 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
           '<b>PUBLICIT&Aacute; AQU&Iacute;</b><br><small>Tu marca en este lugar</small></td></tr></table></div></td>';
         continue;
       }
-      var p = L[propSlots[k].i];
-      h += '<td><div class="lugar" style="height:' + alto + 'px;line-height:' + alto + 'px">' +
-        '<img src="' + fotoURL(propFotos(p)[propSlots[k].f] || p.foto) + '" alt="" style="' + (p.ajuste === 'ancho' ? 'width:100%' : 'max-width:100%;max-height:' + alto + 'px') + '"></div></td>';
+      var p = L[propSlots[k].i], u = propLink(p);
+      h += '<td><div class="lugar" style="height:' + alto + 'px;line-height:' + alto + 'px">' + (u ? '<a href="' + u + '" target="_blank" rel="noopener">' : '') +
+        '<img src="' + fotoURL(propFotos(p)[propSlots[k].f] || p.foto) + '" alt="" style="' + (p.ajuste === 'ancho' ? 'width:100%' : 'max-width:100%;max-height:' + alto + 'px') + '">' + (u ? '</a>' : '') + '</div></td>';
     }
     caja.innerHTML = h + '</tr></table>';
     caja.style.display = 'block';
