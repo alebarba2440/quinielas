@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { parsearPozoLoto, aplicarPozo } = require('../loto/pozo-loto.js');
+const { parsearPozoLoto, parsearPozoRespaldo, aplicarPozo } = require('../loto/pozo-loto.js');
 
 // Imita la página de resultados de la Lotería de Neuquén: primero el Loto Plus y abajo el Loto5 Plus
 const HTML = `<html><body>
@@ -31,4 +31,11 @@ test('solo pone el pozo si es del mismo próximo sorteo', () => {
   assert.strictEqual(aplicarPozo(d, { fecha: '2026-12-19', pozo: 25316000000 }), true);
   assert.strictEqual(d.proximo.pozo, 25316000000);
   assert.strictEqual(aplicarPozo(d, { fecha: '2026-12-19', pozo: 25316000000 }), false);
+});
+
+test('respaldo: lee el pozo y a qué sorteo sigue', () => {
+  const pag = (n) => `<h2>Sorteo Nro. ${n}</h2><p>26/12/2026</p><td>TRADICIONAL $ 5.227.338.830</td><b>PROXIMO POZO LOTO PLUS</b><br><b>$ 25.321.000.000</b>`;
+  assert.deepStrictEqual(parsearPozoRespaldo(pag(3947)), { sorteo: 3947, pozo: 25321000000 });
+  assert.strictEqual(parsearPozoRespaldo('<b>PROXIMO POZO LOTO PLUS</b> $ 25.321.000.000'), null);
+  assert.strictEqual(parsearPozoRespaldo('<p>Sorteo Nro. 3947</p>'), null);
 });

@@ -173,8 +173,8 @@ async function actualizar() {
     datos.proximo = proximoSorteo(ult);
     if (viejoPozo) datos.proximo.pozo = viejoPozo;
   }
-  // Pozo estimado del próximo (Lotería de Neuquén, loto/pozo-loto.js). Si falla, queda el que había.
-  try { aplicarPozo(datos, await leerPozo()); } catch (e) { console.warn(`Pozo del Loto: ${e.message}`); }
+  // Pozo estimado del próximo (loto/pozo-loto.js: Lotería de Neuquén y, si tarda, TuJugada). Si falla, queda el que había.
+  try { aplicarPozo(datos, await leerPozo(datos.proximo)); } catch (e) { console.warn(`Pozo del Loto: ${e.message}`); }
   if (JSON.stringify([datos.sorteos, datos.proximo || null]) === antes) return false;
   datos.actualizado = new Date().toISOString();
   fs.writeFileSync(ARCHIVO, JSON.stringify(datos, null, 1) + '\n');

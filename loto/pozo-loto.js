@@ -4,6 +4,10 @@
 // Ojo: abajo está el bloque del Loto5 Plus con la misma frase y un pozo chico (enlace a extracto/loto5plus);
 // por eso se elige el bloque cuyo enlace es el del Loto Plus.
 //
+// Respaldo (27/12): Neuquén tarda uno o dos días en poner el pozo nuevo y la hoja impresa salía sin pozo.
+// Mientras tanto se usa TuJugada, que muestra "Sorteo Nro. 3947 ... PROXIMO POZO LOTO PLUS $ 25.321.000.000".
+// Solo vale si ese sorteo es el anterior al próximo; cuando Neuquén publica el suyo, queda el de Neuquén.
+//
 // Está FUERA de scripts/ a propósito: un cambio en scripts/** reinicia el robot de las quinielas.
 // Lo corren el robot de poceados (después de leer el Loto) y el de otros juegos (otros.yml, cada 20 min),
 // así el pozo aparece apenas lo publica la lotería y no recién la noche del sorteo.
@@ -17,6 +21,7 @@ const https = require('node:https');
 const { execSync } = require('node:child_process');
 
 const URL_POZO = process.env.LOTO_POZO_URL || 'https://ijan-neuquen.com/resultados/';
+const URL_RESPALDO = process.env.LOTO_POZO_RESPALDO_URL || 'https://www.tujugada.com.ar/loto.asp';
 const ARCHIVO = path.join(__dirname, '..', 'docs', 'data', 'loto.json');
 
 function pedirHtml(url, saltos = 0) {
@@ -90,6 +95,18 @@ function parsearPozoLoto(html) {
   return b ? { fecha: b.fecha, pozo: b.pozo } : null;
 }
 
+// Página de TuJugada → { sorteo, pozo }: el sorteo ya jugado y el pozo del que sigue, o null
+function parsearPozoRespaldo(html) {
+  const t = textoConEnlaces(html).replace(/\[\[[^\]]*\]\]/g, ' ').replace(/\s+/g, ' ');
+  const p = t.match(/PR[OÓ]XIMO\s+POZO\s+LOTO\s+PLUS[^$\d]{0,40}\$\s*(\d[\d.,]*)/i);
+  if (!p) return null;
+  // El número de sorteo más cercano antes del pozo
+  const nros = [...t.slice(0, p.index).matchAll(/Sorteo\s*(?:Nro\.?|N[°º])?\s*:?\s*(\d{1,2}\.?\d{3})\b/gi)];
+  const pozo = plata(p[1]);
+  if (!nros.length || !(pozo >= 1e9)) return null;
+  return { sorteo: Number(nros[nros.length - 1][1].replace('.', '')), pozo };
+}
+
 // Pone el pozo en datos.proximo si es del mismo sorteo (misma fecha). Devuelve true si cambió algo.
 function aplicarPozo(datos, p) {
   if (!p || !datos.proximo || datos.proximo.fecha !== p.fecha) return false;
@@ -98,19 +115,29 @@ function aplicarPozo(datos, p) {
   return true;
 }
 
-async function leerPozo() {
-  const p = parsearPozoLoto(await pedirHtml(URL_POZO));
-  if (p) console.log(`Pozo del Loto (${URL_POZO}): ${JSON.stringify(p)}`);
-  else console.warn(`${URL_POZO}: no encontré el pozo estimado del Loto Plus`);
-  return p;
+// Pozo para datos.proximo: primero Neuquén (oficial); si todavía no tiene el de ese sorteo, el respaldo.
+async function leerPozo(proximo) {
+  if (!proximo) return null;
+  try {
+    const p = parsearPozoLoto(await pedirHtml(URL_POZO));
+    if (!p) console.warn(`${URL_POZO}: no encontré el pozo estimado del Loto Plus`);
+    else {
+      console.log(`Pozo del Loto (${URL_POZO}): ${JSON.stringify(p)}`);
+      if (p.fecha === proximo.fecha) return p;
+      console.log(`El pozo es del ${p.fecha} y el próximo sorteo guardado es del ${proximo.fecha}: no lo uso`);
+    }
+  } catch (e) { console.warn(`Pozo del Loto: ${e.message}`); }
+  // Con un pozo ya cargado para este sorteo no hace falta el respaldo
+  if (proximo.pozo) return null;
+  const r = parsearPozoRespaldo(await pedirHtml(URL_RESPALDO));
+  console.log(`Pozo del Loto, respaldo (${URL_RESPALDO}): ${JSON.stringify(r)}`);
+  return r && r.sorteo + 1 === proximo.sorteo ? { fecha: proximo.fecha, pozo: r.pozo } : null;
 }
 
 async function actualizar() {
   let datos;
   try { datos = JSON.parse(fs.readFileSync(ARCHIVO, 'utf8')); } catch { return false; }
-  const p = await leerPozo();
-  if (p && datos.proximo && datos.proximo.fecha !== p.fecha)
-    console.log(`El pozo es del ${p.fecha} y el próximo sorteo guardado es del ${datos.proximo.fecha}: no lo uso`);
+  const p = await leerPozo(datos.proximo);
   if (!aplicarPozo(datos, p)) return false;
   datos.actualizado = new Date().toISOString();
   fs.writeFileSync(ARCHIVO, JSON.stringify(datos, null, 1) + '\n');
@@ -137,4 +164,4 @@ if (require.main === module) {
     .catch((e) => { console.error(`Pozo del Loto: ${e.message}`); process.exit(1); });
 }
 
-module.exports = { parsearPozoLoto, aplicarPozo, leerPozo };
+module.exports = { parsearPozoLoto, parsearPozoRespaldo, aplicarPozo, leerPozo };
