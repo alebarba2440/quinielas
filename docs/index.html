@@ -1060,9 +1060,14 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   #propPC .pc.ancho img { width: 100%; height: 100%; max-height: none !important; object-fit: cover; }
   #propPC .pc.ancho:before { display: none; }
   #propPC .lugar.vacio { border: 1px dashed rgba(255,255,255,.28); background: rgba(0,0,0,.35); }
-  #propPC .libre { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; text-align: center; width: 100%; }
-  #propPC .libre b { color: #fff; font-weight: 900; letter-spacing: .08em; font-size: 20px; line-height: 1.1; }
-  #propPC .libre small { color: rgba(255,255,255,.6); font-size: 12px; margin-top: 3px; }
+  #propPC .libre { width: 100%; }
+  #propPC .libre table { border: 0; border-collapse: collapse; width: 100%; }
+  #propPC .libre td { padding: 0; line-height: 1.15; color: #fff; text-align: center; white-space: nowrap; }
+  #propPC .libre b { display: block; font-weight: 900; letter-spacing: .04em; }
+  #propPC .libre b.ig { color: #ffd35c; letter-spacing: 0; }
+  #propPC .libre small { display: block; font-weight: 700; color: #ddd; }
+  #propPC .libre a { display: block; color: #fff; text-decoration: none; }
+  #propPC .libre img { display: block; margin: 0 4px 0 0; -webkit-border-radius: 6px; border-radius: 6px; }
   /* con propagandas (16/12): sin el pie (hora y punto del robot), las propagandas más altas usan ese lugar */
   body.sinPie > footer, body.sinPie main ~ footer { display: none !important; }
   body.sinPie #propPC { margin-bottom: 8px; }
@@ -1417,9 +1422,19 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
   function propLibre(H) {
     var d = document.createElement('div');
     d.className = 'libre';
-    d.style.height = (H - 4) + 'px';
-    d.innerHTML = '<b>PUBLICIT\u00c1 AQU\u00cd</b><small>Tu marca en este lugar</small>';
+    d.innerHTML = libreHTML(H - 2, true);
     return d;
+  }
+  /* lugares libres (27/12, pedido): la dirección de Instagram para leer y el QR para escanear (abre el mensaje directo a
+     mundoquiniela.ok, lo mismo que el clic en la PC). La medida es la del lugar: todo sale en proporción al alto */
+  var PUBLICITA = 'https://ig.me/m/mundoquiniela.ok', PUBLICITA_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVwAAAFcAQAAAACsbTuBAAABRUlEQVR42u2bUQ4CIQxEiRfg/rfkBqsuhQ7sJuqnmUeM0aVfzct02mo5vj+tEEwwwQT34DJPfX9+PYz3ulwd7VF+OAT/e/DJRg1SAoY6mKnLFWx4shGiMYSii8l2BRvubHTRaPkVNmBDwQgTAhuwcfEb/Ql+AzaWPmV70ad4s7F3tafZuGt4SZ2jbkyD0Ycbs40NVNANbzZUN2L81Z1GKYMTUudXU4ZEqIDk1SwxsOHKxiwoAYOMRkcYqbNkY6sjNVct+A38hupGWlPhBDZMe9gm843r6AO/wXzjkF2b9LP4DWpKFBEddKAb6IboRq7bpt9gLmqsG6kPa7ei6zbYcGTjbg+bfUq2uqTOkY1EokuHUDGvYMOcjcVytFVYYAM2trLS2LXhN+5+S6ztDGx49ynpN2QDOwSE1FnPN/gnF8EEE/wp+AkbEHs6VP68tQAAAABJRU5ErkJggg==';
+  function libreHTML(alto, clic) {
+    var q = Math.max(30, alto - 8), f = function (x) { return 'font-size:' + Math.round(alto * x) + 'px'; };
+    return (clic ? '<a href="' + PUBLICITA + '" target="_blank" rel="noopener">' : '') +
+      '<table width="100%" height="' + alto + '"><tr><td align="center" valign="middle">' +
+      '<b style="' + f(0.26) + '">PUBLICIT&Aacute; AQU&Iacute;</b><small style="' + f(0.15) + '">Escribinos por Instagram</small>' +
+      '<b class="ig" style="' + f(0.255) + '">@mundoquiniela.ok</b></td><td align="right" valign="middle" style="width:' + (q + 4) + 'px">' +
+      '<img src="' + PUBLICITA_QR + '" alt="QR de Instagram" style="width:' + q + 'px;height:' + q + 'px"></td></tr></table>' + (clic ? '</a>' : '');
   }
   /* en cuál de los 3 lugares va cada una (27/12): el que se eligió en el panel (lugar 1, 2 o 3); las que no tienen, al más vacío */
   function propLugares(L) {

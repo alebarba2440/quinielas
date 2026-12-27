@@ -278,6 +278,24 @@ body { background: transparent; }
 #cambiaJuego a { display: inline-block; width: 33.33%; text-align: center; padding: 10px 0; color: #fff; font-weight: 900; letter-spacing: .06em;
   text-decoration: none; -webkit-border-radius: 3px 18px 3px 18px; border-radius: 3px 18px 3px 18px; }
 #cambiaJuego a.activo { background: #c4161c; background: linear-gradient(to right, #e11d24 0%, #7a0d11 100%); }
+/* Propagandas abajo (27/12, pedido): las mismas de /tv. PC y tele: 3 lugares de 4 a 1; celular: de a una, con los botones de juego arriba */
+#propTV { display: none; position: fixed; left: 0; bottom: 0; width: 100%; z-index: 5; font-size: 0; }
+#propTabla { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 8px 0; }
+#propTabla td { padding: 0; vertical-align: middle; }
+#propTabla .lugar { background: #0d0d0d; border: 1px solid #444; border: 1px solid rgba(255,255,255,.22); -webkit-border-radius: 12px; border-radius: 12px; overflow: hidden; text-align: center; }
+#propTabla img { vertical-align: middle; border: 0; }
+#propTabla .lugar.libre { background: #000; background: rgba(0,0,0,.4); border: 1px dashed #666; border: 1px dashed rgba(255,255,255,.3); }
+#propTabla .libre table { border: 0; border-collapse: collapse; width: 100%; }
+#propTabla .libre td { padding: 0; line-height: 1.15; color: #fff; text-align: center; white-space: nowrap; }
+#propTabla .libre b { display: block; font-weight: 900; letter-spacing: .04em; }
+#propTabla .libre b.ig { color: #ffd35c; letter-spacing: 0; }
+#propTabla .libre small { display: block; font-weight: 700; color: #ddd; }
+#propTabla .libre a { display: block; color: #fff; text-decoration: none; }
+#propTabla .libre img { display: block; margin: 0 4px 0 0; -webkit-border-radius: 6px; border-radius: 6px; }
+/* en PC y tele, con propagandas no van la hora ni el punto del robot (igual que /tv) */
+/* tablet: los juegos se cambian con las pestañas de arriba; los botones de abajo taparían los resultados */
+body.conProp #cambiaJuego { display: none !important; }
+body.conProp #aviso { height: 0; padding: 0; overflow: hidden; font-size: 0; }
 /* (12/12) Mientras carga no se ve el logo del juego ni los tableros: aparecen cuando ya están en su tamaño y lugar (antes se veían grandes y después se achicaban/movían) */
 body.cargando #juegoCentro, body.cargando .vista, body.cargando #logoH { visibility: hidden; }
 </style>
@@ -618,6 +636,7 @@ function ajustar() {
   var v = VISTAS[vista];
   var w = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
   var h = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+  if (window.propReserva) h -= window.propReserva(w, h);   // propagandas abajo (27/12)
   var fs = medir('vistaQ6', w, h);
   if (el('vistaBr').innerHTML) fs = Math.min(fs, medir('vistaBr', w, h));
   if (el('vistaLt').innerHTML) fs = Math.min(fs, medir('vistaLt', w, h));
@@ -630,6 +649,7 @@ function ajustar() {
   ubicarLogo();   // otra vez: 'Sorteo ...' cambió de ancho/letra y el logo quedaba 1-2 px corrido (se veía saltar)
   // el bolillero y la fecha se ubican enseguida (antes esperaban hasta 2 s y se veía el salto)
   if (typeof logoH === 'function') logoH();   // (12/12) window.logoH es también el div #logoH: antes tiraba error si los datos llegaban antes de leer el resto de la página
+  if (window.propPintar) window.propPintar();
 }
 
 // Un juego por pantalla: Quini 6 y a los 10 segundos Brinco, y así
@@ -936,6 +956,7 @@ setTimeout(function () { location.reload(); }, 6 * 3600000);
       if (recargaVista === null) recargaVista = p.recargar;
       else if (p.recargar !== recargaVista) location.reload();
     }
+    propTick();
   }
   function leerPanel() { if (window.pedir) pedir('data/panel.json', aplicarPanel); }
   leerPanel(); setInterval(leerPanel, 60000);
@@ -1159,6 +1180,117 @@ setTimeout(function () { location.reload(); }, 6 * 3600000);
       }
     }
   }
+  /* ---------- Propagandas abajo (pedido 15/12, como la prueba del 9/12) ----------
+     Mismo código que en tv.html (27/12). PC y tele: 3 lugares; con más de 3, cada lugar va pasando las suyas.
+     Celular: una sola a la vez, pasan todas. */
+  var propSlots = [], propFirma = '', propN = 0;
+  function esCel() { return !!(window.matchMedia && matchMedia('(max-width: 760px), (max-height: 500px) and (pointer: coarse)').matches); }
+  function dos2(n) { return (n < 10 ? '0' : '') + n; }
+  function propDeAhora() {
+    var r = [], L = P.propagandas || [], d = ar(), dia = d.getUTCDay(), hm = dos2(d.getUTCHours()) + ':' + dos2(d.getUTCMinutes());
+    var hoy = d.getUTCFullYear() + '-' + dos2(d.getUTCMonth() + 1) + '-' + dos2(d.getUTCDate());
+    for (var i = 0; i < L.length; i++) {
+      var c = L[i];
+      if (!c || !c.on || !c.foto || (c.tipo && c.tipo !== 'foto') || !tiene(c.dias, dia)) continue;
+      if (c.donde && c.donde.length && !tiene(c.donde, esCel() ? 'cel' : 'tv')) continue;
+      if (c.vence && c.vence < hoy) continue;
+      var de = c.desde || '00:00', a = c.hasta || '24:00';
+      if (de <= a ? (hm < de || hm >= a) : (hm < de && hm >= a)) continue;
+      r.push(c);
+    }
+    return r;
+  }
+  function propSeg(c) { return Math.max(3, (c.seg * 1) || (P.prop && P.prop.seg) || 6) * 1000; }
+  /* hasta 3 fotos por propaganda (16/12): pasan todas y despues sigue la otra propaganda */
+  function propFotos(c) { var r = [c.foto], m = c.mas || [], i; for (i = 0; i < m.length && r.length < 3; i++) if (m[i]) r.push(m[i]); return r; }
+  /* clic (27/12): las PC también ven esta página; en ellas la foto abre el WhatsApp o la web que se cargó en el panel. En las teles no hace nada */
+  var ES_PC = /Windows NT|Macintosh|X11|CrOS/.test(navigator.userAgent) && !/TV|Tizen|Web0S|NetCast|BRAVIA|HbbTV|CrKey|AFT|Android/i.test(navigator.userAgent);
+  /* lugares libres (27/12, pedido): la dirección de Instagram para leer y el QR para escanear (abre el mensaje directo a
+     mundoquiniela.ok, lo mismo que el clic en la PC). La medida es la del lugar: todo sale en proporción al alto */
+  var PUBLICITA = 'https://ig.me/m/mundoquiniela.ok', PUBLICITA_QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVwAAAFcAQAAAACsbTuBAAABRUlEQVR42u2bUQ4CIQxEiRfg/rfkBqsuhQ7sJuqnmUeM0aVfzct02mo5vj+tEEwwwQT34DJPfX9+PYz3ulwd7VF+OAT/e/DJRg1SAoY6mKnLFWx4shGiMYSii8l2BRvubHTRaPkVNmBDwQgTAhuwcfEb/Ql+AzaWPmV70ad4s7F3tafZuGt4SZ2jbkyD0Ycbs40NVNANbzZUN2L81Z1GKYMTUudXU4ZEqIDk1SwxsOHKxiwoAYOMRkcYqbNkY6sjNVct+A38hupGWlPhBDZMe9gm843r6AO/wXzjkF2b9LP4DWpKFBEddKAb6IboRq7bpt9gLmqsG6kPa7ei6zbYcGTjbg+bfUq2uqTOkY1EokuHUDGvYMOcjcVytFVYYAM2trLS2LXhN+5+S6ztDGx49ynpN2QDOwSE1FnPN/gnF8EEE/wp+AkbEHs6VP68tQAAAABJRU5ErkJggg==';
+  function libreHTML(alto, clic) {
+    var q = Math.max(30, alto - 8), f = function (x) { return 'font-size:' + Math.round(alto * x) + 'px'; };
+    return (clic ? '<a href="' + PUBLICITA + '" target="_blank" rel="noopener">' : '') +
+      '<table width="100%" height="' + alto + '"><tr><td align="center" valign="middle">' +
+      '<b style="' + f(0.26) + '">PUBLICIT&Aacute; AQU&Iacute;</b><small style="' + f(0.15) + '">Escribinos por Instagram</small>' +
+      '<b class="ig" style="' + f(0.255) + '">@mundoquiniela.ok</b></td><td align="right" valign="middle" style="width:' + (q + 4) + 'px">' +
+      '<img src="' + PUBLICITA_QR + '" alt="QR de Instagram" style="width:' + q + 'px;height:' + q + 'px"></td></tr></table>' + (clic ? '</a>' : '');
+  }
+  function propLink(c) {
+    if (!(ES_PC || esCel()) || !c.link || !c.toque) return '';
+    var u = String(c.link), n;
+    if (c.toque === 'wsp') { n = u.replace(/\D/g, '').replace(/^0+/, ''); return n ? 'https://wa.me/' + (/^54/.test(n) ? n : '549' + n) : ''; }
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    return u.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+  /* 27/12 (pedido): los lugares miden siempre 4 a 1 en cualquier pantalla: la foto de 1200 x 300 entra justa, sin franjas.
+     El borde (2) y el aire (10) van aparte. En pantallas muy apaisadas se achican sin perder la forma. */
+  function propMedida(ancho, alto) {
+    var cel = esCel(), w = cel ? ancho - 18 : Math.floor((ancho - 32) / 3) - 2, h = Math.round(w / 4), tope = cel ? Math.min(150, Math.round(alto * 0.2)) : Math.round(alto * 0.22);
+    if (h > tope) { h = tope; w = h * 4; }
+    return { w: w, h: h };
+  }
+  /* lo que ajustar() tiene que dejar libre abajo */
+  window.propReserva = function (ancho, alto) { return propN ? propMedida(ancho, alto).h + 12 : 0; };
+  /* foto casi de 4 a 1: se ajusta al lugar para que no quede ni un renglón negro */
+  window.propCalza = function (im, w, h) { var r = im.naturalWidth / im.naturalHeight; if (r > 3.85 && r < 4.15) { im.style.width = w + 'px'; im.style.height = h + 'px'; im.style.maxWidth = im.style.maxHeight = 'none'; } };
+  window.propPintar = function () { propFirma = ''; propTick(); };
+  /* en cuál de los 3 lugares va cada una (27/12): el que se eligió en el panel (lugar 1, 2 o 3); las que no tienen, al más vacío */
+  function propLugares(L) {
+    var r = [[], [], []], libres = [], i, k, m;
+    for (i = 0; i < L.length; i++) { k = L[i].lugar * 1; if (k >= 1 && k <= 3) r[k - 1].push(i); else libres.push(i); }
+    for (i = 0; i < libres.length; i++) { m = 0; for (k = 1; k < 3; k++) if (r[k].length < r[m].length) m = k; r[m].push(libres[i]); }
+    return r;
+  }
+  /* siempre 3 lugares (16/12): los libres dicen "Publicitá aquí" */
+  function propTick() {
+    var L = propDeAhora(), ahora = new Date().getTime(), cel = esCel(), n = L.length ? (cel ? 1 : 3) : 0, k;
+    /* celular acostado: no hay alto para los resultados y la propaganda; mandan los resultados */
+    if (cel && (window.innerWidth || document.documentElement.clientWidth) > (window.innerHeight || document.documentElement.clientHeight)) n = 0;
+    if (n !== propN) {
+      propN = n; propFirma = ''; propSlots = [];
+      document.body.className = document.body.className.replace(/\s*\bconProp\b/, '') + (n === 3 ? ' conProp' : '');
+      if (window.ajustar) ajustar();   /* vuelve a llamar acá con el lugar ya hecho */
+      return;
+    }
+    var caja = document.getElementById('propTV'), cj = document.getElementById('cambiaJuego');
+    if (!n) { if (caja) caja.style.display = 'none'; if (cj) cj.style.bottom = ''; return; }
+    if (!caja) { caja = document.createElement('div'); caja.id = 'propTV'; document.body.appendChild(caja); }
+    while (propSlots.length < n) propSlots.push({ i: -1, f: 0, desde: ahora });
+    var ancho = window.innerWidth || document.documentElement.clientWidth, pant = window.innerHeight || document.documentElement.clientHeight;
+    var med = propMedida(ancho, pant), H = med.h + 12, clave = med.w + '|' + med.h + '|' + L.length, reparto = propLugares(L);
+    if (cj) cj.style.bottom = (H + 4) + 'px';   /* los botones de juego quedan arriba de la propaganda */
+    if (cel) { reparto = [[]]; for (k = 0; k < L.length; k++) reparto[0].push(k); }
+    for (k = 0; k < n; k++) {
+      var sl = propSlots[k], mios = reparto[k], pos = -1;
+      for (var j = 0; j < mios.length; j++) if (mios[j] === sl.i) pos = j;
+      if (!mios.length) { sl.i = -1; clave += '|libre'; continue; }
+      if (pos < 0) { sl.i = mios[0]; sl.f = 0; pos = 0; sl.desde = ahora; }
+      if (sl.f >= propFotos(L[sl.i]).length) sl.f = 0;
+      if (ahora - sl.desde >= propSeg(L[sl.i])) {
+        if (sl.f + 1 < propFotos(L[sl.i]).length) sl.f++;
+        else { sl.f = 0; sl.i = mios[(pos + 1) % mios.length]; }
+        sl.desde = ahora;
+      }
+      var c = L[sl.i];
+      clave += '|' + c.id + propFotos(c)[sl.f] + c.ajuste + propLink(c);
+    }
+    if (clave === propFirma) return;
+    propFirma = clave;
+    var h = '<table id="propTabla" style="height:' + H + 'px"><tr>', alto = med.h, caj = '<td><div class="lugar', est = '" style="width:' + med.w + 'px;height:' + alto + 'px;margin:0 auto';
+    for (k = 0; k < n; k++) {
+      if (propSlots[k].i < 0) {
+        h += caj + ' libre' + est + '">' + libreHTML(alto, ES_PC) + '</div></td>';
+        continue;
+      }
+      var p = L[propSlots[k].i], u = propLink(p);
+      h += caj + est + ';line-height:' + alto + 'px">' + (u ? '<a href="' + u + '" target="_blank" rel="noopener">' : '') +
+        '<img src="' + fotoURL(propFotos(p)[propSlots[k].f] || p.foto) + '" alt="" onload="propCalza(this,' + med.w + ',' + alto + ')" style="' + (p.ajuste === 'ancho' ? 'width:100%' : 'max-width:100%;max-height:' + alto + 'px') + '">' + (u ? '</a>' : '') + '</div></td>';
+    }
+    caja.innerHTML = h + '</tr></table>';
+    caja.style.display = 'block';
+  }
+  setInterval(propTick, 1000);
   var c0 = document.getElementById('avisoQ6');
   if (c0) c0.onclick = function () { c0.className = ''; c0.style.display = 'none'; mostrando = false; libreDesde = new Date().getTime() + PAUSA; };
   setInterval(tick, 1000);
