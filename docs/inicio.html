@@ -629,13 +629,6 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
 .demo.prog .pf-1 { display: block; position: relative; margin: 0; padding-bottom: 62.5%; background: #050b18; }
 .demo.prog .pf-1 img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; -webkit-transition: opacity .2s; transition: opacity .2s; }
 .demo.prog .pf-1 img.va { opacity: 1; }
-.pf-tit { margin: 14px 0 6px; font-weight: 900; }
-.pf-tit small { font-weight: 700; color: rgba(255,255,255,.65); margin-left: 6px; }
-.pf-fila { margin: 0 -4px 8px; font-size: 0; }
-.pf-fila .pf { display: inline-block; vertical-align: top; width: 25%; padding: 4px; text-decoration: none; color: #fff; }
-.pf-fila .pf img { display: block; width: 100%; height: auto; border-radius: 3px 10px 3px 10px; border: 1px solid rgba(125,211,252,.45); }
-.pf-fila .pf:hover img, .pf-fila .pf:focus img { border-color: #7dd3fc; }
-.pf-fila .pf span { display: block; margin-top: 4px; font-size: 12px; line-height: 1.2; font-weight: 800; text-align: center; }
 .pf-ver { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9999; background: #020612; background: rgba(2,6,18,.94); text-align: center; }
 .pf-ver img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; margin: auto; max-width: 94%; max-height: 80%; width: auto; height: auto; border-radius: 6px; }
 .pf-ver p { position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; font-weight: 800; }
@@ -643,7 +636,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
 .pf-x { top: 10px; right: 10px; }
 .pf-ant { left: 10px; top: 50%; margin-top: -23px; }
 .pf-sig { right: 10px; top: 50%; margin-top: -23px; }
-@media (max-width: 560px) { .pf-fila .pf { width: 50%; } .pf-ver button.pf-ant, .pf-ver button.pf-sig { top: auto; bottom: 44px; } .pf-tit small { display: block; margin-left: 0; } }
+@media (max-width: 560px) { .pf-ver button.pf-ant, .pf-ver button.pf-sig { top: auto; bottom: 44px; } }
 </style>
 </head>
 <body>
@@ -726,18 +719,6 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
               <div class="demo-bar"><i></i><i></i><i></i>Gestión Quiniela</div>
               <a class="pf-1" id="pfPasa" href="img/programa/registrar.jpg" aria-label="Pantallas del programa Gestión Quiniela"><img class="va" src="img/programa/registrar-chica.jpg" data-g="img/programa/registrar.jpg" width="480" height="300" alt="Registrar"><img src="img/programa/caja-chica.jpg" data-g="img/programa/caja.jpg" width="480" height="300" alt="Caja diaria"><img src="img/programa/clientes-chica.jpg" data-g="img/programa/clientes.jpg" width="480" height="300" alt="Clientes"><img src="img/programa/estadisticas-chica.jpg" data-g="img/programa/estadisticas.jpg" width="480" height="300" alt="Estadísticas"></a>
             </div>
-          </div>
-          <!-- Pantallas reales del programa, con datos inventados -->
-          <div class="pf-tit">Así se ve el programa <small>Tocá una imagen para agrandarla</small></div>
-          <div class="pf-fila">
-            <a class="pf" href="img/programa/registrar.jpg" data-t="Registrar"><img src="img/programa/registrar-chica.jpg" width="480" height="300" alt="Registrar, pantalla del programa Gestión Quiniela" loading="lazy"><span>Registrar</span></a>
-            <a class="pf" href="img/programa/caja.jpg" data-t="Caja diaria"><img src="img/programa/caja-chica.jpg" width="480" height="300" alt="Caja diaria, pantalla del programa Gestión Quiniela" loading="lazy"><span>Caja diaria</span></a>
-            <a class="pf" href="img/programa/clientes.jpg" data-t="Clientes"><img src="img/programa/clientes-chica.jpg" width="480" height="300" alt="Clientes, pantalla del programa Gestión Quiniela" loading="lazy"><span>Clientes</span></a>
-            <a class="pf" href="img/programa/historial.jpg" data-t="Cuentas corrientes"><img src="img/programa/historial-chica.jpg" width="480" height="300" alt="Cuentas corrientes, pantalla del programa Gestión Quiniela" loading="lazy"><span>Cuentas corrientes</span></a>
-            <a class="pf" href="img/programa/fijos.jpg" data-t="Fijos semanales"><img src="img/programa/fijos-chica.jpg" width="480" height="300" alt="Fijos semanales, pantalla del programa Gestión Quiniela" loading="lazy"><span>Fijos semanales</span></a>
-            <a class="pf" href="img/programa/pagos.jpg" data-t="Pagos al centro"><img src="img/programa/pagos-chica.jpg" width="480" height="300" alt="Pagos al centro, pantalla del programa Gestión Quiniela" loading="lazy"><span>Pagos al centro</span></a>
-            <a class="pf" href="img/programa/comisiones.jpg" data-t="Comisiones"><img src="img/programa/comisiones-chica.jpg" width="480" height="300" alt="Comisiones, pantalla del programa Gestión Quiniela" loading="lazy"><span>Comisiones</span></a>
-            <a class="pf" href="img/programa/estadisticas.jpg" data-t="Estadísticas"><img src="img/programa/estadisticas-chica.jpg" width="480" height="300" alt="Estadísticas, pantalla del programa Gestión Quiniela" loading="lazy"><span>Estadísticas</span></a>
           </div>
           <a class="ag-btn am ag-wa" data-msj="Hola, me interesa el programa Gestión Quiniela para mi agencia." href="#"><i>&#9990;</i>Quiero el programa</a>
         </div>
@@ -1852,34 +1833,27 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   <img id="pfImg" alt=""><p id="pfTxt"></p>
 </div>
 <script>
-/* Pantallas del programa: se agrandan al tocarlas. Si algo falla, el enlace abre la imagen igual. */
+/* Pantallas reales del programa (datos inventados): van pasando solas, una por segundo, y se agrandan al tocarlas.
+   Si algo falla, el enlace abre la imagen igual. */
 (function () {
-  var fs = document.querySelectorAll ? document.querySelectorAll('a.pf') : [];
-  var ver = document.getElementById('pfVer'), img = document.getElementById('pfImg'), txt = document.getElementById('pfTxt'), n = 0, desde = null;
-  if (!fs.length) return;
+  var pasa = document.getElementById('pfPasa'), fs = pasa.getElementsByTagName('img'), va = 0, n = 0;
+  var ver = document.getElementById('pfVer'), img = document.getElementById('pfImg'), txt = document.getElementById('pfTxt');
   function mostrar(i) {
     n = (i + fs.length) % fs.length;
-    var t = fs[n].getAttribute('data-t');
-    img.src = fs[n].href; img.alt = t;
-    txt.innerHTML = t + ' (' + (n + 1) + ' de ' + fs.length + ')';
+    img.src = fs[n].getAttribute('data-g'); img.alt = fs[n].alt;
+    txt.innerHTML = fs[n].alt + ' (' + (n + 1) + ' de ' + fs.length + ')';
     ver.style.display = 'block';
   }
-  function cerrar() { ver.style.display = 'none'; if (desde) desde.focus(); }
-  function abrir(i) { fs[i].onclick = function () { desde = fs[i]; mostrar(i); document.getElementById('pfX').focus(); return false; }; }
-  for (var i = 0; i < fs.length; i++) abrir(i);
-  document.getElementById('pfX').onclick = cerrar;
-  // La imagen de arriba va pasando sola, una por segundo (se frena con una imagen agrandada)
-  var pasa = document.getElementById('pfPasa'), pi = pasa.getElementsByTagName('img'), va = 0;
+  function cerrar() { ver.style.display = 'none'; pasa.focus(); }
   setInterval(function () {
     if (ver.style.display !== 'none') return;
-    var sig = (va + 1) % pi.length;
-    if (!pi[sig].complete) return;
-    pi[va].className = ''; va = sig; pi[va].className = 'va';
-    pasa.href = pi[va].getAttribute('data-g');
+    var sig = (va + 1) % fs.length;
+    if (!fs[sig].complete) return;
+    fs[va].className = ''; va = sig; fs[va].className = 'va';
+    pasa.href = fs[va].getAttribute('data-g');
   }, 1000);
-  pasa.onclick = function () {
-    for (var j = 0; j < fs.length; j++) if (fs[j].href === pasa.href) { desde = pasa; mostrar(j); document.getElementById('pfX').focus(); return false; }
-  };
+  pasa.onclick = function () { mostrar(va); document.getElementById('pfX').focus(); return false; };
+  document.getElementById('pfX').onclick = cerrar;
   document.getElementById('pfAnt').onclick = function () { mostrar(n - 1); };
   document.getElementById('pfSig').onclick = function () { mostrar(n + 1); };
   ver.onclick = function (e) { e = e || window.event; if ((e.target || e.srcElement) === ver) cerrar(); };
