@@ -1413,13 +1413,20 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
     document.body.style.paddingBottom = (H + (L.length > 1 ? 34 : 20)) + 'px';
   }
   /* PC: siempre 3 lugares (16/12); los libres dicen "Publicitá aquí". Con más de 3, cada lugar va pasando
-     las suyas (la 1ª, 4ª, 7ª... en el primero), y de cada una primero todas sus fotos */
+     las suyas, y de cada una primero todas sus fotos */
   function propLibre(H) {
     var d = document.createElement('div');
     d.className = 'libre';
     d.style.height = (H - 4) + 'px';
     d.innerHTML = '<b>PUBLICIT\u00c1 AQU\u00cd</b><small>Tu marca en este lugar</small>';
     return d;
+  }
+  /* en cuál de los 3 lugares va cada una (27/12): el que se eligió en el panel (lugar 1, 2 o 3); las que no tienen, al más vacío */
+  function propLugares(L) {
+    var r = [[], [], []], libres = [], i, k, m;
+    for (i = 0; i < L.length; i++) { k = L[i].lugar * 1; if (k >= 1 && k <= 3) r[k - 1].push(i); else libres.push(i); }
+    for (i = 0; i < libres.length; i++) { m = 0; for (k = 1; k < 3; k++) if (r[k].length < r[m].length) m = k; r[m].push(libres[i]); }
+    return r;
   }
   function propCompu(L, ahora) {
     if (propEl) propEl.style.display = 'none';
@@ -1431,10 +1438,9 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
     var n = 3, H = Math.max(70, Math.min(160, Math.round((window.innerHeight || 800) * 0.14)));   /* más altas sin el pie (16/12) */
     var base = 'pc|' + H + '|' + L.length;
     if (propFirma.split('#')[0] !== base) { propSlots = []; for (var s = 0; s < n; s++) propSlots.push({ desde: ahora }); }
-    var ids = [];
+    var ids = [], reparto = propLugares(L);
     for (var k = 0; k < n; k++) {
-      var sl = propSlots[k], mios = [];
-      for (var j = k; j < L.length; j += n) mios.push(j);
+      var sl = propSlots[k], mios = reparto[k];
       if (!mios.length) { sl.i = -1; ids.push('libre'); continue; }
       propAvanzar(sl, mios, L, ahora);
       ids.push(JSON.stringify(L[sl.i]) + '/' + sl.f);
