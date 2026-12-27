@@ -248,17 +248,20 @@ body { background: transparent; }
 #cab #logo { visibility: hidden; }
 /* (2/12) fecha más grande; sorteo en recuadro blanco que abre los sorteos anteriores */
 #fecha { font-size: 2em; }
-#irQuin { display: inline-block; font-size: .8em; font-weight: 900; letter-spacing: .08em; color: #fff; text-decoration: none; padding: .35em 1em; background: #c4161c; border: 2px solid #c4161c; -webkit-border-radius: .6em; border-radius: .6em; white-space: nowrap; }
+#irQuin { display: inline-block; font-size: .55em; font-weight: 900; letter-spacing: .05em; color: #fff; text-decoration: none; padding: .3em .8em; background: #c4161c; border: 2px solid #c4161c; -webkit-border-radius: .6em; border-radius: .6em; white-space: nowrap; }
 #irQuin:focus { border-color: #ffd35c; outline: none; }
 @media (max-width: 760px) { #irQuin { position: fixed; top: 10px; right: 10px; z-index: 40; font-size: 14px; padding: 8px 14px; } }
 #fecha { position: relative; z-index: 30; }
+/* (27/12) QUINIELAS al lado del logo y, en la misma línea, el play y los juegos a la derecha. Lo ubica logoH() */
+#volverQ { position: absolute; left: 9em; top: 1.2em; z-index: 30; font-size: 2em; white-space: nowrap; }
+body.cargando #volverQ { visibility: hidden; }
 /* Celular parado (pedido 27/12): logo chico a la izquierda y switch QUINIELAS | POCEADOS a la derecha, con las mismas medidas que la página de quinielas. Lo prende y ubica logoH() */
 #swCel { display: none; position: absolute; right: 16px; z-index: 40; padding: 3px; font-size: 0; white-space: nowrap; background: #111; background: rgba(0,0,0,.45); border: 1px solid #555; border: 1px solid rgba(255,255,255,.2); -webkit-border-radius: 999px; border-radius: 999px; }
 #swCel a { display: inline-block; padding: 9px 12px; font-size: 12px; font-size: min(12px, 3.1vw); line-height: 18px; font-weight: 900; letter-spacing: .05em; color: #e5e7eb; text-decoration: none; -webkit-border-radius: 999px; border-radius: 999px; }
 #swCel a.si { background: #c4161c; color: #fff; }
 body.celParado #irQuin { display: none; }
 /* pestañas de juego (15/12): como las de /tv. ▶ = rota sola (al entrar); tocar un juego lo deja fijo hasta tocar ▶ */
-#pestJ { margin-top: .35em; font-size: .42em; white-space: nowrap; }
+#pestJ { font-size: .55em; white-space: nowrap; }
 #pestJ a { display: inline-block; vertical-align: middle; margin-left: .3em; padding: .3em .8em; color: #eee; text-decoration: none; font-weight: 900; letter-spacing: .05em; background: #1b1b1b; background: rgba(255,255,255,.07); border: 2px solid #444; border-color: rgba(255,255,255,.22); -webkit-border-radius: 14px 3px 14px 3px; border-radius: 14px 3px 14px 3px; }
 #pestJ a.activo { background: #c4161c; color: #fff; border-color: #c4161c; }
 #pestJ a.viendo { border-color: #fff; color: #fff; }
@@ -310,6 +313,7 @@ body.cargando #juegoCentro, body.cargando .vista, body.cargando #logoH { visibil
 <body class="cargando">
 <div id="logoH" style="display:none"><img id="logoHimg" src="logo-bertolini.png" onerror="var n=+(this.getAttribute('data-r')||0);if(n<5){this.setAttribute('data-r',n+1);var i=this,s=i.getAttribute('data-s')||i.src;i.setAttribute('data-s',s);setTimeout(function(){i.src=s+(s.indexOf('?')<0?'?':'&')+'r='+(n+1);},3000);}" alt="Bertolini, Agencia Oficial 6310/000"></div>
 <div id="swCel"><a href="#" onclick="return irQuinCel()">QUINIELAS</a><a class="si" href="#" onclick="return false">POCEADOS</a></div>
+<div id="volverQ"><a href="#" id="irQuin" onclick="return irQuinielas()">&#8249; QUINIELAS</a></div>
 <table id="cab"><tr>
   <td style="width:7em"><img id="logo" src="logo-bertolini.png" onerror="var n=+(this.getAttribute('data-r')||0);if(n<5){this.setAttribute('data-r',n+1);var i=this,s=i.getAttribute('data-s')||i.src;i.setAttribute('data-s',s);setTimeout(function(){i.src=s+(s.indexOf('?')<0?'?':'&')+'r='+(n+1);},3000);}" alt=""></td>
   <td class="marca" style="width:22em"><b>BERTOLINI</b><br><span>AGENCIA OFICIAL 6310/000</span></td>
@@ -805,9 +809,8 @@ setInterval(punto, 15000);
 
 function reloj() {
   var d = ahoraAR();
-  /* (15/12) en el lugar de la fecha va el botón para volver a las quinielas (pedido de Alejandro) */
-  if (!el('irQuin')) { el('fecha').innerHTML = '<a href="#" id="irQuin" onclick="return irQuinielas()">&#8249; QUINIELAS</a>' +
-    '<div id="pestJ"><a href="#" id="jPlay" onclick="return tocarPlay()"><i class="tri"></i></a><a href="#" onclick="return tocarJ(0)">QUINI 6</a><a href="#" onclick="return tocarJ(1)">BRINCO</a><a href="#" onclick="return tocarJ(2)">LOTO</a></div>'; marcarJ(); }
+  /* (15/12) en el lugar de la fecha van el play y los juegos; el botón QUINIELAS está al lado del logo (27/12) */
+  if (!el('pestJ')) { el('fecha').innerHTML = '<div id="pestJ"><a href="#" id="jPlay" onclick="return tocarPlay()"><i class="tri"></i></a><a href="#" onclick="return tocarJ(0)">QUINI 6</a><a href="#" onclick="return tocarJ(1)">BRINCO</a><a href="#" onclick="return tocarJ(2)">LOTO</a></div>'; marcarJ(); }
   el('reloj').innerHTML = dos(d.getUTCHours()) + ':' + dos(d.getUTCMinutes());
 }
 
@@ -1369,7 +1372,9 @@ function logoH() {
     }
   } else {
     if (lc) lc.style.textAlign = 'left';
-    ubicarLogoH(cl.l, cm.l + fs * 21.1, 4, abajo);
+    // un logo ancho deja lugar para el botón QUINIELAS antes del logo del juego (que ocupa unos 16em para cada lado del centro)
+    var vq0 = el('volverQ'), tope = ancho / 2 - fs * 17 - (vq0 ? vq0.offsetWidth : 0) - fs;
+    ubicarLogoH(cl.l, Math.min(cm.l + fs * 21.1, tope), 4, abajo);
   }
   // La fecha a la altura del medio del logo del juego (pedido 2/12); se corre con top relativo, no mueve nada más
   var f = el('fecha'), hu = el('humo');
@@ -1378,6 +1383,13 @@ function logoH() {
     var nat = cf.t - ya, top = Math.round((ch.t + ch.b) / 2 - (cf.b - cf.t) / 2 - nat);
     if (top < 0) top = 0;
     f.style.position = 'relative'; f.style.top = top + 'px';
+    // QUINIELAS a la derecha del logo, en la misma línea que el play y los juegos (pedido 27/12). Tablet parada: el logo va arriba, así que queda a la izquierda
+    var vq = el('volverQ'), im2 = el('logoHimg');
+    if (vq && im2 && !cel) {
+      var cj = cajaDe(el('jPlay')), cq = cajaDe(el('irQuin')), cv = cajaDe(vq), alLado = !(alto > ancho * 1.1);
+      vq.style.left = Math.round(alLado ? cajaDe(im2).r + fs : fs) + 'px';
+      vq.style.top = Math.round(cv.t + (cj.t + cj.b) / 2 - (cq.t + cq.b) / 2) + 'px';
+    }
   }
 }
 logoH(); setInterval(logoH, 2000); window.onresize = (function (prev) { return function () { if (prev) prev(); logoH(); }; })(window.onresize);
