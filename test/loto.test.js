@@ -39,3 +39,29 @@ test('respaldo: lee el pozo y a qué sorteo sigue', () => {
   assert.strictEqual(parsearPozoRespaldo('<b>PROXIMO POZO LOTO PLUS</b> $ 25.321.000.000'), null);
   assert.strictEqual(parsearPozoRespaldo('<p>LOTO PLUS Nro: 3947</p>'), null);
 });
+
+const { parsearLoto, unirPremios, completo, faltanPremios } = require('../loto/fuente-loto.js');
+const pagLoto = (t5, t4) => `<h2>Sorteo N° 3947 del 26/12/2026</h2><p>NUMERO PLUS: 4</p>
+<h3>TRADICIONAL</h3><p>14 19 25 33 37 40</p><table><tr><th>Aciertos</th><th>Ganadores</th><th>Premio</th></tr><tr><td>6</td><td>Vacante</td><td>$5.227.338.830,00</td></tr><tr><td>5</td><td>${t5}</td></tr><tr><td>4</td><td>${t4}</td></tr></table>
+<h3>MATCH</h3><p>00 14 15 31 37 45</p><table><tr><th>Aciertos</th></tr><tr><td>6</td><td>Vacante</td><td>$3.095.239.457,00</td></tr><tr><td>5</td><td>2</td><td>$9.867.260,70</td></tr><tr><td>4</td><td>126</td><td>$31.324,63</td></tr></table>
+<h3>DESQUITE</h3><p>00 20 22 33 42 44</p><table><tr><th>Aciertos</th></tr><tr><td>6</td><td>1</td><td>$430.702.085,00</td></tr></table>
+<h3>SALE O SALE</h3><p>03 07 14 16 18 23</p><table><tr><th>Aciertos</th></tr><tr><td>5</td><td>24</td><td>$2.117.972,00</td></tr></table> Extracto oficial`;
+const CEROS = pagLoto('Vacante</td><td>$0,00', '0</td><td>$0,00');
+const LLENO = pagLoto('1</td><td>$19.734.521,40', '343</td><td>$11.507,00');
+
+test('"Vacante $0" no se guarda y el sorteo queda incompleto', () => {
+  const s = parsearLoto(CEROS);
+  assert.deepStrictEqual(s.modalidades.tradicional.premios, [{ aciertos: 6, ganadores: 0, premio: 5227338830 }]);
+  assert.strictEqual(completo(s), false);
+  assert.strictEqual(faltanPremios({ sorteos: [s] }, '2026-12-27'), true);
+  assert.strictEqual(faltanPremios({ sorteos: [s] }, '2026-12-26'), false);
+});
+
+test('con todos los premios queda completo, y una lectura incompleta no los borra', () => {
+  const s = parsearLoto(LLENO);
+  assert.strictEqual(completo(s), true);
+  const otra = parsearLoto(CEROS);
+  unirPremios(otra, s);
+  assert.deepStrictEqual(otra.modalidades, s.modalidades);
+  assert.strictEqual(completo(null), false);
+});
