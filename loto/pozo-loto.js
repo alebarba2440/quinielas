@@ -5,7 +5,7 @@
 // por eso se elige el bloque cuyo enlace es el del Loto Plus.
 //
 // Respaldo (27/12): Neuquén tarda uno o dos días en poner el pozo nuevo y la hoja impresa salía sin pozo.
-// Mientras tanto se usa TuJugada, que muestra "Sorteo Nro. 3947 ... PROXIMO POZO LOTO PLUS $ 25.321.000.000".
+// Mientras tanto se usa TuJugada, que muestra "LOTO PLUS Nro: 3947 - 26/12/2026 ... PROXIMO POZO LOTO PLUS $ 25.321.000.000".
 // Solo vale si ese sorteo es el anterior al próximo; cuando Neuquén publica el suyo, queda el de Neuquén.
 //
 // Está FUERA de scripts/ a propósito: un cambio en scripts/** reinicia el robot de las quinielas.
@@ -101,7 +101,7 @@ function parsearPozoRespaldo(html) {
   const p = t.match(/PR[OÓ]XIMO\s+POZO\s+LOTO\s+PLUS[^$\d]{0,40}\$\s*(\d[\d.,]*)/i);
   if (!p) return null;
   // El número de sorteo más cercano antes del pozo
-  const nros = [...t.slice(0, p.index).matchAll(/Sorteo\s*(?:Nro\.?|N[°º])?\s*:?\s*(\d{1,2}\.?\d{3})\b/gi)];
+  const nros = [...t.slice(0, p.index).matchAll(/\bNro\.?\s*:?\s*(\d{1,2}\.?\d{3})\b/gi)];
   const pozo = plata(p[1]);
   if (!nros.length || !(pozo >= 1e9)) return null;
   return { sorteo: Number(nros[nros.length - 1][1].replace('.', '')), pozo };

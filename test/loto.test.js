@@ -34,8 +34,8 @@ test('solo pone el pozo si es del mismo próximo sorteo', () => {
 });
 
 test('respaldo: lee el pozo y a qué sorteo sigue', () => {
-  const pag = (n) => `<h2>Sorteo Nro. ${n}</h2><p>26/12/2026</p><td>TRADICIONAL $ 5.227.338.830</td><b>PROXIMO POZO LOTO PLUS</b><br><b>$ 25.321.000.000</b>`;
+  const pag = (n) => `<h2>LOTO PLUS</h2> Nro: ${n} - 26/12/2026 <td>TRADICIONAL $ 5.227.338.830</td><b>PROXIMO POZO LOTO PLUS</b><br><b>$ 25.321.000.000</b> <a href="loto.asp?sorteo=3946">SORTEO NRO. 3946 del: 23/12/2026</a>`;
   assert.deepStrictEqual(parsearPozoRespaldo(pag(3947)), { sorteo: 3947, pozo: 25321000000 });
   assert.strictEqual(parsearPozoRespaldo('<b>PROXIMO POZO LOTO PLUS</b> $ 25.321.000.000'), null);
-  assert.strictEqual(parsearPozoRespaldo('<p>Sorteo Nro. 3947</p>'), null);
+  assert.strictEqual(parsearPozoRespaldo('<p>LOTO PLUS Nro: 3947</p>'), null);
 });
