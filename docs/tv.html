@@ -464,13 +464,12 @@ function ajustar() {
   var t = el('tabla');
   if (!alto || !t) return;
   var pie = el("pie"), libre;
-  /* propagandas abajo (15/12): el pie pasa a tener el alto de una fila y media; si no hay, queda como siempre */
+  /* propagandas abajo: el pie mide lo justo para 3 lugares de 4 a 1 (foto de 1200 x 300, 27/12); si no hay, queda como siempre */
+  var S = 0;
   if (window.propCuantasTV && window.propCuantasTV()) {
-    var total = alto - t.offsetTop - 8, fila0 = Math.floor((total - Math.max(22, Math.floor(total * 0.06)) - 6) / 10);
-    var S = Math.max(56, Math.round(fila0 * 1.7));   /* mas altas y hasta abajo (pedido 16/12) */
+    S = window.propAltoTV(pie.offsetWidth || document.body.clientWidth, alto);
     pie.className = 'conProp'; pie.style.height = S + 'px';
-    libre = total - S;
-    if (window.propPintarTV) window.propPintarTV(S);
+    libre = alto - t.offsetTop - 8 - S;
   } else {
     pie.className = ''; pie.style.height = '';
     libre = alto - t.offsetTop - pie.offsetHeight - 20;
@@ -481,26 +480,28 @@ function ajustar() {
   if (!cartas) cartas = 6;
   var cab = Math.max(22, Math.floor(libre * 0.06));
   var fila = Math.floor((libre - cab - 6) / 10);
-  if (fila < 20) fila = 20;
-  if (fila > 90) fila = 90;
-  // Que los 4 números entren a lo ancho: cada columna de números ocupa ~35% de la tarjeta
-  var colNum = (ancho * 0.99 / cartas - 6) * 0.38;
-  var letra = Math.min(Math.floor(fila * 0.7), Math.floor(colNum / 3.05));
-  var css = '.nums td{font-size:' + letra + 'px;height:' + (fila - 1) + 'px;line-height:' + (fila - 1) + 'px}' +
-    '.nums td.p{font-size:' + Math.max(10, Math.floor(letra * 0.5)) + 'px}' +
-    '.carta h3{font-size:' + Math.max(12, Math.min(Math.floor(cab * 0.6), Math.floor(colNum / 4.2))) + 'px;height:' + cab + 'px;line-height:' + cab + 'px;padding:0 2px}';
-  var st = el('ajuste');
-  try { st.innerHTML = css; } catch (e) { try { st.styleSheet.cssText = css; } catch (e2) {} }
-  /* propagandas (16/12 noche): en las teles del local quedaba lugar libre abajo; se mide donde
-     empieza el pie de verdad y las propagandas ocupan todo lo que queda hasta el borde */
-  if (pie.className === 'conProp' && pie.getBoundingClientRect) {
-    var arriba = pie.getBoundingClientRect().top, S2 = Math.floor(alto - arriba - 4);
-    if (S2 < 50) S2 = 50;
-    if (Math.abs(S2 - pie.offsetHeight) > 2) {
-      pie.style.height = S2 + 'px';
-      if (window.propPintarTV) window.propPintarTV(S2);
-    }
+  function filas() {
+    if (fila < 20) fila = 20;
+    if (fila > 90) fila = 90;
+    // Que los 4 números entren a lo ancho: cada columna de números ocupa ~35% de la tarjeta
+    var colNum = (ancho * 0.99 / cartas - 6) * 0.38;
+    var letra = Math.min(Math.floor(fila * 0.7), Math.floor(colNum / 3.05));
+    var css = '.nums td{font-size:' + letra + 'px;height:' + (fila - 1) + 'px;line-height:' + (fila - 1) + 'px}' +
+      '.nums td.p{font-size:' + Math.max(10, Math.floor(letra * 0.5)) + 'px}' +
+      '.carta h3{font-size:' + Math.max(12, Math.min(Math.floor(cab * 0.6), Math.floor(colNum / 4.2))) + 'px;height:' + cab + 'px;line-height:' + cab + 'px;padding:0 2px}';
+    var st = el('ajuste');
+    try { st.innerHTML = css; } catch (e) { try { st.styleSheet.cssText = css; } catch (e2) {} }
   }
+  filas();
+  /* propagandas: se mide dónde empieza el pie de verdad (en las teles del local no da igual que la cuenta) y lo que
+     sobra o falta se reparte en las filas; el pie llega hasta el borde */
+  if (S && pie.getBoundingClientRect) {
+    var hay = Math.floor(alto - pie.getBoundingClientRect().top - 4), paso = Math.floor((hay - S) / 10);
+    if (paso) { fila += paso; filas(); hay = Math.floor(alto - pie.getBoundingClientRect().top - 4); }
+    if (hay < 50) hay = 50;
+    pie.style.height = hay + 'px';
+    window.propPintarTV(hay);
+  } else if (S) window.propPintarTV(S);
 }
 // Texto de abajo ("AGENCIA OFICIAL 6310/000") estirado hasta el largo de "BERTOLINI" (se mide en la tele)
 function marca() {
@@ -1156,6 +1157,16 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
     if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
     return u.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   }
+  /* 27/12 (pedido): los lugares miden siempre 4 a 1 en cualquier pantalla: la foto de 1200 x 300 entra justa, sin franjas.
+     El borde (2) y el aire (10) van aparte. En pantallas muy apaisadas se achican sin perder la forma. */
+  function propMedida(ancho, H) {
+    var w = Math.floor((ancho - 32) / 3) - 2, h = Math.round(w / 4);
+    if (h > H - 12) { h = H - 12; w = h * 4; }
+    return { w: w, h: h };
+  }
+  window.propAltoTV = function (ancho, alto) { return Math.max(56, propMedida(ancho, Math.round(alto * 0.22)).h + 12); };
+  /* foto casi de 4 a 1: se ajusta al lugar para que no quede ni un renglón negro */
+  window.propCalza = function (im, w, h) { var r = im.naturalWidth / im.naturalHeight; if (r > 3.85 && r < 4.15) { im.style.width = w + 'px'; im.style.height = h + 'px'; im.style.maxWidth = im.style.maxHeight = 'none'; } };
   /* ajustar() pregunta cuántas hay para dejarles lugar */
   window.propCuantasTV = function () { return propN; };
   window.propPintarTV = function (S) { propFirma = ''; propTick(S); };
@@ -1177,7 +1188,7 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
     if (!caja) return;
     var H = S || pie.offsetHeight || 80;
     while (propSlots.length < n) propSlots.push({ i: -1, f: 0, desde: ahora });
-    var clave = H + '|' + L.length, reparto = propLugares(L);
+    var med = propMedida(pie ? pie.offsetWidth : caja.offsetWidth, H), clave = H + '|' + med.w + '|' + L.length, reparto = propLugares(L);
     for (k = 0; k < n; k++) {
       var sl = propSlots[k], mios = reparto[k], pos = -1;
       for (var j = 0; j < mios.length; j++) if (mios[j] === sl.i) pos = j;
@@ -1194,16 +1205,16 @@ setInterval(function () { if (partes(hoyAR()).getUTCDay() !== 0) cargar(); }, 30
     }
     if (clave === propFirma) return;
     propFirma = clave;
-    var h = '<table id="propTabla" style="height:' + (H - 6) + 'px"><tr>', alto = H - 10;
+    var h = '<table id="propTabla" style="height:' + (H - 6) + 'px"><tr>', alto = med.h, caj = '<td><div class="lugar', est = '" style="width:' + med.w + 'px;height:' + alto + 'px;margin:0 auto';
     for (k = 0; k < n; k++) {
       if (propSlots[k].i < 0) {
-        h += '<td><div class="lugar libre" style="height:' + alto + 'px"><table width="100%" height="' + alto + '"><tr><td align="center" valign="middle" style="font-size:' + Math.max(12, Math.round(alto * 0.2)) + 'px">' +
+        h += caj + ' libre' + est + '"><table width="100%" height="' + alto + '"><tr><td align="center" valign="middle" style="font-size:' + Math.max(12, Math.round(alto * 0.2)) + 'px">' +
           '<b>PUBLICIT&Aacute; AQU&Iacute;</b><br><small>Tu marca en este lugar</small></td></tr></table></div></td>';
         continue;
       }
       var p = L[propSlots[k].i], u = propLink(p);
-      h += '<td><div class="lugar" style="height:' + alto + 'px;line-height:' + alto + 'px">' + (u ? '<a href="' + u + '" target="_blank" rel="noopener">' : '') +
-        '<img src="' + fotoURL(propFotos(p)[propSlots[k].f] || p.foto) + '" alt="" style="' + (p.ajuste === 'ancho' ? 'width:100%' : 'max-width:100%;max-height:' + alto + 'px') + '">' + (u ? '</a>' : '') + '</div></td>';
+      h += caj + est + ';line-height:' + alto + 'px">' + (u ? '<a href="' + u + '" target="_blank" rel="noopener">' : '') +
+        '<img src="' + fotoURL(propFotos(p)[propSlots[k].f] || p.foto) + '" alt="" onload="propCalza(this,' + med.w + ',' + alto + ')" style="' + (p.ajuste === 'ancho' ? 'width:100%' : 'max-width:100%;max-height:' + alto + 'px') + '">' + (u ? '</a>' : '') + '</div></td>';
     }
     caja.innerHTML = h + '</tr></table>';
     caja.style.display = 'block';
