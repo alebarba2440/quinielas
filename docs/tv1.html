@@ -281,7 +281,7 @@ body.celParado #irQuin { display: none; }
 .listaS a { display: block; white-space: nowrap; padding: .35em 1em; color: #222; text-decoration: none; font-size: 1.25em; font-weight: bold; }
 .listaS a.este { background: #b00000; color: #fff; }
 .listaS a:focus { background: #ffd35c; color: #111; outline: none; }
-/* Botón para pasar entre Quini 6 y Brinco (pedido 8/12): solo en pantallas táctiles (celular/tablet), la tele usa las teclas */
+/* Botón para pasar entre Quini 6 y Brinco (pedido 8/12): solo en celulares (27/12); tele, tablet y PC usan los de arriba */
 #cambiaJuego { display: none; position: fixed; left: 50%; bottom: 14px; z-index: 50; margin-left: -180px; width: 360px; padding: 4px;
   background: rgba(0,0,0,.7); border: 1px solid #d62020; -webkit-border-radius: 4px 22px 4px 22px; border-radius: 4px 22px 4px 22px;
   -webkit-box-shadow: 0 8px 24px rgba(0,0,0,.6); box-shadow: 0 8px 24px rgba(0,0,0,.6); font-size: 16px; }
@@ -1399,6 +1399,12 @@ logoH(); setInterval(logoH, 2000); window.onresize = (function (prev) { return f
 (function () {
   var t = ('ontouchstart' in window) || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
   if (!t) return;
+  // Solo en celulares (pedido 27/12): muchas teles dicen que son táctiles y también los mostraban; ahí (y en tablet y PC) están los de arriba.
+  // Celular = lado corto de la pantalla de hasta 500; no cuenta una tele por su nombre ni un Android apaisado sin girar (cajitas de tele).
+  var ua = navigator.userAgent || '', o = window.screen && screen.orientation;
+  if (Math.min(screen.width, screen.height) > 500) return;
+  if (/smart-?tv|tizen|web0s|webos|netcast|hbbtv|bravia|viera|crkey|googletv|roku|vidaa|philipstv|\baft[a-z]|\btv\b/i.test(ua)) return;
+  if (/android/i.test(ua) && (navigator.maxTouchPoints === 0 || (o && o.angle === 0 && /^landscape/.test(o.type)))) return;
   var c = document.getElementById('cambiaJuego'), a = document.getElementById('cjQ6'), b = document.getElementById('cjBr'), l = document.getElementById('cjLt');
   c.style.display = 'block';
   function marcar() { a.className = vista === 0 ? 'activo' : ''; b.className = vista === 1 ? 'activo' : ''; l.className = vista === 2 ? 'activo' : ''; }
