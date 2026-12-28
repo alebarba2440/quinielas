@@ -14,7 +14,23 @@
       32,
       39
      ],
-     "premios": []
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 4509831942
+      },
+      {
+       "aciertos": 5,
+       "ganadores": 29,
+       "premio": 1816126.76
+      },
+      {
+       "aciertos": 4,
+       "ganadores": 1564,
+       "premio": 10102.5
+      }
+     ]
     },
     "segunda": {
      "nombre": "La Segunda",
@@ -26,7 +42,23 @@
       32,
       37
      ],
-     "premios": []
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 3078649098
+      },
+      {
+       "aciertos": 5,
+       "ganadores": 14,
+       "premio": 3761976.86
+      },
+      {
+       "aciertos": 4,
+       "ganadores": 1681,
+       "premio": 9399.35
+      }
+     ]
     },
     "revancha": {
      "nombre": "Revancha",
@@ -38,7 +70,13 @@
       34,
       45
      ],
-     "premios": []
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 800000000
+      }
+     ]
     },
     "siempresale": {
      "nombre": "Siempre Sale",
@@ -50,7 +88,24 @@
       36,
       44
      ],
-     "premios": []
+     "premios": [
+      {
+       "aciertos": 5,
+       "ganadores": 62,
+       "premio": 7610723.42
+      }
+     ]
+    },
+    "extra": {
+     "nombre": "Pozo Extra",
+     "numeros": null,
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 1827,
+       "premio": 109469.07
+      }
+     ]
     }
    }
   },
@@ -1059,7 +1114,7 @@
   "sorteo": 3439,
   "fecha": "2026-12-30",
   "hora": "21:15",
-  "pozo": null
+  "pozo": 9900000000
  },
- "actualizado": "2026-12-28T00:27:00.587Z"
+ "actualizado": "2026-12-28T00:32:35.065Z"
 }
