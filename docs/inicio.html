@@ -119,6 +119,47 @@ header { text-align: center; padding: 6px 0 4px; }
 .linea-sel select { font: inherit; font-weight: 900; color: #fff; border: 0; border-radius: 12px; padding: 7px 10px; background: #1d4ed8; margin-left: 6px; }
 .linea-sel select option { color: #111; background: #fff; }
 
+/* Armar la jugada en renglones (28/12): número, puesto y monto; abajo el total y las quinielas */
+.apu { -webkit-flex: 1 1 100%; flex: 1 1 100%; max-width: 560px; margin: 5px; padding: 10px 12px 12px; background: rgba(29,78,216,.18); border: 1px solid rgba(96,165,250,.45); border-radius: 4px 22px 4px 22px; }
+.apu-t { width: 100%; border-collapse: separate; border-spacing: 0 6px; table-layout: fixed; }
+.apu-t th { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #93c5fd; text-align: left; padding: 0 0 0 4px; }
+.apu-t th.n { width: 25%; } .apu-t th.m { width: 32%; } .apu-t th.x { width: 34px; }
+.apu-t td { padding: 0 6px 0 0; vertical-align: middle; }
+.apu-t td.x { padding: 0; text-align: right; }
+.apu-t input, .apu-t select { display: block; width: 100%; height: 46px; -webkit-box-sizing: border-box; box-sizing: border-box; margin: 0; border: 1px solid rgba(255,255,255,.22); border-radius: 4px 14px 4px 14px; background: #0f1a2e; color: #fff; font: inherit; font-size: 1.05rem; font-weight: 800; padding: 0 8px; }
+.apu-t select option { color: #111; background: #fff; }
+.apu-t input.f-num { background: #fff; color: #0b1d4d; font-size: 1.5rem; font-weight: 900; text-align: center; letter-spacing: .08em; padding: 0 2px; }
+.apu-t .monto { display: block; position: relative; }
+.apu-t .monto i { position: absolute; left: 10px; top: 0; line-height: 46px; font-style: normal; font-weight: 900; color: #93c5fd; }
+.apu-t .monto input { padding-left: 24px; font-size: 1.15rem; font-weight: 900; }
+.f-quitar { width: 30px; height: 46px; border: 0; padding: 0; background: transparent; color: #93c5fd; font-size: 1.1rem; font-weight: 900; cursor: pointer; }
+@media (max-width: 560px) {
+  .apu { padding: 8px 8px 10px; }
+  .apu-t th.n { width: 24%; } .apu-t th.m { width: 31%; } .apu-t th.x { width: 24px; }
+  .apu-t td { padding-right: 5px; } .f-quitar { width: 24px; }
+  .apu-t select { font-size: 1rem; padding: 0 2px 0 6px; }
+  .apu-t .monto i { left: 7px; } .apu-t .monto input { padding: 0 3px 0 19px; font-size: 1.05rem; }
+}
+@media (max-width: 350px) { .apu-t select { font-size: .85rem; padding: 0 0 0 4px; } .apu-t .monto input { font-size: .92rem; } .apu-t th { letter-spacing: 0; font-size: .7rem; } }
+.apu-mas { display: block; width: 100%; margin: 2px 0 0; padding: 10px; border: 1px dashed rgba(147,197,253,.6); border-radius: 4px 14px 4px 14px; background: transparent; color: #fff; font: inherit; font-weight: 900; cursor: pointer; }
+.apu-total { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-top: 10px; padding: 8px 14px; background: #fff; color: #0b1d4d; border-radius: 4px 14px 4px 14px; font-weight: 900; }
+.apu-total span { -webkit-flex: 1; flex: 1; }
+.apu-total small { display: block; font-size: .75rem; font-weight: 700; color: #475569; }
+.apu-total b { font-size: 1.5rem; font-weight: 900; white-space: nowrap; }
+/* La jugada anotada, con el mismo orden */
+.jq-t { width: 100%; border-collapse: separate; border-spacing: 0 4px; }
+.jq-t th { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #93c5fd; text-align: left; padding: 0 8px; }
+.jq-t td { background: rgba(255,255,255,.07); padding: 5px 8px; font-weight: 800; }
+.jq-t td:first-child { border-radius: 4px 0 0 12px; } .jq-t td:last-child { border-radius: 0 12px 4px 0; }
+.jq-t .d { text-align: right; white-space: nowrap; }
+.jq-t .num { display: inline-block; min-width: 52px; padding: 1px 6px; text-align: center; background: #fff; color: #0b1d4d; font-size: 1.35rem; font-weight: 900; letter-spacing: .06em; border-radius: 4px 12px 4px 12px; }
+.jq-t tr.ok td { background: rgba(34,197,94,.3); } .jq-t tr.ok .num { background: #22c55e; color: #fff; }
+.jq-t tr.tot td { background: transparent; border-top: 1px solid rgba(255,255,255,.25); border-radius: 0; font-weight: 900; }
+.jq-t tr.tot .d { font-size: 1.2rem; }
+.jq-lots { margin-top: 6px; font-weight: 800; line-height: 1.35; }
+.jq-lots small { display: block; color: rgba(255,255,255,.65); font-weight: 700; }
+.jq-pie { display: -webkit-flex; display: flex; margin-bottom: 4px; }
+
 /* Jugadas */
 .jugadas { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 6px -6px 0; }
 .jugada { -webkit-flex: 1 1 300px; flex: 1 1 300px; margin: 6px; border-radius: 16px; padding: 12px 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
@@ -727,17 +768,19 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
 
       <div id="jQuiniela">
         <form class="form" id="formJugada" autocomplete="off">
-          <div class="campo num"><label for="jNum">Número</label><input class="grande" id="jNum" inputmode="numeric" maxlength="4" placeholder="00"></div>
-                    <div class="campo"><label for="jTur">Sorteo</label><select id="jTur"></select></div>
-          <div class="campo num"><label for="jImp">Apuesta $</label><input id="jImp" inputmode="numeric" maxlength="8" placeholder="opcional"></div>
-          <div class="checks"><span class="checks-tit">Quinielas</span><span id="jLots"></span></div>
-          <div class="checks"><span class="checks-tit">Ubicación</span><span id="jUbis"></span></div>
+          <div class="apu">
+            <table class="apu-t"><thead><tr><th class="n">Número</th><th>Puesto</th><th class="m">Monto</th><th class="x"></th></tr></thead><tbody id="jFilas"></tbody></table>
+            <button class="apu-mas" type="button" id="jMas">+ Agregar otra apuesta</button>
+            <div class="apu-total"><span>Total de la jugada<small id="jTotalNota"></small></span><b id="jTotal">$0</b></div>
+          </div>
+          <div class="checks"><span class="checks-tit">Quinielas a jugar</span><span id="jLots"></span></div>
+          <div class="campo"><label for="jTur">Sorteo</label><select id="jTur"></select></div>
           <div class="checks"><button class="btn ctl" type="button" id="jControlar">Controlar</button><button class="btn pri" type="submit" id="jAgregar" style="min-width:200px">Agregar</button></div>
         </form>
         <div id="jControl"></div>
         <div class="linea-sel">Revisar el <select id="jDia" aria-label="Día a revisar"></select></div>
         <div class="jugadas" id="listaJugadas"></div>
-        <p class="nota">Premio aproximado: 1 cifra x7, 2 cifras x70, 3 cifras x600, 4 cifras x3500, dividido por la ubicación. Si jugás en varias quinielas, la apuesta se reparte entre ellas. Lo que vale es el ticket y el extracto oficial.</p>
+        <p class="nota">Premio aproximado: 1 cifra x7, 2 cifras x70, 3 cifras x600, 4 cifras x3500, dividido por el puesto. Si jugás en varias quinielas, cada monto se reparte entre ellas. Lo que vale es el ticket y el extracto oficial.</p>
       </div>
 
       <div id="jQuini6" style="display:none">
@@ -978,8 +1021,8 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   /* ---------- Mis jugadas: Quiniela ---------- */
   var CLAVE_QUI = 'quiniela.jugadas', jugadas = leer(CLAVE_QUI);
   opciones($('jTur'), TURNOS, 'Todos');
-  // Quinielas y ubicaciones con casillas: se puede marcar más de una (pedido 10/12)
-  var UBIS = [[1, 'A la cabeza'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [10, '10'], [20, '20']];
+  // Quinielas con casillas: se puede marcar más de una (pedido 10/12)
+  var UBIS = [[1, 'A la cabeza'], [2, 'A los 2'], [3, 'A los 3'], [4, 'A los 4'], [5, 'A los 5'], [10, 'A los 10'], [20, 'A los 20']];
   function casillas(id, lista, marcados) {
     var h = '';
     for (var i = 0; i < lista.length; i++) h += '<label class="chk"><input type="checkbox" value="' + lista[i][0] + '"' + (marcados.indexOf(String(lista[i][0])) >= 0 ? ' checked' : '') + '><span>' + lista[i][1] + '</span></label>';
@@ -987,24 +1030,80 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   }
   function marcadas(id) { var r = [], ins = $(id).getElementsByTagName('input'); for (var i = 0; i < ins.length; i++) if (ins[i].checked) r.push(ins[i].value); return r; }
   casillas('jLots', LOTERIAS, ['ciudad']);
-  casillas('jUbis', UBIS, ['1']);
+  /* Renglones número + puesto + monto (28/12): una jugada puede llevar varias apuestas */
+  var MAX_FILAS = 20;
+  function filaHtml(a) {
+    var o = ''; for (var i = 0; i < UBIS.length; i++) o += '<option value="' + UBIS[i][0] + '"' + (UBIS[i][0] === a.ubi ? ' selected' : '') + '>' + (i ? UBIS[i][1] : 'Cabeza') + '</option>';
+    return '<td><input class="f-num" type="text" inputmode="numeric" maxlength="4" placeholder="00" aria-label="Número" value="' + esc(a.num) + '"></td>' +
+      '<td><select aria-label="Puesto">' + o + '</select></td>' +
+      '<td><span class="monto"><i>$</i><input class="f-imp" type="text" inputmode="numeric" maxlength="8" placeholder="0" aria-label="Monto" value="' + (a.imp || '') + '"></span></td>' +
+      '<td class="x"><button class="f-quitar" type="button" title="Quitar" aria-label="Quitar">✕</button></td>';
+  }
+  function filas() { return $('jFilas').getElementsByTagName('tr'); }
+  function partes(tr) { var ins = tr.getElementsByTagName('input'); return { num: ins[0], imp: ins[1], ubi: tr.getElementsByTagName('select')[0], x: tr.getElementsByTagName('button')[0] }; }
+  function agregarFila(a) {
+    var tr, caja = document.createElement('div'); // por una tabla suelta: los navegadores viejos no dejan innerHTML en <tr>
+    caja.innerHTML = '<table><tbody><tr>' + filaHtml(a) + '</tr></tbody></table>';
+    tr = caja.getElementsByTagName('tr')[0];
+    $('jFilas').appendChild(tr);
+    var p = partes(tr);
+    p.num.oninput = p.num.onkeyup = p.imp.oninput = p.imp.onkeyup = function () { var v = soloNum(this.value); if (v !== this.value) this.value = v; totalFilas(); };
+    p.x.onclick = function () { $('jFilas').removeChild(tr); totalFilas(); };
+    totalFilas();
+    return p;
+  }
+  function ponerFilas(lista) {
+    var fs = filas(); while (fs.length) $('jFilas').removeChild(fs[0]);
+    for (var i = 0; i < lista.length; i++) agregarFila(lista[i]);
+  }
+  function totalFilas() {
+    var fs = filas(), t = 0;
+    for (var i = 0; i < fs.length; i++) { var p = partes(fs[i]); t += +soloNum(p.imp.value) || 0; p.x.style.visibility = fs.length > 1 ? '' : 'hidden'; }
+    $('jTotal').innerHTML = plata(t);
+    $('jTotalNota').innerHTML = $('jTur').value ? '' : 'por cada sorteo';
+    $('jMas').style.display = fs.length >= MAX_FILAS ? 'none' : '';
+  }
+  // El renglón nuevo repite el número y propone el puesto que sigue: a la cabeza, a los 5, a los 10, a los 20
+  $('jMas').onclick = function () {
+    var fs = filas(), u = partes(fs[fs.length - 1]), num = soloNum(u.num.value), ub = +u.ubi.value;
+    var n = agregarFila({ num: num, ubi: ub < 5 ? 5 : (ub < 10 ? 10 : 20), imp: 0 });
+    if (num) n.imp.focus(); else n.num.focus();
+  };
+  $('jTur').onchange = totalFilas;
+  ponerFilas([{ num: '', ubi: 1, imp: 0 }]);
+  // Un sueño o un atrasado: va al primer renglón sin número; si no hay, a uno nuevo
+  function anotarNumero(num) {
+    var fs = filas();
+    for (var i = 0; i < fs.length; i++) { var p = partes(fs[i]); if (!soloNum(p.num.value)) { p.num.value = num; return p; } }
+    if (fs.length >= MAX_FILAS) { var z = partes(fs[fs.length - 1]); z.num.value = num; return z; }
+    return agregarFila({ num: num, ubi: 1, imp: 0 });
+  }
   // Jugadas viejas: lot (una o vacía = todas) y ubi (un número)
   function lotsDe(j) { return j.lots || (j.lot ? [j.lot] : []); }
-  function ubisDe(j) { return j.ubis || [+j.ubi || 1]; }
-  function ubiNom(u) { return u === 1 ? 'a la cabeza' : 'a los ' + u; }
+  // Apuestas de la jugada: [{num, ubi, imp}]. Las viejas tenían un número con varias ubicaciones y el mismo importe en cada una
+  function apuestasDe(j) {
+    if (j.aps) return j.aps;
+    var us = j.ubis || [+j.ubi || 1], r = [];
+    for (var i = 0; i < us.length; i++) r.push({ num: String(j.num), ubi: +us[i], imp: +j.imp || 0 });
+    return r;
+  }
   function revisar(j, f) {
-    var dia = DIAS[f] || {}, res = { aciertos: [], sorteados: 0, premio: 0 }, ubis = ubisDe(j), lots = lotsDe(j), k = j.num.length, maxU = 0;
-    for (var z = 0; z < ubis.length; z++) if (+ubis[z] > maxU) maxU = +ubis[z];
+    var dia = DIAS[f] || {}, aps = apuestasDe(j), lots = lotsDe(j), vistos = {}, res = { aciertos: [], sorteados: 0, premio: 0, porAp: [] };
+    for (var z = 0; z < aps.length; z++) res.porAp.push({ salio: false, premio: 0 });
     for (var a = 0; a < TURNOS.length; a++) {
       var t = TURNOS[a][0]; if (j.tur && j.tur !== t) continue;
       for (var b = 0; b < LOTERIAS.length; b++) {
         var l = LOTERIAS[b][0]; if (lots.length && lots.indexOf(l) < 0) continue;
         var ex = dia[t] && dia[t][l]; if (!ex) continue;
         res.sorteados++;
-        for (var p = 0; p < maxU; p++) if (ex[p].slice(4 - k) === j.num) {
-          res.aciertos.push({ l: l, t: t, pos: p + 1 });
-          // la apuesta se reparte entre las quinielas jugadas (pedido 10/12); cada ubicación marcada lleva ese importe y cobra si salió dentro de sus puestos
-          for (var u = 0; u < ubis.length; u++) if (p < +ubis[u] && j.imp) res.premio += (j.imp / (lots.length || LOTERIAS.length)) * PAGO[k] / ubis[u];
+        for (var i = 0; i < aps.length; i++) {
+          var k = aps[i].num.length;
+          for (var p = 0; p < aps[i].ubi; p++) if (ex[p].slice(4 - k) === aps[i].num) {
+            // cada monto se reparte entre las quinielas jugadas (pedido 10/12) y cobra si salió dentro de su puesto (28/12)
+            var pr = (aps[i].imp / (lots.length || LOTERIAS.length)) * PAGO[k] / aps[i].ubi, id = aps[i].num + t + l + p;
+            res.porAp[i].salio = true; res.porAp[i].premio += pr; res.premio += pr;
+            if (!vistos[id]) { vistos[id] = 1; res.aciertos.push({ num: aps[i].num, l: l, t: t, pos: p + 1 }); }
+          }
         }
       }
     }
@@ -1012,24 +1111,28 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   }
   // Una jugada de quiniela (control = la del botón Controlar: sin Editar ni Borrar)
   function tarjetaQ(j, i, f, control) {
-      var r = f ? revisar(j, f) : { aciertos: [], sorteados: 0, premio: 0 };
-    var us = ubisDe(j), ls = lotsDe(j), ubiTxt = '', lotTxt = '';
-    for (var u = 0; u < us.length; u++) ubiTxt += (u ? ', ' : '') + ubiNom(+us[u]);
-    ubiTxt = ubiTxt.charAt(0).toUpperCase() + ubiTxt.slice(1);
+    var r = f ? revisar(j, f) : { aciertos: [], sorteados: 0, premio: 0, porAp: [] };
+    var aps = apuestasDe(j), ls = lotsDe(j), lotTxt = '', tot = 0, filasT = '';
     for (var q = 0; q < ls.length; q++) lotTxt += (q ? ', ' : '') + nombre(LOTERIAS, ls[q]);
-    var det = (ls.length && ls.length < LOTERIAS.length ? lotTxt : 'Todas las loterías') + ' · ' + (j.tur ? nombre(TURNOS, j.tur) : 'Todos los sorteos');
+    for (var u = 0; u < aps.length; u++) {
+      var ap = aps[u], ra = r.porAp[u] || {}; tot += ap.imp;
+      filasT += '<tr' + (ra.salio ? ' class="ok"' : '') + '><td><span class="num">' + esc(ap.num) + '</span></td><td>' + nombre(UBIS, ap.ubi) + '</td><td class="d">' + (ap.imp ? plata(ap.imp) : '-') + '</td></tr>';
+    }
+    if (tot) filasT += '<tr class="tot"><td colspan="2">Total' + (j.tur ? '' : ' por sorteo') + '</td><td class="d">' + plata(tot) + '</td></tr>';
     var resTxt;
     if (r.aciertos.length) {
       resTxt = '<span class="si">¡SALIÓ!</span>' + (r.premio ? ' Cobrás aprox. <span class="plata">' + plata(r.premio) + '</span>' : '') + '<ul>';
-      for (var a = 0; a < r.aciertos.length; a++) { var x = r.aciertos[a]; resTxt += '<li>' + nombre(LOTERIAS, x.l) + ' · ' + nombre(TURNOS, x.t) + ' · ' + (x.pos === 1 ? 'a la cabeza' : 'puesto ' + x.pos) + '</li>'; }
+      for (var a = 0; a < r.aciertos.length; a++) { var x = r.aciertos[a]; resTxt += '<li>' + (aps.length > 1 ? 'El ' + esc(x.num) + ' · ' : '') + nombre(LOTERIAS, x.l) + ' · ' + nombre(TURNOS, x.t) + ' · ' + (x.pos === 1 ? 'a la cabeza' : 'puesto ' + x.pos) + '</li>'; }
       resTxt += '</ul>';
     } else if (r.sorteados) {
       resTxt = '<span class="no">No salió en ' + (r.sorteados === 1 ? 'el sorteo' : 'los ' + r.sorteados + ' sorteos') + ' del ' + fechaLinda(f) + '.</span>';
     } else {
       resTxt = '<span class="no">Todavía no se sorteó' + (f ? ' el ' + fechaLinda(f) : '') + '.</span>';
     }
-    return '<div class="jugada' + (r.aciertos.length ? ' gano' : '') + (control ? ' control' : (i === editQ ? ' editando' : '')) + '"><div class="arriba"><span class="numero">' + esc(j.num) + '</span><div class="det">' + esc(det) + '<small>' + ubiTxt + (j.imp ? ' · ' + plata(j.imp) : '') + '</small></div>' +
-      (control ? '<span class="ctl-tag">Control</span>' : '<button class="editar" type="button" data-e="' + i + '" title="Editar">✎ Editar</button><button class="borrar" type="button" data-i="' + i + '" title="Borrar">✕</button>') + '</div><div class="res">' + resTxt + '</div></div>';
+    return '<div class="jugada' + (r.aciertos.length ? ' gano' : '') + (control ? ' control' : (i === editQ ? ' editando' : '')) + '"><div class="jq-pie">' +
+      (control ? '<span class="ctl-tag">Control</span>' : '<button class="editar" type="button" data-e="' + i + '" title="Editar">✎ Editar</button><button class="borrar" type="button" data-i="' + i + '" title="Borrar">✕</button>') + '</div>' +
+      '<table class="jq-t"><thead><tr><th>Número</th><th>Puesto</th><th class="d">Monto</th></tr></thead><tbody>' + filasT + '</tbody></table>' +
+      '<div class="jq-lots">' + (ls.length && ls.length < LOTERIAS.length ? lotTxt : 'Todas las quinielas') + '<small>' + (j.tur ? nombre(TURNOS, j.tur) : 'Todos los sorteos') + '</small></div><div class="res">' + resTxt + '</div></div>';
   }
   function dibujarJugadas() {
     var cont = $('listaJugadas'), f = $('jDia').value;
@@ -1054,13 +1157,11 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     var ed = conDato(e, 'data-e');
     if (ed) {
       var i = +ed.getAttribute('data-e'), j = jugadas[i]; if (!j) return;
-      $('jNum').value = j.num; $('jTur').value = j.tur || ''; $('jImp').value = j.imp || '';
+      $('jTur').value = j.tur || ''; ponerFilas(apuestasDe(j));
       casillas('jLots', LOTERIAS, lotsDe(j).length ? lotsDe(j) : (function () { var t = []; for (var k = 0; k < LOTERIAS.length; k++) t.push(LOTERIAS[k][0]); return t; })());
-      var us = ubisDe(j), su = []; for (var k = 0; k < us.length; k++) su.push(String(us[k]));
-      casillas('jUbis', UBIS, su);
       modoEditarQ(i); dibujarJugadas();
-      centrar($('jNum'));
-      try { $('jNum').focus({ preventScroll: true }); } catch (x) { $('jNum').focus(); }
+      var pn = partes(filas()[0]).num; centrar(pn);
+      try { pn.focus({ preventScroll: true }); } catch (x) { pn.focus(); }
       return;
     }
     var b = conDato(e, 'data-i'); if (!b) return;
@@ -1069,13 +1170,15 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     escribir(CLAVE_QUI, jugadas); dibujarJugadas();
   };
   function delFormulario() {
-    var num = soloNum($('jNum').value);
-    if (!num) { $('jNum').focus(); return null; }
-    var ls = marcadas('jLots'), us = marcadas('jUbis');
+    var fs = filas(), aps = [], ls = marcadas('jLots');
+    for (var i = 0; i < fs.length; i++) {
+      var p = partes(fs[i]), num = soloNum(p.num.value), imp = +soloNum(p.imp.value) || 0;
+      if (num) aps.push({ num: num, ubi: +p.ubi.value, imp: imp });
+      else if (imp || fs.length === 1) { alertaChica('Falta el número'); p.num.focus(); return null; }
+    }
+    if (!aps.length) { alertaChica('Falta el número'); partes(fs[0]).num.focus(); return null; }
     if (!ls.length) { alertaChica('Marcá al menos una quiniela'); return null; }
-    if (!us.length) { alertaChica('Marcá al menos una ubicación'); return null; }
-    for (var u = 0; u < us.length; u++) us[u] = +us[u];
-    return { num: num, lots: ls, tur: $('jTur').value, ubis: us, imp: +soloNum($('jImp').value) || 0 };
+    return { aps: aps, lots: ls, tur: $('jTur').value };
   }
   // Controlar (pedido 10/12): muestra si salió sin guardar la jugada
   $('jControlar').onclick = function () {
@@ -1088,13 +1191,13 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     var nueva = delFormulario(); if (!nueva) return false;
     $('jControl').innerHTML = '';
     if (editQ >= 0 && jugadas[editQ]) jugadas[editQ] = nueva; else jugadas.unshift(nueva);
-    modoEditarQ(-1); $('jImp').value = '';
+    modoEditarQ(-1); ponerFilas([{ num: '', ubi: 1, imp: 0 }]);
     if (jugadas.length > 60) jugadas.length = 60;
-    escribir(CLAVE_QUI, jugadas); $('jNum').value = ''; dibujarJugadas();
+    escribir(CLAVE_QUI, jugadas); dibujarJugadas();
     return false;
   };
   $('jDia').onchange = function () { $('jControl').innerHTML = ''; dibujarJugadas(); };
-  function alertaChica(t) { var c = $('listaJugadas'); c.insertAdjacentHTML('afterbegin', '<div class="vacio" style="color:#fca5a5">' + t + '</div>'); setTimeout(dibujarJugadas, 2500); }
+  function alertaChica(t) { var c = $('jControl'); c.innerHTML = '<div class="vacio" style="color:#fca5a5">' + t + '</div>'; setTimeout(function () { if (c.innerHTML.indexOf(t) >= 0) c.innerHTML = ''; }, 2500); }
 
   /* ---------- Mis jugadas: Quini 6 y Brinco (6 números) ---------- */
   // Colores como el bolillero: 0-10 amarillas, 11-21 azules, 22-32 rojas, 33-45 verdes
@@ -1522,9 +1625,9 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   function aJugada(e) {
     var b = conDato(e, 'data-n'); if (!b) return;
     elegirPestana('pJugadas'); elegirJuego('jQuiniela');
-    $('jNum').value = b.getAttribute('data-n');
+    var p = anotarNumero(b.getAttribute('data-n'));
     window.scrollTo(0, 0);
-    $('jNum').focus();
+    p.num.focus();
   }
   $('sRes').onclick = aJugada;
 
