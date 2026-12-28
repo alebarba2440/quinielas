@@ -1,6 +1,60 @@
 {
  "sorteos": [
   {
+   "sorteo": 3438,
+   "fecha": "2026-12-27",
+   "modalidades": {
+    "tradicional": {
+     "nombre": "Tradicional",
+     "numeros": [
+      2,
+      20,
+      24,
+      28,
+      32,
+      39
+     ],
+     "premios": []
+    },
+    "segunda": {
+     "nombre": "La Segunda",
+     "numeros": [
+      1,
+      9,
+      17,
+      31,
+      32,
+      37
+     ],
+     "premios": []
+    },
+    "revancha": {
+     "nombre": "Revancha",
+     "numeros": [
+      11,
+      14,
+      15,
+      16,
+      34,
+      45
+     ],
+     "premios": []
+    },
+    "siempresale": {
+     "nombre": "Siempre Sale",
+     "numeros": [
+      3,
+      9,
+      18,
+      26,
+      36,
+      44
+     ],
+     "premios": []
+    }
+   }
+  },
+  {
    "sorteo": 3437,
    "fecha": "2026-12-23",
    "modalidades": {
@@ -999,122 +1053,13 @@
      ]
     }
    }
-  },
-  {
-   "sorteo": 3428,
-   "fecha": "2026-11-22",
-   "modalidades": {
-    "tradicional": {
-     "nombre": "Tradicional",
-     "numeros": [
-      3,
-      4,
-      10,
-      18,
-      20,
-      36
-     ],
-     "premios": [
-      {
-       "aciertos": 6,
-       "ganadores": 0,
-       "premio": 1219126180
-      },
-      {
-       "aciertos": 5,
-       "ganadores": 54,
-       "premio": 1002611.33
-      },
-      {
-       "aciertos": 4,
-       "ganadores": 2084,
-       "premio": 7793.81
-      }
-     ]
-    },
-    "segunda": {
-     "nombre": "La Segunda",
-     "numeros": [
-      3,
-      16,
-      17,
-      19,
-      26,
-      37
-     ],
-     "premios": [
-      {
-       "aciertos": 6,
-       "ganadores": 0,
-       "premio": 1100000000
-      },
-      {
-       "aciertos": 5,
-       "ganadores": 33,
-       "premio": 1640636.73
-      },
-      {
-       "aciertos": 4,
-       "ganadores": 1727,
-       "premio": 9404.92
-      }
-     ]
-    },
-    "revancha": {
-     "nombre": "Revancha",
-     "numeros": [
-      5,
-      15,
-      18,
-      25,
-      41,
-      42
-     ],
-     "premios": [
-      {
-       "aciertos": 6,
-       "ganadores": 0,
-       "premio": 3712789051
-      }
-     ]
-    },
-    "siempresale": {
-     "nombre": "Siempre Sale",
-     "numeros": [
-      7,
-      17,
-      22,
-      28,
-      31,
-      34
-     ],
-     "premios": [
-      {
-       "aciertos": 5,
-       "ganadores": 52,
-       "premio": 9341050.85
-      }
-     ]
-    },
-    "extra": {
-     "nombre": "Pozo Extra",
-     "numeros": null,
-     "premios": [
-      {
-       "aciertos": 6,
-       "ganadores": 1099,
-       "premio": 181983.62
-      }
-     ]
-    }
-   }
   }
  ],
  "proximo": {
-  "sorteo": 3438,
-  "fecha": "2026-12-27",
+  "sorteo": 3439,
+  "fecha": "2026-12-30",
   "hora": "21:15",
-  "pozo": 9400000000
+  "pozo": null
  },
- "actualizado": "2026-12-24T00:32:42.692Z"
+ "actualizado": "2026-12-28T00:27:00.587Z"
 }
