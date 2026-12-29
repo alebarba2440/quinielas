@@ -2175,7 +2175,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   function acomodarOro(f, res) {
     var o = res.oro, e = ESP[f];
     if (!e || e.matutina || !e.nocturna || !o || !o.matutina) return res;
-    if (!o.nocturna || o.nocturna.provisorio) o.nocturna = o.matutina;
+    if (!o.nocturna) o.nocturna = o.matutina;
     o.matutina = null;
     return res;
   }
