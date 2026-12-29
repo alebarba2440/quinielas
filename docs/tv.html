@@ -274,10 +274,10 @@ function numeros(jid, s) {
   var a = resultados[jid], b = a && a[s];
   return (b && b.numeros) || null;
 }
-// Los 20 números ya son del extracto oficial (no provisorios)
+// Están los 20 números del extracto
 function oficial(jid, s) {
   var a = resultados[jid], b = a && a[s];
-  if (!b || b.provisorio || !b.numeros) return false;
+  if (!b || !b.numeros) return false;
   for (var k = 0; k < 20; k++) if (!b.numeros[k]) return false;
   return true;
 }
@@ -313,7 +313,7 @@ function horaDe(f, id) {
 function acomodarOro(f, res) {
   var o = res.oro;
   if (!o || !o.matutina || horaDe(f, 'matutina') || !horaDe(f, 'nocturna')) return res;
-  if (!o.nocturna || o.nocturna.provisorio) o.nocturna = o.matutina;
+  if (!o.nocturna) o.nocturna = o.matutina;
   o.matutina = null;
   return res;
 }

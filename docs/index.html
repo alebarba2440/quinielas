@@ -32,7 +32,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
   <link rel="shortcut icon" href="favicon.ico?v=2">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-  <meta name="description" content="Resultados de la quiniela en vivo, número por número, a medida que salen en el sorteo.">
+  <meta name="description" content="Resultados de la quiniela de todas las loterías, con los extractos oficiales.">
   <meta name="theme-color" content="#1a0606">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -190,7 +190,7 @@ const traer = (f) => pedirJSON('data/' + f + '.json').then((j) => acomodarOro(f,
 function acomodarOro(f, res) {
   const o = res.oro;
   if (!o || !o.matutina || horaDe(f, 'matutina') || !horaDe(f, 'nocturna')) return res;
-  if (!o.nocturna || o.nocturna.provisorio) o.nocturna = o.matutina;
+  if (!o.nocturna) o.nocturna = o.matutina;
   delete o.matutina;
   return res;
 }
@@ -275,17 +275,13 @@ function renderSorteos() {
 
 let grillaClave = null; // qué día y sorteo está dibujado en la grilla
 
-function etiquetaVivo(c) {
-  return c > 0 && c < 20 ? `<span class="etiqueta vivo">En vivo · ${c}/20</span>` : '';
-}
-// "En vivo" queda hasta que llegan los 20 números oficiales (los de San Diego son provisorios).
+// "En vivo" solo aparece si el extracto llega por partes.
 function etiqueta(d) {
   const c = cuenta(d);
-  if (d.provisorio && c === 20) return '<span class="etiqueta vivo">En vivo</span>';
-  return etiquetaVivo(c);
+  return c > 0 && c < 20 ? `<span class="etiqueta vivo">En vivo · ${c}/20</span>` : '';
 }
-// Punto verde a la derecha del nombre: los 20 números ya son del extracto oficial.
-const esOficial = (d) => !d.provisorio && cuenta(d) === 20;
+// Punto verde a la derecha del nombre: están los 20 números del extracto.
+const esOficial = (d) => cuenta(d) === 20;
 
 // Dibuja la grilla completa solo al cambiar de día o de sorteo. En las
 // actualizaciones cambia únicamente los números nuevos, con un efecto.
@@ -620,10 +616,9 @@ function aplicarDirecto() {
       const nums = res[j.id]; if (!nums) continue;
       if (!resultados[j.id]) resultados[j.id] = {};
       const actual = resultados[j.id][s.id] || { numeros: vacios(), actualizado: null };
-      // Lo oficial reemplaza a lo provisorio; sobre números oficiales solo completa huecos.
-      const mezcla = actual.provisorio ? actual.numeros.map((v, i) => nums[i] || v) : actual.numeros.map((v, i) => v || nums[i]);
-      const provisorio = !!actual.provisorio && !nums.every(Boolean);
-      if (mezcla.join() !== actual.numeros.join() || provisorio !== !!actual.provisorio) { cambio = true; resultados[j.id][s.id] = { numeros: mezcla, actualizado: actual.actualizado, sorteo: actual.sorteo, provisorio }; }
+      // Solo completa huecos.
+      const mezcla = actual.numeros.map((v, i) => v || nums[i]);
+      if (mezcla.join() !== actual.numeros.join()) { cambio = true; resultados[j.id][s.id] = { numeros: mezcla, actualizado: actual.actualizado, sorteo: actual.sorteo }; }
     }
   }
   return cambio;
