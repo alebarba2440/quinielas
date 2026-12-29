@@ -182,6 +182,23 @@ header { text-align: center; padding: 6px 0 4px; }
 .jugada .res ul { margin: 6px 0 0; padding-left: 18px; }
 .jugada .res li { margin: 2px 0; }
 .plata { white-space: nowrap; color: #bbf7d0; }
+.jugada .det small:first-child { margin-top: 0; font-size: 1.05rem; }
+/* Jugadas agrupadas por nombre en acordeones (29/12): cerrado se ve el nombre y si tuvo premio */
+.acor { -webkit-flex: 1 1 100%; flex: 1 1 100%; min-width: 0; margin: 5px 6px; border-radius: 4px 22px 4px 22px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+.acor.gano { border-color: #22c55e; background: rgba(34,197,94,.14); box-shadow: 0 0 0 1px #22c55e; }
+.acor-cab { position: relative; display: block; width: 100%; margin: 0; padding: 12px 50px 12px 16px; border: 0; background: transparent; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.acor-nom { display: block; font-size: 1.2rem; font-weight: 900; line-height: 1.25; word-wrap: break-word; overflow-wrap: break-word; }
+.acor-est { display: block; margin-top: 2px; font-weight: 800; color: rgba(255,255,255,.65); }
+.acor.gano .acor-est b { color: #86efac; }
+.acor-est b { font-weight: 900; }
+.acor-fl { position: absolute; right: 20px; top: 50%; width: 10px; height: 10px; margin-top: -8px; border: solid #93c5fd; border-width: 0 3px 3px 0; -webkit-transform: rotate(45deg); transform: rotate(45deg); }
+.acor.abierto .acor-fl { margin-top: -2px; -webkit-transform: rotate(225deg); transform: rotate(225deg); }
+#jNom, #jTur { height: 47px; -webkit-box-sizing: border-box; box-sizing: border-box; }
+.acor-cue { display: none; padding: 0 6px 6px; }
+.acor.abierto .acor-cue { display: block; }
+.acor-cue .jugadas { margin: 0; }
+.acor-tot { margin: 0 6px 6px; padding: 8px 14px; background: #fff; color: #0b1d4d; border-radius: 4px 14px 4px 14px; font-weight: 900; }
+.acor-tot b { float: right; font-size: 1.2rem; line-height: 1.2; }
 .vacio { text-align: center; color: rgba(255,255,255,.6); font-weight: 700; padding: 8px; width: 100%; }
 
 /* Bolillas (Quini 6 y Brinco) */
@@ -774,6 +791,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
             <div class="apu-total"><span>Total de la jugada<small id="jTotalNota"></small></span><b id="jTotal">$0</b></div>
           </div>
           <div class="checks"><span class="checks-tit">Quinielas a jugar</span><span id="jLots"></span></div>
+          <div class="campo"><label for="jNom">Nombre (opcional)</label><input id="jNom" maxlength="30" placeholder="ej: Juan" list="jNoms"><datalist id="jNoms"></datalist></div>
           <div class="campo"><label for="jTur">Sorteo</label><select id="jTur"></select></div>
           <div class="checks"><button class="btn ctl" type="button" id="jControlar">Controlar</button><button class="btn pri" type="submit" id="jAgregar" style="min-width:200px">Agregar</button></div>
         </form>
@@ -792,7 +810,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
           <div class="cuadro-tit">Tu jugada <span id="cuentaQ6">0 de 6</span></div>
           <div class="elegidas" id="eleQ6"></div>
           <div class="form">
-            <div class="campo"><label for="nomQ6">Nombre (opcional)</label><input id="nomQ6" maxlength="30" placeholder="ej: la de siempre"></div>
+            <div class="campo"><label for="nomQ6">Nombre (opcional)</label><input id="nomQ6" maxlength="30" placeholder="ej: la de siempre" list="nomsQ6"><datalist id="nomsQ6"></datalist></div>
             <button class="btn" type="button" id="azarQ6">Al azar</button>
             <button class="btn" type="button" id="limpiarQ6">Borrar</button>
             <button class="btn ctl" type="button" id="controlarQ6" disabled>Controlar</button>
@@ -814,7 +832,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
           <div class="cuadro-tit">Tu jugada <span id="cuentaBr">0 de 6</span></div>
           <div class="elegidas" id="eleBr"></div>
           <div class="form">
-            <div class="campo"><label for="nomBr">Nombre (opcional)</label><input id="nomBr" maxlength="30" placeholder="ej: cumpleaños"></div>
+            <div class="campo"><label for="nomBr">Nombre (opcional)</label><input id="nomBr" maxlength="30" placeholder="ej: cumpleaños" list="nomsBr"><datalist id="nomsBr"></datalist></div>
             <button class="btn" type="button" id="azarBr">Al azar</button>
             <button class="btn" type="button" id="limpiarBr">Borrar</button>
             <button class="btn ctl" type="button" id="controlarBr" disabled>Controlar</button>
@@ -834,7 +852,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
           <div class="cuadro-tit">Tu jugada <span id="cuentaLt">0 de 6</span></div>
           <div class="elegidas" id="eleLt"></div>
           <div class="form">
-            <div class="campo"><label for="nomLt">Nombre (opcional)</label><input id="nomLt" maxlength="30" placeholder="ej: cumpleaños"></div>
+            <div class="campo"><label for="nomLt">Nombre (opcional)</label><input id="nomLt" maxlength="30" placeholder="ej: cumpleaños" list="nomsLt"><datalist id="nomsLt"></datalist></div>
             <div class="campo" style="max-width:120px;-webkit-flex-basis:100px;flex-basis:100px"><label for="plusLt">Número Plus</label><select id="plusLt"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></div>
             <button class="btn" type="button" id="azarLt">Al azar</button>
             <button class="btn" type="button" id="limpiarLt">Borrar</button>
@@ -848,6 +866,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
         <p class="nota">Las jugadas de Loto son las mismas que en la página del Loto. Juegan Tradicional, Match, Desquite y Sale o Sale; el Plus se marca si coincide.</p>
       </div>
 
+      <p class="nota">Las jugadas con el mismo nombre se juntan. Tocá un nombre para ver los aciertos y el premio.</p>
       <p class="nota">Las jugadas quedan guardadas en este celular o computadora.</p>
     </div>
   </section>
@@ -1018,8 +1037,51 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     $('cabezas').style.display = '';
   }
 
+  /* ---------- Mis jugadas: acordeones por nombre (29/12) ---------- */
+  function limpio(t) { return String(t || '').replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
+  // Mismo nombre aunque cambien mayúsculas, acentos o espacios
+  function claveNombre(t) {
+    return limpio(t).toLowerCase().replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i').replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u');
+  }
+  // lista: [{id, nombre, titulo, h, gano, total, estado}]; sin nombre, cada jugada va en su propio acordeón
+  function acordeones(lista, abiertos) {
+    var gs = [], por = {}, h = '';
+    for (var i = 0; i < lista.length; i++) {
+      var x = lista[i], c = claveNombre(x.nombre), k = c ? 'n:' + c : 'i:' + x.id;
+      if (!por[k]) { por[k] = { k: k, tit: limpio(x.nombre) || x.titulo, js: [], gano: false, total: 0, estado: '' }; gs.push(por[k]); }
+      var g = por[k];
+      g.js.push(x.h); g.total += x.total || 0; if (x.gano) g.gano = true;
+      if (ORDEN_EST.indexOf(x.estado) > ORDEN_EST.indexOf(g.estado)) g.estado = x.estado;
+    }
+    for (var n = 0; n < gs.length; n++) {
+      var a = gs[n], ab = !!abiertos[a.k], est = a.gano ? '¡Con premio!' : a.estado, cant = a.js.length > 1 ? a.js.length + ' jugadas' : '';
+      h += '<div class="acor' + (a.gano ? ' gano' : '') + (ab ? ' abierto' : '') + '"><button type="button" class="acor-cab" data-g="' + esc(a.k) + '" aria-expanded="' + ab + '">' +
+        '<span class="acor-nom">' + esc(a.tit) + '</span><span class="acor-est">' + (est ? '<b>' + est + '</b>' : '') + (est && cant ? ' · ' : '') + cant + '</span><span class="acor-fl"></span></button>' +
+        '<div class="acor-cue">' + (a.js.length > 1 && a.total ? '<div class="acor-tot"><b>' + plata(a.total) + '</b>Premio total</div>' : '') + '<div class="jugadas">' + a.js.join('') + '</div></div></div>';
+    }
+    return h;
+  }
+  // Si en el grupo hay de todo, manda lo que todavía puede cambiar
+  var ORDEN_EST = ['', 'Sin premio', 'Todavía no se sorteó', 'Sin premio por ahora'];
+  // Abre o cierra; devuelve true si el toque fue en un encabezado
+  function tocarAcordeon(e, abiertos) {
+    var b = conDato(e, 'data-g'); if (!b) return false;
+    var k = b.getAttribute('data-g'), ab = !abiertos[k], d = b.parentNode;
+    abiertos[k] = ab; b.setAttribute('aria-expanded', String(ab));
+    d.className = d.className.replace(' abierto', '') + (ab ? ' abierto' : '');
+    return true;
+  }
+  // Al escribir el nombre se ofrecen los que ya están usados
+  function sugerirNombres(id, lista) {
+    var h = '', v = {};
+    for (var i = 0; i < lista.length; i++) { var c = claveNombre(lista[i].nombre); if (c && !v['n' + c]) { v['n' + c] = 1; h += '<option value="' + esc(limpio(lista[i].nombre)) + '"></option>'; } }
+    $(id).innerHTML = h;
+  }
+
   /* ---------- Mis jugadas: Quiniela ---------- */
-  var CLAVE_QUI = 'quiniela.jugadas', jugadas = leer(CLAVE_QUI);
+  var CLAVE_QUI = 'quiniela.jugadas', jugadas = leer(CLAVE_QUI), abiertosQ = {};
+  // Las guardadas antes del 29/12 no tenían id (hace falta para saber cuál está abierta)
+  for (var vj = 0; vj < jugadas.length; vj++) if (!jugadas[vj].id) jugadas[vj].id = 'v' + new Date().getTime() + '-' + vj;
   opciones($('jTur'), TURNOS, 'Todos');
   // Quinielas con casillas: se puede marcar más de una (pedido 10/12)
   var UBIS = [[1, 'A la cabeza'], [2, 'A los 2'], [3, 'A los 3'], [4, 'A los 4'], [5, 'A los 5'], [10, 'A los 10'], [20, 'A los 20']];
@@ -1109,6 +1171,19 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     }
     return res;
   }
+  // ¿Queda algo por sortear hoy para esta jugada?
+  function faltaSortear(j, f) {
+    var dia = DIAS[f] || {}, lots = lotsDe(j);
+    if (f !== new Date(new Date().getTime() - 3 * 3600e3).toISOString().slice(0, 10)) return false;
+    for (var a = 0; a < TURNOS.length; a++) {
+      var t = TURNOS[a][0]; if (j.tur && j.tur !== t) continue;
+      if (!dia[t]) return true;
+      for (var b = 0; b < LOTERIAS.length; b++) { // la Oro no juega en todos los turnos
+        var l = LOTERIAS[b][0]; if (l !== 'oro' && (!lots.length || lots.indexOf(l) >= 0) && !dia[t][l]) return true;
+      }
+    }
+    return false;
+  }
   // Una jugada de quiniela (control = la del botón Controlar: sin Editar ni Borrar)
   function tarjetaQ(j, i, f, control) {
     var r = f ? revisar(j, f) : { aciertos: [], sorteados: 0, premio: 0, porAp: [] };
@@ -1129,17 +1204,22 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     } else {
       resTxt = '<span class="no">Todavía no se sorteó' + (f ? ' el ' + fechaLinda(f) : '') + '.</span>';
     }
-    return '<div class="jugada' + (r.aciertos.length ? ' gano' : '') + (control ? ' control' : (i === editQ ? ' editando' : '')) + '"><div class="jq-pie">' +
+    var html = '<div class="jugada' + (r.aciertos.length ? ' gano' : '') + (control ? ' control' : (i === editQ ? ' editando' : '')) + '"><div class="jq-pie">' +
       (control ? '<span class="ctl-tag">Control</span>' : '<button class="editar" type="button" data-e="' + i + '" title="Editar">✎ Editar</button><button class="borrar" type="button" data-i="' + i + '" title="Borrar">✕</button>') + '</div>' +
       '<table class="jq-t"><thead><tr><th>Número</th><th>Puesto</th><th class="d">Monto</th></tr></thead><tbody>' + filasT + '</tbody></table>' +
       '<div class="jq-lots">' + (ls.length && ls.length < LOTERIAS.length ? lotTxt : 'Todas las quinielas') + '<small>' + (j.tur ? nombre(TURNOS, j.tur) : 'Todos los sorteos') + '</small></div><div class="res">' + resTxt + '</div></div>';
+    if (control) return html;
+    var nums = []; for (var w = 0; w < aps.length; w++) if (nums.indexOf(aps[w].num) < 0) nums.push(aps[w].num);
+    return { id: j.id, nombre: j.nombre, titulo: 'Jugada al ' + nums.join(', '), h: html, gano: r.aciertos.length > 0, total: r.premio,
+      estado: !r.sorteados ? 'Todavía no se sorteó' : (faltaSortear(j, f) ? 'Sin premio por ahora' : 'Sin premio') };
   }
   function dibujarJugadas() {
     var cont = $('listaJugadas'), f = $('jDia').value;
+    sugerirNombres('jNoms', jugadas);
     if (!jugadas.length) { cont.innerHTML = '<div class="vacio">Anotá tu número arriba y tocá «Agregar».</div>'; return; }
-    var h = '';
-    for (var i = 0; i < jugadas.length; i++) h += tarjetaQ(jugadas[i], i, f, false);
-    cont.innerHTML = h;
+    var l = [];
+    for (var i = 0; i < jugadas.length; i++) l.push(tarjetaQ(jugadas[i], i, f, false));
+    cont.innerHTML = acordeones(l, abiertosQ);
   }
   // Lleva la vista a que el elemento quede en el medio de la pantalla (también en navegadores viejos)
   function centrar(el) {
@@ -1154,10 +1234,11 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     editQ = i; $('jAgregar').innerHTML = i >= 0 ? 'Guardar cambios' : 'Agregar';
   }
   $('listaJugadas').onclick = function (e) {
+    if (tocarAcordeon(e, abiertosQ)) return;
     var ed = conDato(e, 'data-e');
     if (ed) {
       var i = +ed.getAttribute('data-e'), j = jugadas[i]; if (!j) return;
-      $('jTur').value = j.tur || ''; ponerFilas(apuestasDe(j));
+      $('jNom').value = j.nombre || ''; $('jTur').value = j.tur || ''; ponerFilas(apuestasDe(j));
       casillas('jLots', LOTERIAS, lotsDe(j).length ? lotsDe(j) : (function () { var t = []; for (var k = 0; k < LOTERIAS.length; k++) t.push(LOTERIAS[k][0]); return t; })());
       modoEditarQ(i); dibujarJugadas();
       var pn = partes(filas()[0]).num; centrar(pn);
@@ -1178,7 +1259,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     }
     if (!aps.length) { alertaChica('Falta el número'); partes(fs[0]).num.focus(); return null; }
     if (!ls.length) { alertaChica('Marcá al menos una quiniela'); return null; }
-    return { aps: aps, lots: ls, tur: $('jTur').value };
+    return { id: new Date().getTime(), nombre: limpio($('jNom').value), aps: aps, lots: ls, tur: $('jTur').value };
   }
   // Controlar (pedido 10/12): muestra si salió sin guardar la jugada
   $('jControlar').onclick = function () {
@@ -1190,8 +1271,8 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     if (e && e.preventDefault) e.preventDefault();
     var nueva = delFormulario(); if (!nueva) return false;
     $('jControl').innerHTML = '';
-    if (editQ >= 0 && jugadas[editQ]) jugadas[editQ] = nueva; else jugadas.unshift(nueva);
-    modoEditarQ(-1); ponerFilas([{ num: '', ubi: 1, imp: 0 }]);
+    if (editQ >= 0 && jugadas[editQ]) { nueva.id = jugadas[editQ].id; jugadas[editQ] = nueva; } else jugadas.unshift(nueva);
+    modoEditarQ(-1); $('jNom').value = ''; ponerFilas([{ num: '', ubi: 1, imp: 0 }]);
     if (jugadas.length > 60) jugadas.length = 60;
     escribir(CLAVE_QUI, jugadas); dibujarJugadas();
     return false;
@@ -1205,7 +1286,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   function bola(n, extra) { return '<span class="bola cimg ' + color(n) + (extra ? ' ' + extra : '') + '">' + dos(n) + '<img src="img/bolas/' + dos(n) + '.png" alt="" onerror="this.parentNode.className+=\' sinimg\';this.style.display=\'none\'"></span>'; }
   function pozo(cfg) {
     // cfg: { clave, max, tab, ele, nom, azar, guardar, sel, lista, mods(sorteo) -> [{id, nombre, numeros, premios, minimo}], datos }
-    var elegidas = [], editId = null;
+    var elegidas = [], editId = null, abiertos = {};
     function modoEditar(id) { editId = id; $(cfg.guardar).innerHTML = id ? 'Guardar cambios' : 'Guardar jugada'; }
     function pintarTablero() {
       var h = '';
@@ -1239,8 +1320,10 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     };
     $(cfg.guardar).onclick = function () {
       if (elegidas.length !== 6) return;
-      var j = leer(cfg.clave), nom = $(cfg.nom).value.replace(/^\s+|\s+$/g, '');
-      var nueva = { id: new Date().getTime(), nombre: nom || 'Jugada ' + (j.length + 1), numeros: elegidas.slice() };
+      var j = leer(cfg.clave), nom = limpio($(cfg.nom).value), libre = 0, usado = true;
+      // sin nombre: el primer 'Jugada N' que no exista, para que no se junte con otra
+      while (usado) { libre++; usado = false; for (var u = 0; u < j.length; u++) if (claveNombre(j[u].nombre) === 'jugada ' + libre) usado = true; }
+      var nueva = { id: new Date().getTime(), nombre: nom || 'Jugada ' + libre, numeros: elegidas.slice() };
       if (cfg.plus && $(cfg.plus).value !== '') nueva.plus = +$(cfg.plus).value;
       var puesto = -1;
       if (editId) for (var q = 0; q < j.length; q++) if (String(j[q].id) === String(editId)) { puesto = q; nueva.id = j[q].id; if (j[q].juega) nueva.juega = j[q].juega; }
@@ -1251,6 +1334,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
       pintarTablero(); pintarJugadas();
     };
     $(cfg.lista).onclick = function (e) {
+      if (tocarAcordeon(e, abiertos)) return;
       var ed = conDato(e, 'data-ed');
       if (ed) {
         var lj = leer(cfg.clave);
@@ -1289,17 +1373,19 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
       var bolas = '';
       for (var b = 0; b < x.numeros.length; b++) bolas += bola(x.numeros[b], s ? (salieron[x.numeros[b]] ? 'ok' : 'apag') : '');
       if (cfg.plus && x.plus != null) bolas += '<span class="plus-j' + (s && s.plus != null ? (s.plus === x.plus ? ' si' : ' no') : '') + '" title="Número Plus">P' + x.plus + '</span>';
-      return '<div class="jugada' + (gano ? ' gano' : '') + (control ? ' control' : (String(x.id) === String(editId) ? ' editando' : '')) + '"><div class="arriba"><div class="det" style="margin-left:0">' + esc(x.nombre || 'Jugada') +
+      var html = '<div class="jugada' + (gano ? ' gano' : '') + (control ? ' control' : (String(x.id) === String(editId) ? ' editando' : '')) + '"><div class="arriba"><div class="det" style="margin-left:0">' + (control ? 'Control' : '') +
         (gano ? '<small class="si">¡Ganaste' + (total ? ' ' + plata(total) : '') + '!</small>' : (s ? '<small>Sin premio en el sorteo ' + s.sorteo + '</small>' : '')) + '</div>' +
         (control ? '<span class="ctl-tag">Control</span>' : '<button class="editar" type="button" data-ed="' + x.id + '" title="Editar">✎ Editar</button><button class="borrar" type="button" data-id="' + x.id + '" title="Borrar">✕</button>') + '</div><div style="margin-top:6px">' + bolas + '</div>' +
         (s ? '<div class="mods">' + cajas + '</div>' : '') + '</div>';
+      return control ? html : { id: x.id, nombre: x.nombre, titulo: 'Jugada', h: html, gano: gano, total: total, estado: s ? 'Sin premio' : '' };
     }
     function pintarJugadas() {
       var j = leer(cfg.clave), s = sorteoElegido();
+      sugerirNombres(cfg.nom.replace('nom', 'noms'), j);
       if (!j.length) { $(cfg.lista).innerHTML = '<div class="vacio">Elegí 6 números arriba y tocá «Guardar jugada».</div>'; return; }
-      var mods = s ? cfg.mods(s) : [], h = '';
-      for (var i = 0; i < j.length; i++) h += tarjeta(j[i], s, mods, false);
-      $(cfg.lista).innerHTML = h;
+      var mods = s ? cfg.mods(s) : [], l = [];
+      for (var i = 0; i < j.length; i++) l.push(tarjeta(j[i], s, mods, false));
+      $(cfg.lista).innerHTML = acordeones(l, abiertos);
     }
     $(cfg.sel).onchange = function () { $(cfg.ctl).innerHTML = ''; pintarJugadas(); };
     $(cfg.controlar).onclick = function () {
