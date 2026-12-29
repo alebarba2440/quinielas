@@ -13,6 +13,7 @@ const { execSync } = require('child_process');
 const fuente = require('./fuente');
 const oro = require('./fuente-oro');
 const iafas = require('./fuente-iafas');
+const provincias = require('./fuente-provincias');
 
 // Red de seguridad: un error suelto de una fuente (IAFAS, Uruguay) no debe apagar el robot.
 process.on('unhandledRejection', (e) => console.warn(new Date().toISOString(), 'error suelto (sigo):', e && e.message || e));
@@ -174,6 +175,53 @@ async function pasadaIafas(fecha) {
   return { cambios, terminado };
 }
 
+// Páginas oficiales de Buenos Aires, Córdoba y Santa Fe, a la vez: vale la que publique primero.
+// Cada una se lee como mucho cada 20 segundos (si falla, descansa 1 minuto) y solo completa lo que falta.
+const provProximo = {};
+async function pasadaProvincias(fecha) {
+  const ahora = ahoraArgentina();
+  if (fecha !== ahora.fecha) return { cambios: 0 };
+  const hs = horariosDe(fecha);
+  const turnosDe = (jur) => (jur === 'oro' ? turnosOro(fecha) : turnosDia(fecha));
+  const empezo = (t, jur) => (jur === 'oro' ? oro.HORARIOS_ORO[t] : hs[t]) <= ahora.hora;
+  const jurs = [...Object.values(fuente.JURISDICCIONES), 'oro'];
+  const falta = (dia, j, t) => turnosDe(j).includes(t) && empezo(t, j) && !listo(dia.resultados[j]?.[t]);
+  const antesDe = leer(fecha);
+  // Solo los dos últimos turnos empezados: lo más viejo ya no corre apuro
+  const turnos = turnosDia(fecha).filter((t) => hs[t] <= ahora.hora).slice(-2).filter((t) => jurs.some((j) => falta(antesDe, j, t)));
+  const pedidos = [];
+  for (const [nombre, leerFuente] of Object.entries(provincias.FUENTES)) {
+    if (Date.now() < (provProximo[nombre] || 0)) continue;
+    const mios = turnos.filter((t) => nombre !== 'buenosaires' || falta(antesDe, 'provincia', t));
+    if (!mios.length) continue;
+    provProximo[nombre] = Date.now() + 20000;
+    for (const t of mios) {
+      pedidos.push(leerFuente(fecha, t).then((r) => ({ nombre, t, r }), (e) => {
+        provProximo[nombre] = Date.now() + 60000;
+        console.warn(`  ${nombre} ${t}: ${e.message}`);
+        return { nombre, t, r: {} };
+      }));
+    }
+  }
+  if (!pedidos.length) return { cambios: 0 };
+  const respuestas = await Promise.all(pedidos);
+  const dia = leer(fecha);
+  let cambios = 0;
+  for (const { nombre, t, r } of respuestas) {
+    for (const [jur, nums] of Object.entries(r)) {
+      const antes = dia.resultados[jur]?.[t];
+      if (antes && nums.some((v, i) => antes.numeros[i] && antes.numeros[i] !== v)) console.warn(`  OJO ${jur} ${t}: ${nombre} no coincide con lo guardado (${antes.fuente || 'ciudad'})`);
+      if (!falta(dia, jur, t)) continue;
+      const mezcla = nums.map((v, i) => (antes && antes.numeros[i]) || v);
+      (dia.resultados[jur] ??= {})[t] = { ...antes, numeros: mezcla, actualizado: new Date().toISOString(), fuente: nombre };
+      cambios++;
+      console.log(`  ${nombre} ${jur} ${t}: ${mezcla.filter(Boolean).length}/20`);
+    }
+  }
+  if (cambios) { dia.actualizado = new Date().toISOString(); guardar(dia); }
+  return { cambios };
+}
+
 function sumarMin(hhmm, min) {
   const [h, m] = hhmm.split(':').map(Number);
   const t = h * 60 + m + min;
@@ -264,9 +312,13 @@ function diasAnteriores(fecha, n) {
     try { res = await pasada(fecha); } catch (e) { console.warn(new Date().toISOString(), e.message); }
     let resOro = { cambios: 0, terminado: true };
     try { resOro = await pasadaOro(fecha); } catch (e) { console.warn(new Date().toISOString(), 'oro', e.message); }
+    let resProv = { cambios: 0 };
+    try { resProv = await pasadaProvincias(fecha); } catch (e) { console.warn(new Date().toISOString(), 'provincias', e.message); }
+    // Lo que ya llegó se publica sin esperar al IAFAS, que puede tardar hasta 45 segundos
+    if (resProv.cambios && USAR_GIT) publicar(fecha);
     let resIafas = { cambios: 0, terminado: true };
     try { resIafas = await pasadaIafas(fecha); } catch (e) { console.warn(new Date().toISOString(), 'iafas', e.message); }
-    console.log(`${new Date().toISOString()} ${fecha}: ${res.cambios + resOro.cambios + resIafas.cambios} cambios`);
+    console.log(`${new Date().toISOString()} ${fecha}: ${res.cambios + resOro.cambios + resProv.cambios + resIafas.cambios} cambios`);
     if (!fechaFija && Date.now() - ultimoLatido >= LATIDO_MS) { escribirEstado('activo'); publicarPendiente = true; }
     if ((res.cambios || resOro.cambios || resIafas.cambios || publicarPendiente) && USAR_GIT) publicar(fecha);
     if (!VIGILAR_MIN || (res.terminado && resOro.terminado && resIafas.terminado)) break;
