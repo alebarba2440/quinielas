@@ -1,6 +1,19 @@
 {
  "sorteos": [
   {
+   "concurso": 1012,
+   "fecha": "2026-12-28",
+   "premio": 500000,
+   "ticket": "210011537",
+   "sorteoQuiniela": 5494,
+   "turno": "El Primero",
+   "prescribe": "2027-01-12",
+   "agencia": "08815-016",
+   "localidad": "Villa Gobernador Gálvez, Santa Fe",
+   "direccion": "SAN LUIS 1992",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01012_28_12_2026_22_49_14.pdf"
+  },
+  {
    "concurso": 1011,
    "fecha": "2026-12-26",
    "premio": 500000,
@@ -181,20 +194,7 @@
    "localidad": "Santa Fe, Santa Fe",
    "direccion": "RUTA 1 - KM. 2.5 1",
    "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00998_10_12_2026_21_54_57.pdf"
-  },
-  {
-   "concurso": 997,
-   "fecha": "2026-12-09",
-   "premio": 500000,
-   "ticket": "210014227",
-   "sorteoQuiniela": 1429,
-   "turno": "La Previa",
-   "prescribe": "2026-12-24",
-   "agencia": "07165-021",
-   "localidad": "Rosario, Santa Fe",
-   "direccion": "RONDEAU 3138",
-   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00997_09_12_2026_22_23_21.pdf"
   }
  ],
- "actualizado": "2026-12-27T06:54:13.063Z"
+ "actualizado": "2026-12-29T07:55:49.366Z"
 }
