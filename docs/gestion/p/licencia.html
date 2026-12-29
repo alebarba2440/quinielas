@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./movil.js"></script><meta charset="UTF-8"><title>Licencia</title>
+<link rel="stylesheet" href="./assets/libs/fontawesome/css/all.min.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:calc(100vh / var(--tamano-programa,1));display:grid;place-items:center;padding:20px}
+.lic{position:relative;z-index:1;width:100%;max-width:470px;background:#fff;color:#1b2240;padding:30px 34px 24px;text-align:center;border-radius:8px 40px 8px 40px;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden}
+.lic::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,rgb(var(--fondo-luz)),rgb(var(--fondo-luz2)))}
+.lic img{height:104px;display:block;margin:0 auto 12px}
+.lic h1{font-size:1.35em;margin:0 0 6px;font-weight:900;color:#1b2240;text-shadow:none}
+.lic p{margin:0 0 18px;color:#59607a;font-size:.95em;line-height:1.4}
+.lic label{display:block;text-align:left;font-size:.8em;font-weight:900;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.lic input{width:100%;height:56px;border:2px solid #a7a7a7;border-radius:4px 16px 4px 16px;font:900 1.3em Nunito,sans-serif;letter-spacing:2px;text-align:center;text-transform:uppercase;color:#1b2240;background:#fff}
+.lic input::placeholder{color:#c3c7d3}
+.lic input.mal{border-color:#c62828}
+.lic .btn{width:100%;height:50px;margin-top:14px;border:0;border-radius:4px 16px 4px 16px;color:#fff;font:900 1.05em Nunito,sans-serif;cursor:pointer;background:linear-gradient(90deg,rgb(var(--fondo-luz)),rgb(var(--fondo-luz2)))}
+.lic .btn:disabled{opacity:.45;cursor:default}
+.lic .btn.wa{background:linear-gradient(90deg,#2e7d32,#1c5220)}
+.error{display:flex;gap:10px;text-align:left;margin-top:12px;padding:10px 14px;background:#fdecec;color:#a11d1d;border-radius:4px 14px 4px 14px;font-weight:700;font-size:.9em;line-height:1.35}
+.error i{margin-top:3px}
+.pie{margin-top:18px;padding-top:14px;border-top:1px solid #e6e8ef;font-size:.85em;color:#59607a}
+.pie b{color:#1b2240}
+.datos{text-align:left;background:#f4f5f9;border-radius:4px 16px 4px 16px;padding:12px 16px;margin-bottom:4px}
+.datos div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:.95em}.datos b{white-space:nowrap}
+.sello{display:inline-block;background:#c62828;color:#fff;font-weight:900;font-size:.8em;letter-spacing:1px;padding:4px 14px;border-radius:4px 12px 4px 12px;margin-bottom:10px}
+.lic [hidden]{display:none!important}
+#cerrar{position:fixed;left:14px;bottom:10px;z-index:2;width:40px;height:40px;background:none;border:0;color:rgba(255,255,255,.7);font-size:1.25em;cursor:pointer}
+.volver{background:none;border:0;cursor:pointer;font:inherit}
+.pie button{background:none;border:0;padding:0;font:inherit;font-weight:900;color:#1c5220;text-decoration:underline;cursor:pointer}
+.nota{margin:12px 0 0!important;min-height:1.3em}
+.link{color:rgb(var(--fondo-luz2));font-weight:900;text-decoration:underline;margin-top:14px;display:inline-block}
+</style>
+<link rel="stylesheet" href="./barba.css"><script src="./personalizar.js"></script><link rel="stylesheet" href="./movil.css">
+</head>
+<body>
+<div class="lic" id="caja"></div>
+<button id="cerrar" title="Cerrar Programa"><i class="fas fa-power-off"></i></button>
+<script>
+// Pantalla de la licencia: cargar el código, o avisar por qué no se puede entrar. Todo lo decide licencia.js (main.js).
+const { ipcRenderer } = require('electron');
+const $ = id => document.getElementById(id);
+const pesos = n => '$' + Number(n).toLocaleString('es-AR');
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const LOGO = '<img src="./assets/logo-mundoquiniela.png" alt="Mundo Quiniela">';
+const fecha = v => new Date(v + 'T12:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+$('cerrar').onclick = () => ipcRenderer.send('close-app');
+
+function pantallaCodigo(e) {
+  const texto = e.estado === 'plazo' ? 'Escribí el código que te dimos. Tenés ' + (e.faltan === 1 ? '1 día' : e.faltan + ' días') + ' para cargarlo.'
+    : e.plazoVencido ? 'Se terminó el plazo para cargar el código. Tus datos están guardados y vuelven a aparecer apenas lo cargues.' : 'Escribí el código que te dimos. Se carga una sola vez en este celular.';
+  $('caja').innerHTML = LOGO + '<h1>Activar la app</h1><p>' + texto + '</p><label for="codigo">Código de la agencia</label>' +
+    '<input id="codigo" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false"><button class="btn" id="activar">Activar</button>' +
+    '<div class="error" id="error" role="alert" hidden><i class="fas fa-exclamation-circle"></i><span></span></div>' +
+    (e.estado === 'plazo' ? '<button class="link volver" id="volver">Seguir sin cargarlo por ahora</button>' : '') +
+    '<div class="pie">¿No tenés código? ' + (e.whatsapp ? '<button id="pedir">Pedilo por WhatsApp</button>' : 'Pedíselo a quien te vendió el programa.') + '</div>';
+  const campo = $('codigo'), btn = $('activar');
+  const error = t => { $('error').hidden = !t; $('error').querySelector('span').textContent = t; campo.classList.toggle('mal', !!t); };
+  if (e.mensaje) error(e.mensaje);
+  // Se escriben solo letras y números: las mayúsculas y el guión salen solos
+  const limpiar = t => t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  const listo = () => { btn.disabled = limpiar(campo.value).length < 8; };
+  campo.oninput = () => {
+    const antes = limpiar(campo.value.slice(0, campo.selectionStart)).length, t = limpiar(campo.value);
+    campo.value = t.length > 4 ? t.slice(0, 4) + '-' + t.slice(4) : t;
+    const pos = antes > 4 ? antes + 1 : antes; campo.setSelectionRange(pos, pos);
+    error(''); listo();
+  };
+  campo.onkeydown = ev => { if (ev.key === 'Enter' && !btn.disabled) btn.click(); };
+  btn.onclick = async () => {
+    btn.disabled = true; btn.textContent = 'Activando…'; error('');
+    try {
+      const r = await ipcRenderer.invoke('licencia-activar', campo.value);
+      if (r.ok) return r.estado.entra ? pantallaLista(r.estado) : pantallaBloqueo(r.estado);
+      error(r.error);
+    } catch (x) { error('No se pudo activar. Probá de nuevo.'); }
+    btn.textContent = 'Activar'; listo(); campo.focus();
+  };
+  if ($('volver')) $('volver').onclick = () => ipcRenderer.invoke('licencia-entrar');
+  if ($('pedir')) $('pedir').onclick = () => ipcRenderer.invoke('licencia-whatsapp', 'codigo');
+  listo(); campo.focus();
+}
+function pantallaLista(e) {
+  $('caja').innerHTML = LOGO + '<h1>¡Listo, ' + esc(e.agencia) + '!</h1><p>La app quedó activada en este celular.<br>' + (e.plan === 'prueba' ? 'La prueba gratis dura hasta el ' : 'La licencia vence el ') + fecha(e.vence) + '.</p><button class="btn" id="entrar">Entrar</button>';
+  $('entrar').onclick = () => ipcRenderer.invoke('licencia-entrar'); $('entrar').focus();
+}
+function pantallaBloqueo(e, nota) {
+  const T = {
+    vencida: ['LICENCIA VENCIDA', e.vence ? 'Venció el ' + fecha(e.vence) + '. Tus datos están guardados y vuelven a aparecer apenas se renueve.' : 'Tus datos están guardados y vuelven a aparecer apenas se renueve.', 'Ya pagué, verificar ahora'],
+    cortada: ['LICENCIA SUSPENDIDA', esc(e.mensaje) + ' Tus datos están guardados.', 'Verificar ahora'],
+    sin_internet: ['FALTA INTERNET', 'Hay que conectar el celular a internet para verificar la licencia. Tus datos están guardados.', 'Verificar ahora'],
+    reloj: ['REVISÁ LA FECHA', 'La fecha del celular está atrasada. Corregila, conectalo a internet y verificá de nuevo.', 'Verificar ahora']
+  }[e.estado];
+  const pago = e.estado === 'vencida';
+  if (pago && e.plan === 'prueba') { T[0] = 'PRUEBA TERMINADA'; T[1] = 'La prueba gratis terminó el ' + fecha(e.vence) + '. Tus datos están guardados y vuelven a aparecer apenas se active la licencia.'; }
+  $('caja').innerHTML = LOGO + '<span class="sello">' + T[0] + '</span><h1>' + esc(e.agencia || 'Mundo Quiniela') + '</h1><p>' + T[1] + '</p>' +
+    (pago ? '<div class="datos sin-formato"><div><span>Por mes</span><b>' + pesos(e.precio_mes) + '</b></div><div><span>Por año</span><b>' + pesos(e.precio_anio) + '</b></div>' + (e.alias ? '<div><span>Alias</span><b>' + esc(e.alias) + ' <button class="volver" id="copiar" title="Copiar alias"><i class="far fa-copy"></i></button></b></div>' : '') + '</div>' : '') +
+    (e.whatsapp && e.estado !== 'sin_internet' && e.estado !== 'reloj' ? '<button class="btn wa" id="wa">' + (pago ? 'Enviar comprobante' : 'Escribir por WhatsApp') + '</button>' : '') +
+    '<button class="btn" id="verificar">' + T[2] + '</button><p class="nota" id="nota" role="status">' + esc(nota || '') + '</p>';
+  if ($('copiar')) $('copiar').onclick = () => navigator.clipboard.writeText(e.alias).then(() => { $('nota').textContent = 'Alias copiado.'; });
+  if ($('wa')) $('wa').onclick = () => ipcRenderer.invoke('licencia-whatsapp', 'pago');
+  $('verificar').onclick = () => verificar(false);
+}
+async function verificar(alAbrir) {
+  if ($('verificar')) { $('verificar').disabled = true; $('nota').textContent = 'Verificando…'; }
+  const r = await ipcRenderer.invoke('licencia-verificar', alAbrir).catch(() => null);
+  if (!r) { $('verificar').disabled = false; $('nota').textContent = 'No se pudo verificar. Probá de nuevo.'; return; }
+  if (r.estado.entra) return ipcRenderer.invoke('licencia-entrar');
+  if (r.estado.estado === 'sin_codigo') return pantallaCodigo(r.estado);
+  pantallaBloqueo(r.estado, r.conexion ? (alAbrir ? '' : 'Todavía no figura el pago o la habilitación.') : 'No se pudo conectar. Revisá internet y probá de nuevo.');
+}
+ipcRenderer.invoke('licencia-estado').then(e => {
+  if (e.estado === 'sin_codigo' || e.estado === 'plazo') return pantallaCodigo(e);
+  if (e.entra) return ipcRenderer.invoke('licencia-entrar');
+  pantallaBloqueo(e); verificar(true);      // por si ya se renovó: entra solo
+});
+</script></body></html>

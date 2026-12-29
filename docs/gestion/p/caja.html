@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./movil.js"></script>
+    <meta charset="UTF-8">
+    
+    <title>Caja Diaria por Turnos</title>
+    <script src="./assets/libs/jspdf.umd.min.js"></script>
+    <script src="./assets/libs/jspdf.plugin.autotable.min.js"></script>
+     
+    <style>
+        /* --- Estilos Generales --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background:  url(./assets/fondo.png);; 
+    background-size: cover; 
+    background-position: center;
+    background-attachment: fixed;  
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            background: transparent;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- Encabezado y Fecha --- */
+        .caja-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .caja-header h1 {
+            text-align: center;
+            background: linear-gradient(to right, #ffffff00, rgb(var(--fondo-luz)), #00000000);
+            color: white;
+            margin-bottom: 1px;
+            text-transform: uppercase;
+            font-weight: 800;
+            font-size: 2.8em;
+            letter-spacing: 1px;
+            text-shadow: none;
+            transition: all 0.3s ease;
+        }
+
+
+        /* --- Controles de Turno --- */
+        .controles-turno {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .turno-btn {
+            background: #999999;
+            color: white;
+            padding: 10px 20px;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .turno-btn:hover {
+            background: #8e99dd;
+        }
+        .turno-btn.active {
+            background: linear-gradient(to right,#cd4900, #e67300, #cd4900);
+            transform: scale(1.05);
+        }
+
+
+        /* --- Controles Superiores (Buscador y Botones) --- */
+        .controles-superiores {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .controles-superiores .form-group {
+            flex-grow: 1;
+            margin-bottom: 0;
+            min-width: 200px;
+        }
+        .controles-superiores .botones-accion {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* --- Columnas y Formularios --- */
+        .columnas-container { display: flex; gap: 30px; margin-bottom: 30px; }
+        .columna {
+            flex: 1;
+            background: linear-gradient(#ffffff, #ffffff, #ffffff, #ffffff, #999999);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgb(0 0 0 );
+        }
+        .columna h2 {
+            color: #000000;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid rgb(var(--fondo-luz));
+            padding-bottom: 10px;
+            text-align: center;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #000000;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px 20px;
+            border: 2px solid #a7a7a7;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            background: #fafbfc;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: rgb(var(--fondo-luz2));
+            box-shadow: 0 0 0 3px rgba(var(--fondo-luz), 0.1);
+            background: white;
+        }
+        .form-group input:read-only {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+        }
+        #efectivo-caja-group input { border-color: rgb(var(--fondo-luz2)); }
+
+        /* --- Botones Principales --- */
+        .btn {
+            background: linear-gradient(to right, #3a8a1f, #1e6100);
+            color: white;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgb(0 0 0 );
+            text-transform: uppercase;
+            text-decoration: none;
+            text-align: center;
+            display: inline-block;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgb(0 0 0 / 37%);
+        }
+        .btn.btn-secondary {
+            background: linear-gradient(to right, #bb0e0e, #590808);
+            box-shadow: 0 10px 30px rgb(0 0 0 );
+        }
+        .btn.btn-secondary:hover {
+            box-shadow: 0 8px 25px rgba(72, 85, 99, 0.4);
+        }
+        .btn.btn-calculator {
+            background: linear-gradient(to right, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2)));
+            box-shadow: -1px 20px 15px rgb(0 0 0 / 62%);
+        }
+        .btn.btn-calculator:hover {
+            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.4);
+        }
+
+
+        /* ---  rea de Resultados --- */
+        .resultados-container { display: flex; flex-direction: column; gap: 20px; text-align: center; }
+        /* Resultados: mismo estilo que los totales del programa (rayas, ícono de fondo, título chico arriba) */
+        .resultado-box {
+            position: relative; overflow: hidden; color: #fff; text-align: left; min-width: 0;
+            padding: 18px 28px; min-height: 120px; display: flex; flex-direction: column; justify-content: center;
+            box-shadow: 0 8px 22px rgba(0,0,0,.45);
+        }
+        .resultado-box::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0 10px, transparent 10px 20px);
+        }
+        .resultado-box .marca { position: absolute; right: 26px; bottom: -22px; font-size: 130px; opacity: .12; pointer-events: none; }
+        .resultado-box .label { position: relative; z-index: 1; display: block; font-size: 13px; font-weight: 900; letter-spacing: 2.5px; text-transform: uppercase; opacity: .85; margin: 0; }
+        .resultado-box .monto {
+            position: relative; z-index: 1; display: block; max-width: 100%; overflow: hidden;
+            white-space: nowrap; font-size: 52px; font-weight: 900; line-height: 1.1; margin-top: 2px;
+        }
+        #total-calculado-box { background: linear-gradient(120deg, #485563, color-mix(in oklab, #485563, black 45%)); }
+        .resultado-rojo { background: linear-gradient(120deg, #bb0e0e, color-mix(in oklab, #bb0e0e, black 45%)); }
+        .resultado-verde { background: linear-gradient(120deg, #3a8a1f, color-mix(in oklab, #3a8a1f, black 45%)); }
+        .resultado-azul { background: linear-gradient(120deg, rgb(var(--fondo-luz)), color-mix(in oklab, rgb(var(--fondo-luz)), black 45%)); }
+
+        /* --- Calculator Modal Styles --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            /background: linear-gradient(#727272,#727272, #d5d5d5, #727272);
+            margin: 5% auto;
+            padding: 30px;
+            /border: 5px solid #000000;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.829);
+            position: relative;
+            
+        }
+        .modal-content h2 {
+            color: rgb(var(--fondo-luz2));
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close-button:hover,
+        .close-button:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        /* --- Contador de dinero: modelo B "billetes de colores" (dic 2026) --- */
+        #calculatorModal .modal-content { padding: 0; overflow: hidden; max-width: 640px; background: #fff; }
+        #calculatorModal .calc-cab {
+            display: flex; align-items: center; gap: 10px; padding: 14px 20px; color: #fff; font-weight: 900; font-size: 17px; letter-spacing: 1.5px; text-transform: uppercase;
+            background: repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 10px, transparent 10px 20px), linear-gradient(120deg, rgb(var(--fondo-luz)), color-mix(in oklab, rgb(var(--fondo-luz)), black 38%));
+        }
+        #calculatorModal .calc-cab .cab-ico { width: 30px; height: 30px; font-size: 14px; }
+        #calculatorModal .calc-cerrar {
+            margin-left: auto; width: 30px; height: 30px; border-radius: 50% !important; border: none; cursor: pointer; padding: 0;
+            background: rgba(255,255,255,.18); color: #fff; font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center;
+        }
+        #calculatorModal .calc-cerrar:hover { background: rgba(255,255,255,.32); }
+        #calculatorModal .calc-cuerpo { padding: 16px 20px 20px; }
+        #calculatorModal .billetes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        #calculatorModal .bill {
+            border-radius: 6px 18px 6px 18px; overflow: hidden; background: #fff; border: 2px solid var(--bc);
+            box-shadow: 0 3px 8px rgba(0,0,0,.08); cursor: text; transition: opacity .15s ease;
+        }
+        #calculatorModal .bill.vacio { opacity: .55; }
+        #calculatorModal .bill:focus-within { opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bc), transparent 55%); }
+        #calculatorModal .bill-tope {
+            display: block; background: linear-gradient(120deg, var(--bc), color-mix(in oklab, var(--bc), black 30%));
+            color: #fff; font-weight: 900; font-size: 17px; text-align: center; padding: 6px 2px;
+        }
+        #calculatorModal .bill input.cnt, #calculatorModal .calc-otro input.cnt {
+            width: 100%; border: none !important; border-radius: 0 !important; background: transparent; box-shadow: none !important;
+            font-family: inherit; font-weight: 900; font-size: 22px; color: #1b2240; text-align: center; padding: 6px 2px 0; outline: none; -moz-appearance: textfield;
+        }
+        #calculatorModal input.cnt::-webkit-outer-spin-button, #calculatorModal input.cnt::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        #calculatorModal .bill-sub { display: block; text-align: center; font-size: 12px; color: #6b7189; padding-bottom: 6px; }
+        #calculatorModal .calc-otros { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        #calculatorModal .calc-otro { display: flex; align-items: center; gap: 10px; background: #f3f4f8; border-radius: 6px 18px 6px 18px; padding: 6px 12px; }
+        #calculatorModal .calc-otro label { font-size: 13px; letter-spacing: 1.5px; color: #4a5068; font-weight: 900; flex: 0 0 64px; margin: 0; }
+        #calculatorModal .calc-otro input.cnt {
+            background: #fff; border: 2px solid #c9cedd !important; font-size: 18px; padding: 5px;
+            border-radius: 4px 18px 4px 18px !important;
+        }
+        #calculatorModal .calc-otro input.cnt:focus { border-color: rgb(var(--fondo-luz)) !important; }
+        /* flechas a los costados para restar / sumar de a 1 */
+        #calculatorModal .bill-fila { display: flex; align-items: center; gap: 2px; padding: 0 4px; flex: 1; min-width: 0; }
+        #calculatorModal .bill-fila input.cnt { flex: 1; min-width: 0; }
+        #calculatorModal .bill-flecha {
+            flex: 0 0 auto; width: 24px; height: 28px; padding: 0 !important; border: none; cursor: pointer; line-height: 1;
+            border-radius: 4px 10px 4px 10px !important; background: color-mix(in srgb, var(--bc, rgb(var(--fondo-luz))), transparent 88%);
+            color: var(--bc, rgb(var(--fondo-luz2))); font-size: 24px; font-weight: 900; box-shadow: none !important; transform: none !important;
+            display: flex; align-items: center; justify-content: center; margin-top: 4px;
+        }
+        #calculatorModal .bill-flecha::before { content: ""; width: 7px; height: 7px; border-left: 3px solid currentColor; border-bottom: 3px solid currentColor; border-radius: 1px; transform: translateX(2px) rotate(45deg); }
+        #calculatorModal .bill-flecha[data-paso="1"]::before { transform: translateX(-2px) rotate(-135deg); }
+        #calculatorModal .bill-flecha:hover { background: var(--bc, rgb(var(--fondo-luz))); color: #fff; }
+        #calculatorModal .bill-flecha:active { transform: scale(.9) !important; }
+        #calculatorModal .calc-otro .bill-fila { padding: 0; gap: 6px; }
+        #calculatorModal .calc-otro .bill-flecha { margin-top: 0; height: 34px; width: 28px; }
+        .calc-cero {
+            border: 2px solid #d5d9e4; background: #fff; color: #6b7189; cursor: pointer; font-family: inherit; font-weight: 900; font-size: 14px;
+            padding: 8px 16px; border-radius: 4px 18px 4px 18px !important; box-shadow: none !important; transform: none !important;
+        }
+        .calc-cero:hover { border-color: #c62828; color: #c62828; }
+        .calc-cero i { margin-right: 4px; }
+        #calculatorModal .calculator-buttons .calc-cero { margin-right: auto; }
+        #calculatorModal #total-dinero-calculado, #calculatorModal .bill-sub { display: block; white-space: nowrap; overflow: hidden; }
+        #calculatorModal .calc-total {
+            margin-top: 14px; text-align: center; padding: 10px 16px 12px; background: #f3f4f8;
+            border: 2px solid #e1e4ec; border-left: 6px solid rgb(var(--fondo-luz));
+            border-radius: 6px 22px 6px 22px; box-shadow: 0 3px 10px rgba(0,0,0,.08);
+        }
+        #calculatorModal .calc-total small { display: block; font-size: 12px; letter-spacing: 2.5px; color: #6b7189; text-transform: uppercase; font-weight: 900; }
+        #calculatorModal #total-dinero-calculado { font-size: 40px; font-weight: 900; color: rgb(var(--fondo-luz2)); line-height: 1.2; }
+        #calculatorModal .calculator-buttons { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
+        #calculatorModal .calculator-buttons .btn { padding: 11px 20px; font-size: 15px; }
+        #calculatorModal .calculator-buttons .btn-secondary { background: #e6e8ef; color: #4a5068; box-shadow: none; }
+
+        /* --- Dise o Responsivo --- */
+        @media (max-width: 768px) {
+            .columnas-container { flex-direction: column; }
+            .controles-superiores { flex-direction: column; align-items: stretch; }
+            .controles-superiores .botones-accion { flex-direction: column; }
+            .btn { width: 100%; }
+            #calculatorModal .billetes { grid-template-columns: repeat(2, 1fr); }
+        }
+        .btn-volver {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(to right, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2)));
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            z-index: 1001;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+        .btn-volver:hover {
+            background-color: #2d3748;
+            transform: scale(1.05);
+        }
+        .btn-diferencias {
+            background: linear-gradient(to right, #ffc107, #be8f00);
+            color: #ffffff;
+            box-shadow: 0 10px 30px rgb(0 0 0 )
+            ;
+            border: none; /* Si quieres quitar el borde */
+        }
+
+        /* --- Estilos para el Modal Personalizado --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none; /* Oculto por defecto */
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-overlay.visible {
+            display: flex; /* Se muestra con flexbox */
+        }
+        .modal-content {
+            background-color: white;
+            padding: 25px 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+           border: 3px solid #000000;
+        }
+        .modal-content h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #000000;
+        }
+        .modal-content p {
+            margin-bottom: 20px;
+            color: #5a6d80;
+            white-space: pre-wrap; /* Permite saltos de línea en el mensaje */
+        }
+        .modal-content input[type="password"], .modal-content input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        .modal-error-text {
+            color: #bb0e0e;
+            font-weight: bold;
+            height: 20px;
+            margin-bottom: 10px;
+        }
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end; /* Alineamos botones a la derecha por convención */
+            gap: 15px;
+        }
+        .modal-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        #modal-btn-cancel {
+            background-color: #737373;
+            color: white;
+        }
+        #modal-btn-confirm {
+            background-color: rgb(var(--fondo-luz));
+            color: white;
+        }
+        #modal-btn-confirm.btn-danger {
+            background-color: #bb0e0e;
+        }
+
+        /* --- Fecha de caja: fecha con flechas y calendario (igual que Control de Clientes) --- */
+        .fila-fecha {
+            position: relative; z-index: 40;
+            display: grid; grid-template-columns: 1fr auto 1fr; column-gap: 14px; align-items: center;
+            background: linear-gradient(to right, #ffffff00, #ffffff, #ffffff00);
+            padding: 2px; border-radius: 12px; margin-bottom: 15px;
+        }
+        .fila-fecha > label { justify-self: end; margin: 0; font-size: 16px; text-transform: uppercase; color: #000; }
+        .fecha-registros { display: contents; }
+        .fecha-registros .fp { grid-column: 2; grid-row: 1; }
+        .fecha-registros .fecha-extra { grid-column: 3; grid-row: 1; justify-self: start; display: flex; align-items: center; gap: 12px; }
+        .fp { position: relative; z-index: 41; display: flex; align-items: center; gap: 8px; }
+        .fp-flecha {
+            border: none; background: transparent !important; box-shadow: none !important; color: rgb(var(--fondo-luz2));
+            font-size: 46px; line-height: 1; width: 34px; cursor: pointer; padding: 0 0 4px;
+            transition: transform .15s ease;
+        }
+        .fp-flecha:hover { transform: scale(1.25); }
+        .fp-fecha {
+            border: none; background: #fff; cursor: pointer; padding: 10px 20px;
+            font-size: 17px; font-weight: 800; color: #0b1340; min-width: 240px;
+            box-shadow: 0 6px 18px rgba(0,0,0,.25), inset 0 0 0 1px #d9dce6;
+        }
+        .fp-fecha:hover { background: #f2f4fa; }
+        .fp-fecha.abierto { background: linear-gradient(to right, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2))); color: #fff; }
+        .fp-pop {
+            display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+            background: #fff; padding: 12px; border-radius: 6px 22px 6px 22px; box-shadow: 0 18px 40px rgba(0,0,0,.45);
+        }
+        .fp-pop.visible { display: block; }
+        .fp-cab { display: flex; align-items: center; justify-content: space-between; font-weight: 800; color: rgb(var(--fondo-luz2)); margin-bottom: 8px; text-transform: uppercase; font-size: 14px; letter-spacing: 1px; }
+        .fp-nav { border: none; background: #f2f4fa; color: rgb(var(--fondo-luz2)); font-size: 20px; width: 34px; height: 30px; cursor: pointer; line-height: 1; }
+        .fp-nav:hover { background: #dfe5ff; }
+        .fp-dias { display: grid; grid-template-columns: repeat(7, 36px); gap: 4px; }
+        .fp-sem { text-align: center; font-size: 11px; color: #8a90a6; font-weight: 800; padding: 2px 0; }
+        .fp-op { border: none; background: #f2f4fa; color: #0b1340; cursor: pointer; padding: 8px 0; font-size: 14px; font-weight: 700; }
+        .fp-op:hover { background: #dfe5ff; }
+        .fp-op.hoy { box-shadow: inset 0 0 0 2px #3a8a1f; }
+        .fp-op.sel { background: linear-gradient(to right, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2))); color: #fff; }
+        .fecha-hoy {
+            background: linear-gradient(to right, #3a8a1f, #1e6100); color: #fff;
+            padding: 4px 12px; font-size: 13px; font-weight: 800; letter-spacing: 1px;
+            border-radius: 4px 14px 4px 14px;
+        }
+        .fecha-ir-hoy {
+            background: linear-gradient(to right, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2))); color: #fff; border: none;
+            padding: 7px 14px; font-size: 13px; cursor: pointer;
+        }
+
+        /* ===== BARRA DE FECHA igual a Registrar (minimal, sin franja, sobre el fondo) ===== */
+        .fila-fecha {
+            grid-template-columns: 1fr auto 1fr; row-gap: 2px; column-gap: 18px;
+            background: none; box-shadow: none; padding: 0; margin: 0 auto 18px;
+        }
+        .fila-fecha > label {
+            grid-column: 1 / -1; grid-row: 1; justify-self: center; margin: 0;
+            color: rgba(255,255,255,.6); font-size: 12px; letter-spacing: 4px; font-weight: 800; white-space: nowrap;
+        }
+        .fecha-registros .fp { grid-column: 2; grid-row: 2; gap: 18px; }
+        .fecha-registros .fecha-extra { grid-column: 3; grid-row: 2; justify-self: start; gap: 14px; }
+        .fecha-registros .fp-flecha { color: rgba(255,255,255,.8); font-size: 40px; width: 30px; }
+        .fecha-registros .fp-flecha:hover { color: #fff; }
+        .fecha-registros .fp-fecha {
+            position: relative; outline: none !important;
+            background: transparent !important; box-shadow: none !important; color: #fff; font-size: 26px; font-weight: 900; letter-spacing: 1px;
+            min-width: 0; padding: 4px 10px 8px; border: none !important;
+            border-radius: 6px 22px 6px 22px !important;
+        }
+        .fecha-registros .fp-fecha::after {
+            content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 3px; border-radius: 3px; pointer-events: none;
+            background: linear-gradient(to right, transparent, rgb(var(--fondo-luz, 79,124,255)), transparent);
+        }
+        .fecha-registros .fp-fecha:hover, .fecha-registros .fp-fecha.abierto { background: rgba(255,255,255,.08) !important; color: #fff; }
+        .fecha-registros .fp-fecha:focus, .fecha-registros .fp-fecha:focus-visible { outline: none !important; box-shadow: 0 0 0 2px rgba(255,255,255,.25) !important; }
+        .fecha-registros .fecha-hoy {
+            background: none !important; color: #8ee07a; font-size: 13px; font-weight: 900; letter-spacing: 2px; padding: 0; border-radius: 0;
+        }
+        .fecha-registros .fecha-hoy::before { content: "● "; }
+        .fecha-registros .fecha-ir-hoy {
+            background: none !important; box-shadow: none !important; color: rgba(255,255,255,.75); font-weight: 800; font-size: 13px; letter-spacing: 1px;
+            text-transform: uppercase; padding: 4px 0; text-decoration: underline; text-underline-offset: 4px;
+        }
+        .fecha-registros .fecha-ir-hoy:hover { color: #fff; }
+
+        /* --- Selector Mañana / Tarde (igual que Control de Clientes) --- */
+        .turno-selector {
+            margin: 0 auto 20px; text-align: center; background: #f8f9fa; padding: 8px;
+            border-radius: 12px; box-shadow: 0 10px 30px rgb(0 0 0); display: flex; max-width: 400px;
+        }
+        .btn-turno {
+            flex: 1; padding: 10px 15px; cursor: pointer; border: none; background: transparent;
+            color: #555; font-weight: 600; border-radius: 8px; transition: all 0.3s ease; font-size: 1em;
+        }
+        .btn-turno.active {
+            background: linear-gradient(to right, #590808, #bb0e0e, #590808);
+            color: white; box-shadow: 0 4px 10px rgba(var(--fondo-luz), 0.3);
+        }
+
+        /* --- Resultado al costado: Ingresos | Egresos | resultado --- */
+        .container { max-width: 1160px; }
+        .caja-barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; margin-bottom: 16px; }
+        .caja-barra .caja-tabs { flex: 0 1 460px; margin: 0 !important; }
+        .caja-barra .turno-selector { flex: 0 1 320px; margin: 0 !important; }
+        html[data-caja="transferencia"] .caja-barra .turno-selector { visibility: hidden; } /* se guarda el lugar */
+        .caja-ancho { container-type: inline-size; }
+        .caja-grilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .85fr); gap: 18px; margin-bottom: 30px; }
+        .caja-costado { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+        .caja-costado > * { flex: 1; min-width: 0; }
+        .caja-grilla .form-group { margin-bottom: 10px; }
+        .caja-grilla .form-group label { font-size: 13px; margin-bottom: 4px; }
+        .caja-grilla .form-group input { padding: 7px 16px; }
+        .caja-costado .resultado-box { padding: 16px 22px; min-height: 104px; }
+        .caja-costado .resultado-box .monto { font-size: 42px; }
+        .caja-costado .resultado-box .label { letter-spacing: 1.5px; }
+        .caja-costado .resultado-box .marca { font-size: 100px; right: 16px; bottom: -14px; }
+        .caja-efectivo { display: flex; flex-direction: column; justify-content: center; padding: 14px 18px; }
+        .caja-efectivo .form-group { margin: 0 !important; }
+        .efectivo-fila { display: flex; gap: 8px; }
+        .efectivo-fila #efectivo { flex: 1; min-width: 0; font-size: 1.45em; }
+        .efectivo-fila .btn-calculator { flex: 0 0 54px; width: 54px; padding: 0; font-size: 22px; box-shadow: none; }
+        /* pantalla baja: el costado queda compacto y acompaña al bajar, así la diferencia se ve siempre */
+        @media (max-height: 880px) {
+            .caja-costado:not(.tr-total) { align-self: start; position: sticky; top: 10px; gap: 14px; }
+            .caja-costado:not(.tr-total) > * { flex: none; }
+        }
+        /* ventana angosta o letra muy grande: el resultado pasa abajo, en un renglón */
+        @container (max-width: 800px) {
+            .caja-grilla { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+            .caja-costado, .caja-costado:not(.tr-total) { grid-column: 1 / -1; flex-direction: row; align-self: stretch; position: relative; top: 0; }
+            .caja-costado > *, .caja-costado:not(.tr-total) > * { flex: 1; }
+            .caja-costado .resultado-box .monto { font-size: 34px; }
+            .efectivo-fila #efectivo { font-size: 1.15em; padding: 7px 10px; }
+        }
+
+        /* --- Decimales de los montos: 90% del tamaño y más claros --- */
+        .container, #calculatorModal { --color-dec: #6b7280; }
+        .resultado-box { --color-dec: rgba(255,255,255,.62); }
+        :is(.container, #calculatorModal) .decimales { font-size: .9em; color: var(--color-dec); }
+        /* un input no puede tener dos estilos: cuando no se está escribiendo, se ve la copia de encima */
+        .campo-dec { position: relative; display: block; min-width: 0; }
+        .efectivo-fila .campo-dec { flex: 1; }
+        .campo-dec input { width: 100%; transition: none !important; }
+        .campo-dec input.con-copia { -webkit-text-fill-color: transparent; }
+        .campo-dec .copia { position: absolute; inset: 0; display: none; align-items: baseline; overflow: hidden; white-space: pre; pointer-events: none; border: 2px solid transparent; }
+        .campo-dec input.con-copia + .copia { display: flex; }
+
+        /* --- Movimientos sueltos: renglones y botón "+" --- */
+        .extras { --ce: 46, 125, 50; margin-top: 16px; }
+        .extras[data-lado="egreso"] { --ce: 198, 40, 40; }
+        .extra-fila {
+            display: flex; align-items: center; gap: 8px; min-height: 40px; margin-bottom: 7px; padding: 0 6px 0 12px; cursor: pointer;
+            background: #f3f4f8; border-left: 4px solid rgb(var(--ce)); border-radius: 4px 14px 4px 14px; color: #1b2240;
+        }
+        .extra-fila:hover, .extra-fila:focus-visible { background: #e6e9f2; outline: none; }
+        .extra-fila .motivo { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.15; padding: 4px 0; overflow-wrap: anywhere; }
+        .extra-fila .motivo small { margin-left: 6px; font-size: 12px; font-weight: 700; color: #6b7280; }
+        .extra-fila b { font-size: 17px; font-weight: 900; white-space: nowrap; }
+        .extra-borrar { flex: none; width: 28px; height: 28px; padding: 0; border: 0; background: none; color: #d43c3c; font-size: 15px; cursor: pointer; }
+        .extra-borrar:hover { background: #fbdcdc; }
+        .extras-agregar {
+            width: 100%; padding: 9px; cursor: pointer; background: rgba(var(--ce), .06); color: rgb(var(--ce)); border: 2px dashed rgba(var(--ce), .5);
+            font-family: inherit; font-size: 15px; font-weight: 900;
+        }
+        .extras-agregar:hover { background: rgba(var(--ce), .14); }
+        /* mismo aspecto que los avisos del programa */
+        #extra-modal { background-color: rgba(4, 6, 14, .72); backdrop-filter: blur(3px); }
+        #extra-modal .modal-content { --c: 46, 125, 50; max-width: 400px; padding: 26px 24px 22px; background: #fff; border: 1px solid rgba(var(--c), .18); border-top: 4px solid rgb(var(--c)); box-shadow: 0 20px 50px rgba(0,0,0,.5), 0 0 40px rgba(var(--c), .25); }
+        #extra-modal .modal-content[data-lado="egreso"] { --c: 198, 40, 40; }
+        #extra-modal .extra-icono { width: 54px; height: 54px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; background: rgb(var(--c)); color: #fff; font-size: 24px; box-shadow: 0 0 18px rgba(var(--c), .45); }
+        #extra-modal h3 { margin: 0 0 6px; font-size: 20px; font-weight: 900; color: #1d2230; }
+        #extra-modal p { margin: 0 0 6px; font-size: 14px; color: #5f6b7d; }
+        #extra-modal label { display: block; margin: 10px 0 4px; text-align: left; font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #1d2230; }
+        #extra-modal input { width: 100%; margin: 0; padding: 9px 14px; font-size: 17px; font-weight: 800; color: #1b2240; background: #f7f8fb; border: 2px solid #b9bfcc; border-radius: 4px 14px 4px 14px; }
+        #extra-modal #extra-monto { font-size: 22px; }
+        #extra-modal input:read-only { background: #e9ecef; color: #6b7280; }
+        #extra-modal .extra-error { min-height: 20px; margin: 6px 0; font-size: 14px; font-weight: 800; color: #c62828; }
+        #extra-modal .modal-buttons { justify-content: center; gap: 10px; }
+        #extra-modal .modal-buttons button { min-width: 130px; font-family: inherit; font-size: 15px; font-weight: 900; }
+        #extra-cancelar { background: #e6e8ef; color: #4a5068; }
+        #extra-guardar { background: rgb(var(--c)); color: #fff; }
+
+        /* "i" al lado del nombre de un campo */
+        .con-info { position: relative; }
+        .con-info .btn-info-tipo { width: 20px; height: 20px; margin: -6px 0 -6px 8px; vertical-align: middle; line-height: 20px !important; font-size: 13px !important; background: rgb(var(--fondo-luz2)); color: #fff; box-shadow: none; }
+        .campo-info {
+            display: none; position: absolute; z-index: 30; left: 0; right: 0; bottom: calc(100% + 4px); padding: 12px 16px;
+            background: #fff; color: #333; border: 1px solid #d5d9e4; border-radius: 6px 18px 6px 18px; box-shadow: 0 10px 28px rgba(0,0,0,.35);
+            font-size: 14px; font-weight: 800; line-height: 1.45;
+        }
+        .con-info.abierto .campo-info { display: block; }
+
+        /* --- Pestañas Efectivo / Transferencia --- */
+        .caja-tabs { display: flex; max-width: 560px !important; margin-bottom: 16px !important; }
+        .caja-tabs .tab { flex: 1; cursor: pointer; padding: 12px 15px !important; font-size: 16px !important; font-weight: 900; font-family: inherit; }
+        .caja-tabs .tab.active { background: linear-gradient(to right, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2))); color: #fff; }
+        html[data-caja="transferencia"] .solo-efectivo { display: none !important; }
+        html:not([data-caja="transferencia"]) .solo-transf { display: none !important; }
+        /* el PDF y Diferencias son del efectivo: en Transferencia no se muestran (se guarda el lugar para que la fecha no se mueva) */
+        html[data-caja="transferencia"] .acciones-iconos { visibility: hidden; }
+        /* se esconden y vuelven al instante: sin esto, la animación "all" de los botones también demoraba el ocultarse */
+        .caja-barra .btn-turno, .acciones-iconos, .acciones-iconos * { transition-property: transform, box-shadow, background-color, color !important; }
+        /* al tocar una pestaña no cambia de tamaño (sin borde de foco); con teclado sí se marca */
+        .caja-tabs .tab:focus:not(:focus-visible) { outline: none !important; border: none !important; }
+        .tr-col { display: flex; flex-direction: column; }
+        .tr-filas { padding-bottom: 16px; }
+        .tr-fila {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            padding: 13px 4px; border-bottom: 1px solid #e1e4ec; font-size: 17px; color: #1b2240;
+        }
+        .tr-fila b { font-size: 20px; font-weight: 900; white-space: nowrap; }
+        .tr-suma {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; padding: 10px 14px;
+            background: #f3f4f8; border-left: 6px solid var(--c); border-radius: 6px 18px 6px 18px;
+            color: var(--c); font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .tr-suma b { font-size: 26px; letter-spacing: 0; white-space: nowrap; }
+        #tr-total-box { background: linear-gradient(120deg, var(--tipo-pagotransf), color-mix(in oklab, var(--tipo-pagotransf), black 45%)); }
+        /* botón "i" del total: qué incluye y qué no (igual que en Registrar y Estadísticas) */
+        .tr-total { position: relative; }
+        .tr-total .label { display: flex; align-items: center; gap: 10px; opacity: 1; }
+        .btn-info-tipo {
+            width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50% !important; cursor: pointer;
+            background: #fff; color: rgb(var(--fondo-luz2)); font: italic 900 14px/22px Georgia, serif !important; letter-spacing: 0; text-transform: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,.3); transition: transform .15s ease;
+        }
+        .btn-info-tipo:hover { transform: scale(1.15); }
+        .tr-info {
+            display: none; position: absolute; z-index: 30; right: 0; top: calc(50% + 48px);
+            background: #fff; color: #333; padding: 14px 18px; border-radius: 6px 18px 6px 18px; box-shadow: 0 10px 28px rgba(0,0,0,.45);
+            font-size: 14px; font-weight: 800; line-height: 1.5; width: 330px;
+        }
+        .tr-total.abierto .tr-info { display: block; }
+        .tr-info small { display: block; font-size: 12px; font-weight: 900; color: #6a7394; text-transform: uppercase; letter-spacing: 1px; }
+        .tr-info small + span { display: block; margin-bottom: 8px; }
+        .tr-info span:last-child { margin-bottom: 0; }
+
+        /* aclaración chica y gris al lado del nombre (efectivo / transferencia) */
+        .form-group input.campo-auto:read-only { color: var(--ca); border-color: var(--ca) !important; background: color-mix(in srgb, var(--ca), white 88%); }
+        .aclara { font-size: 12px; font-weight: 700; color: #8a90a0; text-transform: none; letter-spacing: 0; margin-left: 4px; }
+
+        /* --- Exportar y Diferencias: íconos en la barra de la fecha --- */
+        .acciones-iconos { display: inline-flex; gap: 8px; }
+        .btn-icono-caja {
+            width: 42px; height: 38px; padding: 0 !important; margin: 0 !important;
+            display: inline-flex !important; align-items: center; justify-content: center;
+            font-size: 17px !important; text-decoration: none;
+        }
+        /* --- Botones Exportar y Diferencias centrados --- */
+        .controles-superiores { justify-content: center !important; }
+        /* --- Aviso de guardado automático --- */
+        .estado-guardado {
+            color: #cfd8ff; font-size: 14px; font-weight: 700; letter-spacing: .5px;
+            opacity: .75; transition: color .2s ease, opacity .2s ease;
+        }
+        .estado-guardado.guardando { opacity: 1; color: #ffd27a; }
+        .estado-guardado.listo { opacity: 1; color: #7dff8f; }
+    </style>
+    <link rel="stylesheet" href="./assets/libs/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="./barba.css">
+    <script src="./personalizar.js"></script>
+    
+<link rel="stylesheet" href="./movil.css">
+</head>
+<body>
+<a href="index.html" class="btn-volver"><i class="fas fa-home"></i> Inicio</a>
+
+<div class="container">
+    <div class="caja-header">
+        <h1 class="barba-titulo">Caja Diaria</h1>
+    </div>
+
+    <!-- Fecha de la caja: barra con flechas y calendario (igual que Control de Clientes) -->
+    <div class="fila-fecha">
+        <label>Fecha de caja:</label>
+        <div class="fecha-registros">
+            <!-- El valor real sigue en este input oculto (lo usa toda la pantalla) -->
+            <input type="date" id="fecha-selector" style="display: none;">
+            <div class="fp">
+                <button type="button" class="fp-flecha fp-anterior" title="Día anterior">&#8249;</button>
+                <button type="button" class="fp-fecha" title="Elegir fecha"><span class="fp-texto"></span><i class="fas fa-calendar-alt fp-ico-cal"></i></button>
+                <button type="button" class="fp-flecha fp-siguiente" title="Día siguiente">&#8250;</button>
+                <div class="fp-pop"></div>
+            </div>
+            <div class="fecha-extra">
+                <span class="fecha-hoy">HOY</span>
+                <button type="button" class="fecha-ir-hoy">Ir a hoy</button>
+                <span class="acciones-iconos">
+                    <button type="button" class="btn btn-secondary btn-icono-caja btn-pdf" onclick="exportarCaja()" title="Exportar caja (PDF)"><span class="ico-pdf"></span></button>
+                    <a href="./diferencias.html" class="btn btn-diferencias btn-icono-caja" title="Diferencias del mes"><i class="fas fa-plus-minus"></i></a>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="caja-barra">
+    <div class="turno-selector">
+        <button type="button" id="btn-manana" class="btn-turno" onclick="elegirTurno('mañana')">Mañana</button>
+        <button type="button" id="btn-tarde" class="btn-turno" onclick="elegirTurno('tarde')">Tarde</button>
+    </div>
+    <div class="tabs caja-tabs">
+        <button type="button" class="tab active" data-caja="efectivo">Efectivo</button>
+        <button type="button" class="tab" data-caja="transferencia">Transferencia</button>
+    </div>
+
+    </div>
+
+    <!-- Transferencia: solo movimientos, de todo el día (Mañana + Tarde). No hay nada para completar -->
+    <div class="solo-transf caja-ancho">
+        <div class="caja-grilla">
+            <div class="columna tr-col">
+                <h2><span class="cab-ico"><i class="fas fa-arrow-down"></i></span>Entró</h2>
+                <div class="tr-filas">
+                    <div class="tr-fila"><span>Ventas</span><b id="tr-ventas">$0</b></div>
+                    <div class="tr-fila"><span>Pagos de clientes</span><b id="tr-pagos">$0</b></div>
+                </div>
+                <div class="tr-suma" style="--c: #2e7d32"><span>Entró</span><b id="tr-entro">$0</b></div>
+            </div>
+            <div class="columna tr-col">
+                <h2><span class="cab-ico"><i class="fas fa-arrow-up"></i></span>Salió</h2>
+                <div class="tr-filas">
+                    <div class="tr-fila"><span>Retiros de saldo <small class="aclara">transferencia</small></span><b id="tr-retiros">$0</b></div>
+                    <div class="tr-fila"><span>Gastos</span><b id="tr-gastos">$0</b></div>
+                </div>
+                <div class="tr-suma" style="--c: #c62828"><span>Salió</span><b id="tr-salio">$0</b></div>
+            </div>
+        <div class="tr-total caja-costado" id="tr-total-cuadro">
+        <div class="resultado-box" id="tr-total-box">
+            <i class="fas fa-mobile-alt marca"></i>
+            <span class="label">Total del día por transferencia <button type="button" class="btn-info-tipo" id="tr-info-btn" title="Qué incluye">i</button></span>
+            <span class="monto" id="tr-total">$0</span>
+        </div>
+        <div class="tr-info">
+            <small>Incluye</small>
+            <span>Ventas, pagos de clientes, retiros de saldo y gastos por transferencia.</span>
+            <small>No incluye</small>
+            <span>Pagos al centro. Si le pagaste al centro desde esta cuenta, el banco te va a dar menos, justo por ese pago.</span>
+        </div>
+        </div>
+        </div>
+    </div>
+
+    <div class="solo-efectivo caja-ancho">
+    <div class="caja-grilla">
+        <div class="columna">
+            <h2><span class="cab-ico"><i class="fas fa-arrow-down"></i></span>Ingresos</h2>
+            <div class="form-group">
+                <label for="cambio">Efectivo inicial</label>
+                <input type="text" inputmode="decimal" id="cambio" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label for="venta">Venta</label>
+                <input type="text" inputmode="decimal" id="venta" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label for="pagos">Pagos en efectivo</label>
+                <input type="text" inputmode="decimal" id="pagos" class="campo-auto" placeholder="0" readonly style="--ca: var(--tipo-pago);">
+            </div>
+            <div class="form-group">
+                <label for="premios-no-pagos">Premios Descontados</label>
+                <input type="text" inputmode="decimal" id="premios-no-pagos" class="campo-auto" placeholder="0" readonly style="--ca: var(--tipo-premio);" >
+            </div>
+            <div class="form-group con-info" id="info-premios-oficial">
+                <label for="premios-oficial">Dinero para premios <small class="aclara">agente oficial</small> <button type="button" class="btn-info-tipo" tabindex="-1" title="Qué es"><span>i</span></button></label>
+                <div class="campo-info">Dinero que te manda el agente oficial para pagar un premio que supera tus ventas.</div>
+                <input type="text" inputmode="decimal" id="premios-oficial" placeholder="0" title="Plata que mandó el agente oficial para pagar premios. En la Tarde va el total del día">
+            </div>
+            <!-- Movimientos sueltos. El campo oculto es el "Varios" de las cajas anteriores: se ve como un renglón -->
+            <input type="hidden" id="efectivo-centro">
+            <div class="extras" data-lado="ingreso">
+                <div class="extras-lista"></div>
+                <button type="button" class="extras-agregar"><i class="fas fa-plus"></i> Agregar ingreso</button>
+            </div>
+        </div>
+        
+
+        <div class="columna">
+            <h2><span class="cab-ico"><i class="fas fa-arrow-up"></i></span>Egresos</h2>
+            <div class="form-group">
+                <label for="fiados">Fiados</label>
+                <input type="text" inputmode="decimal" id="fiados" class="campo-auto" placeholder="0" readonly style="--ca: var(--tipo-fiado);">
+            </div>
+            <div class="form-group">
+                <label for="premios-pagados">Premios Pagados</label>
+                <input type="text" inputmode="decimal" id="premios-pagados" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label for="gastos">Gastos</label>
+                <input type="text" inputmode="decimal" id="gastos" class="campo-auto" placeholder="0" readonly title="Gastos en efectivo (los de transferencia no salen de la caja)" style="--ca: var(--tipo-gasto);">
+            </div>
+            <div class="form-group">
+                <label for="transferencias">Venta por transferencia</label>
+                <input type="text" inputmode="decimal" id="transferencias" class="campo-auto" placeholder="0" readonly style="--ca: var(--tipo-ventatransf);">
+            </div>
+            <div class="form-group">
+                <label for="retiros">Retiros de saldo <small class="aclara">efectivo</small></label>
+                <input type="text" inputmode="decimal" id="retiros" class="campo-auto" placeholder="0" readonly title="Retiros de saldo en efectivo (los de transferencia no salen de la caja)" style="--ca: var(--tipo-retiro);">
+            </div>
+            <input type="hidden" id="pagos-al-centro">
+            <div class="extras" data-lado="egreso">
+                <div class="extras-lista"></div>
+                <button type="button" class="extras-agregar"><i class="fas fa-plus"></i> Agregar egreso</button>
+            </div>
+        </div>
+
+        <!-- Resultado, siempre a la vista al costado -->
+        <div class="caja-costado">
+            <div class="resultado-box" id="total-calculado-box">
+                <i class="fas fa-calculator marca"></i>
+                <span class="label" title="Ingresos - Egresos">Debería haber</span>
+                <span class="monto" id="total-calculado">$0</span>
+            </div>
+            <div class="columna caja-efectivo">
+                <div class="form-group" id="efectivo-caja-group">
+                    <label for="efectivo">Efectivo en Caja</label>
+                    <div class="efectivo-fila">
+                        <input type="text" inputmode="decimal" id="efectivo" placeholder="0">
+                        <button type="button" class="btn btn-calculator" onclick="openCalculatorModal()" title="Calculadora: contar los billetes"><i class="fas fa-calculator"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div class="resultado-box resultado-azul" id="diferencia-box">
+                <i class="fas fa-equals marca" id="diferencia-icono"></i>
+                <span class="label" id="diferencia-label">Diferencia (Exacto)</span>
+                <span class="monto" id="diferencia-caja">$0</span>
+            </div>
+        </div>
+    </div>
+    </div><!-- fin pestaña Efectivo -->
+</div>
+
+<div id="calculatorModal" class="modal">
+    <div class="modal-content">
+        <div class="calc-cab">
+            <span class="cab-ico"><i class="fas fa-calculator"></i></span>Contador de dinero
+            <button type="button" class="calc-cerrar" onclick="closeCalculatorModal()" title="Cerrar">&times;</button>
+        </div>
+        <div class="calc-cuerpo">
+            <div class="billetes">
+                <div class="bill vacio" style="--bc:#6a1b9a"><span class="bill-tope">$20.000</span><span class="bill-fila"><button type="button" class="bill-flecha" data-paso="-1" tabindex="-1" title="Restar 1"></button><input type="number" class="cnt" id="billete-20000" min="0" value="0" oninput="calculateMoney()"><button type="button" class="bill-flecha" data-paso="1" tabindex="-1" title="Sumar 1"></button></span><span class="bill-sub" id="sub-billete-20000">$0</span></div>
+                <div class="bill vacio" style="--bc:#1565c0"><span class="bill-tope">$10.000</span><span class="bill-fila"><button type="button" class="bill-flecha" data-paso="-1" tabindex="-1" title="Restar 1"></button><input type="number" class="cnt" id="billete-10000" min="0" value="0" oninput="calculateMoney()"><button type="button" class="bill-flecha" data-paso="1" tabindex="-1" title="Sumar 1"></button></span><span class="bill-sub" id="sub-billete-10000">$0</span></div>
+                <div class="bill vacio" style="--bc:#c9a000"><span class="bill-tope">$2.000</span><span class="bill-fila"><button type="button" class="bill-flecha" data-paso="-1" tabindex="-1" title="Restar 1"></button><input type="number" class="cnt" id="billete-2000" min="0" value="0" oninput="calculateMoney()"><button type="button" class="bill-flecha" data-paso="1" tabindex="-1" title="Sumar 1"></button></span><span class="bill-sub" id="sub-billete-2000">$0</span></div>
+                <div class="bill vacio" style="--bc:#ef6c00"><span class="bill-tope">$1.000</span><span class="bill-fila"><button type="button" class="bill-flecha" data-paso="-1" tabindex="-1" title="Restar 1"></button><input type="number" class="cnt" id="billete-1000" min="0" value="0" oninput="calculateMoney()"><button type="button" class="bill-flecha" data-paso="1" tabindex="-1" title="Sumar 1"></button></span><span class="bill-sub" id="sub-billete-1000">$0</span></div>
+                <div class="bill vacio" style="--bc:#2e7d32"><span class="bill-tope">$500</span><span class="bill-fila"><button type="button" class="bill-flecha" data-paso="-1" tabindex="-1" title="Restar 1"></button><input type="number" class="cnt" id="billete-500" min="0" value="0" oninput="calculateMoney()"><button type="button" class="bill-flecha" data-paso="1" tabindex="-1" title="Sumar 1"></button></span><span class="bill-sub" id="sub-billete-500">$0</span></div>
+                <div class="bill vacio" style="--bc:#00897b"><span class="bill-tope">$200</span><span class="bill-fila"><button type="button" class="bill-flecha" data-paso="-1" tabindex="-1" title="Restar 1"></button><input type="number" class="cnt" id="billete-200" min="0" value="0" oninput="calculateMoney()"><button type="button" class="bill-flecha" data-paso="1" tabindex="-1" title="Sumar 1"></button></span><span class="bill-sub" id="sub-billete-200">$0</span></div>
+                <div class="bill vacio" style="--bc:#c62828"><span class="bill-tope">$100</span><span class="bill-fila"><button type="button" class="bill-flecha" data-paso="-1" tabindex="-1" title="Restar 1"></button><input type="number" class="cnt" id="billete-100" min="0" value="0" oninput="calculateMoney()"><button type="button" class="bill-flecha" data-paso="1" tabindex="-1" title="Sumar 1"></button></span><span class="bill-sub" id="sub-billete-100">$0</span></div>
+                <div class="bill vacio" style="--bc:#5d4037"><span class="bill-tope">$50</span><span class="bill-fila"><button type="button" class="bill-flecha" data-paso="-1" tabindex="-1" title="Restar 1"></button><input type="number" class="cnt" id="billete-50" min="0" value="0" oninput="calculateMoney()"><button type="button" class="bill-flecha" data-paso="1" tabindex="-1" title="Sumar 1"></button></span><span class="bill-sub" id="sub-billete-50">$0</span></div>
+            </div>
+            <div class="calc-otros">
+                <div class="calc-otro"><label for="billete-chico">CAMBIO</label><input type="number" class="cnt" id="billete-chico" min="0" value="0" oninput="calculateMoney()"></div>
+                <div class="calc-otro"><label for="billete-feos">FEOS</label><input type="number" class="cnt" id="billete-feos" min="0" value="0" oninput="calculateMoney()"></div>
+            </div>
+            <div class="calc-total">
+                <small>Total contado</small>
+                <span id="total-dinero-calculado">$0</span>
+            </div>
+            <div class="calculator-buttons">
+                <button type="button" class="calc-cero" title="Poner todos los billetes en 0"><i class="fas fa-undo-alt"></i> Poner en cero</button>
+                <button class="btn btn-secondary" onclick="closeCalculatorModal()">Cerrar</button>
+                <button class="btn" onclick="copyCalculatorTotalToEfectivo()">Copiar a Efectivo en Caja</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Movimiento suelto de la Caja: importe y motivo -->
+<div id="extra-modal" class="modal-overlay">
+    <form class="modal-content" id="extra-form" autocomplete="off" novalidate>
+        <div class="extra-icono"><i class="fas fa-plus"></i></div>
+        <h3 id="extra-titulo"></h3>
+        <p id="extra-nota"></p>
+        <label for="extra-monto">Importe</label>
+        <input type="text" inputmode="decimal" id="extra-monto" placeholder="0" maxlength="16">
+        <label for="extra-motivo">Motivo</label>
+        <input type="text" id="extra-motivo" placeholder="Ej: Plata que trajo el dueño" maxlength="40">
+        <div class="extra-error" id="extra-error"></div>
+        <div class="modal-buttons">
+            <button type="button" id="extra-cancelar">Cancelar</button>
+            <button type="submit" id="extra-guardar"></button>
+        </div>
+    </form>
+</div>
+
+<div id="custom-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 id="modal-title"></h3>
+        <p id="modal-text"></p>
+        <div id="modal-input-container" style="display: none;">
+            <input type="password" id="modal-input" placeholder="Contraseña...">
+            <div id="modal-error-text" class="modal-error-text"></div>
+        </div>
+        <div class="modal-buttons">
+            <button id="modal-btn-cancel">Cancelar</button>
+            <button id="modal-btn-confirm">Confirmar</button>
+        </div>
+    </div>
+</div>
+<script>
+    const { ipcRenderer } = require('electron');
+
+    // --- Lógica del Modal Personalizado ---
+    let resolveModal;
+    const modal = document.getElementById('custom-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalText = document.getElementById('modal-text');
+    const modalInputContainer = document.getElementById('modal-input-container');
+    const modalInput = document.getElementById('modal-input');
+    const modalErrorText = document.getElementById('modal-error-text');
+    const modalBtnConfirm = document.getElementById('modal-btn-confirm');
+    const modalBtnCancel = document.getElementById('modal-btn-cancel');
+
+    let activeModalKeydownListener = null;
+
+    function mostrarModal(config) {
+        modalTitle.textContent = config.title;
+        modalText.innerHTML = config.text; 
+        modalErrorText.textContent = '';
+        modalInput.value = '';
+
+        // Para este proyecto, el input no es necesario, lo mantenemos oculto.
+        modalInputContainer.style.display = 'none';
+        
+        // En `caja.html`, solo tenemos un botón de confirmación/aceptar (salvo preguntas con conCancelar).
+        modalBtnCancel.style.display = config.conCancelar ? 'inline-block' : 'none';
+        modalBtnConfirm.textContent = config.conCancelar ? (config.textoConfirmar || 'Sí, cambiar') : 'Aceptar';
+
+
+        modalBtnConfirm.className = 'btn'; // Reseteamos la clase
+        if (config.confirmClass) {
+             modalBtnConfirm.classList.add(config.confirmClass);
+        }
+
+        modal.classList.add('visible');
+
+        activeModalKeydownListener = (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                modalBtnConfirm.click();
+            }
+        };
+
+        document.addEventListener('keydown', activeModalKeydownListener);
+
+        return new Promise(resolve => {
+            resolveModal = resolve;
+        });
+    }
+
+    function closeModalAndResolve(result) {
+        modal.classList.remove('visible');
+        if (activeModalKeydownListener) {
+            document.removeEventListener('keydown', activeModalKeydownListener);
+            activeModalKeydownListener = null;
+        }
+        resolveModal(result);
+    }
+
+    modalBtnConfirm.onclick = () => {
+        closeModalAndResolve({ confirmed: true, value: modalInput.value });
+    };
+
+    modalBtnCancel.onclick = () => {
+        closeModalAndResolve({ confirmed: false });
+    };
+    // --- Fin de la Lógica del Modal ---
+
+    const CAMPOS_ID = ['cambio', 'venta', 'pagos', 'premios-no-pagos', 'premios-oficial', 'efectivo-centro', 'fiados', 'premios-pagados', 'gastos', 'transferencias', 'retiros', 'pagos-al-centro', 'efectivo'];
+    let turnoActual = 'mañana'; // Usamos 'mañana' con 'ñ' consistentemente
+
+    // --- TURNO CON MEMORIA (compartido con Registrar / Caja) ---
+    // El horario se elige en Configuración (personalizar.js: leerTurnos). De fábrica, Mañana: 05:00 a 15:00. Tarde: 15:00 a 05:00 del día siguiente (la madrugada cuenta como el día anterior).
+    // Se recuerda el turno elegido para HOY (localStorage 'turnoDelDia'); un día nuevo arranca según la hora.
+    function hoyISOTurno() {
+        const d = fechaJornada(); // el día de trabajo cambia cuando empieza la mañana
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    // Fecha de la jornada: hasta que empieza la mañana sigue siendo el día anterior
+    function fechaJornada() { return window.Personalizacion.fechaJornada(); }
+    function turnoPorHora() { return window.Personalizacion.turnoPorHora(); }
+    function turnoInicial() {
+        try {
+            const g = JSON.parse(localStorage.getItem('turnoDelDia') || 'null');
+            if (g && g.fecha === hoyISOTurno() && g.periodo === turnoPorHora() && (g.turno === 'mañana' || g.turno === 'tarde')) return g.turno;
+        } catch (e) {}
+        return turnoPorHora();
+    }
+    function guardarTurnoDelDia(turno) {
+        localStorage.setItem('turnoDelDia', JSON.stringify({ fecha: hoyISOTurno(), periodo: turnoPorHora(), turno: turno }));
+    }
+    // Si el turno elegido no corresponde a la hora actual, pregunta antes de cambiar
+    async function confirmarCambioTurno(turno) {
+        if (turno === turnoPorHora()) return true;
+        const r = await mostrarModal({
+            title: 'Cambiar de turno',
+            text: 'Ahora corresponde el turno <b>' + turnoPorHora().toUpperCase() + '</b>.<br>¿Seguro que querés pasar al turno <b>' + turno.toUpperCase() + '</b>?',
+            confirmClass: 'btn-danger',
+            conCancelar: true
+        });
+        return !!(r && r.confirmed);
+    }
+
+    // Botones Mañana/Tarde: pregunta si no corresponde a la hora y después cambia
+    async function elegirTurno(turno) {
+        if (turno === turnoActual) return;
+        if (!(await confirmarCambioTurno(turno))) return;
+        cambiarTurno(turno);
+    }
+    let fechaCargada = null;
+    let turnoCargado = null;
+    let autoguardadoTimeout = null;
+    let hayCambios = false; // se escribió algo que todavía no se guardó
+    let numeroDeCarga = 0;  // si se cambia de turno o fecha mientras otra carga está en curso, vale la última
+
+    // --- INICIO: Bloque de Funciones de Ayuda (CÓDIGO FALTANTE) ---
+
+function parseFormattedNumber(valueStr) {
+    if (!valueStr || typeof valueStr !== 'string') return 0;
+    const cleanedValue = valueStr.replace(/\./g, '').replace(',', '.');
+    return parseFloat(cleanedValue) || 0;
+}
+
+function formatearNumeroAInput(numero) {
+    if (isNaN(numero)) return '';
+    let partes = numero.toFixed(2).split('.');
+    partes[0] = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return partes.join(',');
+}
+
+function formatearMoneda(numero) {
+    return numero.toLocaleString('es-AR', {
+        style: 'currency', currency: 'ARS',
+        minimumFractionDigits: 2, maximumFractionDigits: 2
+    });
+}
+
+function formatearFechaParaInput(fecha) {
+    const anio = fecha.getFullYear();
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+    const dia = String(fecha.getDate()).padStart(2, '0');
+    return `${anio}-${mes}-${dia}`;
+}
+
+// --- SELECTOR DE FECHA: fecha con flechas y calendario (igual que Control de Clientes) ---
+function crearSelectorFecha(cont) {
+    const input = cont.querySelector('input[type="date"]');
+    const pop = cont.querySelector('.fp-pop');
+    const btnFecha = cont.querySelector('.fp-fecha');
+    const texto = cont.querySelector('.fp-texto');
+    const marcaHoy = cont.querySelector('.fecha-hoy');
+    const btnHoy = cont.querySelector('.fecha-ir-hoy');
+    const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+    let mesVisto = null;
+
+    const actual = () => { const [a, m, d] = (input.value || formatearFechaParaInput(new Date())).split('-').map(Number); return new Date(a, m - 1, d); };
+    const mismoDia = (x, y) => x.toDateString() === y.toDateString();
+    const dd = n => String(n).padStart(2, '0');
+
+    function mostrar() {
+        const f = actual();
+        texto.textContent = DIAS[f.getDay()] + ' ' + dd(f.getDate()) + '/' + dd(f.getMonth() + 1) + '/' + f.getFullYear();
+        const esHoy = mismoDia(f, fechaJornada());
+        marcaHoy.style.display = esHoy ? 'inline-block' : 'none';
+        btnHoy.style.display = esHoy ? 'none' : 'inline-block';
+    }
+
+    // Si la pantalla cambia la fecha por código, el selector se actualiza solo
+    const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    Object.defineProperty(input, 'value', {
+        get() { return desc.get.call(this); },
+        set(v) { desc.set.call(this, v); mostrar(); }
+    });
+
+    function fijar(f) {
+        input.value = formatearFechaParaInput(f);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function dibujarCalendario() {
+        const a = mesVisto.getFullYear(), m = mesVisto.getMonth(), sel = actual(), hoy = new Date();
+        const cant = new Date(a, m + 1, 0).getDate();
+        const offset = (new Date(a, m, 1).getDay() + 6) % 7; // semana empieza el lunes
+        let html = '<div class="fp-cab"><button type="button" class="fp-nav" data-n="-1">&#8249;</button><span>' + MESES[m] + ' ' + a + '</span><button type="button" class="fp-nav" data-n="1">&#8250;</button></div><div class="fp-dias">';
+        ['L','M','M','J','V','S','D'].forEach(d => html += '<span class="fp-sem">' + d + '</span>');
+        for (let k = 0; k < offset; k++) html += '<span></span>';
+        for (let d = 1; d <= cant; d++) {
+            const fd = new Date(a, m, d);
+            html += '<button type="button" class="fp-op' + (mismoDia(fd, sel) ? ' sel' : '') + (mismoDia(fd, hoy) ? ' hoy' : '') + '" data-d="' + d + '">' + d + '</button>';
+        }
+        pop.innerHTML = html + '</div>';
+        pop.querySelectorAll('.fp-nav').forEach(b => b.onclick = () => { mesVisto = new Date(a, m + Number(b.dataset.n), 1); dibujarCalendario(); });
+        pop.querySelectorAll('.fp-op').forEach(b => b.onclick = () => { fijar(new Date(a, m, Number(b.dataset.d))); cerrar(); });
+    }
+
+    function abrir() { const f = actual(); mesVisto = new Date(f.getFullYear(), f.getMonth(), 1); dibujarCalendario(); pop.classList.add('visible'); btnFecha.classList.add('abierto'); }
+    function cerrar() { pop.classList.remove('visible'); btnFecha.classList.remove('abierto'); }
+
+    btnFecha.onclick = (e) => { e.stopPropagation(); pop.classList.contains('visible') ? cerrar() : abrir(); };
+    cont.querySelector('.fp-anterior').onclick = () => { const f = actual(); f.setDate(f.getDate() - 1); fijar(f); cerrar(); };
+    cont.querySelector('.fp-siguiente').onclick = () => { const f = actual(); f.setDate(f.getDate() + 1); fijar(f); cerrar(); };
+    btnHoy.onclick = () => { fijar(fechaJornada()); cerrar(); };
+    pop.addEventListener('click', e => e.stopPropagation());
+    document.addEventListener('click', cerrar);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+
+    mostrar();
+}
+
+// --- FIN: Bloque de Funciones de Ayuda ---
+    document.addEventListener('DOMContentLoaded', function() {
+        const fechaSelector = document.getElementById('fecha-selector');
+        const hoy = fechaJornada(); // de madrugada abre en el día anterior (turno tarde)
+        fechaSelector.value = formatearFechaParaInput(hoy);
+        crearSelectorFecha(document.querySelector('.fecha-registros'));
+        turnoActual = turnoInicial(); // recuerda el turno de hoy (o según la hora)
+        cambiarTurno(turnoActual);
+
+        fechaSelector.addEventListener('change', function() {
+            cambiarTurno(turnoActual);
+            cargarTransferencias();
+        });
+
+        // La Caja se abre siempre en Efectivo
+        document.querySelectorAll('.caja-tabs .tab').forEach(b => b.addEventListener('click', () => elegirPestanaCaja(b.dataset.caja)));
+
+        // "i" del total de Transferencia: se abre al tocarla y se cierra tocando en cualquier lado
+        document.addEventListener('click', e => {
+            const cuadro = document.getElementById('tr-total-cuadro');
+            if (e.target.closest('#tr-info-btn')) cuadro.classList.toggle('abierto');
+            else if (!e.target.closest('.tr-info')) cuadro.classList.remove('abierto');
+            // la "i" de un campo funciona igual
+            const info = document.getElementById('info-premios-oficial');
+            if (e.target.closest('.con-info .btn-info-tipo')) info.classList.toggle('abierto');
+            else if (!e.target.closest('.campo-info')) info.classList.remove('abierto');
+        });
+
+        calculateMoney();
+
+        CAMPOS_ID.forEach(id => {
+            const campo = document.getElementById(id);
+            if (campo) {
+                campo.addEventListener('input', formatNumberAsYouType);
+            }
+        });
+    });
+
+    
+    
+
+    // --- PESTAÑA TRANSFERENCIA ---
+    // Lo que entró y salió por transferencia en todo el día. Solo lee los movimientos: no guarda nada.
+    async function cargarTransferencias() {
+        const fecha = document.getElementById('fecha-selector').value;
+        const t = { ventas: 0, pagos: 0, retiros: 0, gastos: 0 };
+        const movimientos = await ipcRenderer.invoke('get-movimientos-fecha', fecha) || [];
+        if (fecha !== document.getElementById('fecha-selector').value) return; // ya se eligió otra fecha
+        movimientos.forEach(m => {
+            const monto = Number(m.monto) || 0;
+            if (m.tipo === 'pago transferencias') t[m.clienteNombre === 'Ventas por Transferencia' ? 'ventas' : 'pagos'] += monto;
+            else if (m.tipo === 'retiro transferencia') t.retiros += monto;
+            else if (m.tipo === 'gasto transferencia') t.gastos += monto;
+        });
+        const entro = t.ventas + t.pagos, salio = t.retiros + t.gastos;
+        const poner = (id, n) => { document.getElementById(id).textContent = formatearMoneda(n); };
+        poner('tr-ventas', t.ventas); poner('tr-pagos', t.pagos); poner('tr-entro', entro);
+        poner('tr-retiros', t.retiros); poner('tr-gastos', t.gastos); poner('tr-salio', salio);
+        poner('tr-total', entro - salio);
+        ajustarMontos();
+    }
+
+    function elegirPestanaCaja(cual) {
+        document.documentElement.dataset.caja = cual;
+        document.querySelectorAll('.caja-tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.caja === cual));
+        guardarPendiente();
+        if (cual === 'transferencia') cargarTransferencias();
+        ajustarMontos();
+    }
+
+    // Lee todo lo de una caja: lo cargado a mano y los totales de los movimientos
+    async function leerCaja(fecha, turno) {
+        const [guardada, manana, movimientos, sueltos] = await Promise.all([
+            ipcRenderer.invoke('get-caja', { fecha, turno }),
+            turno === 'tarde' ? ipcRenderer.invoke('get-caja', { fecha, turno: 'mañana' }) : null,
+            ipcRenderer.invoke('get-caja-movimientos-totales', { fecha, turno }),
+            ipcRenderer.invoke('get-caja-extras', { fecha, turno })
+        ]);
+        const valores = {};
+        const poner = (campos, datos) => Object.entries(campos).forEach(([id, clave]) => { valores[id] = datos[clave] || 0; });
+        // La Tarde es la caja de todo el día: arranca con estos datos de la Mañana y se pueden cambiar
+        const deLaManana = { 'cambio': 'cambio', 'efectivo-centro': 'efectivo_centro', 'premios-oficial': 'premios_oficial', 'pagos-al-centro': 'pagos_al_centro' };
+        if (guardada) poner({ ...deLaManana, 'venta': 'venta', 'premios-pagados': 'premios_pagados', 'efectivo': 'efectivo' }, guardada);
+        else if (manana) poner(deLaManana, manana);
+        if (movimientos && movimientos.success) poner({
+            'fiados': 'fiados',
+            'pagos': 'pagos', // solo efectivo
+            'transferencias': 'transferencias', // solo jugadas
+            'premios-no-pagos': 'premiosNoPagos',
+            'gastos': 'gastos',
+            'retiros': 'retiros' // solo efectivo
+        }, movimientos.totales);
+        return { valores, sueltos };
+    }
+
+    function marcarTurno(turno) {
+        document.getElementById('btn-manana').classList.toggle('active', turno === 'mañana');
+        document.getElementById('btn-tarde').classList.toggle('active', turno === 'tarde');
+    }
+
+    // Muestra la caja de ese turno en la fecha elegida. Antes guarda lo que se haya escrito en la que estaba.
+    async function cambiarTurno(turno) {
+        const carga = ++numeroDeCarga;
+        const selector = document.getElementById('fecha-selector');
+        const fecha = selector.value;
+        turnoActual = turno;
+        marcarTurno(turno);
+        if (fecha === hoyISOTurno()) guardarTurnoDelDia(turno); // memoria del turno de hoy
+
+        try {
+            let leido;
+            do {
+                if (!(await guardarPendiente())) {
+                    if (carga !== numeroDeCarga) return;
+                    // no se pudo guardar: se queda en la caja que estaba, con lo escrito a la vista
+                    selector.value = fechaCargada;
+                    turnoActual = turnoCargado;
+                    marcarTurno(turnoActual);
+                    await mostrarModal({ title: 'No se pudo guardar', text: 'Lo que escribiste sigue en pantalla. Probá de nuevo.' });
+                    return;
+                }
+                leido = await leerCaja(fecha, turno);
+                if (carga !== numeroDeCarga) return; // mientras tanto se eligió otro turno u otra fecha
+            } while (hayCambios); // se siguió escribiendo durante la carga: primero se guarda
+
+            // Todo junto, sin esperas en el medio: los campos siempre corresponden a fechaCargada y turnoCargado
+            const { valores, sueltos } = leido;
+            CAMPOS_ID.forEach(id => { document.getElementById(id).value = id in valores ? formatearNumeroAInput(valores[id]) : ''; });
+            extras = sueltos;
+            fechaCargada = fecha;
+            turnoCargado = turno;
+            pintarExtras();
+            document.querySelector('.solo-efectivo').inert = false;
+        } catch (error) {
+            if (carga !== numeroDeCarga) return;
+            console.error("Error al cambiar de turno y cargar datos:", error);
+            if (fechaCargada) { selector.value = fechaCargada; turnoActual = turnoCargado; marcarTurno(turnoActual); }
+            else document.querySelector('.solo-efectivo').inert = true; // sin caja cargada no se puede escribir: no se guardaría
+            // pasa cuando se actualizan los archivos con el programa abierto: la pantalla es nueva y el resto todavía es el anterior
+            const reabrir = /No handler registered/.test(error && error.message);
+            await mostrarModal(reabrir
+                ? { title: 'Falta reabrir el programa', text: 'El programa se actualizó mientras estaba abierto. Cerralo del todo y volvé a abrirlo.' }
+                : { title: 'Error de Carga', text: 'No se pudieron cargar los datos de la caja.' });
+        }
+        calcularCaja();
+    }
+
+    // --- MOVIMIENTOS SUELTOS (botón "+"): importe y motivo ---
+    // La Tarde muestra también los de la Mañana (es la caja de todo el día): cada uno está guardado una sola vez.
+    let extras = [];
+    const VARIOS = { ingreso: 'efectivo-centro', egreso: 'pagos-al-centro' }; // "Varios" de las cajas anteriores
+    const sumaExtras = (lista, lado) => lista.reduce((s, x) => s + (x.lado === lado ? x.monto : 0), 0);
+
+    function pintarExtras() {
+        document.querySelectorAll('.extras').forEach(cont => {
+            const lado = cont.dataset.lado;
+            const varios = parseFormattedNumber(document.getElementById(VARIOS[lado]).value) || 0;
+            const filas = extras.filter(x => x.lado === lado);
+            if (varios) filas.unshift({ lado, monto: varios, motivo: 'Varios', varios: true });
+            cont.querySelector('.extras-lista').replaceChildren(...filas.map(x => {
+                const fila = document.createElement('div'), motivo = document.createElement('span'), monto = document.createElement('b'), borrar = document.createElement('button');
+                fila.className = 'extra-fila'; fila.tabIndex = 0; fila.title = 'Tocar para corregir';
+                motivo.className = 'motivo'; motivo.textContent = x.motivo;
+                if (turnoCargado === 'tarde' && x.turno === 'mañana') {
+                    const marca = document.createElement('small'); marca.textContent = 'mañana'; motivo.append(marca);
+                }
+                monto.textContent = formatearMoneda(x.monto);
+                borrar.type = 'button'; borrar.className = 'extra-borrar'; borrar.title = 'Borrar'; borrar.innerHTML = '<i class="fas fa-times"></i>';
+                fila.onclick = () => abrirExtra(lado, x);
+                fila.onkeydown = e => { if (e.key === 'Enter' && e.target === fila) { e.preventDefault(); abrirExtra(lado, x); } };
+                borrar.onclick = e => { e.stopPropagation(); borrarExtra(x); };
+                fila.append(motivo, monto, borrar);
+                return fila;
+            }));
+        });
+    }
+
+    // Después de agregar, corregir o borrar: se actualiza la pantalla y se guarda la caja
+    async function refrescarExtras() {
+        const fecha = fechaCargada, turno = turnoCargado;
+        const lista = await ipcRenderer.invoke('get-caja-extras', { fecha, turno });
+        if (fecha !== fechaCargada || turno !== turnoCargado) return;
+        extras = lista;
+        pintarExtras();
+        calcularCaja();
+        programarAutoguardado();
+        await guardarPendiente();
+    }
+
+    const extraModal = document.getElementById('extra-modal'), extraForm = document.getElementById('extra-form');
+    const extraMonto = document.getElementById('extra-monto'), extraMotivo = document.getElementById('extra-motivo'), extraError = document.getElementById('extra-error');
+    let extraAbierto = null; // lo que se está cargando: { lado, x, fecha, turno }
+
+    function abrirExtra(lado, x) {
+        if (!fechaCargada) return;
+        extraAbierto = { lado, x, fecha: fechaCargada, turno: turnoCargado };
+        extraForm.dataset.lado = lado;
+        extraForm.querySelector('.extra-icono i').className = 'fas ' + (x ? 'fa-pen' : 'fa-plus');
+        document.getElementById('extra-titulo').textContent = (x ? 'Corregir ' : 'Agregar ') + lado;
+        document.getElementById('extra-nota').textContent = x && turnoCargado === 'tarde' && x.turno === 'mañana' ? 'Es de la mañana: se corrige en los dos turnos.' : (lado === 'ingreso' ? 'Efectivo que entra a la caja' : 'Efectivo que sale de la caja');
+        document.getElementById('extra-guardar').textContent = x ? 'Guardar' : 'Agregar';
+        extraMonto.value = x ? formatearNumeroAInput(x.monto) : '';
+        extraMotivo.value = x ? x.motivo : '';
+        extraMotivo.readOnly = !!(x && x.varios);
+        extraError.textContent = '';
+        extraModal.classList.add('visible');
+        extraMonto.focus();
+        extraMonto.select();
+    }
+    function cerrarExtra() { extraModal.classList.remove('visible'); extraAbierto = null; }
+
+    extraForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!extraAbierto) return;
+        const { lado, x, fecha, turno } = extraAbierto;
+        const monto = parseFormattedNumber(extraMonto.value) || 0, motivo = extraMotivo.value.trim();
+        if (!(monto > 0)) { extraError.textContent = 'Poné el importe.'; extraMonto.focus(); return; }
+        if (!motivo) { extraError.textContent = 'Poné el motivo.'; extraMotivo.focus(); return; }
+        const abierto = extraAbierto;
+        extraAbierto = null; // un doble Enter no lo carga dos veces
+        if (x && x.varios) document.getElementById(VARIOS[lado]).value = formatearNumeroAInput(monto);
+        else {
+            const res = await ipcRenderer.invoke('save-caja-extra', { id: x && x.id, fecha, turno, lado, monto, motivo }).catch(err => ({ error: err.message }));
+            if (!res || !res.success) { extraAbierto = abierto; extraError.textContent = 'No se pudo guardar. Probá de nuevo.'; return; }
+        }
+        cerrarExtra();
+        await refrescarExtras();
+        document.querySelector('.extras[data-lado="' + lado + '"] .extras-agregar').focus();
+    });
+    document.getElementById('extra-cancelar').onclick = cerrarExtra;
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && extraModal.classList.contains('visible')) cerrarExtra(); });
+    // Enter en Importe pasa a Motivo; en Motivo, guarda
+    extraMonto.addEventListener('keydown', e => { if (e.key === 'Enter' && !extraMotivo.value.trim()) { e.preventDefault(); extraMotivo.focus(); } });
+    extraMonto.addEventListener('input', e => { puntosAlEscribir(e.target); extraError.textContent = ''; });
+    document.querySelectorAll('.extras').forEach(c => { c.querySelector('.extras-agregar').onclick = () => abrirExtra(c.dataset.lado); });
+
+    async function borrarExtra(x) {
+        const deLaManana = turnoCargado === 'tarde' && x.turno === 'mañana';
+        const nombre = document.createElement('b'); nombre.textContent = x.motivo;
+        const r = await mostrarModal({
+            title: 'Borrar ' + x.lado,
+            text: '¿Borrar ' + nombre.outerHTML + ' de ' + formatearMoneda(x.monto) + '?' + (deLaManana ? '<br>Es de la mañana: se borra de los dos turnos.' : ''),
+            confirmClass: 'btn-danger', conCancelar: true, textoConfirmar: 'Sí, borrar'
+        });
+        if (!r || !r.confirmed) return;
+        if (x.varios) document.getElementById(VARIOS[x.lado]).value = '';
+        else {
+            const res = await ipcRenderer.invoke('delete-caja-extra', x.id).catch(() => null);
+            if (!res || !res.success) { await mostrarModal({ title: 'Error', text: 'No se pudo borrar.' }); return; }
+        }
+        await refrescarExtras();
+    }
+
+    // Guarda solo si se escribió algo, siempre en la caja que está en pantalla. Mirar turnos o fechas no guarda nada.
+    async function guardarPendiente() {
+        clearTimeout(autoguardadoTimeout);
+        autoguardadoTimeout = null;
+        if (!hayCambios) return true;
+        hayCambios = false;
+        const ok = await guardarCajaSilenciosa(fechaCargada, turnoCargado);
+        if (!ok) hayCambios = true;
+        return ok;
+    }
+
+async function guardarCajaSilenciosa(fecha, turno) {
+    if (!fecha || !turno) return true;
+    const datosCaja = {
+        fecha: fecha,
+        turno: turno,
+        cambio: parseFormattedNumber(document.getElementById('cambio').value),
+        venta: parseFormattedNumber(document.getElementById('venta').value),
+        pagos: parseFormattedNumber(document.getElementById('pagos').value),
+        premios_no_pagos: parseFormattedNumber(document.getElementById('premios-no-pagos').value),
+        efectivo_centro: parseFormattedNumber(document.getElementById('efectivo-centro').value),
+        premios_oficial: parseFormattedNumber(document.getElementById('premios-oficial').value),
+        fiados: parseFormattedNumber(document.getElementById('fiados').value),
+        premios_pagados: parseFormattedNumber(document.getElementById('premios-pagados').value),
+        gastos: parseFormattedNumber(document.getElementById('gastos').value),
+        transferencias: parseFormattedNumber(document.getElementById('transferencias').value),
+        pagos_al_centro: parseFormattedNumber(document.getElementById('pagos-al-centro').value),
+        efectivo: parseFormattedNumber(document.getElementById('efectivo').value)
+    };
+    const aviso = document.getElementById('estado-guardado');
+    try {
+        if (aviso) { aviso.className = 'estado-guardado guardando'; aviso.innerHTML = '<i class="fas fa-sync-alt fa-spin"></i> Guardando...'; }
+        const resultado = await ipcRenderer.invoke('save-caja', datosCaja);
+        if (!resultado || !resultado.success) throw new Error(resultado ? resultado.error : 'sin respuesta');
+        if (aviso) { aviso.className = 'estado-guardado listo'; aviso.innerHTML = '<i class="fas fa-check-circle"></i> Guardado'; }
+        return true;
+    } catch (error) {
+        console.error("Error en autoguardado silencioso:", error);
+        if (aviso) { aviso.className = 'estado-guardado'; aviso.innerHTML = '<i class="fas fa-exclamation-triangle"></i> No se pudo guardar'; }
+        return false;
+    }
+}
+
+// Si se sale de la pantalla antes de que termine la espera del autoguardado, se guarda igual
+function guardarAlSalir() { guardarPendiente(); }
+window.addEventListener('pagehide', guardarAlSalir);
+window.addEventListener('beforeunload', guardarAlSalir);
+
+function programarAutoguardado() {
+    if (!fechaCargada) return; // todavía se está abriendo la primera caja
+    hayCambios = true;
+    clearTimeout(autoguardadoTimeout);
+    autoguardadoTimeout = setTimeout(guardarPendiente, 800);
+}
+
+async function guardarCaja() {
+    const fecha = document.getElementById('fecha-selector').value;
+    // Creamos un objeto con todos los datos de la caja para enviar al backend
+    const datosCaja = {
+        fecha: fecha,
+        turno: turnoActual,
+        cambio: parseFormattedNumber(document.getElementById('cambio').value),
+        venta: parseFormattedNumber(document.getElementById('venta').value),
+        pagos: parseFormattedNumber(document.getElementById('pagos').value),
+        premios_no_pagos: parseFormattedNumber(document.getElementById('premios-no-pagos').value),
+        efectivo_centro: parseFormattedNumber(document.getElementById('efectivo-centro').value),
+        premios_oficial: parseFormattedNumber(document.getElementById('premios-oficial').value),
+        fiados: parseFormattedNumber(document.getElementById('fiados').value),
+        premios_pagados: parseFormattedNumber(document.getElementById('premios-pagados').value),
+        gastos: parseFormattedNumber(document.getElementById('gastos').value),
+        transferencias: parseFormattedNumber(document.getElementById('transferencias').value),
+        pagos_al_centro: parseFormattedNumber(document.getElementById('pagos-al-centro').value),
+        efectivo: parseFormattedNumber(document.getElementById('efectivo').value)
+    };
+    
+    try {
+        const resultado = await ipcRenderer.invoke('save-caja', datosCaja);
+        if (resultado.success) {
+            await mostrarModal({ title: 'Éxito', text: `Caja del turno ${turnoActual.toUpperCase()} guardada correctamente.` });
+        } else {
+            throw new Error(resultado.error);
+        }
+    } catch (error) {
+        console.error("Error al guardar la caja:", error);
+        await mostrarModal({ title: 'Error', text: `No se pudo guardar la caja: ${error.message}` });
+    }
+}
+    
+async function exportarCaja() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p', 'mm', 'a4');
+    const W = doc.internal.pageSize.getWidth();
+
+    const fecha = document.getElementById('fecha-selector').value;
+    let fechaFormateada = new Date(fecha + 'T00:00:00').toLocaleDateString('es-AR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    fechaFormateada = fechaFormateada.charAt(0).toUpperCase() + fechaFormateada.slice(1);
+
+    try {
+        await guardarCajaSilenciosa(fechaCargada, turnoCargado);
+
+        // 1. Datos desde la base de datos
+        const cajaMananaDB = await ipcRenderer.invoke('get-caja', { fecha: fecha, turno: 'mañana' });
+        const cajaTardeDB = await ipcRenderer.invoke('get-caja', { fecha: fecha, turno: 'tarde' });
+        const totalesMananaDB = (await ipcRenderer.invoke('get-caja-movimientos-totales', { fecha: fecha, turno: 'mañana' })).totales;
+        const totalesTardeDB = (await ipcRenderer.invoke('get-caja-movimientos-totales', { fecha: fecha, turno: 'tarde' })).totales;
+
+        if (!cajaMananaDB && !cajaTardeDB) {
+            await mostrarModal({ title: 'Sin Datos', text: 'No hay datos de caja guardados para esta fecha en la base de datos.' });
+            return;
+        }
+        const cajaManana = cajaMananaDB ? { ...cajaMananaDB, ...totalesMananaDB, extras: await ipcRenderer.invoke('get-caja-extras', { fecha, turno: 'mañana' }) } : null;
+        const cajaTarde = cajaTardeDB ? { ...cajaTardeDB, ...totalesTardeDB, extras: await ipcRenderer.invoke('get-caja-extras', { fecha, turno: 'tarde' }) } : null;
+
+        // 2. Totales
+        const premiosDesc = (caja) => caja.premios_no_pagos || caja.premiosNoPagos || 0;
+        const calculateTotals = (caja) => {
+            if (!caja) return null;
+            const totalIng = (caja.cambio || 0) + (caja.venta || 0) + (caja.pagos || 0) + premiosDesc(caja) + (caja.premios_oficial || 0) + (caja.efectivo_centro || 0) + sumaExtras(caja.extras, 'ingreso');
+            const totalEg = (caja.fiados || 0) + (caja.premios_pagados || 0) + (caja.gastos || 0) + (caja.retiros || 0) + (caja.transferencias || 0) + (caja.pagos_al_centro || 0) + sumaExtras(caja.extras, 'egreso');
+            const totalCalc = totalIng - totalEg;
+            return { totalIngresos: totalIng, totalEgresos: totalEg, totalCalculado: totalCalc, diferencia: (caja.efectivo || 0) - totalCalc };
+        };
+        const totalsManana = calculateTotals(cajaManana);
+        const totalsTarde = calculateTotals(cajaTarde);
+
+        // 3. Estilo (opción D: una tarjeta por turno, sobrio para imprimir)
+        const f = (n) => (n || 0).toLocaleString('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\u00a0/g, ' ');
+        let ACC = [57, 73, 171];
+        const luz = getComputedStyle(document.documentElement).getPropertyValue('--fondo-luz').split(',').map(n => parseInt(n, 10));
+        if (luz.length === 3 && luz.every(n => !isNaN(n))) ACC = luz;
+        const NEGRO = [25, 30, 45], GRIS = [90, 96, 112], CLARO = [242, 244, 248], LINEA = [215, 219, 228];
+        const ROJO = [198, 40, 40], VERDE = [46, 125, 50];
+        const estadoDif = (d) => {
+            if (d === null || d === undefined) return { color: GRIS, fondo: CLARO, texto: 'SIN DATOS' };
+            if (Math.abs(d) < 0.01) return { color: ACC, fondo: [234, 237, 248], texto: 'EXACTO' };
+            return d < 0 ? { color: ROJO, fondo: [250, 232, 232], texto: 'FALTA' } : { color: VERDE, fondo: [232, 243, 234], texto: 'SOBRA' };
+        };
+
+        // === ENCABEZADO ===
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(...NEGRO);
+        doc.text('Reporte Diario de Caja', 14, 14);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...GRIS);
+        doc.text(fechaFormateada.toUpperCase(), 14, 19.5, { charSpace: 0.5 });
+        const ahora = new Date();
+        const dd = (n) => String(n).padStart(2, '0');
+        doc.setFontSize(7); doc.text('Fecha de emisión', W - 14, 10, { align: 'right' });
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...NEGRO);
+        doc.text(`${dd(ahora.getDate())}/${dd(ahora.getMonth() + 1)}/${ahora.getFullYear()} ${dd(ahora.getHours())}:${dd(ahora.getMinutes())}`, W - 14, 14, { align: 'right' });
+
+        doc.setDrawColor(...LINEA); doc.setLineWidth(0.3); doc.line(14, 23, W - 14, 23);
+
+        // === UNA TARJETA POR TURNO (Mañana a la izquierda, Tarde a la derecha) ===
+        const ING = [['Efectivo inicial', 'cambio'], ['Venta', 'venta'], ['Pagos en efectivo', 'pagos'], ['Premios descontados', 'premiosDesc'], ['Dinero para premios (agente oficial)', 'premios_oficial']];
+        const EGR = [['Fiados', 'fiados'], ['Premios pagados', 'premios_pagados'], ['Gastos', 'gastos'], ['Venta por transferencia', 'transferencias'], ['Retiros de saldo (efectivo)', 'retiros']];
+        const valorDe = (caja, campo) => campo === 'premiosDesc' ? premiosDesc(caja) : caja[campo];
+        // Movimientos sueltos con su motivo ("Varios" solo en cajas anteriores que lo tengan)
+        const sueltos = (caja, lado) => {
+            const varios = caja[lado === 'ingreso' ? 'efectivo_centro' : 'pagos_al_centro'] || 0;
+            return (varios ? [['Varios', varios]] : []).concat(caja.extras.filter(x => x.lado === lado).map(x => [x.motivo, x.monto]));
+        };
+        // La tarjeta crece con los renglones; si son muchos, se juntan para que entre todo en una hoja
+        const renglones = Math.max(...[cajaManana, cajaTarde].map(c => c ? ING.length + EGR.length + sueltos(c, 'ingreso').length + sueltos(c, 'egreso').length : 0));
+        const alto = Math.min(5.4, 146 / renglones);
+        const wc = (W - 28 - 6) / 2, yCard = 29, hCard = 84.2 + renglones * alto;
+        [['TURNO MAÑANA', cajaManana, totalsManana], ['TURNO TARDE', cajaTarde, totalsTarde]].forEach(([nombre, caja, t], k) => {
+            const x = 14 + k * (wc + 6);
+            let y = yCard;
+            doc.setDrawColor(...LINEA); doc.setLineWidth(0.3); doc.roundedRect(x, y, wc, hCard, 2, 2, 'S');
+            doc.setFillColor(...CLARO); doc.roundedRect(x, y, wc, 9, 2, 2, 'F'); doc.rect(x, y + 5, wc, 4, 'F');
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...ACC);
+            doc.text(nombre, x + 5, y + 6, { charSpace: 0.6 });
+            y += 15;
+            if (!caja) {
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...GRIS);
+                doc.text('Sin datos guardados para este turno', x + wc / 2, yCard + hCard / 2, { align: 'center' });
+                return;
+            }
+            const seccion = (titulo, color) => {
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(...color);
+                doc.text(titulo, x + 5, y, { charSpace: 0.5 });
+                doc.setDrawColor(...color); doc.setLineWidth(0.4); doc.line(x + 5, y + 1.2, x + wc - 5, y + 1.2);
+                y += 6;
+            };
+            const fila = (label, monto, negrita, color, paso = 5.4) => {
+                if (negrita) { doc.setFillColor(...CLARO); doc.rect(x + 3, y - 4, wc - 6, 6, 'F'); }
+                doc.setFont('helvetica', negrita ? 'bold' : 'normal'); doc.setFontSize(8.5); doc.setTextColor(...(negrita ? NEGRO : GRIS));
+                const largo = wc - 16 - doc.getTextWidth(f(monto)) * 1.1;
+                let texto = label;
+                while (doc.getTextWidth(texto) > largo && texto.length > 1) texto = texto.replace(/…$/, '').slice(0, -1) + '…';
+                doc.text(texto, x + 5, y);
+                doc.setFont('helvetica', 'bold'); doc.setTextColor(...(color || NEGRO));
+                doc.text(f(monto), x + wc - 5, y, { align: 'right' });
+                y += paso;
+            };
+            seccion('INGRESOS', VERDE);
+            ING.map(([l, c]) => [l, valorDe(caja, c)]).concat(sueltos(caja, 'ingreso')).forEach(([l, m]) => fila(l, m, false, null, alto));
+            fila('Total ingresos', t.totalIngresos, true, VERDE); y += 3;
+            seccion('EGRESOS', ROJO);
+            EGR.map(([l, c]) => [l, valorDe(caja, c)]).concat(sueltos(caja, 'egreso')).forEach(([l, m]) => fila(l, m, false, null, alto));
+            fila('Total egresos', t.totalEgresos, true, ROJO); y += 3;
+            seccion('EFECTIVO FINAL', ACC);
+            fila('Debería haber en caja', t.totalCalculado);
+            fila('Efectivo contado', caja.efectivo);
+            const e = estadoDif(t.diferencia);
+            y += 2;
+            doc.setFillColor(...e.fondo); doc.roundedRect(x + 3, y, wc - 6, 16, 1.5, 1.5, 'F');
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(...GRIS);
+            doc.text('DIFERENCIA', x + wc / 2, y + 5, { align: 'center', charSpace: 0.6 });
+            doc.setFontSize(13); doc.setTextColor(...e.color);
+            doc.text(`${f(t.diferencia)}  ${e.texto}`, x + wc / 2, y + 12, { align: 'center' });
+        });
+
+        // === DIFERENCIA TOTAL DEL DÍA ===
+        const diferenciaTotalDia = totalsTarde ? totalsTarde.diferencia : (totalsManana ? totalsManana.diferencia : 0);
+        const est = estadoDif(diferenciaTotalDia);
+        const yt = yCard + hCard + 7;
+        doc.setDrawColor(...est.color); doc.setLineWidth(0.8); doc.roundedRect(14, yt, W - 28, 18, 2, 2, 'S');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...GRIS);
+        doc.text('DIFERENCIA TOTAL DEL DÍA', 20, yt + 11, { charSpace: 0.8 });
+        doc.setFontSize(16); doc.setTextColor(...est.color);
+        doc.text(`${f(diferenciaTotalDia)}  (${est.texto})`, W - 20, yt + 11.5, { align: 'right' });
+
+        if (await guardarPDF(doc, `CAJA_${fecha}.pdf`)) await mostrarModal({ title: 'Descarga Completa', text: 'Reporte de CAJA descargado correctamente.' });
+
+    } catch (error) {
+        console.error("Error al exportar la caja:", error);
+        await mostrarModal({ title: 'Error', text: 'No se pudo generar el PDF de la caja.' });
+    }
+}
+
+    function puntosAlEscribir(input) {
+
+        const originalValue = input.value;
+        const originalCursor = input.selectionStart;
+        const isTryingDecimal = originalValue.endsWith(',') || originalValue.endsWith('.');
+
+        let processValue = originalValue.replace(/\./g, '').replace(',', '.');
+        
+        const valueParts = processValue.split('.');
+        if (valueParts.length > 2) {
+            processValue = valueParts[0] + '.' + valueParts.slice(1).join('');
+        }
+        processValue = processValue.replace(/[^0-9.]/g, '');
+
+        const [integerPart, decimalPart] = processValue.split('.');
+
+        const formattedInteger = (integerPart || '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+        let finalValue = formattedInteger;
+        if (decimalPart !== undefined) {
+            finalValue += ',' + decimalPart.substring(0, 2);
+        } else if (isTryingDecimal && finalValue !== '') {
+            finalValue += ',';
+        }
+
+        if (finalValue === '' && isTryingDecimal) {
+            finalValue = '0,';
+        }
+
+        input.value = finalValue;
+        const cursorOffset = finalValue.length - originalValue.length;
+        input.setSelectionRange(originalCursor + cursorOffset, originalCursor + cursorOffset);
+    }
+
+    function formatNumberAsYouType(event) {
+        if (!event.target) return;
+        puntosAlEscribir(event.target);
+        calcularCaja();
+        programarAutoguardado();
+    }
+
+    function formatearNumeroAInput(numero) {
+        if (isNaN(numero)) return '';
+        let partes = numero.toFixed(2).split('.');
+        partes[0] = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return partes.join(',');
+    }
+
+    // Decimales más chicos y claros en los campos. Solo es para mirar: el valor del campo no cambia,
+    // y al tocarlo para escribir se ve el número normal.
+    function prepararDecimales(campo) {
+        const caja = document.createElement('span'), copia = document.createElement('span');
+        caja.className = 'campo-dec';
+        copia.className = 'copia sin-formato';
+        copia.setAttribute('aria-hidden', 'true');
+        campo.replaceWith(caja);
+        caja.append(campo, copia);
+        const pintar = () => {
+            const partes = /^(.+)(,\d{1,2})$/.exec(campo.value);
+            const escribiendo = document.activeElement === campo && !campo.readOnly;
+            campo.classList.toggle('con-copia', !!partes && !escribiendo);
+            if (!partes || escribiendo) return;
+            const e = getComputedStyle(campo);
+            ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'color', 'padding'].forEach(p => { copia.style[p] = e[p]; });
+            copia.style.lineHeight = campo.clientHeight - parseFloat(e.paddingTop) - parseFloat(e.paddingBottom) + 'px';
+            const dec = document.createElement('span');
+            dec.className = 'decimales';
+            dec.textContent = partes[2];
+            copia.replaceChildren(partes[1], dec);
+        };
+        // también cuando el programa completa el campo
+        const valor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+        Object.defineProperty(campo, 'value', { configurable: true, get() { return valor.get.call(this); }, set(v) { valor.set.call(this, v); pintar(); } });
+        ['input', 'focus', 'blur'].forEach(ev => campo.addEventListener(ev, pintar));
+        new ResizeObserver(pintar).observe(campo); // cambio de tamaño de la ventana o de pestaña
+        pintar();
+    }
+    CAMPOS_ID.map(id => document.getElementById(id)).filter(c => c.type !== 'hidden').forEach(prepararDecimales);
+
+    // Los montos del costado se achican solos si no entran (después de que personalizar.js les da formato)
+    function ajustarMontos() {
+        requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.caja-costado .monto').forEach(ajustarNumero)));
+    }
+    window.addEventListener('resize', ajustarMontos);
+
+    function calcularCaja() {
+        const obtenerValor = (id) => {
+            const valor = document.getElementById(id).value;
+            const valorLimpio = valor.replace(/\./g, '').replace(',', '.');
+            return parseFloat(valorLimpio) || 0;
+        };
+
+        const totalIngresos = obtenerValor('cambio') + obtenerValor('venta') + obtenerValor('pagos') + obtenerValor('premios-no-pagos') + obtenerValor('premios-oficial') + obtenerValor('efectivo-centro') + sumaExtras(extras, 'ingreso');
+        const totalEgresos = obtenerValor('fiados') + obtenerValor('premios-pagados') + obtenerValor('gastos') + obtenerValor('retiros') + obtenerValor('transferencias') + obtenerValor('pagos-al-centro') + sumaExtras(extras, 'egreso');
+        const efectivoManual = obtenerValor('efectivo');
+        const totalCalculado = totalIngresos - totalEgresos;
+        const diferencia = efectivoManual - totalCalculado;
+
+        document.getElementById('total-calculado').textContent = formatearMoneda(totalCalculado);
+        document.getElementById('diferencia-caja').textContent = formatearMoneda(diferencia);
+
+        const diferenciaBox = document.getElementById('diferencia-box');
+        const diferenciaLabel = document.getElementById('diferencia-label');
+
+        diferenciaBox.classList.remove('resultado-rojo', 'resultado-verde', 'resultado-azul');
+
+        // Ícono de fondo según el resultado: − falta, + sobra, = exacto
+        const diferenciaIcono = document.getElementById('diferencia-icono');
+        let textoResultado = '', icono = 'fa-equals';
+        if (Math.abs(diferencia) < 0.01) {
+             diferenciaBox.classList.add('resultado-azul');
+             textoResultado = 'Exacto';
+        } else if (diferencia < 0) {
+            diferenciaBox.classList.add('resultado-rojo');
+            textoResultado = 'Falta';
+            icono = 'fa-minus';
+        } else {
+            diferenciaBox.classList.add('resultado-verde');
+            textoResultado = 'Sobra';
+            icono = 'fa-plus';
+        }
+        if (diferenciaIcono) diferenciaIcono.className = 'fas ' + icono + ' marca';
+        diferenciaLabel.textContent = `Diferencia (${textoResultado})`;
+        ajustarMontos();
+    }
+
+    function formatearMoneda(numero) {
+        return numero.toLocaleString('es-AR', {
+            style: 'currency', currency: 'ARS',
+            minimumFractionDigits: 2, maximumFractionDigits: 2
+        });
+    }
+
+    function formatearFechaParaInput(fecha) {
+        const anio = fecha.getFullYear();
+        const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+        const dia = String(fecha.getDate()).padStart(2, '0');
+        return `${anio}-${mes}-${dia}`;
+    }
+
+    function openCalculatorModal() {
+        document.getElementById('calculatorModal').style.display = 'block';
+        const inputs = document.querySelectorAll('#calculatorModal input[type="number"]');
+        inputs.forEach(input => input.value = 0);
+        calculateMoney();
+        // al tocar un campo se selecciona el número para escribir encima
+        inputs.forEach(input => { input.onfocus = () => input.select(); });
+        setTimeout(() => { const primero = document.getElementById('billete-20000'); if (primero) primero.focus(); }, 50);
+    }
+
+    // Calculadora: flechas ‹ › a los costados de cada billete (restar / sumar 1)
+    document.addEventListener('click', (e) => {
+        const flecha = e.target.closest('.bill-flecha');
+        if (!flecha) return;
+        const input = flecha.parentElement.querySelector('input');
+        if (!input) return;
+        const nuevo = Math.max(0, (parseInt(input.value) || 0) + parseInt(flecha.dataset.paso));
+        input.value = nuevo;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    // Calculadora: botón "Poner en cero" (todos los billetes a 0)
+    document.addEventListener('click', (e) => {
+        const boton = e.target.closest('.calc-cero');
+        if (!boton) return;
+        const caja = boton.closest('#calculatorModal, .cash-calculator-column');
+        if (!caja) return;
+        caja.querySelectorAll('input[type="number"]').forEach(input => {
+            input.value = 0;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    });
+
+    // Achica la letra de un número si no entra en su campo (para que siempre se vea entero)
+    function ajustarNumero(el) {
+        if (!el) return;
+        if (!el.dataset.tamBase) el.dataset.tamBase = parseFloat(getComputedStyle(el).fontSize);
+        let tam = parseFloat(el.dataset.tamBase);
+        el.style.fontSize = tam + 'px';
+        if (!el.clientWidth) return;
+        while (el.scrollWidth > el.clientWidth && tam > 10) {
+            tam -= 1;
+            el.style.fontSize = tam + 'px';
+        }
+    }
+
+    function closeCalculatorModal() {
+        document.getElementById('calculatorModal').style.display = 'none';
+    }
+
+    function calculateMoney() {
+        const denominations = {
+            'billete-20000': 20000,
+            'billete-10000': 10000,
+            'billete-2000': 2000,
+            'billete-1000': 1000,
+            'billete-500': 500,
+            'billete-200': 200,
+            'billete-100': 100,
+            'billete-50': 50,
+            'billete-chico': 1,
+            'billete-feos': 1
+        };
+
+        let total = 0;
+        for (const id in denominations) {
+            const inputElement = document.getElementById(id);
+            if (inputElement) {
+                const count = parseInt(inputElement.value) || 0;
+                total += count * denominations[id];
+                // billetes de colores: subtotal abajo y apagado si está en 0
+                const sub = document.getElementById('sub-' + id);
+                if (sub) sub.textContent = formatearMoneda(count * denominations[id]);
+                const bill = inputElement.closest('.bill');
+                if (bill) bill.classList.toggle('vacio', count === 0);
+                ajustarNumero(inputElement);
+                if (sub) ajustarNumero(sub);
+            }
+        }
+
+        document.getElementById('total-dinero-calculado').textContent = formatearMoneda(total);
+        ajustarNumero(document.getElementById('total-dinero-calculado'));
+    }
+
+    async function copyCalculatorTotalToEfectivo() {
+        const totalCalculatedText = document.getElementById('total-dinero-calculado').textContent;
+        const totalCalculated = parseFloat(totalCalculatedText.replace('$', '').replace(/\./g, '').replace(',', '.'));
+        
+        if (!isNaN(totalCalculated)) {
+            document.getElementById('efectivo').value = formatearNumeroAInput(totalCalculated);
+            calcularCaja();
+            programarAutoguardado();
+            closeCalculatorModal();
+        } else {
+            await mostrarModal({ title: 'Error', text: 'El total de la calculadora no es un número válido.' });
+        }
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('calculatorModal');
+        const customModal = document.getElementById('custom-modal');
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+        // No cerramos el modal personalizado al hacer clic afuera, para forzar al usuario a usar el botón.
+    }
+</script>
+<div style="position: fixed; bottom: 10px; right: 15px; color: rgba(255,255,255,0.6); font-size: 12px; font-family: 'Segoe UI';">
+    Creado por Alejandro Barba, 2025.
+</div>
+</body>
+</html>

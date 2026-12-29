@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./movil.js"></script>
+    <meta charset="UTF-8">
+    
+    <title>Dashboard de Análisis Final</title>
+    <script src="./assets/libs/chart.umd.min.js"></script>
+    
+    <style>
+        :root {
+            --color-ventas: #000000;
+            --color-fiados: var(--tipo-fiado);
+            --color-pagos: var(--tipo-pago);
+            --color-transferencias: var(--tipo-ventatransf);
+            --color-gastos: var(--tipo-gasto);
+            --bg-light: #f8f9fa; 
+            --bg-white: #ffffff;
+            --text-dark: #343a40; 
+            --text-muted: #6c757d;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+              background: radial-gradient(rgb(0 0 0 / 0%), #000000f1), url(./assets/fondo.png); 
+    background-size: cover; 
+    background-position: center; 
+    background-attachment: fixed; 
+
+            color: #000000;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+        }
+        h1 {
+            text-align: center;
+            background: linear-gradient(to right, #ffffff00, rgb(var(--fondo-luz)), #00000000);
+            color: white;
+            margin-bottom: 1px;
+            text-transform: uppercase;
+            font-weight: 800;
+            font-size: 2.8em;
+            letter-spacing: 1px;
+            text-shadow: none;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        .btn-volver {
+            position: fixed; top: 15px; left: 15px;
+            text-align: center;
+          background: linear-gradient(to right, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2)));
+          color: white;
+          padding: 8px 15px;
+          border-radius: 8px;
+          text-decoration: none;
+          font-weight: 600;
+          font-size: 14px;
+          z-index: 1001;
+          box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+          transition: transform 0.2s ease, background-color 0.2s ease;
+          
+      }
+        .btn-volver:hover { transform: scale(1.05);}
+        .panel {
+            background-color: #dedede;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgb(0 0 0 );
+            margin-bottom: 25px;
+        }
+
+        .kpi-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            background-color: rgba(255, 255, 255, 0);
+            box-shadow: none;
+        }
+        /* Cuadros de totales: modelo 4 de muestras-totales.html (degradé + ícono de marca de agua) */
+        .kpi-card {
+            position: relative;
+            padding: 16px 18px; color: #fff; text-align: left;
+            background: linear-gradient(120deg, var(--c), var(--c2));
+            border-radius: var(--barba-card-chico, 8px) 26px var(--barba-card-chico, 8px) 26px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
+        }
+        .kpi-card::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+            background: repeating-linear-gradient(135deg, rgba(255,255,255,.022) 0 10px, transparent 10px 20px);
+        }
+        /* el fondo recorta el ícono de marca de agua; el cuadro no recorta, así se ve el cartel de la "i" */
+        .kpi-fondo { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+        .kpi-card .kpi-marca { position: absolute; right: -6px; bottom: -14px; font-size: 76px; opacity: .18; }
+        .kpi-label { position: relative; z-index: 1; font-size: 12px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; opacity: .85; }
+        .kpi-valor { position: relative; z-index: 1; font-size: 25px; font-weight: 900; margin-top: 6px; white-space: nowrap; }
+        /* botón "i" (igual al de Registrar): al tocarlo abre un cartel */
+        .info-tipo { position: relative; display: inline-flex; vertical-align: 2px; margin-left: 6px; }
+        .btn-info-tipo {
+            width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50% !important; cursor: pointer;
+            background: #fff; color: var(--c2); font: italic 900 12px/18px Georgia, serif; text-transform: none; letter-spacing: 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,.3); transition: transform .15s ease;
+        }
+        .btn-info-tipo:hover { transform: scale(1.15); }
+        .info-tipo-pop {
+            display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); z-index: 1100;
+            background: #fff; border-radius: 6px 18px 6px 18px; box-shadow: 0 10px 28px rgba(0,0,0,.35); padding: 12px 14px;
+            text-transform: none; letter-spacing: 0; white-space: nowrap; text-align: left;
+        }
+        .info-tipo-pop::before { content: ""; position: absolute; top: -6px; left: 50%; margin-left: -6px; border: 6px solid transparent; border-top: 0; border-bottom-color: #fff; }
+        .info-tipo.abierto .info-tipo-pop { display: block; }
+        .kpi-card:has(.info-tipo.abierto) .kpi-label { z-index: 20; opacity: 1; }
+        .info-tipo-titulo { display: block; font-size: 12px; color: #6a7394; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        .info-tipo-pop .guia-item { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: #333; }
+        .info-tipo-pop .guia-item + .guia-item { margin-top: 8px; }
+        .info-tipo-pop .punto { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+        .kpi-card.venta { --c: rgb(var(--fondo-luz)); --c2: color-mix(in oklab, rgb(var(--fondo-luz)), black 40%); }
+        .kpi-card.fiados { --c: var(--tipo-fiado); --c2: var(--tipo-fiado-osc); }
+        .kpi-card.pagos { --c: var(--tipo-pago); --c2: var(--tipo-pago-osc); }
+        .kpi-card.transferencias { --c: var(--tipo-ventatransf); --c2: var(--tipo-ventatransf-osc); }
+        .kpi-card.gastos { --c: var(--tipo-gasto); --c2: var(--tipo-gasto-osc); }
+
+        /* Botón Top Deudores: mismo estilo que los cuadros de totales (degradé, rayas suaves, esquinas asimétricas) */
+        .btn-deudores {
+            position: relative; overflow: hidden;
+            display: flex; align-items: center; gap: 14px;
+            margin: 0 auto; padding: 12px 22px 12px 12px; border: 0; cursor: pointer;
+            background: linear-gradient(120deg, var(--saldo-deudor), var(--saldo-deudor-osc));
+            color: #fff; font-family: inherit; font-size: 15px; font-weight: 900;
+            text-transform: uppercase; letter-spacing: 2px;
+            border-radius: var(--barba-card-chico, 8px) 26px var(--barba-card-chico, 8px) 26px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .btn-deudores::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: repeating-linear-gradient(135deg, rgba(255,255,255,.022) 0 10px, transparent 10px 20px);
+        }
+        .btn-deudores .ico {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 38px; height: 38px; border-radius: 50%;
+            background: rgba(255, 255, 255, .18); font-size: 17px;
+        }
+        .btn-deudores .fa-chevron-right { font-size: 13px; opacity: .75; margin-left: 6px; transition: transform .2s ease; }
+        .btn-deudores:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 0, 0, .5); }
+        .btn-deudores:hover .fa-chevron-right { transform: translateX(4px); }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.3s ease;
+                position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px); /* Efecto blur */
+    -webkit-backdrop-filter: blur(5px); /* Soporte para Safari */
+    
+        }
+        .modal-content {
+            background-color: #dedede;
+            
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+            animation: slideDown 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ccc;
+        }
+        .modal-header h2 {
+            font-size: 1.8em;
+            color: var(--saldo-deudor);
+            margin: 0;
+        }
+        .close {
+            font-size: 2em;
+            font-weight: bold;
+            color: #666;
+            cursor: pointer;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .close:hover {
+            color: #000;
+        }
+        .close:hover {
+            color: #000;
+        }
+        
+        .panel h2 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #deudores-selector {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 2px solid #000;
+            font-weight: 600;
+            font-size: 1em;
+            cursor: pointer;
+            background-color: white;
+            transition: all 0.2s;
+        }
+        #deudores-selector:hover {
+            border-color: var(--saldo-deudor);
+        }
+        
+        #top-deudores-lista { list-style: none; padding: 0; }
+        #top-deudores-lista li {
+            display: flex; justify-content: space-between;
+            padding: 12px 5px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        #top-deudores-lista .nombre { font-weight: 600; }
+        #top-deudores-lista .saldo { font-weight: 700; color: var(--saldo-deudor); }
+        
+        #mensaje-no-datos { text-align: center; padding: 40px; }
+        
+        /* ---------- MENÚS DE PERÍODO (Mes / Año) ---------- */
+        .filtros {
+            display: flex; justify-content: center; align-items: flex-end; flex-wrap: wrap;
+            gap: 18px; margin: 6px auto 22px;
+        }
+        .menu { position: relative; }
+        .menu-etiqueta {
+            display: block; font-size: 11px; font-weight: 900; letter-spacing: 2px;
+            color: rgba(255,255,255,.75); margin: 0 0 5px 4px; text-transform: uppercase;
+        }
+        .menu-boton {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px;
+            min-width: 190px; padding: 10px 16px; cursor: pointer;
+            background: #ffffff; color: rgb(var(--fondo-luz2)); border: 0;
+            font-family: inherit; font-size: 18px; font-weight: 900; letter-spacing: .5px;
+            box-shadow: 0 6px 18px rgba(0,0,0,.35);
+        }
+        .menu-boton .fa-chevron-down { font-size: 12px; opacity: .7; transition: transform .15s; }
+        .menu.abierto .menu-boton { box-shadow: inset 0 0 0 2px rgb(var(--fondo-luz)), 0 6px 18px rgba(0,0,0,.35); }
+        .menu.abierto .menu-boton .fa-chevron-down { transform: rotate(180deg); }
+        #menu-anio .menu-boton { min-width: 130px; }
+        .menu-lista {
+            display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 50;
+            background: #ffffff; padding: 8px; min-width: 100%;
+            border-radius: var(--barba-card-chico, 8px) 22px var(--barba-card-chico, 8px) 22px;
+            box-shadow: 0 14px 34px rgba(0,0,0,.45);
+            max-height: 340px; overflow-y: auto;
+        }
+        .menu.abierto .menu-lista { display: block; }
+        #lista-mes { width: 330px; }
+        #lista-mes .grilla-meses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .menu-op {
+            display: block; width: 100%; border: 0; cursor: pointer; text-align: center;
+            background: #f2f4fa; color: #0b1340; padding: 10px 8px;
+            font-family: inherit; font-size: 14px; font-weight: 800;
+        }
+        .menu-op:hover { background: #dfe5ff; }
+        .menu-op.actual { box-shadow: inset 0 0 0 2px #3a8a1f; }
+        .menu-op.sel { background: linear-gradient(to right, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2))); color: #fff; }
+        .menu-op.todo { margin-bottom: 8px; letter-spacing: 1px; text-transform: uppercase; font-size: 12px; }
+        #lista-anio .menu-op + .menu-op { margin-top: 6px; }
+        .ir-hoy {
+            align-self: center; margin-top: 18px; background: none; border: 0; cursor: pointer;
+            color: #ffffff; font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: 1.5px;
+            text-decoration: underline; text-underline-offset: 4px; opacity: .85;
+        }
+        .ir-hoy:hover { opacity: 1; }
+        .ir-hoy[hidden] { display: none; }
+
+        /* ---------- CUADROS DE GRÁFICOS ---------- */
+        .section { margin-bottom: 25px; }
+        /* El programa usa zoom en <html> (tamaño de letra) y Chart.js con zoom ubica mal el mouse.
+           La caja del gráfico deshace ese zoom (queda en 1) y se agranda en px para ocupar lo mismo. */
+        .grafico-caja { position: relative; zoom: calc(1 / var(--tamano-programa, 1)); height: calc(300px * var(--tamano-programa, 1)); }
+        .grafico-caja.alto { height: calc(340px * var(--tamano-programa, 1)); }
+
+        @media (max-width: 992px) {
+            .btn-deudores { font-size: 14px; }
+            .modal-content { width: 95%; margin: 10% auto; }
+        }
+    </style>
+    <link rel="stylesheet" href="./assets/libs/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="./barba.css">
+    <script src="./personalizar.js"></script>
+<link rel="stylesheet" href="./movil.css">
+</head>
+<body>
+
+<a href="index.html" class="btn-volver"><i class="fas fa-home"></i> Inicio</a>
+<div class="container">
+    <h1 class="barba-titulo">ESTADISTICAS</h1>
+
+    <!-- Período: menús de Mes y Año -->
+    <div class="filtros">
+        <div class="menu" id="menu-mes">
+            <span class="menu-etiqueta">Mes</span>
+            <button type="button" class="menu-boton" id="boton-mes"><span id="texto-mes"></span><i class="fas fa-chevron-down"></i></button>
+            <div class="menu-lista" id="lista-mes"></div>
+        </div>
+        <div class="menu" id="menu-anio">
+            <span class="menu-etiqueta">Año</span>
+            <button type="button" class="menu-boton" id="boton-anio"><span id="texto-anio"></span><i class="fas fa-chevron-down"></i></button>
+            <div class="menu-lista" id="lista-anio"></div>
+        </div>
+        <button type="button" class="ir-hoy" id="ir-hoy" hidden>IR AL MES ACTUAL</button>
+    </div>
+
+    <div class="kpi-grid panel" id="kpi-contenedor"></div>
+
+    <div class="panel" id="mensaje-no-datos" style="display: none;">
+        <h2>Sin Datos</h2>
+        <p>No se encontraron datos para el período seleccionado.</p>
+    </div>
+
+    <div class="section">
+        <h2><span class="cab-ico"><i class="fas fa-chart-bar"></i></span><span id="titulo-resumen">Resumen del período</span></h2>
+        <div class="grafico-caja"><canvas id="grafico-resumen"></canvas></div>
+    </div>
+
+    <div class="section">
+        <h2><span class="cab-ico"><i class="fas fa-chart-line"></i></span><span id="titulo-tendencias">Tendencias</span></h2>
+        <div class="grafico-caja alto"><canvas id="grafico-mensual"></canvas></div>
+    </div>
+
+    <button class="btn-deudores" onclick="abrirModalDeudores()">
+        <span class="ico"><i class="fas fa-user-clock"></i></span>
+        Ver top deudores
+        <i class="fas fa-chevron-right"></i>
+    </button>
+</div>
+
+<!-- Modal de Deudores -->
+<div id="modal-deudores" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="titulo-deudores">Top 10 Deudores</h2>
+            <span class="close" onclick="cerrarModalDeudores()">&times;</span>
+        </div>
+        <div style="margin-bottom: 15px; text-align: center;">
+            <select id="deudores-selector" onchange="actualizarTopDeudores()">
+                <option value="10" selected>Top 10</option>
+                <option value="20">Top 20</option>
+                <option value="30">Top 30</option>
+            </select>
+        </div>
+        <ul id="top-deudores-lista"></ul>
+    </div>
+</div>
+
+<script>
+const { ipcRenderer } = require('electron');
+
+let graficoResumen, graficoMensual;
+
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+// Período elegido: mes 1-12, o 0 = todo el año
+const hoy = new Date();
+const periodo = { mes: hoy.getMonth() + 1, anio: hoy.getFullYear() };
+let aniosConDatos = [];
+
+// Colores de Configuración > Colores de movimientos (Ventas = color de Personalización)
+const colorVar = (v, def) => (getComputedStyle(document.documentElement).getPropertyValue(v) || '').trim() || def;
+const CHART_COLORS = {
+    ventas: 'rgb(' + colorVar('--fondo-luz', '57, 73, 171') + ')',
+    fiados: colorVar('--tipo-fiado', '#424a57'),
+    pagos: colorVar('--tipo-pago', '#2e7d32'),
+    pagosTransf: colorVar('--tipo-pagotransf', '#0277bd'),
+    transferencias: colorVar('--tipo-ventatransf', '#7b1fa2'),
+    gastos: colorVar('--tipo-gasto', '#7a1f3d')
+};
+
+const formatearMoneda = (num) => (typeof num === 'number' ? num : 0).toLocaleString('es-AR', { style: 'currency', currency: 'ARS' });
+const formatoEje = (v) => Math.abs(v) >= 1000000 ? `${+(v / 1000000).toFixed(1)}M` : (Math.abs(v) >= 1000 ? `${+(v / 1000).toFixed(0)}K` : v);
+const dos = (n) => String(n).padStart(2, '0');
+
+// ---------- Letra de los gráficos ----------
+// La caja del gráfico deshace el zoom del programa (ver .grafico-caja) para que el mouse
+// coincida con las barras y puntos; acá se agranda la letra para que se vea igual que el resto.
+(() => {
+    const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tamano-programa')) || 1;
+    Chart.defaults.font.size = Math.round(12 * zoom);
+    Chart.defaults.font.weight = 'bold';
+})();
+
+// ---------- Modal deudores ----------
+function abrirModalDeudores() {
+    document.getElementById('modal-deudores').style.display = 'block';
+    actualizarTopDeudores();
+}
+function cerrarModalDeudores() {
+    document.getElementById('modal-deudores').style.display = 'none';
+}
+window.onclick = function(event) {
+    const modal = document.getElementById('modal-deudores');
+    if (event.target == modal) cerrarModalDeudores();
+};
+
+// ---------- Menús Mes / Año ----------
+function cerrarMenus(excepto) {
+    document.querySelectorAll('.menu.abierto').forEach(m => { if (m !== excepto) m.classList.remove('abierto'); });
+}
+
+function dibujarMenus() {
+    const esActual = periodo.mes === hoy.getMonth() + 1 && periodo.anio === hoy.getFullYear();
+    document.getElementById('texto-mes').textContent = periodo.mes ? MESES[periodo.mes - 1] : 'Todo el año';
+    document.getElementById('texto-anio').textContent = periodo.anio;
+    document.getElementById('ir-hoy').hidden = esActual;
+
+    // Lista de meses
+    let html = `<button type="button" class="menu-op todo${periodo.mes === 0 ? ' sel' : ''}" data-mes="0">Todo el año</button><div class="grilla-meses">`;
+    MESES.forEach((nombre, i) => {
+        const m = i + 1;
+        let cls = 'menu-op';
+        if (m === periodo.mes) cls += ' sel';
+        if (m === hoy.getMonth() + 1 && periodo.anio === hoy.getFullYear()) cls += ' actual';
+        html += `<button type="button" class="${cls}" data-mes="${m}">${nombre}</button>`;
+    });
+    html += '</div>';
+    const listaMes = document.getElementById('lista-mes');
+    listaMes.innerHTML = html;
+    listaMes.querySelectorAll('.menu-op').forEach(b => b.onclick = () => {
+        cerrarMenus();
+        elegirPeriodo(Number(b.dataset.mes), periodo.anio);
+    });
+
+    // Lista de años (solo los que tienen datos guardados)
+    const listaAnio = document.getElementById('lista-anio');
+    listaAnio.innerHTML = aniosConDatos.map(a => {
+        let cls = 'menu-op';
+        if (a === periodo.anio) cls += ' sel';
+        if (a === hoy.getFullYear()) cls += ' actual';
+        return `<button type="button" class="${cls}" data-anio="${a}">${a}</button>`;
+    }).join('');
+    listaAnio.querySelectorAll('.menu-op').forEach(b => b.onclick = () => {
+        cerrarMenus();
+        elegirPeriodo(periodo.mes, Number(b.dataset.anio));
+    });
+}
+
+function prepararMenus() {
+    document.querySelectorAll('.menu').forEach(menu => {
+        menu.querySelector('.menu-boton').onclick = (ev) => {
+            ev.stopPropagation();
+            cerrarMenus(menu);
+            menu.classList.toggle('abierto');
+            const sel = menu.querySelector('.menu-op.sel');
+            if (sel && menu.classList.contains('abierto')) sel.scrollIntoView({ block: 'nearest' });
+        };
+        menu.querySelector('.menu-lista').onclick = (ev) => ev.stopPropagation();
+    });
+    document.addEventListener('click', () => cerrarMenus());
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') cerrarMenus(); });
+    document.getElementById('ir-hoy').onclick = () => elegirPeriodo(hoy.getMonth() + 1, hoy.getFullYear());
+}
+
+async function cargarAnios() {
+    let anios = [];
+    try {
+        anios = await ipcRenderer.invoke('get-years-with-data');
+    } catch (error) {
+        console.error('Error al obtener años con datos:', error);
+    }
+    if (!Array.isArray(anios)) anios = [];
+    if (!anios.includes(hoy.getFullYear())) anios.push(hoy.getFullYear()); // el año actual siempre
+    aniosConDatos = [...new Set(anios)].sort((a, b) => b - a);
+}
+
+function elegirPeriodo(mes, anio) {
+    const cambioAnio = anio !== periodo.anio;
+    periodo.mes = mes;
+    periodo.anio = anio;
+    dibujarMenus();
+    generarReporte();
+    if (cambioAnio || graficoMensual) crearGraficoMensual();
+}
+
+// ---------- Reporte del período ----------
+async function generarReporte() {
+    const { mes, anio } = periodo;
+    const desde = mes ? `${anio}-${dos(mes)}-01` : `${anio}-01-01`;
+    const ultimoDia = mes ? new Date(anio, mes, 0).getDate() : 31;
+    const hasta = mes ? `${anio}-${dos(mes)}-${dos(ultimoDia)}` : `${anio}-12-31`;
+
+    document.getElementById('titulo-resumen').textContent =
+        mes ? `Resumen de ${MESES[mes - 1]} ${anio}` : `Resumen del año ${anio}`;
+
+    const resp = await ipcRenderer.invoke('get-period-data', desde, hasta);
+    if (!resp.success) {
+        alert("Error al obtener los datos desde la base de datos: " + resp.error);
+        return;
+    }
+    const datos = resp.data;
+    const hayDatos = Object.values(datos).some(val => val > 0);
+    document.getElementById('kpi-contenedor').style.display = hayDatos ? 'grid' : 'none';
+    document.getElementById('mensaje-no-datos').style.display = hayDatos ? 'none' : 'block';
+
+    // Período anterior para comparar: el mes anterior (o el año anterior si es "Todo el año")
+    let anterior = null;
+    let nombreAnterior = '';
+    if (mes) {
+        const am = mes === 1 ? 12 : mes - 1, aa = mes === 1 ? anio - 1 : anio;
+        const ud = new Date(aa, am, 0).getDate();
+        const r = await ipcRenderer.invoke('get-period-data', `${aa}-${dos(am)}-01`, `${aa}-${dos(am)}-${dos(ud)}`);
+        if (r.success) anterior = r.data;
+        nombreAnterior = MESES_CORTOS[am - 1];
+    } else {
+        const r = await ipcRenderer.invoke('get-period-data', `${anio - 1}-01-01`, `${anio - 1}-12-31`);
+        if (r.success) anterior = r.data;
+        nombreAnterior = String(anio - 1);
+    }
+
+    actualizarKPIs(datos);
+    crearGraficoResumen(datos, anterior, nombreAnterior);
+}
+
+// % de cambio contra el período anterior: verde subió, azul se mantuvo, rojo bajó
+function cambioContraAnterior(actual, previo, nombreAnterior) {
+    const VERDE = '#1e9e3e', AZUL = '#1d6fe0', ROJO = '#d32f3f';
+    actual = actual || 0; previo = previo || 0;
+    if (!previo) {
+        if (!actual) return { texto: `= sin datos vs ${nombreAnterior}`, color: AZUL };
+        return { texto: `▲ nuevo vs ${nombreAnterior}`, color: VERDE };
+    }
+    const pct = (actual - previo) / previo * 100;
+    const txt = Math.abs(pct).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + '%';
+    if (Math.abs(pct) < 0.5) return { texto: `= ${txt} vs ${nombreAnterior}`, color: AZUL };
+    if (pct > 0) return { texto: `▲ ${txt} vs ${nombreAnterior}`, color: VERDE };
+    return { texto: `▼ ${txt} vs ${nombreAnterior}`, color: ROJO };
+}
+
+// Dibuja debajo del nombre de cada barra el % de cambio (en su color)
+const pluginCambio = {
+    id: 'cambioMes',
+    afterDraw(chart, args, opts) {
+        const valores = opts && opts.valores;
+        if (!valores) return;
+        const x = chart.scales.x, ctx = chart.ctx;
+        const tam = Chart.defaults.font.size + 1;
+        ctx.save();
+        ctx.font = `900 ${tam}px ${Chart.defaults.font.family}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        valores.forEach((v, i) => {
+            ctx.fillStyle = v.color;
+            ctx.fillText(v.texto.split(' vs ')[0], x.getPixelForTick(i), x.bottom + 2);
+        });
+        ctx.restore();
+    }
+};
+
+// Botón "i" de Pagos Recibidos (igual al de Registrar): al tocarlo abre un cartel
+const INFO_PAGOS = `<span class="info-tipo">
+    <button type="button" class="btn-info-tipo" title="Qué incluye">i</button>
+    <span class="info-tipo-pop">
+        <span class="info-tipo-titulo">Incluye</span>
+        <span class="guia-item"><span class="punto" style="background: var(--tipo-pago);"></span> Pagos en efectivo</span>
+        <span class="guia-item"><span class="punto" style="background: var(--tipo-pagotransf);"></span> Pagos por transferencia</span>
+    </span>
+</span>`;
+document.addEventListener('click', (e) => {
+    const boton = e.target.closest('.btn-info-tipo');
+    document.querySelectorAll('.info-tipo.abierto').forEach(info => { if (!boton || !info.contains(boton)) info.classList.remove('abierto'); });
+    if (boton) { e.stopPropagation(); boton.parentElement.classList.toggle('abierto'); }
+});
+
+function actualizarKPIs(totalesActual) {
+    const contenedor = document.getElementById('kpi-contenedor');
+    contenedor.innerHTML = '';
+    const metricas = [
+        { key: 'venta', label: 'Ventas', ico: 'fa-cash-register' },
+        { key: 'fiados', label: 'Fiados', ico: 'fa-book' },
+        { key: 'pagos', label: 'Pagos Recibidos', ico: 'fa-hand-holding-usd', info: true },
+        { key: 'transferencias', label: 'Transf. de Jugadas', ico: 'fa-mobile-alt' },
+        { key: 'gastos', label: 'Gastos', ico: 'fa-receipt' }
+    ];
+    metricas.forEach(metrica => {
+        contenedor.innerHTML += `
+            <div class="kpi-card ${metrica.key}">
+                <span class="kpi-fondo"><i class="fas ${metrica.ico} kpi-marca"></i></span>
+                <div class="kpi-label">${metrica.label}${metrica.info ? INFO_PAGOS : ''}</div>
+                <div class="kpi-valor">${formatearMoneda(totalesActual[metrica.key])}</div>
+            </div>`;
+    });
+    ajustarMontos();
+}
+
+// Achica la letra de los montos lo necesario para que no se salgan del cuadro
+// (todos quedan del mismo tamaño, el del que más tuvo que achicarse)
+function ajustarMontos() {
+    const montos = [...document.querySelectorAll('#kpi-contenedor .kpi-valor')];
+    if (!montos.length) return;
+    montos.forEach(m => m.style.fontSize = '');
+    const base = parseFloat(getComputedStyle(montos[0]).fontSize) || 25;
+    let tam = base;
+    montos.forEach(m => {
+        const ancho = m.clientWidth, necesita = m.scrollWidth;
+        if (ancho > 0 && necesita > ancho) tam = Math.min(tam, Math.floor(base * ancho / necesita * 10) / 10);
+    });
+    if (tam < base) montos.forEach(m => m.style.fontSize = tam + 'px');
+}
+window.addEventListener('resize', ajustarMontos);
+if (document.fonts) document.fonts.ready.then(ajustarMontos); // por si la letra carga después
+
+function crearGraficoResumen(totales, anterior, nombreAnterior) {
+    const claves = ['venta', 'fiados', 'pagos', 'transferencias', 'gastos'];
+    const valores = anterior ? claves.map(k => cambioContraAnterior(totales[k], anterior[k], nombreAnterior)) : null;
+    // La barra de Pagos va dividida: efectivo abajo y transferencia arriba
+    const P = 2; // posición de Pagos
+    const pagosTransf = totales.pagosTransf || 0;
+    const pagosEfectivo = Math.max((totales.pagos || 0) - pagosTransf, 0);
+    const R = 8;
+    const sinPunta = { topLeft: 0, topRight: 0, bottomLeft: R, bottomRight: R };
+    const sinBase = { topLeft: R, topRight: R, bottomLeft: 0, bottomRight: 0 };
+    const comun = { borderWidth: 0, borderSkipped: false, barPercentage: 0.45, maxBarThickness: 70 };
+    if (graficoResumen) graficoResumen.destroy();
+    graficoResumen = new Chart(document.getElementById('grafico-resumen').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['Ventas', 'Fiados', 'Pagos', 'Transferencias', 'Gastos'],
+            datasets: [{
+                ...comun,
+                data: [totales.venta, totales.fiados, pagosEfectivo, totales.transferencias, totales.gastos],
+                backgroundColor: [CHART_COLORS.ventas, CHART_COLORS.fiados, CHART_COLORS.pagos, CHART_COLORS.transferencias, CHART_COLORS.gastos],
+                borderRadius: (c) => (c.dataIndex === P && pagosTransf > 0 ? sinPunta : R)
+            }, {
+                ...comun,
+                data: [null, null, pagosTransf, null, null],
+                backgroundColor: CHART_COLORS.pagosTransf,
+                borderRadius: () => (pagosEfectivo > 0 ? sinBase : R)
+            }]
+        },
+        plugins: [pluginCambio],
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            layout: { padding: { bottom: valores ? Math.round(Chart.defaults.font.size * 1.6) : 0 } },
+            plugins: {
+                legend: { display: false },
+                cambioMes: { valores },
+                tooltip: {
+                    filter: (c) => c.raw !== null && c.raw !== undefined,
+                    callbacks: {
+                        label: (c) => c.dataIndex !== P ? formatearMoneda(c.raw)
+                            : (c.datasetIndex === 0 ? 'Efectivo: ' : 'Transferencia: ') + formatearMoneda(c.raw),
+                        footer: (items) => {
+                            const i = items.length ? items[0].dataIndex : -1;
+                            const lineas = [];
+                            if (i === P) lineas.push('Total: ' + formatearMoneda(totales.pagos));
+                            if (valores && i >= 0) lineas.push(valores[i].texto);
+                            return lineas;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: { stacked: true },
+                y: { stacked: true, beginAtZero: true, ticks: { callback: formatoEje } }
+            }
+        }
+    });
+}
+
+// ---------- Tendencias (mes a mes del año elegido) ----------
+async function crearGraficoMensual() {
+    const anio = periodo.anio;
+    document.getElementById('titulo-tendencias').textContent = `Tendencias ${anio}`;
+
+    const resp = await ipcRenderer.invoke('get-annual-summary', anio);
+    if (!resp.success) {
+        alert('Error al cargar datos anuales: ' + resp.error);
+        return;
+    }
+    const datosAnuales = resp.data; // un objeto por mes
+
+    // El mes elegido arriba se marca con un punto más grande
+    const radios = MESES_CORTOS.map((_, i) => (periodo.mes === i + 1 ? 7 : 4));
+    const serie = (label, key, color) => ({
+        label,
+        data: datosAnuales.map(d => d[key]),
+        borderColor: color,
+        backgroundColor: color,
+        pointBackgroundColor: '#ffffff',
+        pointBorderColor: color,
+        pointBorderWidth: 2,
+        pointRadius: radios,
+        pointHoverRadius: 8,
+        pointHitRadius: 14,
+        borderWidth: 2.5,
+        fill: false,
+        tension: 0.3
+    });
+
+    if (graficoMensual) graficoMensual.destroy();
+    graficoMensual = new Chart(document.getElementById('grafico-mensual').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: MESES_CORTOS,
+            datasets: [
+                serie('Ventas', 'venta', CHART_COLORS.ventas),
+                serie('Fiados', 'fiados', CHART_COLORS.fiados),
+                serie('Pagos', 'pagos', CHART_COLORS.pagos),
+                serie('Transferencias', 'transferencias', CHART_COLORS.transferencias),
+                serie('Gastos', 'gastos', CHART_COLORS.gastos)
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            // Al pasar el mouse por la columna del mes se muestran todos los valores de ese mes
+            interaction: { mode: 'index', intersect: false, axis: 'x' },
+            plugins: {
+                legend: { labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, font: { weight: 'bold' } } },
+                tooltip: {
+                    padding: 12,
+                    usePointStyle: true,
+                    callbacks: {
+                        title: (items) => items.length ? `${MESES[items[0].dataIndex]} ${anio}` : '',
+                        label: (c) => ` ${c.dataset.label}: ${formatearMoneda(c.raw)}`
+                    }
+                }
+            },
+            // offset: cada mes ocupa su columna (Diciembre no queda pegado al borde)
+            scales: { x: { offset: true }, y: { beginAtZero: true, ticks: { callback: formatoEje } } }
+        }
+    });
+}
+
+// ---------- Top deudores ----------
+async function actualizarTopDeudores() {
+    const lista = document.getElementById('top-deudores-lista');
+    const selector = document.getElementById('deudores-selector');
+    const titulo = document.getElementById('titulo-deudores');
+    const limite = parseInt(selector.value);
+    titulo.textContent = `Top ${limite} Deudores`;
+    lista.innerHTML = '<li>Cargando...</li>';
+
+    const resp = await ipcRenderer.invoke('get-top-debtors', limite);
+    if (resp.success) {
+        const deudores = resp.data;
+        lista.innerHTML = '';
+        if (deudores.length > 0) {
+            deudores.forEach(d => {
+                const item = document.createElement('li');
+                item.innerHTML = `<span class="nombre">${d.nombre}</span><span class="saldo">${formatearMoneda(d.saldo)}</span>`;
+                lista.appendChild(item);
+            });
+        } else {
+            lista.innerHTML = '<li>No hay clientes con saldo deudor.</li>';
+        }
+    } else {
+        console.error("Error al actualizar Top Deudores:", resp.error);
+        lista.innerHTML = '<li>Error al cargar datos.</li>';
+    }
+}
+
+// ---------- Inicio: siempre mes y año actuales ----------
+document.addEventListener('DOMContentLoaded', async () => {
+    prepararMenus();
+    await cargarAnios();
+    dibujarMenus();
+    generarReporte();
+    crearGraficoMensual();
+});
+</script>
+<div style="position: fixed; bottom: 10px; right: 15px; color: rgba(255,255,255,0.6); font-size: 12px; font-family: 'Segoe UI';">
+    Creado por Alejandro Barba, 2025.
+</div>
+</body>
+</html>

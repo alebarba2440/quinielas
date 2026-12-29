@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./movil.js"></script>
+    <meta charset="UTF-8">
+    
+    <title>Calculadora de Comisiones</title>
+    <script src="./assets/libs/jspdf.umd.min.js"></script>
+    <script src="./assets/libs/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --ingresos-brutos-color: #c62828;
+            --impuesto-sellos-color: #e65100;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { color: #1b2240; padding: 15px; }
+        .container { position: relative; max-width: 980px; margin: 0 auto; padding: 0 20px 40px; }
+
+        /* ---------- MENÚS DE PERÍODO (Mes / Año), igual que Estadísticas ---------- */
+        .filtros {
+            display: flex; justify-content: center; align-items: flex-end; flex-wrap: wrap;
+            gap: 18px; margin: 6px auto 22px;
+        }
+        .menu { position: relative; }
+        .menu-etiqueta {
+            display: block; font-size: 11px; font-weight: 900; letter-spacing: 2px;
+            color: rgba(255,255,255,.75); margin: 0 0 5px 4px; text-transform: uppercase;
+        }
+        .menu-boton {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px;
+            min-width: 190px; padding: 10px 16px; cursor: pointer;
+            background: #ffffff; color: rgb(var(--fondo-luz2)); border: 0;
+            font-family: inherit; font-size: 18px; font-weight: 900; letter-spacing: .5px;
+            box-shadow: 0 6px 18px rgba(0,0,0,.35);
+        }
+        .menu-boton .fa-chevron-down { font-size: 12px; opacity: .7; transition: transform .15s; }
+        .menu.abierto .menu-boton { box-shadow: inset 0 0 0 2px rgb(var(--fondo-luz)), 0 6px 18px rgba(0,0,0,.35); }
+        .menu.abierto .menu-boton .fa-chevron-down { transform: rotate(180deg); }
+        #menu-anio .menu-boton { min-width: 130px; }
+        .menu-lista {
+            display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 50;
+            background: #ffffff; padding: 8px; min-width: 100%;
+            border-radius: var(--barba-card-chico, 8px) 22px var(--barba-card-chico, 8px) 22px;
+            box-shadow: 0 14px 34px rgba(0,0,0,.45);
+            max-height: 340px; overflow-y: auto;
+        }
+        .menu.abierto .menu-lista { display: block; }
+        #lista-mes { width: 330px; }
+        #lista-mes .grilla-meses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .menu-op {
+            display: block; width: 100%; border: 0; cursor: pointer; text-align: center;
+            background: #f2f4fa; color: #0b1340; padding: 10px 8px;
+            font-family: inherit; font-size: 14px; font-weight: 800;
+        }
+        .menu-op:hover { background: #dfe5ff; }
+        .menu-op.actual { box-shadow: inset 0 0 0 2px #3a8a1f; }
+        .menu-op.sel { background: linear-gradient(to right, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2))); color: #fff; }
+        #lista-anio .menu-op + .menu-op { margin-top: 6px; }
+        .ir-hoy {
+            align-self: center; margin-top: 18px; background: none; border: 0; cursor: pointer;
+            color: #ffffff; font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: 1.5px;
+            text-decoration: underline; text-underline-offset: 4px; opacity: .85;
+        }
+        .ir-hoy:hover { opacity: 1; }
+        .ir-hoy[hidden] { display: none; }
+        .filtros .btn-pdf { align-self: center; margin-top: 18px; background: none; border: 0; padding: 0; cursor: pointer; transition: transform .15s; }
+        .filtros .btn-pdf:hover { transform: scale(1.1); }
+
+        /* ---------- TABLA DE DÍAS (cuadro blanco con franja de color) ---------- */
+        .section { margin-bottom: 22px; }
+        .tabla-com { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .tabla-com col.c-dia { width: 150px; }
+        .tabla-com th {
+            padding: 4px 10px 8px; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+            color: #7a8099; font-weight: 900; text-align: center; border-bottom: 2px solid #eef0f6;
+        }
+        .tabla-com th:first-child, .tabla-com td:first-child { text-align: left; }
+        .tabla-com td {
+            padding: 2px 10px; text-align: center; vertical-align: middle;
+            border-bottom: 1px solid #f0f1f6; font-weight: 800; white-space: nowrap;
+        }
+        .tabla-com tbody tr:last-child td { border-bottom: none; }
+        .tabla-com tbody tr:hover td { background: #f6f8fd; }
+        .tabla-com tr.fuera { display: none; }
+        .dia { display: inline-flex; align-items: center; gap: 10px; }
+        .dia-num {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 32px; height: 28px; border-radius: 4px 12px 4px 12px;
+            background: #eef1f9; color: rgb(var(--fondo-luz2)); font-weight: 900;
+        }
+        .dia-num { flex: 0 0 auto; }
+        .dia-sem { text-align: left; font-size: 13px; color: #8a90a6; font-weight: 700; text-transform: capitalize; }
+                .tabla-com tr.hoy td { background: rgba(var(--fondo-luz), .07); }
+        .tabla-com tr.hoy .dia-num { background: linear-gradient(120deg, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2))); color: #fff; }
+        .tabla-com tr.hoy .dia-sem { color: rgb(var(--fondo-luz2)); }
+
+        .calc-input {
+            width: 100%; padding: 4px 10px; text-align: center;
+            font-family: inherit; font-size: 15px; font-weight: 800; color: #1b2240;
+            background: #f8f9fc; border: 1px solid #d9deea;
+        }
+        .calc-input::placeholder { color: #c3c8d6; }
+        .tabla-com td.col-sellos .calc-input { color: var(--impuesto-sellos-color); }
+        .tabla-com td.col-ib { color: var(--ingresos-brutos-color); }
+        .tabla-com td.daily-total { color: rgb(var(--fondo-luz2)); font-weight: 900; }
+        .tabla-com tr.sin-dato td.col-ib,
+        .tabla-com tr.sin-dato td.daily-total { color: #c3c8d6; font-weight: 700; }
+
+        /* ---------- TOTALES DEL MES (modelo 4 de Estadísticas) ---------- */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 22px; }
+        .kpi-card {
+            position: relative; overflow: hidden;
+            padding: 16px 18px; color: #fff; text-align: left;
+            background: linear-gradient(120deg, var(--c), var(--c2));
+            border-radius: var(--barba-card-chico, 8px) 26px var(--barba-card-chico, 8px) 26px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
+        }
+        .kpi-card::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: repeating-linear-gradient(135deg, rgba(255,255,255,.022) 0 10px, transparent 10px 20px);
+        }
+        .kpi-card .kpi-marca { position: absolute; right: -6px; bottom: -14px; font-size: 72px; opacity: .18; }
+        .kpi-label { position: relative; z-index: 1; font-size: 11px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; opacity: .85; }
+        .kpi-valor { position: relative; z-index: 1; font-size: 22px; font-weight: 900; margin-top: 6px; white-space: nowrap; }
+        .kpi-card.comisiones { --c: rgb(var(--fondo-luz)); --c2: color-mix(in oklab, rgb(var(--fondo-luz)), black 38%); }
+        .kpi-card.ib { --c: #d32f3f; --c2: #8f1622; }
+        .kpi-card.sellos { --c: #ef6c00; --c2: #a84300; }
+        .kpi-card.netas { --c: #2b3040; --c2: #05070d; }
+
+        /* ---------- ABAJO: cálculo adicional + total general ---------- */
+        .abajo { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; }
+        .abajo .section { margin-bottom: 0; }
+        .fila-adic {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            padding: 7px 0; border-bottom: 1px solid #f0f1f6; font-weight: 800;
+        }
+        .fila-adic label { color: #3a4160; font-size: 14px; }
+        .fila-adic .valor { font-size: 16px; font-weight: 900; color: rgb(var(--fondo-luz2)); }
+        .fila-adic .valor.neg { color: var(--ingresos-brutos-color); }
+        .fila-adic .calc-input { width: 150px; }
+        .tasa-chip {
+            display: inline-block; margin-left: 6px; padding: 1px 8px; font-size: 12px; font-weight: 900;
+            border-radius: 4px 10px 4px 10px; background: #eef1f9; color: rgb(var(--fondo-luz2));
+        }
+        .tasa-chip.activa { background: linear-gradient(120deg, #2e9a47, #17652a); color: #fff; }
+        .btn-config {
+            display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+            margin-top: 14px; padding: 10px 14px; border: 0; cursor: pointer;
+            font-family: inherit; font-size: 14px; font-weight: 900; letter-spacing: .5px; color: #fff;
+            background: linear-gradient(to right, rgb(var(--fondo-luz)), color-mix(in oklab, rgb(var(--fondo-luz)), black 38%));
+            box-shadow: 0 4px 12px rgba(0,0,0,.25); transition: transform .15s;
+        }
+        .btn-config:hover { transform: translateY(-1px); }
+
+        .kpi-card.total { --c: #2e9a47; --c2: #17652a; padding: 18px 22px; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+        .kpi-card.total .kpi-marca { font-size: 110px; top: 8px; bottom: auto; right: 14px; opacity: .15; }
+        .kpi-card.total .kpi-valor { font-size: 48px; line-height: 1.1; margin: 6px 0 12px; }
+        .kpi-card.total .kpi-label { font-size: 13px; letter-spacing: 3px; }
+        /* Comparación con el mes anterior (cuadrito debajo del total) */
+        .comparacion {
+            position: relative; z-index: 1; align-self: center; display: inline-flex; align-items: center; gap: 10px;
+            padding: 6px 12px; background: #ffffff; color: #3a4160; font-size: 12.5px; font-weight: 800;
+            border-radius: 4px 14px 4px 14px; box-shadow: 0 3px 10px rgba(0,0,0,.25);
+        }
+        .comp-pct { padding: 2px 9px; border-radius: 4px 10px 4px 10px; color: #fff; font-weight: 900; font-size: 13.5px; white-space: nowrap; background: #8a90a6; }
+        .comparacion.subio .comp-pct { background: linear-gradient(120deg, #2e9a47, #17652a); }
+        .comparacion.igual .comp-pct { background: linear-gradient(120deg, #1d6fe0, #0b47a3); }
+        .comparacion.bajo .comp-pct { background: linear-gradient(120deg, #d32f3f, #8f1622); }
+        .comp-txt { text-align: left; line-height: 1.25; }
+        .desglose { position: relative; z-index: 1; margin-top: 16px; border-top: 1px solid rgba(255,255,255,.25); padding-top: 8px; text-align: left; }
+        .desglose div { display: flex; justify-content: space-between; padding: 2px 0; font-size: 12px; font-weight: 700; opacity: .9; }
+        .desglose div span:first-child { opacity: .85; }
+
+        @media (max-width: 860px) {
+            .kpi-grid { grid-template-columns: 1fr 1fr; }
+            .abajo { grid-template-columns: 1fr; }
+        }
+
+        /* ---------- MODALES ---------- */
+        .modal-overlay {
+            position: fixed; inset: 0; display: none; justify-content: center; align-items: center;
+            background-color: rgba(0, 0, 0, 0.6); z-index: 2000;
+        }
+        .modal-overlay.visible { display: flex; }
+        .modal-content {
+            background-color: white; padding: 25px 30px; width: 90%; max-width: 500px; text-align: center;
+            box-shadow: 0 14px 40px rgba(0,0,0,.45);
+        }
+        .modal-content h3 { margin-bottom: 10px; color: rgb(var(--fondo-luz2)); }
+        .modal-content p { margin-bottom: 20px; color: #5a6d80; white-space: pre-wrap; }
+        .modal-config { padding: 0 0 22px; overflow: hidden; text-align: left; }
+        .modal-cab {
+            display: flex; align-items: center; gap: 8px; padding: 10px 18px; margin-bottom: 14px;
+            font-size: 14px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: #fff;
+            background: linear-gradient(120deg, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2)));
+        }
+        .modal-ayuda { margin: 0 22px 14px !important; font-size: 13px; text-align: left; }
+        .modal-row { display: grid; grid-template-columns: auto 1fr 70px; align-items: center; gap: 12px; margin: 0 22px 10px; }
+        .modal-row label { color: #3a4160; font-weight: 800; font-size: 14px; }
+        .modal-row .tasa { text-align: center; padding: 6px 0; font-weight: 900; color: #fff; border-radius: 4px 12px 4px 12px; background: linear-gradient(120deg, #2e9a47, #17652a); }
+        .modal-buttons { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+        .modal-config .modal-buttons { margin: 20px 22px 0; }
+        .modal-buttons button {
+            padding: 10px 20px; border: none; font-family: inherit; font-weight: 900; cursor: pointer; color: white;
+        }
+        #modal-btn-cancel, #btn-cancel-config { background-color: #737373; }
+        #modal-btn-confirm, #btn-save-config { background: linear-gradient(to right, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2))); }
+
+        .btn-volver {
+            position: fixed; top: 15px; left: 15px; color: white; padding: 8px 15px; text-decoration: none;
+            font-weight: 600; font-size: 14px; z-index: 1001; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: transform 0.2s ease;
+        }
+        .btn-volver:hover { transform: scale(1.05); }
+    </style>
+    <link rel="stylesheet" href="./assets/libs/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="./barba.css">
+    <script src="./personalizar.js"></script>
+    
+<link rel="stylesheet" href="./movil.css">
+</head>
+<body>
+<a href="index.html" class="btn-volver"><i class="fas fa-home"></i> Inicio</a>
+    <div class="container">
+        <h1 class="barba-titulo">Calculadora de Comisiones</h1>
+
+        <!-- Período: menús de Mes y Año (igual que Estadísticas) -->
+        <div class="filtros">
+            <div class="menu" id="menu-mes">
+                <span class="menu-etiqueta">Mes</span>
+                <button type="button" class="menu-boton" id="boton-mes"><span id="texto-mes"></span><i class="fas fa-chevron-down"></i></button>
+                <div class="menu-lista" id="lista-mes"></div>
+            </div>
+            <div class="menu" id="menu-anio">
+                <span class="menu-etiqueta">Año</span>
+                <button type="button" class="menu-boton" id="boton-anio"><span id="texto-anio"></span><i class="fas fa-chevron-down"></i></button>
+                <div class="menu-lista" id="lista-anio"></div>
+            </div>
+            <button type="button" class="ir-hoy" id="ir-hoy" hidden>IR AL MES ACTUAL</button>
+            <button id="btn-export-pdf" class="btn-pdf" title="Exportar PDF"><span class="ico-pdf"></span></button>
+        </div>
+
+        <div id="printable-content">
+            <div class="section">
+                <h2><span class="cab-ico"><i class="fas fa-calendar-day"></i></span><span id="titulo-tabla">Comisiones del mes</span></h2>
+                <table class="tabla-com">
+                    <colgroup><col class="c-dia"><col><col><col><col></colgroup>
+                    <thead>
+                        <tr>
+                            <th>Día</th>
+                            <th>Comisión</th>
+                            <th>Ing. Brutos (4,5%)</th>
+                            <th>Imp. Sellos</th>
+                            <th>Total diario</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-dias"></tbody>
+                </table>
+            </div>
+
+            <!-- Totales del mes -->
+            <div class="kpi-grid">
+                <div class="kpi-card comisiones">
+                    <i class="fas fa-hand-holding-usd kpi-marca"></i>
+                    <div class="kpi-label">Comisiones</div>
+                    <div class="kpi-valor" id="total-comisiones">$0,00</div>
+                </div>
+                <div class="kpi-card ib">
+                    <i class="fas fa-landmark kpi-marca"></i>
+                    <div class="kpi-label">Ing. Brutos</div>
+                    <div class="kpi-valor" id="total-ingresos-brutos">$0,00</div>
+                </div>
+                <div class="kpi-card sellos">
+                    <i class="fas fa-stamp kpi-marca"></i>
+                    <div class="kpi-label">Imp. Sellos</div>
+                    <div class="kpi-valor" id="total-impuesto-sellos">$0,00</div>
+                </div>
+                <div class="kpi-card netas">
+                    <i class="fas fa-calculator kpi-marca"></i>
+                    <div class="kpi-label">Comisiones netas</div>
+                    <div class="kpi-valor" id="subtotal-general">$0,00</div>
+                </div>
+            </div>
+
+            <div class="abajo">
+                <div class="section">
+                    <h2><span class="cab-ico"><i class="fas fa-percent"></i></span>Cálculo adicional</h2>
+                    <div class="fila-adic">
+                        <label for="recaudacion-imponible">Recaudación imponible</label>
+                        <input type="text" inputmode="decimal" id="recaudacion-imponible" class="calc-input" placeholder="0">
+                    </div>
+                    <div class="fila-adic">
+                        <label>Comisión adicional <span class="tasa-chip" id="label-com-adic">0,00%</span></label>
+                        <span id="comision-adicional" class="valor">$0,00</span>
+                    </div>
+                    <div class="fila-adic">
+                        <label>Ing. Brutos de adicional (4,5%)</label>
+                        <span id="ing-brutos-adicional" class="valor neg">$0,00</span>
+                    </div>
+                    <div class="fila-adic">
+                        <label for="input-terminales">Terminales</label>
+                        <input type="text" inputmode="decimal" id="input-terminales" class="calc-input" placeholder="0">
+                    </div>
+                    <button type="button" id="btn-com-adic" class="btn-config"><i class="fas fa-sliders-h"></i> Configurar comisiones adicionales</button>
+                </div>
+
+                <div class="kpi-card total">
+                    <i class="fas fa-coins kpi-marca"></i>
+                    <div class="kpi-label">Total general</div>
+                    <div class="kpi-valor" id="total-general">$0,00</div>
+                    <div class="comparacion" id="comparacion">
+                        <span class="comp-pct" id="comp-pct">-</span>
+                        <span class="comp-txt" id="comp-mes">vs mes anterior</span>
+                    </div>
+                    <div class="desglose">
+                        <div><span>Comisiones netas</span><span id="res-subtotal">$0,00</span></div>
+                        <div><span>+ Comisión adicional</span><span id="res-adic">$0,00</span></div>
+                        <div><span>− Ing. Brutos de adicional</span><span id="res-iibb-adic">$0,00</span></div>
+                        <div><span>− Terminales</span><span id="res-terminales">$0,00</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div id="custom-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 id="modal-title"></h3>
+        <p id="modal-text"></p>
+        <div class="modal-buttons">
+            <button id="modal-btn-cancel">Cancelar</button>
+            <button id="modal-btn-confirm">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-com-adic" class="modal-overlay">
+    <div class="modal-content modal-config">
+        <h2 class="modal-cab"><span class="cab-ico"><i class="fas fa-sliders-h"></i></span><span id="modal-config-title">Comisiones Adicionales</span></h2>
+        <p class="modal-ayuda">Si la recaudación imponible supera el monto, se aplica ese porcentaje.</p>
+        <div class="modal-row">
+            <label>Ventas mayores a</label>
+            <input type="text" class="calc-input config-input" id="limite-1" placeholder="Monto">
+            <span class="tasa">0,50%</span>
+        </div>
+        <div class="modal-row">
+            <label>Ventas mayores a</label>
+            <input type="text" class="calc-input config-input" id="limite-2" placeholder="Monto">
+            <span class="tasa">1,00%</span>
+        </div>
+        <div class="modal-row">
+            <label>Ventas mayores a</label>
+            <input type="text" class="calc-input config-input" id="limite-3" placeholder="Monto">
+            <span class="tasa">1,50%</span>
+        </div>
+        <div class="modal-row">
+            <label>Ventas mayores a</label>
+            <input type="text" class="calc-input config-input" id="limite-4" placeholder="Monto">
+            <span class="tasa">2,00%</span>
+        </div>
+        <div class="modal-row">
+            <label>Ventas mayores a</label>
+            <input type="text" class="calc-input config-input" id="limite-5" placeholder="Monto">
+            <span class="tasa">2,50%</span>
+        </div>
+        <div class="modal-buttons">
+            <button id="btn-cancel-config">Cancelar</button>
+            <button id="btn-save-config">Guardar</button>
+        </div>
+    </div>
+</div>
+
+    <script>
+    const { ipcRenderer } = require('electron');
+
+    // --- Lógica del Modal Personalizado ---
+let resolveModal;
+const modal = document.getElementById('custom-modal');
+const modalTitle = document.getElementById('modal-title');
+const modalText = document.getElementById('modal-text');
+const modalBtnConfirm = document.getElementById('modal-btn-confirm');
+const modalBtnCancel = document.getElementById('modal-btn-cancel');
+
+let activeModalKeydownListener = null;
+
+function mostrarModal(config) {
+    modalTitle.textContent = config.title;
+    modalText.innerHTML = config.text; 
+    
+    modalBtnCancel.style.display = config.showCancel ? 'block' : 'none';
+    modalBtnConfirm.textContent = config.confirmText || 'Aceptar';
+
+    modal.classList.add('visible');
+
+    activeModalKeydownListener = (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            modalBtnConfirm.click();
+        }
+    };
+
+    document.addEventListener('keydown', activeModalKeydownListener);
+
+    return new Promise(resolve => {
+        resolveModal = resolve;
+    });
+}
+
+function closeModalAndResolve(result) {
+    modal.classList.remove('visible');
+    if (activeModalKeydownListener) {
+        document.removeEventListener('keydown', activeModalKeydownListener);
+        activeModalKeydownListener = null;
+    }
+    resolveModal(result);
+}
+
+modalBtnConfirm.onclick = () => {
+    closeModalAndResolve({ confirmed: true });
+};
+
+modalBtnCancel.onclick = () => {
+    closeModalAndResolve({ confirmed: false });
+};
+
+    // --- Selectores y Variables Globales ---
+    const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    const DIAS_SEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    const hoy = new Date();
+    const periodo = { mes: hoy.getMonth() + 1, anio: hoy.getFullYear() }; // siempre abre en el mes actual
+    let aniosConDatos = [];
+    const tableBody = document.getElementById('tabla-dias');
+    let resumenActual = {}; // últimos totales calculados (para el PDF)
+    let currentConfig = {}; // Guardará la configuración del mes actual para los cálculos
+
+    // --- Funciones de Ayuda ---
+    const formatCurrency = (value) => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(value || 0);
+    const unformatNumber = (valueStr) => {
+        if (typeof valueStr !== 'string' || !valueStr) return 0;
+        return parseFloat(valueStr.replace(/\./g, '').replace(',', '.')) || 0;
+    };
+     const formatearNumeroAInput = (numero) => {
+        if (isNaN(numero) || numero === 0) return '';
+        let partes = numero.toFixed(2).split('.');
+        partes[0] = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return partes.join(',');
+    };
+
+    function formatNumberAsYouType(event) {
+    const input = event.target;
+    if (!input) return;
+
+    const originalValue = input.value;
+    const originalCursor = input.selectionStart;
+    const isTryingDecimal = originalValue.endsWith(',') || originalValue.endsWith('.');
+
+    let processValue = originalValue.replace(/\./g, '').replace(',', '.');
+    
+    const valueParts = processValue.split('.');
+    if (valueParts.length > 2) {
+        processValue = valueParts[0] + '.' + valueParts.slice(1).join('');
+    }
+    processValue = processValue.replace(/[^0-9.]/g, '');
+
+    const [integerPart, decimalPart] = processValue.split('.');
+
+    const formattedInteger = (integerPart || '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+    let finalValue = formattedInteger;
+    if (decimalPart !== undefined) {
+        finalValue += ',' + decimalPart.substring(0, 2);
+    } else if (isTryingDecimal && finalValue !== '') {
+        finalValue += ',';
+    }
+
+    if (finalValue === '' && isTryingDecimal) {
+        finalValue = '0,';
+    }
+
+    input.value = finalValue;
+    const cursorOffset = finalValue.length - originalValue.length;
+    input.setSelectionRange(originalCursor + cursorOffset, originalCursor + cursorOffset);
+
+    // Solo calcular si no es un campo de configuración
+    if (!input.classList.contains('config-input')) {
+        calculateAll();
+    }
+}
+
+    // --- Lógica Principal (Carga, Cálculo y Guardado) ---
+
+    async function loadDataFromStorage(year, month) {
+        try {
+            const resultado = await ipcRenderer.invoke('get-comisiones-mes', { anio: year, mes: month });
+            if (!resultado.success) throw new Error(resultado.error);
+
+            for (let i = 1; i < 32; i++) {
+                document.getElementById(`comision-${i}`).value = '';
+                document.getElementById(`impuesto-sello-${i}`).value = '';
+            }
+            resultado.data.forEach(dia => {
+                document.getElementById(`comision-${dia.dia}`).value = formatearNumeroAInput(dia.comision);
+                document.getElementById(`impuesto-sello-${dia.dia}`).value = formatearNumeroAInput(dia.impuesto_sello);
+            });
+        } catch (error) {
+            console.error("Error al cargar datos de comisiones:", error);
+        }
+    }
+
+    async function loadAdicConfig(year, month) {
+        const currentConfigKey = `config_adic_${year}_${month}`;
+        let configData = {};
+        try {
+            const resultado = await ipcRenderer.invoke('get-config', currentConfigKey);
+            if (resultado.success && resultado.valor) {
+                configData = JSON.parse(resultado.valor);
+            } else {
+                const date = new Date(year, month - 1, 1);
+                date.setMonth(date.getMonth() - 1);
+                const prevConfigKey = `config_adic_${date.getFullYear()}_${date.getMonth() + 1}`;
+                const resultadoPrev = await ipcRenderer.invoke('get-config', prevConfigKey);
+                if (resultadoPrev.success && resultadoPrev.valor) {
+                    configData = JSON.parse(resultadoPrev.valor);
+                }
+            }
+        } catch (error) {
+            console.error("Error al cargar configuración adicional:", error);
+        }
+        currentConfig = configData; // Guardamos la config en la variable global
+        document.getElementById('limite-1').value = currentConfig.limite1 || '';
+        document.getElementById('limite-2').value = currentConfig.limite2 || '';
+        document.getElementById('limite-3').value = currentConfig.limite3 || '';
+        document.getElementById('limite-4').value = currentConfig.limite4 || '';
+        document.getElementById('limite-5').value = currentConfig.limite5 || '';
+    }
+
+    async function saveDayData(dia) {
+        const anio = periodo.anio;
+        const mes = periodo.mes;
+        const comision = unformatNumber(document.getElementById(`comision-${dia}`).value);
+        const impuesto_sello = unformatNumber(document.getElementById(`impuesto-sello-${dia}`).value);
+        try {
+            await ipcRenderer.invoke('save-comision-dia', { anio, mes, dia, comision, impuesto_sello });
+        } catch (error) {
+            console.error(`Error guardando día ${dia}:`, error);
+        }
+    }
+
+    function calculateAll() {
+        let totalComisiones = 0, totalIngresosBrutos = 0, subtotalGeneral = 0, totalImpuestoSellos = 0;
+        for (let i = 1; i < 32; i++) {
+            const comision = unformatNumber(document.getElementById(`comision-${i}`).value);
+            const impuestoSello = unformatNumber(document.getElementById(`impuesto-sello-${i}`).value);
+            const ingresosBrutos = comision * 0.045;
+            const totalDiario = comision - ingresosBrutos - impuestoSello;
+            document.getElementById(`ingresos-brutos-${i}`).textContent = formatCurrency(ingresosBrutos);
+            document.getElementById(`total-diario-${i}`).textContent = formatCurrency(totalDiario);
+            document.getElementById(`fila-${i}`).classList.toggle('sin-dato', !comision && !impuestoSello);
+            totalComisiones += comision;
+            totalIngresosBrutos += ingresosBrutos;
+            totalImpuestoSellos += impuestoSello;
+            subtotalGeneral += totalDiario;
+        }
+
+        const tiers = [
+            { threshold: unformatNumber(currentConfig.limite1), rate: 0.005, label: "0.50%" },
+            { threshold: unformatNumber(currentConfig.limite2), rate: 0.010, label: "1.00%" },
+            { threshold: unformatNumber(currentConfig.limite3), rate: 0.015, label: "1.50%" },
+            { threshold: unformatNumber(currentConfig.limite4), rate: 0.020, label: "2.00%" },
+            { threshold: unformatNumber(currentConfig.limite5), rate: 0.025, label: "2.50%" },
+        ].sort((a, b) => b.threshold - a.threshold);
+        
+        const recaudacionImponible = unformatNumber(document.getElementById('recaudacion-imponible').value);
+        let appliedRate = 0;
+        let appliedLabel = "0.00%";
+        for (const tier of tiers) {
+            if (tier.threshold > 0 && recaudacionImponible > tier.threshold) {
+                appliedRate = tier.rate;
+                appliedLabel = tier.label;
+                break;
+            }
+        }
+        const comisionAdicional = recaudacionImponible * appliedRate;
+        const ingBrutosAdicional = comisionAdicional * 0.045;
+
+        const terminales = unformatNumber(document.getElementById('input-terminales').value);
+        const totalGeneral = subtotalGeneral + comisionAdicional - terminales - ingBrutosAdicional;
+
+        document.getElementById('total-comisiones').textContent = formatCurrency(totalComisiones);
+        document.getElementById('total-ingresos-brutos').textContent = formatCurrency(totalIngresosBrutos);
+        document.getElementById('total-impuesto-sellos').textContent = formatCurrency(totalImpuestoSellos);
+        document.getElementById('subtotal-general').textContent = formatCurrency(subtotalGeneral);
+        const chip = document.getElementById('label-com-adic');
+        chip.textContent = appliedLabel.replace('.', ',');
+        chip.classList.toggle('activa', appliedRate > 0);
+        document.getElementById('res-subtotal').textContent = formatCurrency(subtotalGeneral);
+        document.getElementById('res-adic').textContent = formatCurrency(comisionAdicional);
+        document.getElementById('res-iibb-adic').textContent = formatCurrency(ingBrutosAdicional);
+        document.getElementById('res-terminales').textContent = formatCurrency(terminales);
+        document.getElementById('comision-adicional').textContent = formatCurrency(comisionAdicional);
+        document.getElementById('ing-brutos-adicional').textContent = formatCurrency(ingBrutosAdicional);
+        document.getElementById('total-general').textContent = formatCurrency(totalGeneral);
+        actualizarComparacion(totalGeneral);
+        resumenActual = {
+            comisiones: totalComisiones, ingBrutos: totalIngresosBrutos, sellos: totalImpuestoSellos, netas: subtotalGeneral,
+            recaudacion: recaudacionImponible, tasa: appliedLabel.replace('.', ','), comisionAdicional, ingBrutosAdicional, terminales, total: totalGeneral
+        };
+    }
+
+    async function saveAdicConfig() {
+    const config = {
+        limite1: document.getElementById('limite-1').value,
+        limite2: document.getElementById('limite-2').value,
+        limite3: document.getElementById('limite-3').value,
+        limite4: document.getElementById('limite-4').value,
+        limite5: document.getElementById('limite-5').value,
+    };
+    const anio = periodo.anio;
+    const mes = periodo.mes;
+    const clave = `config_adic_${anio}_${mes}`;
+    const valor = JSON.stringify(config);
+    try {
+        await ipcRenderer.invoke('save-config', { clave, valor });
+        await mostrarModal({title: 'Éxito', text: 'Configuración guardada para este mes.'});
+        currentConfig = config;
+        calculateAll();
+    } catch (error) {
+        await mostrarModal({title: 'Error', text: 'Error al guardar la configuración.'});
+    }
+}
+async function saveAdditionalFields() {
+    const anio = periodo.anio;
+    const mes = periodo.mes;
+    const recaudacionImponible = document.getElementById('recaudacion-imponible').value;
+    const terminales = document.getElementById('input-terminales').value;
+    
+    try {
+        await ipcRenderer.invoke('save-config', { 
+            clave: `rec_imponible_${anio}_${mes}`, 
+            valor: recaudacionImponible 
+        });
+        
+        await ipcRenderer.invoke('save-config', { 
+            clave: `terminales_${anio}_${mes}`, 
+            valor: terminales 
+        });
+    } catch (error) {
+        console.error('Error guardando campos adicionales:', error);
+    }
+}
+
+async function loadAdditionalFields(year, month) {
+    try {
+        const recResult = await ipcRenderer.invoke('get-config', `rec_imponible_${year}_${month}`);
+        if (recResult.success && recResult.valor) {
+            document.getElementById('recaudacion-imponible').value = recResult.valor;
+        } else {
+            document.getElementById('recaudacion-imponible').value = '';
+        }
+        
+        const termResult = await ipcRenderer.invoke('get-config', `terminales_${year}_${month}`);
+        if (termResult.success && termResult.valor) {
+            document.getElementById('input-terminales').value = termResult.valor;
+        } else {
+            document.getElementById('input-terminales').value = '';
+        }
+    } catch (error) {
+        console.error('Error cargando campos adicionales:', error);
+        document.getElementById('recaudacion-imponible').value = '';
+        document.getElementById('input-terminales').value = '';
+    }
+}
+    // --- PDF (modelo B: sobrio para imprimir, con poco color) ---
+    async function exportPDF() {
+    try {
+        if (typeof window.jspdf === 'undefined' || typeof window.jspdf.jsPDF === 'undefined') {
+            alert("Error: La librería jsPDF no se ha cargado correctamente.");
+            return;
+        }
+        calculateAll();
+        const r = resumenActual;
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('p', 'mm', 'a4');
+        const W = doc.internal.pageSize.getWidth();
+        const H = doc.internal.pageSize.getHeight();
+        const $ = (v) => formatCurrency(v).replace(/\u00a0/g, ' ');
+        const SEM = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+        // Color de acento = color de Personalización (si no se puede leer, índigo)
+        let ACC = [57, 73, 171];
+        const luz = getComputedStyle(document.documentElement).getPropertyValue('--fondo-luz').split(',').map(n => parseInt(n, 10));
+        if (luz.length === 3 && luz.every(n => !isNaN(n))) ACC = luz;
+        const NEGRO = [25, 30, 45], GRIS = [90, 96, 112], CLARO = [242, 244, 248], LINEA = [215, 219, 228];
+        const ROJO = [198, 40, 40], NARANJA = [230, 81, 0], VERDE = [46, 125, 50];
+        const monthName = MESES[periodo.mes - 1];
+        const year = periodo.anio;
+
+        // === ENCABEZADO ===
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(...NEGRO);
+        doc.text('Resumen de Comisiones', W / 2, 13, { align: 'center' });
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...GRIS);
+        doc.text(`${monthName.toUpperCase()} ${year}`, W / 2, 18.5, { align: 'center', charSpace: 1 });
+        // Fecha de emisión (arriba a la derecha)
+        const ahora = new Date();
+        const dosDig = (n) => String(n).padStart(2, '0');
+        const emision = `${dosDig(ahora.getDate())}/${dosDig(ahora.getMonth() + 1)}/${ahora.getFullYear()} ${dosDig(ahora.getHours())}:${dosDig(ahora.getMinutes())}`;
+        doc.setFontSize(7); doc.setTextColor(...GRIS);
+        doc.text('Fecha de emisión', W - 14, 10, { align: 'right' });
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...NEGRO);
+        doc.text(emision, W - 14, 14, { align: 'right' });
+        let y = 23;
+
+        // === TOTALES DEL MES (4 cuadros con barrita de color) ===
+        const items = [
+            ['COMISIONES', $(r.comisiones), NEGRO],
+            ['ING. BRUTOS', $(r.ingBrutos), ROJO],
+            ['IMP. SELLOS', $(r.sellos), NARANJA],
+            ['COMISIONES NETAS', $(r.netas), ACC]
+        ];
+        const gap = 4, wc = (W - 28 - gap * 3) / 4, hc = 13;
+        items.forEach((it, i) => {
+            const x = 14 + i * (wc + gap);
+            doc.setFillColor(...CLARO); doc.roundedRect(x, y, wc, hc, 1.5, 1.5, 'F');
+            doc.setFillColor(...it[2]); doc.rect(x, y, 1.4, hc, 'F');
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(6); doc.setTextColor(...GRIS);
+            doc.text(it[0], x + 4, y + 4.8, { charSpace: 0.4 });
+            doc.setFontSize(10); doc.setTextColor(...it[2]);
+            doc.text(it[1], x + 4, y + 10.3);
+        });
+        y += hc + 4;
+
+        // === CÁLCULO ADICIONAL + TOTAL GENERAL ===
+        const half = (W - 28 - 6) / 2, x2 = 14 + half + 6, hb = 26;
+        doc.setDrawColor(...LINEA); doc.setLineWidth(0.3); doc.roundedRect(14, y, half, hb, 1.5, 1.5, 'S');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(...ACC);
+        doc.text('CÁLCULO ADICIONAL', 18, y + 5, { charSpace: 0.4 });
+        const lineas = [
+            ['Recaudación imponible', $(r.recaudacion), NEGRO],
+            [`Comisión adicional (${r.tasa})`, $(r.comisionAdicional), NEGRO],
+            ['Ing. Brutos de adicional (4,5%)', '- ' + $(r.ingBrutosAdicional), ROJO],
+            ['Terminales', '- ' + $(r.terminales), ROJO]
+        ];
+        lineas.forEach((l, i) => {
+            const yy = y + 10 + i * 4.4;
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...GRIS);
+            doc.text(l[0], 18, yy);
+            doc.setFont('helvetica', 'bold'); doc.setTextColor(...l[2]);
+            doc.text(l[1], 14 + half - 4, yy, { align: 'right' });
+        });
+        doc.setFillColor(232, 243, 234); doc.roundedRect(x2, y, half, hb, 1.5, 1.5, 'F');
+        doc.setFillColor(...VERDE); doc.rect(x2, y, 1.4, hb, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...GRIS);
+        doc.text('TOTAL GENERAL', x2 + half / 2, y + 7, { align: 'center', charSpace: 0.8 });
+        doc.setFontSize(17); doc.setTextColor(...VERDE);
+        doc.text($(r.total), x2 + half / 2, y + 16, { align: 'center' });
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); doc.setTextColor(...GRIS);
+        doc.text('Netas + Com. adicional - IIBB adicional - Terminales', x2 + half / 2, y + 22, { align: 'center' });
+        y += hb + 6;
+
+        // === DETALLE DIARIO ===
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...ACC);
+        doc.text('DETALLE DIARIO', 14, y, { charSpace: 0.5 });
+
+        const filas = [];
+        for (let day = 1; day < 32; day++) {
+            const comision = unformatNumber(document.getElementById(`comision-${day}`).value);
+            const sello = unformatNumber(document.getElementById(`impuesto-sello-${day}`).value);
+            if (!comision && !sello) continue;
+            const ib = comision * 0.045;
+            const sem = new Date(year, periodo.mes - 1, day).getDay();
+            filas.push([`${SEM[sem]} ${day}`, $(comision), '- ' + $(ib), '- ' + $(sello), $(comision - ib - sello)]);
+        }
+
+        if (filas.length > 0) {
+            // Alto de fila según el espacio que queda, para que el mes completo (31 días) entre en UNA hoja
+            const espacio = H - 12 - (y + 2);
+            const altoFila = Math.min(6.4, espacio / (filas.length + 2));
+            const padV = Math.max(0.4, (altoFila - 3.4) / 2);
+            doc.autoTable({
+                head: [['Día', 'Comisión', 'Ing. Brutos', 'Imp. Sellos', 'Total diario']],
+                body: filas,
+                foot: [['TOTAL', $(r.comisiones), '- ' + $(r.ingBrutos), '- ' + $(r.sellos), $(r.netas)]],
+                showFoot: 'lastPage',
+                startY: y + 2,
+                margin: { left: 14, right: 14, bottom: 10 },
+                theme: 'plain',
+                styles: { font: 'helvetica', fontSize: 8, cellPadding: { top: padV, bottom: padV, left: 3, right: 3 }, halign: 'right', textColor: NEGRO, lineColor: LINEA },
+                columnStyles: { 0: { halign: 'left', fontStyle: 'bold', cellWidth: 24 }, 2: { textColor: ROJO }, 3: { textColor: NARANJA }, 4: { fontStyle: 'bold' } },
+                headStyles: { fontStyle: 'bold', fontSize: 7.5, halign: 'right', textColor: ACC, lineWidth: { bottom: 0.6 }, lineColor: ACC },
+                bodyStyles: { lineWidth: { bottom: 0.15 } },
+                footStyles: { fontStyle: 'bold', halign: 'right', fillColor: CLARO, lineWidth: { top: 0.5 }, lineColor: ACC },
+                didParseCell: (d) => { if (d.column.index === 0) d.cell.styles.halign = 'left'; }
+            });
+        } else {
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...GRIS);
+            doc.text('No hay comisiones cargadas en este mes.', 14, y + 8);
+        }
+
+        // === PIE: número de página ===
+        const paginas = doc.internal.getNumberOfPages();
+        for (let p = 1; p <= paginas; p++) {
+            doc.setPage(p);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(150, 155, 165);
+            doc.text(`Página ${p} de ${paginas}`, W - 14, H - 5, { align: 'right' });
+        }
+
+        await guardarPDF(doc, `Comisiones_${monthName.replace(/[^a-zA-Z0-9]/g, '')}_${year}.pdf`);
+
+    } catch (error) {
+        console.error("Error al generar el PDF:", error);
+        alert(`Ocurrió un error al generar el PDF: ${error.message}`);
+    }
+}
+
+    // --- Menús de Mes / Año (igual que Estadísticas) ---
+    function cerrarMenus(excepto) {
+        document.querySelectorAll('.menu.abierto').forEach(m => { if (m !== excepto) m.classList.remove('abierto'); });
+    }
+
+    function dibujarMenus() {
+        const esActual = periodo.mes === hoy.getMonth() + 1 && periodo.anio === hoy.getFullYear();
+        document.getElementById('texto-mes').textContent = MESES[periodo.mes - 1];
+        document.getElementById('texto-anio').textContent = periodo.anio;
+        document.getElementById('ir-hoy').hidden = esActual;
+        document.getElementById('titulo-tabla').textContent = `Comisiones de ${MESES[periodo.mes - 1]} ${periodo.anio}`;
+
+        let html = '<div class="grilla-meses">';
+        MESES.forEach((nombre, i) => {
+            const m = i + 1;
+            let cls = 'menu-op';
+            if (m === periodo.mes) cls += ' sel';
+            if (m === hoy.getMonth() + 1 && periodo.anio === hoy.getFullYear()) cls += ' actual';
+            html += `<button type="button" class="${cls}" data-mes="${m}">${nombre}</button>`;
+        });
+        html += '</div>';
+        const listaMes = document.getElementById('lista-mes');
+        listaMes.innerHTML = html;
+        listaMes.querySelectorAll('.menu-op').forEach(b => b.onclick = () => {
+            cerrarMenus();
+            elegirPeriodo(Number(b.dataset.mes), periodo.anio);
+        });
+
+        const listaAnio = document.getElementById('lista-anio');
+        listaAnio.innerHTML = aniosConDatos.map(a => {
+            let cls = 'menu-op';
+            if (a === periodo.anio) cls += ' sel';
+            if (a === hoy.getFullYear()) cls += ' actual';
+            return `<button type="button" class="${cls}" data-anio="${a}">${a}</button>`;
+        }).join('');
+        listaAnio.querySelectorAll('.menu-op').forEach(b => b.onclick = () => {
+            cerrarMenus();
+            elegirPeriodo(periodo.mes, Number(b.dataset.anio));
+        });
+    }
+
+    function prepararMenus() {
+        document.querySelectorAll('.menu').forEach(menu => {
+            menu.querySelector('.menu-boton').onclick = (ev) => {
+                ev.stopPropagation();
+                cerrarMenus(menu);
+                menu.classList.toggle('abierto');
+                const sel = menu.querySelector('.menu-op.sel');
+                if (sel && menu.classList.contains('abierto')) sel.scrollIntoView({ block: 'nearest' });
+            };
+            menu.querySelector('.menu-lista').onclick = (ev) => ev.stopPropagation();
+        });
+        document.addEventListener('click', () => cerrarMenus());
+        document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') cerrarMenus(); });
+        document.getElementById('ir-hoy').onclick = () => elegirPeriodo(hoy.getMonth() + 1, hoy.getFullYear());
+    }
+
+    // Años del menú: los que tienen comisiones guardadas (+ el año actual siempre)
+    async function cargarAnios() {
+        let anios = [];
+        try {
+            anios = await ipcRenderer.invoke('get-comisiones-anios');
+        } catch (error) {
+            // Si el programa todavía no tiene ese pedido, usa los años con movimientos
+            try { anios = await ipcRenderer.invoke('get-years-with-data'); } catch (e) { anios = []; }
+        }
+        if (!Array.isArray(anios)) anios = [];
+        anios = anios.map(Number).filter(a => !isNaN(a));
+        if (!anios.includes(hoy.getFullYear())) anios.push(hoy.getFullYear());
+        aniosConDatos = [...new Set(anios)].sort((a, b) => b - a);
+    }
+
+    function elegirPeriodo(mes, anio) {
+        // guarda lo que se esté escribiendo antes de cambiar de mes
+        if (document.activeElement && document.activeElement.classList.contains('calc-input')) document.activeElement.blur();
+        periodo.mes = mes;
+        periodo.anio = anio;
+        dibujarMenus();
+        loadAndCalculate();
+    }
+
+    // Muestra solo los días que tiene el mes, con el día de la semana y el día de hoy marcado
+    function actualizarFilas() {
+        const diasDelMes = new Date(periodo.anio, periodo.mes, 0).getDate();
+        const esMesActual = periodo.mes === hoy.getMonth() + 1 && periodo.anio === hoy.getFullYear();
+        for (let i = 1; i < 32; i++) {
+            const fila = document.getElementById(`fila-${i}`);
+            const fuera = i > diasDelMes;
+            fila.classList.toggle('fuera', fuera);
+            if (fuera) continue;
+            const sem = new Date(periodo.anio, periodo.mes - 1, i).getDay();
+            fila.querySelector('.dia-sem').textContent = DIAS_SEM[sem];
+            fila.classList.toggle('hoy', esMesActual && i === hoy.getDate());
+        }
+    }
+
+    // --- Comparación del total general con el mes anterior ---
+    let totalMesAnterior = null; // null = el mes anterior no tiene datos
+
+    function tasaAdicional(config, recaudacion) {
+        const tiers = [
+            { threshold: unformatNumber(config.limite1), rate: 0.005 },
+            { threshold: unformatNumber(config.limite2), rate: 0.010 },
+            { threshold: unformatNumber(config.limite3), rate: 0.015 },
+            { threshold: unformatNumber(config.limite4), rate: 0.020 },
+            { threshold: unformatNumber(config.limite5), rate: 0.025 },
+        ].sort((a, b) => b.threshold - a.threshold);
+        for (const tier of tiers) {
+            if (tier.threshold > 0 && recaudacion > tier.threshold) return tier.rate;
+        }
+        return 0;
+    }
+
+    // Calcula el TOTAL GENERAL de cualquier mes con lo guardado (misma cuenta que calculateAll)
+    async function calcularTotalMes(anio, mes) {
+        const leerConfig = async (clave) => {
+            try {
+                const r = await ipcRenderer.invoke('get-config', clave);
+                return r && r.success && r.valor ? r.valor : null;
+            } catch (e) { return null; }
+        };
+        const res = await ipcRenderer.invoke('get-comisiones-mes', { anio, mes });
+        const dias = res && res.success ? res.data : [];
+        const recTexto = await leerConfig(`rec_imponible_${anio}_${mes}`);
+        const termTexto = await leerConfig(`terminales_${anio}_${mes}`);
+        if (!dias.length && !recTexto && !termTexto) return null;
+
+        let netas = 0;
+        dias.forEach(d => { const c = d.comision || 0; netas += c - c * 0.045 - (d.impuesto_sello || 0); });
+
+        let configTexto = await leerConfig(`config_adic_${anio}_${mes}`);
+        if (!configTexto) {
+            const ant = new Date(anio, mes - 2, 1);
+            configTexto = await leerConfig(`config_adic_${ant.getFullYear()}_${ant.getMonth() + 1}`);
+        }
+        let config = {};
+        try { config = configTexto ? JSON.parse(configTexto) : {}; } catch (e) { config = {}; }
+        const recaudacion = unformatNumber(recTexto || '');
+        const adicional = recaudacion * tasaAdicional(config, recaudacion);
+        return netas + adicional - adicional * 0.045 - unformatNumber(termTexto || '');
+    }
+
+    function actualizarComparacion(totalActual) {
+        const caja = document.getElementById('comparacion');
+        const ant = new Date(periodo.anio, periodo.mes - 2, 1);
+        const nombreAnt = `${MESES[ant.getMonth()]} ${ant.getFullYear()}`;
+        caja.classList.remove('subio', 'igual', 'bajo');
+        if (totalMesAnterior === null || totalMesAnterior === 0) {
+            document.getElementById('comp-pct').textContent = '—';
+            document.getElementById('comp-mes').textContent = `Sin datos de ${nombreAnt}`;
+            return;
+        }
+        const pct = (totalActual - totalMesAnterior) / Math.abs(totalMesAnterior) * 100;
+        const texto = Math.abs(pct).toFixed(1).replace('.', ',') + '%';
+        if (Math.abs(pct) < 0.5) {
+            caja.classList.add('igual');
+            document.getElementById('comp-pct').textContent = '= ' + texto;
+        } else if (pct > 0) {
+            caja.classList.add('subio');
+            document.getElementById('comp-pct').textContent = '▲ ' + texto;
+        } else {
+            caja.classList.add('bajo');
+            document.getElementById('comp-pct').textContent = '▼ ' + texto;
+        }
+        document.getElementById('comp-mes').textContent = `vs ${nombreAnt}`;
+    }
+
+    let cargaActual = 0;
+    async function loadAndCalculate() {
+        const miCarga = ++cargaActual;
+        const { anio, mes } = periodo;
+        actualizarFilas();
+        await loadDataFromStorage(anio, mes);
+        if (miCarga !== cargaActual) return;
+        await loadAdicConfig(anio, mes);
+        if (miCarga !== cargaActual) return;
+        await loadAdditionalFields(anio, mes);
+        if (miCarga !== cargaActual) return;
+        const ant = new Date(anio, mes - 2, 1);
+        try {
+            totalMesAnterior = await calcularTotalMes(ant.getFullYear(), ant.getMonth() + 1);
+        } catch (error) {
+            console.error('Error al calcular el mes anterior:', error);
+            totalMesAnterior = null;
+        }
+        if (miCarga !== cargaActual) return;
+        calculateAll();
+    }
+
+    // --- Función de Inicialización y Eventos ---
+    async function initialize() {
+        let tableHTML = '';
+        for (let i = 1; i < 32; i++) {
+            tableHTML += `<tr id="fila-${i}">`
+                + `<td><span class="dia"><span class="dia-num">${i}</span><span class="dia-sem"></span></span></td>`
+                + `<td><input type="text" inputmode="decimal" class="calc-input" id="comision-${i}" placeholder="0"></td>`
+                + `<td class="calculated-field col-ib" id="ingresos-brutos-${i}">$0,00</td>`
+                + `<td class="col-sellos"><input type="text" inputmode="decimal" class="calc-input" id="impuesto-sello-${i}" placeholder="0"></td>`
+                + `<td class="calculated-field daily-total" id="total-diario-${i}">$0,00</td></tr>`;
+        }
+        tableBody.innerHTML = tableHTML;
+
+        for (let i = 1; i < 32; i++) {
+            document.getElementById(`comision-${i}`).addEventListener('change', () => saveDayData(i));
+            document.getElementById(`impuesto-sello-${i}`).addEventListener('change', () => saveDayData(i));
+        }
+
+        document.querySelectorAll('.calc-input').forEach(input => {
+            input.addEventListener('input', formatNumberAsYouType);
+        });
+        document.getElementById('recaudacion-imponible').addEventListener('change', saveAdditionalFields);
+        document.getElementById('input-terminales').addEventListener('change', saveAdditionalFields);
+
+        document.getElementById('btn-export-pdf').addEventListener('click', exportPDF);
+
+        // Botón para configurar las comisiones adicionales del mes
+        const modalComAdicional = document.getElementById('modal-com-adic');
+        const modalConfigTitle = document.getElementById('modal-config-title');
+
+        document.getElementById('btn-com-adic').onclick = () => {
+            modalConfigTitle.textContent = `Comisiones adicionales - ${MESES[periodo.mes - 1]} ${periodo.anio}`;
+            modalComAdicional.classList.add('visible');
+        };
+        document.getElementById('btn-cancel-config').onclick = () => {
+            modalComAdicional.classList.remove('visible');
+        };
+        document.getElementById('btn-save-config').onclick = () => {
+            saveAdicConfig();
+            modalComAdicional.classList.remove('visible');
+        };
+
+        prepararMenus();
+        dibujarMenus();
+        loadAndCalculate();
+        await cargarAnios();
+        dibujarMenus();
+    }
+
+    document.addEventListener('DOMContentLoaded', initialize);
+</script>
+<div style="position: fixed; bottom: 10px; right: 15px; color: rgba(255,255,255,0.6); font-size: 12px; font-family: 'Segoe UI';">
+    Creado por Alejandro Barba, 2025.
+</div>
+</body>
+</html>

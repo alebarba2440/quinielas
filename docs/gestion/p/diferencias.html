@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./movil.js"></script>
+    <meta charset="UTF-8">
+    
+    <title>Control de Diferencias Mensuales</title>
+
+    <style>
+        /* --- Estilos Generales --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: url(./assets/fondo.png);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 1250px; margin: 20px auto; background: transparent; padding: 30px; }
+        .header { text-align: center; margin-bottom: 18px; }
+
+        /* --- Selector de mes: flechas + mes, al tocarlo abre los 12 meses --- */
+        .controls {
+            position: relative; z-index: 40;
+            display: grid; grid-template-columns: 1fr auto 1fr; column-gap: 14px; align-items: center;
+            margin-bottom: 26px;
+            background: linear-gradient(to right, #ffffff00, #ffffff, #ffffff00);
+            padding: 2px; border-radius: 12px;
+        }
+        .controls > label { justify-self: end; font-size: 16px; text-transform: uppercase; color: #000; letter-spacing: 1px; }
+        .mp { position: relative; display: flex; align-items: center; gap: 8px; }
+        .mp-flecha {
+            border: none; background: transparent !important; box-shadow: none !important; color: rgb(var(--fondo-luz2));
+            font-size: 46px; line-height: 1; width: 34px; cursor: pointer; padding: 0 0 4px;
+            transition: transform .15s ease;
+        }
+        .mp-flecha:hover { transform: scale(1.25); }
+        .mp-mes {
+            border: none; background: #fff; cursor: pointer; padding: 10px 20px;
+            font-size: 17px; font-weight: 800; color: #0b1340; min-width: 220px;
+            box-shadow: 0 6px 18px rgba(0,0,0,.25), inset 0 0 0 1px #d9dce6;
+        }
+        .mp-mes:hover { background: #f2f4fa; }
+        .mp-mes.abierto { background: linear-gradient(to right, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2))); color: #fff; }
+        .mp-pop {
+            display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+            background: #fff; padding: 12px; border-radius: 6px 22px 6px 22px; box-shadow: 0 18px 40px rgba(0,0,0,.45);
+            z-index: 50; width: 300px;
+        }
+        .mp-pop.visible { display: block; }
+        .mp-cab { display: flex; align-items: center; justify-content: space-between; font-weight: 800; color: rgb(var(--fondo-luz2)); margin-bottom: 10px; font-size: 16px; letter-spacing: 1px; }
+        .mp-nav { border: none; background: #f2f4fa; color: rgb(var(--fondo-luz2)); font-size: 20px; width: 34px; height: 30px; cursor: pointer; line-height: 1; }
+        .mp-nav:hover { background: #dfe5ff; }
+        .mp-meses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .mp-op { border: none; background: #f2f4fa; color: #0b1340; cursor: pointer; padding: 10px 0; font-size: 14px; font-weight: 700; }
+        .mp-op:hover { background: #dfe5ff; }
+        .mp-op.actual { box-shadow: inset 0 0 0 2px #3a8a1f; }
+        .mp-op.sel { background: linear-gradient(to right, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2))); color: #fff; }
+        .mp-extra { justify-self: start; }
+        .mes-actual {
+            background: linear-gradient(to right, #3a8a1f, #1e6100); color: #fff;
+            padding: 4px 12px; font-size: 13px; font-weight: 800; letter-spacing: 1px;
+            border-radius: 4px 14px 4px 14px;
+        }
+        .ir-mes-actual {
+            background: linear-gradient(to right, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2))); color: #fff; border: none;
+            padding: 7px 14px; font-size: 13px; cursor: pointer;
+        }
+
+        /* ===== BARRA DE MES igual a Registrar / Caja / Movimientos (minimal, sin franja, sobre el fondo) ===== */
+        .controls {
+            grid-template-columns: 1fr auto 1fr; row-gap: 2px; column-gap: 18px;
+            background: none; box-shadow: none; padding: 0; margin: 0 auto 22px;
+        }
+        .controls > label {
+            grid-column: 1 / -1; grid-row: 1; justify-self: center; margin: 0;
+            color: rgba(255,255,255,.6); font-size: 12px; letter-spacing: 4px; font-weight: 800; white-space: nowrap;
+        }
+        .controls .mp { grid-column: 2; grid-row: 2; gap: 18px; }
+        .controls .mp-extra { grid-column: 3; grid-row: 2; justify-self: start; display: flex; align-items: center; gap: 14px; }
+        .controls .mp-flecha { color: rgba(255,255,255,.8); font-size: 40px; width: 30px; }
+        .controls .mp-flecha:hover { color: #fff; }
+        .controls .mp-mes {
+            position: relative; outline: none !important;
+            background: transparent !important; box-shadow: none !important; color: #fff; font-size: 26px; font-weight: 900; letter-spacing: 1px;
+            min-width: 0; padding: 4px 10px 8px; border: none !important;
+            border-radius: 6px 22px 6px 22px !important;
+        }
+        .controls .mp-mes::after {
+            content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 3px; border-radius: 3px; pointer-events: none;
+            background: linear-gradient(to right, transparent, rgb(var(--fondo-luz, 79,124,255)), transparent);
+        }
+        .controls .mp-mes:hover, .controls .mp-mes.abierto { background: rgba(255,255,255,.08) !important; color: #fff; }
+        .controls .mp-mes:focus, .controls .mp-mes:focus-visible { outline: none !important; box-shadow: 0 0 0 2px rgba(255,255,255,.25) !important; }
+        .controls .mp-mes .fp-ico-cal { margin-left: 12px; font-size: .8em; opacity: .85; vertical-align: 1px; }
+        .controls .mes-actual {
+            background: none !important; color: #8ee07a; font-size: 13px; font-weight: 900; letter-spacing: 2px; padding: 0; border-radius: 0;
+        }
+        .controls .mes-actual::before { content: "\25CF  "; }
+        .controls .ir-mes-actual {
+            background: none !important; box-shadow: none !important; color: rgba(255,255,255,.75); font-weight: 800; font-size: 13px; letter-spacing: 1px;
+            text-transform: uppercase; padding: 4px 0; text-decoration: underline; text-underline-offset: 4px;
+        }
+        .controls .ir-mes-actual:hover { color: #fff; }
+
+        /* --- Estructura: año | días | total --- */
+        .main-content { display: grid; grid-template-columns: 270px minmax(320px, 1fr) 300px; gap: 26px; align-items: start; }
+
+        /* --- Tarjetas blancas modernas --- */
+        .tarjeta {
+            background: #fff; border-radius: 8px 28px 8px 28px; overflow: hidden;
+            box-shadow: 0 10px 28px rgba(0,0,0,.45);
+        }
+        .tarjeta-cab {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 20px 10px; font-size: 13px; font-weight: 800; letter-spacing: 1.5px;
+            text-transform: uppercase; color: #7a8099; border-bottom: 2px solid #eef0f6;
+        }
+        .tarjeta-cab b { color: rgb(var(--fondo-luz2)); font-size: 15px; }
+
+        /* --- Año: los 12 meses con su total --- */
+        .anio-lista { list-style: none; padding: 6px 0; }
+        .anio-mes {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            padding: 9px 20px; cursor: pointer; border-left: 4px solid transparent;
+            transition: background .15s ease;
+        }
+        .anio-mes:hover { background: #f3f5fb; }
+        .anio-mes.sel { background: #eaf0ff; border-left-color: #2f5bff; }
+        .anio-mes .nombre { font-weight: 700; color: #1b2240; }
+        .anio-mes .valor { font-weight: 800; white-space: nowrap; }
+        .anio-pie {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 20px 14px; border-top: 2px solid #eef0f6; font-weight: 800;
+        }
+        .anio-pie > span:first-child { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: #7a8099; }
+
+        /* --- Tabla de días --- */
+        .diferencias-table { width: 100%; border-collapse: collapse; }
+        .diferencias-table th {
+            text-align: left; padding: 12px 20px 8px; font-size: 12px; letter-spacing: 1.5px;
+            text-transform: uppercase; color: #7a8099; font-weight: 800; border-bottom: 2px solid #eef0f6;
+        }
+        .diferencias-table th:last-child, .diferencias-table td:last-child { text-align: right; }
+        .diferencias-table td { padding: 5px 20px; border-bottom: 1px solid #f0f1f6; }
+        .diferencias-table tbody tr:last-child td { border-bottom: none; }
+        .diferencias-table tbody tr:hover td { background: #f6f8fd; }
+        .dia { display: inline-flex; align-items: center; gap: 10px; }
+        .dia-num {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 32px; height: 28px; border-radius: 4px 12px 4px 12px;
+            background: #eef1f9; color: rgb(var(--fondo-luz2)); font-weight: 800;
+        }
+        .dia-sem { font-size: 13px; color: #8a90a6; font-weight: 700; text-transform: capitalize; }
+        .diferencias-table tr.finde .dia-sem { color: #b0b5c6; }
+
+        /* --- Colores de Diferencia --- */
+        .falta { color: #bb0e0e; font-weight: 800; }
+        .sobra { color: #1e7a00; font-weight: 800; }
+        .exacto { color: rgb(var(--fondo-luz2)); font-weight: 800; }
+        .no-data { color: #b9bdca; font-weight: 600; font-size: .92em; }
+
+        /* --- Total del mes y conteo de días --- */
+        .right-column { display: flex; flex-direction: column; align-items: center; }
+        .summary-box {
+            padding: 20px; border-radius: 15px; color: #fff; text-align: center;
+            box-shadow: 0 10px 30px rgb(0 0 0); width: 100%;
+        }
+        .summary-box .label { display: block; font-size: 1.05em; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .summary-box .total-amount { display: block; font-size: 2.4em; font-weight: 800; }
+        .conteo-dias { display: flex; flex-direction: column; gap: 4px; width: 100%; margin-top: 14px; }
+        .conteo { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+        .conteo-num { font-size: 1.35em; font-weight: 900; }
+        .conteo-txt { font-size: .95em; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .conteo-sobra { color: #6fd64a; }
+        .conteo-exacto { color: #8ea6ff; }
+        .conteo-falta { color: #ff5c5c; }
+
+        /* --- Botón Volver --- */
+        .btn-volver {
+            position: fixed; top: 15px; left: 15px; padding: 8px 15px; border-radius: 8px;
+            text-decoration: none; font-weight: 600; font-size: 14px; z-index: 1001;
+            background: linear-gradient(to right, rgb(var(--fondo-luz)), rgb(var(--fondo-luz2))); color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 1000px) {
+            .main-content { grid-template-columns: 1fr; }
+        }
+    </style>
+    <link rel="stylesheet" href="./assets/libs/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="./barba.css">
+    <script src="./personalizar.js"></script>
+<link rel="stylesheet" href="./movil.css">
+</head>
+<body>
+
+<a href="caja.html" class="btn-volver"><i class="fas fa-cash-register"></i> Caja</a>
+
+<div class="container">
+    <div class="header">
+        <h1 class="barba-titulo">Control de Diferencias Mensuales</h1>
+    </div>
+
+    <div class="controls">
+        <label>Mes de diferencias</label>
+        <!-- El valor real sigue en este input oculto (AAAA-MM) -->
+        <input type="month" id="month-selector" style="display: none;">
+        <div class="mp">
+            <button type="button" class="mp-flecha" id="mp-anterior" title="Mes anterior">&#8249;</button>
+            <button type="button" class="mp-mes" id="mp-mes" title="Elegir mes"><span id="mp-mes-texto"></span><i class="fas fa-calendar-alt fp-ico-cal"></i></button>
+            <button type="button" class="mp-flecha" id="mp-siguiente" title="Mes siguiente">&#8250;</button>
+            <div class="mp-pop" id="mp-pop"></div>
+        </div>
+        <div class="mp-extra">
+            <span class="mes-actual" id="mes-actual">ESTE MES</span>
+            <button type="button" class="ir-mes-actual" id="ir-mes-actual">Ir a este mes</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- Año: los 12 meses con su total -->
+        <div class="tarjeta">
+            <div class="tarjeta-cab"><span>Año</span><b id="anio-titulo"></b></div>
+            <ul class="anio-lista" id="anio-lista"></ul>
+            <div class="anio-pie"><span>Total del año</span><span id="anio-total">-</span></div>
+        </div>
+
+        <!-- Días del mes -->
+        <div class="tarjeta">
+            <table class="diferencias-table">
+                <thead>
+                    <tr>
+                        <th>Día</th>
+                        <th>Diferencia del día</th>
+                    </tr>
+                </thead>
+                <tbody id="diferencias-tbody">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="right-column">
+            <div class="summary-box" id="total-summary">
+                <span class="label">Total del Mes</span>
+                <span class="total-amount" id="total-mensual">$0</span>
+            </div>
+            <!-- Cuántos días sobró, dio exacto o faltó en el mes -->
+            <div class="conteo-dias">
+                <div class="conteo conteo-sobra"><span class="conteo-num" id="dias-sobra">0</span><span class="conteo-txt">días sobró</span></div>
+                <div class="conteo conteo-exacto"><span class="conteo-num" id="dias-exacto">0</span><span class="conteo-txt">días exacto</span></div>
+                <div class="conteo conteo-falta"><span class="conteo-num" id="dias-falta">0</span><span class="conteo-txt">días faltó</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const { ipcRenderer } = require('electron');
+
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MESES_CORTOS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const DIAS_SEM = ['dom','lun','mar','mié','jue','vie','sáb'];
+const cacheAnio = {}; // totales por año ya calculados
+
+document.addEventListener('DOMContentLoaded', () => {
+    const monthSelector = document.getElementById('month-selector');
+    const today = new Date();
+    fijarMes(today.getFullYear(), today.getMonth() + 1, false);
+    configurarSelectorMes();
+    monthSelector.addEventListener('change', loadMonthDifferences);
+    loadMonthDifferences();
+});
+
+// --- Mes elegido ---
+function mesElegido() {
+    const [y, m] = document.getElementById('month-selector').value.split('-').map(Number);
+    return { year: y, month: m };
+}
+function fijarMes(year, month, avisar = true) {
+    const d = new Date(year, month - 1, 1);
+    const sel = document.getElementById('month-selector');
+    sel.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    mostrarMes();
+    if (avisar) sel.dispatchEvent(new Event('change'));
+}
+function mostrarMes() {
+    const { year, month } = mesElegido();
+    document.getElementById('mp-mes-texto').textContent = MESES[month - 1] + ' ' + year;
+    const hoy = new Date();
+    const esActual = year === hoy.getFullYear() && month === hoy.getMonth() + 1;
+    document.getElementById('mes-actual').style.display = esActual ? 'inline-block' : 'none';
+    document.getElementById('ir-mes-actual').style.display = esActual ? 'none' : 'inline-block';
+}
+
+// --- Selector de mes: flechas y grilla de 12 meses ---
+function configurarSelectorMes() {
+    const pop = document.getElementById('mp-pop');
+    const btn = document.getElementById('mp-mes');
+    let anioVisto = null;
+
+    function dibujar() {
+        const { year, month } = mesElegido();
+        const hoy = new Date();
+        let html = '<div class="mp-cab"><button type="button" class="mp-nav" data-n="-1">&#8249;</button><span>' + anioVisto + '</span><button type="button" class="mp-nav" data-n="1">&#8250;</button></div><div class="mp-meses">';
+        MESES_CORTOS.forEach((n, i) => {
+            const cls = (anioVisto === year && i + 1 === month ? ' sel' : '') + (anioVisto === hoy.getFullYear() && i === hoy.getMonth() ? ' actual' : '');
+            html += '<button type="button" class="mp-op' + cls + '" data-m="' + (i + 1) + '">' + n + '</button>';
+        });
+        pop.innerHTML = html + '</div>';
+        pop.querySelectorAll('.mp-nav').forEach(b => b.onclick = () => { anioVisto += Number(b.dataset.n); dibujar(); });
+        pop.querySelectorAll('.mp-op').forEach(b => b.onclick = () => { fijarMes(anioVisto, Number(b.dataset.m)); cerrar(); });
+    }
+    function abrir() { anioVisto = mesElegido().year; dibujar(); pop.classList.add('visible'); btn.classList.add('abierto'); }
+    function cerrar() { pop.classList.remove('visible'); btn.classList.remove('abierto'); }
+
+    btn.onclick = (e) => { e.stopPropagation(); pop.classList.contains('visible') ? cerrar() : abrir(); };
+    document.getElementById('mp-anterior').onclick = () => { const { year, month } = mesElegido(); fijarMes(year, month - 1); cerrar(); };
+    document.getElementById('mp-siguiente').onclick = () => { const { year, month } = mesElegido(); fijarMes(year, month + 1); cerrar(); };
+    document.getElementById('ir-mes-actual').onclick = () => { const h = new Date(); fijarMes(h.getFullYear(), h.getMonth() + 1); cerrar(); };
+    pop.addEventListener('click', e => e.stopPropagation());
+    document.addEventListener('click', cerrar);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+}
+
+// --- Totales de los 12 meses del año ---
+async function cargarAnio(year) {
+    const { month } = mesElegido();
+    document.getElementById('anio-titulo').textContent = year;
+    const lista = document.getElementById('anio-lista');
+
+    if (!cacheAnio[year]) {
+        lista.innerHTML = '<li class="anio-mes"><span class="no-data">Cargando...</span></li>';
+        const totales = [];
+        for (let m = 1; m <= 12; m++) {
+            try {
+                const r = await ipcRenderer.invoke('get-diferencias-mensuales', { year, month: m });
+                const datos = (r && r.success && r.data) ? r.data : [];
+                totales.push(datos.length ? datos.reduce((t, d) => t + calculateDifference(d), 0) : null);
+            } catch (e) {
+                totales.push(null);
+            }
+        }
+        cacheAnio[year] = totales;
+    }
+    const totales = cacheAnio[year];
+    lista.innerHTML = '';
+    let totalAnio = 0, hayDatos = false;
+    totales.forEach((t, i) => {
+        const li = document.createElement('li');
+        li.className = 'anio-mes' + (i + 1 === month ? ' sel' : '');
+        li.innerHTML = '<span class="nombre">' + MESES[i] + '</span><span class="valor">' + (t === null ? '<span class="no-data">-</span>' : formatCurrency(t)) + '</span>';
+        li.onclick = () => fijarMes(year, i + 1);
+        lista.appendChild(li);
+        if (t !== null) { totalAnio += t; hayDatos = true; }
+    });
+    document.getElementById('anio-total').innerHTML = hayDatos ? formatCurrency(totalAnio) : '<span class="no-data">-</span>';
+}
+
+async function loadMonthDifferences() {
+    const monthValue = document.getElementById('month-selector').value;
+    if (!monthValue) return;
+    mostrarMes();
+
+    const [year, month] = monthValue.split('-').map(Number);
+    const tbody = document.getElementById('diferencias-tbody');
+    tbody.innerHTML = ''; // Limpiar la tabla
+
+    try {
+        // Una sola llamada al backend para todo el mes.
+        const resultado = await ipcRenderer.invoke('get-diferencias-mensuales', { year, month });
+        if (!resultado.success) throw new Error(resultado.error);
+
+        const diferenciasDelMes = resultado.data;
+        // Convertimos el array en un mapa para buscar fácilmente por día
+        const mapaDiferencias = new Map(diferenciasDelMes.map(item => [new Date(item.fecha + 'T00:00:00').getDate(), item]));
+
+        const daysInMonth = new Date(year, month, 0).getDate();
+        let monthlyTotalDifference = 0;
+        let diasSobra = 0, diasExacto = 0, diasFalta = 0;
+        let filas = '';
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            let displayValue = '<span class="no-data">Sin datos</span>';
+            if (mapaDiferencias.has(day)) {
+                const dailyDifference = calculateDifference(mapaDiferencias.get(day));
+                monthlyTotalDifference += dailyDifference;
+                if (Math.abs(dailyDifference) < 0.01) diasExacto++;
+                else if (dailyDifference < 0) diasFalta++;
+                else diasSobra++;
+                displayValue = formatCurrency(dailyDifference);
+            }
+            const sem = new Date(year, month - 1, day).getDay();
+            filas += '<tr' + (sem === 0 || sem === 6 ? ' class="finde"' : '') + '>'
+                   + '<td><span class="dia"><span class="dia-num">' + day + '</span><span class="dia-sem">' + DIAS_SEM[sem] + '</span></span></td>'
+                   + '<td>' + displayValue + '</td></tr>';
+        }
+        tbody.innerHTML = filas;
+
+        // Cuadro del total del mes
+        const summaryBox = document.getElementById('total-summary');
+        document.getElementById('total-mensual').innerHTML = formatCurrency(monthlyTotalDifference, true);
+        document.getElementById('dias-sobra').textContent = diasSobra;
+        document.getElementById('dias-exacto').textContent = diasExacto;
+        document.getElementById('dias-falta').textContent = diasFalta;
+
+        if (Math.abs(monthlyTotalDifference) < 0.01) {
+            summaryBox.style.background = 'linear-gradient(to right, rgb(var(--fondo-luz2)), rgb(var(--fondo-luz)), rgb(var(--fondo-luz2)))';
+        } else if (monthlyTotalDifference < 0) {
+            summaryBox.style.background = 'linear-gradient(to right, #590808, #bb0e0e, #590808)';
+        } else {
+            summaryBox.style.background = 'linear-gradient(to right, #1e6100, #3a8a1f, #1e6100)';
+        }
+
+    } catch (error) {
+        console.error("Error al cargar las diferencias del mes:", error);
+        tbody.innerHTML = `<tr><td colspan="2" style="color: red;">Error al cargar los datos.</td></tr>`;
+    }
+
+    cargarAnio(year);
+}
+
+function parseValue(value) {
+    if (value === null || value === undefined) return 0;
+    if (typeof value === 'number') return value;
+    if (typeof value === 'string') {
+        const cleaned = value.replace(/\./g, '').replace(',', '.');
+        return parseFloat(cleaned) || 0;
+    }
+    return 0;
+}
+
+function calculateDifference(data) {
+    // Los nombres de los campos deben coincidir con los que vienen del backend
+    const cambio = parseValue(data.cambio);
+    const venta = parseValue(data.venta);
+    const pagos = parseValue(data.pagos);
+    const premiosNoPagos = parseValue(data['premios-no-pagos']); // Campo calculado del backend
+    const efectivoCentro = parseValue(data.efectivo_centro);
+    const premiosOficial = parseValue(data.premios_oficial_dia); // Premios que mandó el agente oficial
+
+    const fiados = parseValue(data.fiados);
+    const premiosPagados = parseValue(data.premios_pagados);
+    const gastos = parseValue(data.gastos);
+    const retiros = parseValue(data.retiros); // Retiros de saldo en efectivo
+    const transferencias = parseValue(data.transferencias);
+    const pagosAlCentro = parseValue(data.pagos_al_centro);
+
+    const efectivo = parseValue(data.efectivo);
+
+    const totalIngresos = cambio + venta + pagos + premiosNoPagos + premiosOficial + efectivoCentro + parseValue(data.extras_ingresos); // extras: botón "+" de la Caja
+    const totalEgresos = fiados + premiosPagados + gastos + retiros + transferencias + pagosAlCentro + parseValue(data.extras_egresos);
+    const totalCalculado = totalIngresos - totalEgresos;
+
+    return efectivo - totalCalculado;
+}
+
+function formatCurrency(numero, isTotal = false) {
+    const formatted = numero.toLocaleString('es-AR', {
+        style: 'currency', currency: 'ARS',
+        minimumFractionDigits: 2, maximumFractionDigits: 2
+    });
+    if (isTotal) return formatted;
+    if (Math.abs(numero) < 0.01) return `<span class="exacto">${formatted}</span>`;
+    if (numero < 0) return `<span class="falta">${formatted}</span>`;
+    return `<span class="sobra">${formatted}</span>`;
+}
+</script>
+<div style="position: fixed; bottom: 10px; right: 15px; color: rgba(255,255,255,0.6); font-size: 12px; font-family: 'Segoe UI';">
+    Creado por Alejandro Barba, 2025.
+</div>
+</body>
+</html>
