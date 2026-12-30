@@ -1,0 +1,562 @@
+{
+ "sorteos": [
+  {
+   "sorteo": 5314,
+   "fecha": "2026-12-23",
+   "hora": "21:00",
+   "tipo": "ordinaria",
+   "premios": [
+    {
+     "ubicacion": 1,
+     "numero": "37674",
+     "premio": 10000000
+    },
+    {
+     "ubicacion": 2,
+     "numero": "07187",
+     "premio": 1000000
+    },
+    {
+     "ubicacion": 3,
+     "numero": "48108",
+     "premio": 500000
+    },
+    {
+     "ubicacion": 4,
+     "numero": "45205",
+     "premio": 300000
+    },
+    {
+     "ubicacion": 5,
+     "numero": "18612",
+     "premio": 200000
+    },
+    {
+     "ubicacion": 6,
+     "numero": "41588",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 7,
+     "numero": "30613",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 8,
+     "numero": "46265",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 9,
+     "numero": "11156",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 10,
+     "numero": "15776",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 11,
+     "numero": "01007",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 12,
+     "numero": "03752",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 13,
+     "numero": "32416",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 14,
+     "numero": "30130",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 15,
+     "numero": "45728",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 16,
+     "numero": "11036",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 17,
+     "numero": "34110",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 18,
+     "numero": "31448",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 19,
+     "numero": "20480",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 20,
+     "numero": "27710",
+     "premio": 100000
+    }
+   ],
+   "caducidad": "2027-01-22",
+   "progresion": {
+    "numero": 11
+   },
+   "terminaciones": [
+    {
+     "numero": "7674",
+     "premio": 100000
+    },
+    {
+     "numero": "674",
+     "premio": 30000
+    },
+    {
+     "numero": "74",
+     "premio": 5000
+    },
+    {
+     "numero": "4",
+     "premio": 1200
+    },
+    {
+     "numero": "87",
+     "premio": 1200
+    },
+    {
+     "numero": "08",
+     "premio": 1200
+    }
+   ]
+  },
+  {
+   "sorteo": 5313,
+   "fecha": "2026-12-16",
+   "hora": "21:00",
+   "tipo": "ordinaria",
+   "premios": [
+    {
+     "ubicacion": 1,
+     "numero": "07677",
+     "premio": 10000000
+    },
+    {
+     "ubicacion": 2,
+     "numero": "17792",
+     "premio": 1000000
+    },
+    {
+     "ubicacion": 3,
+     "numero": "08724",
+     "premio": 500000
+    },
+    {
+     "ubicacion": 4,
+     "numero": "29294",
+     "premio": 300000
+    },
+    {
+     "ubicacion": 5,
+     "numero": "16392",
+     "premio": 200000
+    },
+    {
+     "ubicacion": 6,
+     "numero": "49956",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 7,
+     "numero": "15311",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 8,
+     "numero": "21351",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 9,
+     "numero": "15900",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 10,
+     "numero": "19472",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 11,
+     "numero": "08858",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 12,
+     "numero": "43523",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 13,
+     "numero": "28783",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 14,
+     "numero": "19409",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 15,
+     "numero": "02495",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 16,
+     "numero": "50078",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 17,
+     "numero": "21901",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 18,
+     "numero": "07429",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 19,
+     "numero": "24024",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 20,
+     "numero": "02827",
+     "premio": 100000
+    }
+   ],
+   "caducidad": "2027-01-15",
+   "progresion": {
+    "numero": 11
+   },
+   "terminaciones": [
+    {
+     "numero": "7677",
+     "premio": 100000
+    },
+    {
+     "numero": "677",
+     "premio": 30000
+    },
+    {
+     "numero": "77",
+     "premio": 5000
+    },
+    {
+     "numero": "7",
+     "premio": 1200
+    },
+    {
+     "numero": "92",
+     "premio": 1200
+    },
+    {
+     "numero": "24",
+     "premio": 1200
+    }
+   ]
+  },
+  {
+   "sorteo": 5312,
+   "fecha": "2026-12-09",
+   "hora": "21:00",
+   "tipo": "ordinaria",
+   "premios": [
+    {
+     "ubicacion": 1,
+     "numero": "11146",
+     "premio": 10000000
+    },
+    {
+     "ubicacion": 2,
+     "numero": "33646",
+     "premio": 1000000
+    },
+    {
+     "ubicacion": 3,
+     "numero": "04880",
+     "premio": 500000
+    },
+    {
+     "ubicacion": 4,
+     "numero": "14733",
+     "premio": 300000
+    },
+    {
+     "ubicacion": 5,
+     "numero": "28536",
+     "premio": 200000
+    },
+    {
+     "ubicacion": 6,
+     "numero": "03708",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 7,
+     "numero": "32411",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 8,
+     "numero": "22083",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 9,
+     "numero": "40082",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 10,
+     "numero": "24736",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 11,
+     "numero": "27094",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 12,
+     "numero": "48668",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 13,
+     "numero": "25603",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 14,
+     "numero": "45280",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 15,
+     "numero": "25218",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 16,
+     "numero": "40761",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 17,
+     "numero": "38775",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 18,
+     "numero": "13209",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 19,
+     "numero": "46732",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 20,
+     "numero": "19388",
+     "premio": 100000
+    }
+   ],
+   "caducidad": "2027-01-08",
+   "progresion": {
+    "numero": 4
+   },
+   "terminaciones": [
+    {
+     "numero": "1146",
+     "premio": 100000
+    },
+    {
+     "numero": "146",
+     "premio": 30000
+    },
+    {
+     "numero": "46",
+     "premio": 5000
+    },
+    {
+     "numero": "6",
+     "premio": 1200
+    },
+    {
+     "numero": "46",
+     "premio": 1200
+    },
+    {
+     "numero": "80",
+     "premio": 1200
+    }
+   ]
+  },
+  {
+   "sorteo": 5311,
+   "fecha": "2026-12-02",
+   "hora": "21:00",
+   "tipo": "ordinaria",
+   "premios": [
+    {
+     "ubicacion": 1,
+     "numero": "03952",
+     "premio": 10000000
+    },
+    {
+     "ubicacion": 2,
+     "numero": "06167",
+     "premio": 1000000
+    },
+    {
+     "ubicacion": 3,
+     "numero": "36301",
+     "premio": 500000
+    },
+    {
+     "ubicacion": 4,
+     "numero": "02763",
+     "premio": 300000
+    },
+    {
+     "ubicacion": 5,
+     "numero": "21428",
+     "premio": 200000
+    },
+    {
+     "ubicacion": 6,
+     "numero": "08221",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 7,
+     "numero": "33264",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 8,
+     "numero": "14086",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 9,
+     "numero": "30711",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 10,
+     "numero": "06220",
+     "premio": 150000
+    },
+    {
+     "ubicacion": 11,
+     "numero": "14039",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 12,
+     "numero": "49902",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 13,
+     "numero": "32444",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 14,
+     "numero": "05561",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 15,
+     "numero": "04838",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 16,
+     "numero": "33164",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 17,
+     "numero": "27208",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 18,
+     "numero": "18419",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 19,
+     "numero": "27049",
+     "premio": 100000
+    },
+    {
+     "ubicacion": 20,
+     "numero": "25299",
+     "premio": 100000
+    }
+   ],
+   "caducidad": "2027-01-01",
+   "progresion": {
+    "numero": 4
+   },
+   "terminaciones": [
+    {
+     "numero": "3952",
+     "premio": 100000
+    },
+    {
+     "numero": "952",
+     "premio": 30000
+    },
+    {
+     "numero": "52",
+     "premio": 5000
+    },
+    {
+     "numero": "2",
+     "premio": 1200
+    },
+    {
+     "numero": "67",
+     "premio": 1200
+    },
+    {
+     "numero": "01",
+     "premio": 1200
+    }
+   ]
+  }
+ ],
+ "proximo": {
+  "sorteo": 5315,
+  "fecha": "2026-12-30",
+  "hora": null
+ },
+ "actualizado": "2026-12-30T13:38:10.003Z"
+}
