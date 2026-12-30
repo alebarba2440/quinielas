@@ -262,11 +262,14 @@ body.cargando #volverQ { visibility: hidden; }
 #swCel a { display: inline-block; padding: 9px 12px; font-size: 12px; font-size: min(12px, 3.1vw); line-height: 18px; font-weight: 900; letter-spacing: .05em; color: #e5e7eb; text-decoration: none; -webkit-border-radius: 999px; border-radius: 999px; }
 #swCel a.si { background: #c4161c; color: #fff; }
 body.celParado #volverQ { display: none; }
-#irIni { display: inline-block; font-size: .55em; line-height: normal; padding: .3em .6em; margin-right: .5em; vertical-align: top; background: #c4161c; border: 2px solid #c4161c; -webkit-border-radius: .6em; border-radius: .6em; }
+#irIni { display: inline-block; font-size: .55em; padding: .3em .6em; margin-right: .5em; background: #c4161c; border: 2px solid #c4161c; -webkit-border-radius: .6em; border-radius: .6em; }
+#irIni, #irQuin { line-height: 1.36em; }
 #irIni:focus { border-color: #ffd35c; outline: none; }
-#irIni img { height: 1.05em; width: auto; border: 0; vertical-align: -.15em; }
-#swCel a#swIni { padding-left: 11px; padding-right: 9px; } #swIni img { height: 15px; width: auto; border: 0; vertical-align: -2px; }
-@media (max-width: 400px) { #swCel a { padding-left: 9px; padding-right: 9px; } }
+#irIni img { height: 1em; width: auto; border: 0; vertical-align: -.14em; }
+/* celular (30/12, pedido): la casita al lado del logo, con las mismas medidas que en quinielas (#casita). La ubica logoH() */
+#casaCel { display: none; position: absolute; z-index: 40; width: 36px; height: 36px; line-height: 34px; font-size: 16px; text-align: center; background: #c4161c; -webkit-border-radius: 14px 3px 14px 3px; border-radius: 14px 3px 14px 3px; }
+#casaCel img { height: 17px; width: auto; border: 0; vertical-align: middle; }
+body.conCasita #swCel a { padding-left: 8px; padding-right: 8px; }
 @media (max-width: 760px) { #irIni { position: fixed; top: 10px; right: 146px; z-index: 40; font-size: 14px; padding: 8px 11px; margin: 0; } }
 /* pestañas de juego (15/12): como las de /tv. ▶ = rota sola (al entrar); tocar un juego lo deja fijo hasta tocar ▶ */
 #pestJ { font-size: .55em; white-space: nowrap; }
@@ -320,11 +323,12 @@ body.cargando #juegoCentro, body.cargando .vista, body.cargando #logoH { visibil
 </head>
 <body class="cargando">
 <div id="logoH" style="display:none"><img id="logoHimg" src="logo-bertolini.png" onerror="var n=+(this.getAttribute('data-r')||0);if(n<5){this.setAttribute('data-r',n+1);var i=this,s=i.getAttribute('data-s')||i.src;i.setAttribute('data-s',s);setTimeout(function(){i.src=s+(s.indexOf('?')<0?'?':'&')+'r='+(n+1);},3000);}" alt="Bertolini, Agencia Oficial 6310/000"></div>
-<div id="swCel"><a href="/" id="swIni" title="Ir al inicio" style="display:none"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADoAAAAyCAMAAAA6Njh3AAAAYFBMVEX///8AAAD///////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAk2V76AAAAIHRSTlP+AEUxC82Sr3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAChjhtwAAACmSURBVHja7dRBDsIwDAXRoXHd3P/EgBCoTWzHYcOC/G30VmOFWzDV6BX/SQ445BsqO4/tMk9fMrIeLXxW5ujGadsMvUjPmrTSrCapKN1UMvSZs58RGC9Kuz4SfpTWlpj6sg9MFKXd5tPKYNWjynBqUjtKEIlRFD8Sk/JkSURxIjEv35ZETicwmZx2YFI5zcDkclqBSZ6vcciL/hkt3ie56KKL/oreAcqoBtysWkF5AAAAAElFTkSuQmCC" alt="Inicio"></a><a href="#" onclick="return irQuinCel()">QUINIELAS</a><a class="si" href="#" onclick="return false">POCEADOS</a></div>
+<a href="/" id="casaCel" title="Ir al inicio"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADoAAAAyCAMAAAA6Njh3AAAAYFBMVEX///8AAAD///////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAk2V76AAAAIHRSTlP+AEUxC82Sr3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAChjhtwAAACmSURBVHja7dRBDsIwDAXRoXHd3P/EgBCoTWzHYcOC/G30VmOFWzDV6BX/SQ445BsqO4/tMk9fMrIeLXxW5ujGadsMvUjPmrTSrCapKN1UMvSZs58RGC9Kuz4SfpTWlpj6sg9MFKXd5tPKYNWjynBqUjtKEIlRFD8Sk/JkSURxIjEv35ZETicwmZx2YFI5zcDkclqBSZ6vcciL/hkt3ie56KKL/oreAcqoBtysWkF5AAAAAElFTkSuQmCC" alt="Inicio"></a>
+<div id="swCel"><a href="#" onclick="return irQuinCel()">QUINIELAS</a><a class="si" href="#" onclick="return false">POCEADOS</a></div>
 <div id="volverQ"><a href="/" id="irIni" title="Ir al inicio" style="display:none"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADoAAAAyCAMAAAA6Njh3AAAAYFBMVEX///8AAAD///////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAk2V76AAAAIHRSTlP+AEUxC82Sr3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAChjhtwAAACmSURBVHja7dRBDsIwDAXRoXHd3P/EgBCoTWzHYcOC/G30VmOFWzDV6BX/SQ445BsqO4/tMk9fMrIeLXxW5ujGadsMvUjPmrTSrCapKN1UMvSZs58RGC9Kuz4SfpTWlpj6sg9MFKXd5tPKYNWjynBqUjtKEIlRFD8Sk/JkSURxIjEv35ZETicwmZx2YFI5zcDkclqBSZ6vcciL/hkt3ie56KKL/oreAcqoBtysWkF5AAAAAElFTkSuQmCC" alt="Inicio"></a><a href="#" id="irQuin" onclick="return irQuinielas()">&#8249; QUINIELAS</a></div>
 <script type="text/javascript">
 // (30/12, pedido) casita para volver a la principal: solo en las webs oficiales, no en las páginas de agencia (/<agencia>/...)
-if (/^(www\.)?mundoquiniela\.com$/i.test(location.hostname) && /^\/(quinielas|q6|tv|tv1|tv2)?(\/(index\.php)?)?$|^\/principal\//.test(location.pathname)) { document.getElementById('irIni').style.display = ''; document.getElementById('swIni').style.display = ''; }
+if (/^(www\.)?mundoquiniela\.com$/i.test(location.hostname) && /^\/(quinielas|q6|tv|tv1|tv2)?(\/(index\.php)?)?$|^\/principal\//.test(location.pathname)) { document.getElementById('irIni').style.display = ''; document.body.className += ' conCasita'; }
 </script>
 <table id="cab"><tr>
   <td style="width:7em"><img id="logo" src="logo-bertolini.png" onerror="var n=+(this.getAttribute('data-r')||0);if(n<5){this.setAttribute('data-r',n+1);var i=this,s=i.getAttribute('data-s')||i.src;i.setAttribute('data-s',s);setTimeout(function(){i.src=s+(s.indexOf('?')<0?'?':'&')+'r='+(n+1);},3000);}" alt=""></td>
@@ -1396,6 +1400,8 @@ function logoH() {
   var sw = el('swCel'), cel = parado && hu0 && hu0.offsetHeight;
   if (sw) {
     sw.style.display = cel ? 'block' : 'none';
+    var casa = /\bconCasita\b/.test(document.body.className) ? el('casaCel') : null;
+    if (casa) casa.style.display = cel ? 'block' : 'none';
     var bc = document.body.className.replace(/\s*\bcelParado\b/, '') + (cel ? ' celParado' : '');
     if (bc !== document.body.className) document.body.className = bc;
   }
@@ -1409,10 +1415,11 @@ function logoH() {
         v1.style.marginTop = ((parseFloat(v1.style.marginTop) || 0) - d1) + 'px';   // puede quedar negativo: el Brinco trae más aire arriba
         ubicarLogo();
       }
-      var pr = im1.naturalWidth && im1.naturalHeight ? im1.naturalWidth / im1.naturalHeight : 1.0309, wL = Math.min(Math.round(hL * pr), Math.round((ancho - 32) * .41), sw.offsetLeft - 24), hI = Math.round(wL / pr);
+      var pr = im1.naturalWidth && im1.naturalHeight ? im1.naturalWidth / im1.naturalHeight : 1.0309, wL = Math.min(Math.round(hL * pr), Math.round((ancho - 32) * .41), sw.offsetLeft - (casa ? 64 : 24)), hI = Math.round(wL / pr);
       lc.style.textAlign = 'left'; lc.style.left = '16px'; lc.style.top = Math.round(10 + (hL - hI) / 2) + 'px'; lc.style.width = wL + 'px'; lc.style.display = 'block';
       im1.style.width = wL + 'px'; im1.style.height = hI + 'px';
       sw.style.top = Math.round(10 + (hL - sw.offsetHeight) / 2) + 'px';
+      if (casa) { casa.style.left = (16 + wL + 6) + 'px'; casa.style.top = Math.round(10 + (hL - 36) / 2) + 'px'; }
     }
   } else if (alto > ancho * 1.1 && hu0 && hu0.offsetHeight) {
     // Tablet parada: sobra lugar arriba; el bolillero va centrado arriba del logo del juego, sin pisarlo

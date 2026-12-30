@@ -49,6 +49,7 @@
     <label class="tema-select" title="Elegir estilo"><span>Estilo</span><select id="selTema" aria-label="Elegir estilo"><option value="">Celeste (actual)</option><option value="noche-y-oro">Noche y oro</option><option value="verde-mesa">Verde mesa</option><option value="claro-limpio">Claro limpio</option><option value="rojo-y-negro">Rojo y negro</option><option value="celeste-y-negro">Celeste y negro</option><option value="grafito-neon">Grafito neón</option><option value="atardecer">Atardecer</option><option value="aurora">Aurora</option><option value="negro-y-oro">Negro y oro</option><option value="bandera">Bandera</option><option value="oceano">Océano</option><option value="galaxia">Galaxia</option></select></label>
     <div class="logo">AGENCIA BERTOLINI</div>
     <div class="logo-movil marca-logo" role="img" aria-label="Bertolini, Agencia Oficial 6310/000"><img src="logo-bertolini-sp.png" alt=""><div class="marca-txt"><b>BERTOLINI</b><span>AGENCIA OFICIAL 6310/000</span></div></div>
+    <a class="casita" id="casita" title="Ir al inicio" hidden><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADoAAAAyCAMAAAA6Njh3AAAAYFBMVEX///8AAAD///////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAk2V76AAAAIHRSTlP+AEUxC82Sr3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAChjhtwAAACmSURBVHja7dRBDsIwDAXRoXHd3P/EgBCoTWzHYcOC/G30VmOFWzDV6BX/SQ445BsqO4/tMk9fMrIeLXxW5ujGadsMvUjPmrTSrCapKN1UMvSZs58RGC9Kuz4SfpTWlpj6sg9MFKXd5tPKYNWjynBqUjtKEIlRFD8Sk/JkSURxIjEv35ZETicwmZx2YFI5zcDkclqBSZ6vcciL/hkt3ie56KKL/oreAcqoBtysWkF5AAAAAElFTkSuQmCC" alt="Inicio"></a><script>/* (30/12, pedido) casita para volver a la principal: solo en las webs oficiales, no en las páginas de agencia (/<agencia>/...) */if (/^(www\.)?mundoquiniela\.com$/i.test(location.hostname) && /^\/(quinielas|q6|tv|tv1|tv2)?(\/(index\.php)?)?$|^\/principal\//.test(location.pathname)) { var cas = document.getElementById('casita'); cas.href = location.protocol + '//' + location.host + '/'; cas.hidden = false; document.documentElement.classList.add('con-casita'); }</script>
     <nav class="mq-sw" aria-label="Quinielas o poceados"><a class="si" href="#" onclick="return false">QUINIELAS</a><a href="#" onclick="irPoceados(); return false">POCEADOS</a></nav>
   </div>
 </header>
@@ -74,7 +75,7 @@
       <select id="selDia" aria-label="Elegir día"></select>
       <input type="date" id="otraFecha" aria-label="Otra fecha">
     </label>
-    <div class="barra-filtros"><a class="casita" id="casita" title="Ir al inicio" hidden><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADoAAAAyCAMAAAA6Njh3AAAAYFBMVEX///8AAAD///////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAk2V76AAAAIHRSTlP+AEUxC82Sr3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAChjhtwAAACmSURBVHja7dRBDsIwDAXRoXHd3P/EgBCoTWzHYcOC/G30VmOFWzDV6BX/SQ445BsqO4/tMk9fMrIeLXxW5ujGadsMvUjPmrTSrCapKN1UMvSZs58RGC9Kuz4SfpTWlpj6sg9MFKXd5tPKYNWjynBqUjtKEIlRFD8Sk/JkSURxIjEv35ZETicwmZx2YFI5zcDkclqBSZ6vcciL/hkt3ie56KKL/oreAcqoBtysWkF5AAAAAElFTkSuQmCC" alt="Inicio"></a><script>/* (30/12, pedido) casita para volver a la principal: solo en las webs oficiales, no en las páginas de agencia (/<agencia>/...) */if (/^(www\.)?mundoquiniela\.com$/i.test(location.hostname) && /^\/(quinielas|q6|tv|tv1|tv2)?(\/(index\.php)?)?$|^\/principal\//.test(location.pathname)) { var cas = document.getElementById('casita'); cas.href = location.protocol + '//' + location.host + '/'; cas.hidden = false; }</script><nav class="sorteos" id="sorteos" aria-label="Elegir sorteo"></nav></div>
+    <div class="barra-filtros"><nav class="sorteos" id="sorteos" aria-label="Elegir sorteo"></nav></div>
   </div>
   <p class="aviso-dia" id="aviso" hidden></p>
   <div class="titulo-sorteo"><div class="reloj-actual" id="relojActual" aria-label="Hora actual"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span id="relojHora"></span></div><div class="fila-titulo"><h2 id="tituloSorteo"></h2><span class="hora-turno" id="horaTurno"></span></div>
@@ -1531,10 +1532,15 @@ setInterval(() => { leerCalendario().then(() => { if (!fechaElegidaAMano) cargar
 .casita { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-flex: none; flex: none; padding: 0 10px; margin-right: 6px; border-radius: 14px 3px 14px 3px; background: #c4161c; text-decoration: none; }
 .casita[hidden] { display: none; }
 .casita-tab { display: none; }
-@media (min-width: 761px) and (max-width: 1000px) { html body #casita:not([hidden]) ~ #sorteos { gap: 4px !important; } }
-@media (min-width: 761px) { #casita { display: none; } #sorteos .casita-tab { display: -webkit-flex; display: flex; -webkit-justify-content: center; justify-content: center; margin: 0; padding: 0 4px; } #casita:not([hidden]) ~ #sorteos { grid-template-columns: .7fr repeat(5, 1fr) 1.5fr; } }
+@media (min-width: 761px) and (max-width: 1000px) { html.con-casita body #sorteos { gap: 4px !important; } }
+@media (min-width: 761px) { #casita { display: none; } #sorteos .casita-tab { display: -webkit-flex; display: flex; -webkit-justify-content: center; justify-content: center; margin: 0; padding: 0 4px; } html.con-casita #sorteos { grid-template-columns: .7fr repeat(5, 1fr) 1.5fr; } }
 .casita img { height: 17px; width: auto; display: block; }
-@media (max-width: 760px) { .casita { padding: 0 7px; margin-right: 3px; } .casita img { height: 16px; } #casita ~ .sorteos .sorteo { padding-left: 0; padding-right: 0; } }
+/* celular (30/12, pedido): la casita va al lado del logo; en /tv1 y /tv2 es #casaCel, con las mismas medidas */
+@media (max-width: 760px) {
+  #casita { width: 36px; height: 36px; padding: 0; margin: 30px 6px 0 0; margin-top: calc((min(96px, 25vw) - 36px) / 2); -webkit-justify-content: center; justify-content: center; }
+  html.con-casita .logo-movil.marca-logo { margin-right: 6px; }
+  html.con-casita .mq-sw a { padding-left: 8px; padding-right: 8px; }
+}
 @media print { .casita { display: none !important; } }
 @media print { .mq-sw, .mq-poc { display: none !important; } }
 /* PC (15/12): pestañas abreviadas (PREV PRIM MAT VESP NOCT) y al final POCEADOS */
