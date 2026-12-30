@@ -9,7 +9,7 @@
 //   historial/estado.json    = hasta dónde se llegó con cada fuente (para seguir en la próxima corrida).
 //
 // Fuentes:
-//   1. Los archivos del día que deja el robot (docs/data/AAAA-MM-DD.json, guarda solo 4 días).
+//   1. Los archivos del día que deja el robot (docs/data/AAAA-MM-DD.json, guarda solo 7 días).
 //   2. Lotería de la Ciudad por número de sorteo (resultados-data.php?sorteo=N): trae Ciudad,
 //      Buenos Aires, Santa Fe, Córdoba y Entre Ríos. Va hacia atrás hasta donde llega
 //      (fines de 2020; antes de diciembre de 2023 trae solo la Ciudad) y hacia adelante desde el
