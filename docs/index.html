@@ -41,7 +41,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261211a">
   <link rel="stylesheet" href="temas.css">
-  <style>.pos .num i.mil { font-style: normal; color: #8c8c8c; }</style>
+  <style>.pos .num i.mil { font-style: normal; color: #666; }</style>
   
 </head>
 <body>
@@ -717,7 +717,7 @@ function imprimir() {
       tbody td + td, thead th + th + th{border-left:.15mm solid #b5b5b5}
       tbody tr td:nth-child(2){border-radius:2.5mm 0 0 2.5mm}tbody tr td:last-child{border-radius:0 2.5mm 2.5mm 0}
       tbody tr:nth-child(even) td{background:#fff}
-      .mil{font-style:normal;color:#999}
+      .mil{font-style:normal;color:#777}
       tbody tr:first-child td{font-size:24pt;font-weight:800;background:#e6e6e6}
       footer{margin-top:3mm;font-size:8pt;text-align:center;color:#777}`;
     const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Extracto ${f}</title><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet"><style>${css}</style></head><body>${hojas.join('')}</body></html>`;
