@@ -188,6 +188,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 #propTabla .libre small { display: block; font-weight: 700; color: #ddd; }
 #propTabla .libre a { display: block; color: #fff; text-decoration: none; }
 #propTabla .libre img { display: block; margin: 0 4px 0 0; -webkit-border-radius: 6px; border-radius: 6px; }
+#pestanas a#p_ini img { height: 1em; width: auto; border: 0; vertical-align: -.12em; }
 </style>
 <style type="text/css" id="ajuste"></style>
 </head>
@@ -346,12 +347,15 @@ function pedir(url, ok, mal) {
   x.send(null);
 }
 
+var CASA_IMG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADoAAAAyCAMAAAA6Njh3AAAAYFBMVEX///8AAAD///////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAk2V76AAAAIHRSTlP+AEUxC82Sr3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAChjhtwAAACmSURBVHja7dRBDsIwDAXRoXHd3P/EgBCoTWzHYcOC/G30VmOFWzDV6BX/SQ445BsqO4/tMk9fMrIeLXxW5ujGadsMvUjPmrTSrCapKN1UMvSZs58RGC9Kuz4SfpTWlpj6sg9MFKXd5tPKYNWjynBqUjtKEIlRFD8Sk/JkSURxIjEv35ZETicwmZx2YFI5zcDkclqBSZ6vcciL/hkt3ie56KKL/oreAcqoBtysWkF5AAAAAElFTkSuQmCC';
 var CORTOS = { previa: 'PREV', primera: 'PRIM', matutina: 'MAT', vespertina: 'VESP', nocturna: 'NOCT' };
+// (30/12, pedido) casita para volver a la principal: solo en las webs oficiales, no en las páginas de agencia (/<agencia>/...)
+var CASITA = /^(www\.)?mundoquiniela\.com$/i.test(location.hostname) && /^\/(quinielas|q6|tv|tv1|tv2)?(\/(index\.php)?)?$|^\/principal\//.test(location.pathname);
 function dibujarPestanas() {
-  var html = '';
+  var html = CASITA ? '<td style="width:7%"><a href="/" id="p_ini" title="Ir al inicio"><img src="' + CASA_IMG + '" alt="Inicio"></a></td>' : '';
   for (var i = 0; i < SORTEOS.length; i++) {
     var s = SORTEOS[i];
-    html += '<td style="width:15%"><a href="#" id="p_' + s.id + '"' + (s.id === sorteo ? ' class="activo"' : '') + '>' + (CORTOS[s.id] || s.nombre) + '</a></td>';
+    html += '<td style="width:' + (CASITA ? 14 : 15) + '%"><a href="#" id="p_' + s.id + '"' + (s.id === sorteo ? ' class="activo"' : '') + '>' + (CORTOS[s.id] || s.nombre) + '</a></td>';
   }
   /* (15/12) pestañas abreviadas y al final POCEADOS (va a /tv1) */
   html += '<td style="width:25%"><a href="#" id="p_poc" onclick="irA(\'tv1\'); return false;">POCEADOS &#8250;</a></td>';
