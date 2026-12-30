@@ -837,6 +837,8 @@ function elegir(n) { proximoCambio = new Date().getTime() + tiempoDe(n); if (n !
 // Pestañas de juego (15/12, idea de Alejandro): al entrar está en ▶ (rota sola); tocar un juego lo deja fijo
 // hasta que se toque ▶ otra vez. El que se está viendo mientras rota queda con borde blanco.
 var FIJO = -1;
+// /tv2?j=tk (30/12, los cuadros de la principal): abre en ese juego y queda fijo hasta tocar play
+(function () { var m = /[?&]j=(\w+)/.exec(location.search); for (var i = 0; m && i < NJ; i++) if (CLAVES[i] === m[1]) { vista = i; FIJO = i; } })();
 function marcarJ() {
   var p = el('pestJ'); if (!p) return;
   var a = p.getElementsByTagName('a');
