@@ -224,6 +224,11 @@ html.mq .marca img { height: 84px; }
     mqV.href = /mundoquiniela\.com$/.test(location.hostname) ? location.protocol + '//' + location.host + '/principal' : 'inicio.html'; mqV.textContent = 'Inicio';
     document.title = document.title.replace('Agencia Bertolini', 'Mundo Quiniela');
   }
+  // (30/12, pedido) casita para volver a la principal: solo en las webs oficiales, no en las páginas de agencia (/<agencia>/...)
+  if (/^(www\.)?mundoquiniela\.com$/i.test(location.hostname) && /^\/(quinielas|q6|tv|tv1|tv2)?(\/(index\.php)?)?$|^\/principal\//.test(location.pathname)) {
+    var mqC = document.querySelector('.volver'); mqC.href = location.protocol + '//' + location.host + '/';
+    mqC.innerHTML = '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADoAAAAyCAMAAAA6Njh3AAAAYFBMVEX///8AAAD///////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAk2V76AAAAIHRSTlP+AEUxC82Sr3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAChjhtwAAACmSURBVHja7dRBDsIwDAXRoXHd3P/EgBCoTWzHYcOC/G30VmOFWzDV6BX/SQ445BsqO4/tMk9fMrIeLXxW5ujGadsMvUjPmrTSrCapKN1UMvSZs58RGC9Kuz4SfpTWlpj6sg9MFKXd5tPKYNWjynBqUjtKEIlRFD8Sk/JkSURxIjEv35ZETicwmZx2YFI5zcDkclqBSZ6vcciL/hkt3ie56KKL/oreAcqoBtysWkF5AAAAAElFTkSuQmCC" alt="" style="height:16px;vertical-align:-2px;margin-right:7px">Inicio';
+  }
   </script>
 
   <div class="titulo">
