@@ -2,7 +2,6 @@
 //   Buenos Aires: https://loteria.gba.gob.ar/resultados (solo su lotería, los 5 turnos del día)
 //   Córdoba:      https://www.loteriadecordoba.com.ar/api/sorteos/quiniela?fechaTipoJuego=...&tipoJuego=... (todas menos Oro)
 //   Santa Fe:     https://apps.loteriasantafe.gov.ar/Extractos/paginas/mostrarQuinielaVespertina.xhtml (todas)
-// El servidor de Santa Fe no le responde a GitHub (EE.UU.): se le pide a través de mundoquiniela.com.
 //
 // Cada lector devuelve { jurisdiccion: [20 números] } del turno y la fecha pedidos, solo extractos
 // completos, o {} si todavía no están. Si la fecha de la página no coincide, no devuelve nada.
@@ -100,12 +99,24 @@ function parsearSantaFe(html, fecha) {
   }
   return out;
 }
+const PAGINA_SF = { previa: 'LaPrevia', primera: 'ElPrimero', matutina: 'Matutina', vespertina: 'Vespertina', nocturna: 'Nocturna' };
+// Primero se le pide directo a la Lotería de Santa Fe y, si no contesta, a través de mundoquiniela.com.
 async function santaFe(fecha, turno) {
-  const r = await pedir(`https://mundoquiniela.com/q6/santafe.php?turno=${turno}`, { espera: 20000 });
-  if (r.codigo !== 200) throw new Error(`respondió ${r.codigo}`);
-  // El hosting tiene una protección contra robots que a veces contesta con otra página: se avisa y se espera
-  if (!r.texto.includes('form:sorteoSeleccionado_input')) throw new Error('no llegó el extracto (¿protección del hosting?)');
-  return parsearSantaFe(r.texto, fecha);
+  const intentos = [
+    ['directo', `https://apps.loteriasantafe.gov.ar/Extractos/paginas/mostrarQuiniela${PAGINA_SF[turno]}.xhtml?display=0`, 8000],
+    ['mundoquiniela', `https://mundoquiniela.com/q6/santafe.php?turno=${turno}`, 20000],
+  ];
+  const fallas = [];
+  for (const [nombre, url, espera] of intentos) {
+    try {
+      const r = await pedir(url, { espera });
+      if (r.codigo !== 200) throw new Error(`respondió ${r.codigo}`);
+      // El hosting tiene una protección contra robots que a veces contesta con otra página
+      if (!r.texto.includes('form:sorteoSeleccionado_input')) throw new Error('no llegó el extracto');
+      return parsearSantaFe(r.texto, fecha);
+    } catch (e) { fallas.push(`${nombre}: ${e.message}`); }
+  }
+  throw new Error(fallas.join(' / '));
 }
 
 const FUENTES = { buenosaires: buenosAires, cordoba, santafe: santaFe };
