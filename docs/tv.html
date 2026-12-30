@@ -64,6 +64,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 /* turno en recuadro blanco con letra roja, esquinas chicas arriba y grandes abajo (pedido 1/12, modelo 2) */
 #titulo b.ola { background: #1b1b1b; background: rgba(255,255,255,.07); border: 1px solid #444; border: 1px solid rgba(255,255,255,.22); color: #fff; font-size: 58px; line-height: 67px; padding: 0 26px 0 36px; -webkit-border-radius: 8px 8px 30px 30px; border-radius: 8px 8px 30px 30px; }
 @media (max-height: 800px) { #titulo b.ola { font-size: 40px; line-height: 46px; padding: 0 20px 0 27px; -webkit-border-radius: 6px 6px 22px 22px; border-radius: 6px 6px 22px 22px; } }
+.nums i.mil { font-style: normal; color: #8c8c8c; }
 .nums b.cab i.cf { display: inline-block; font-style: normal; -webkit-transition: -webkit-transform .2s; transition: transform .2s; }
 .nums b.cab { display: inline-block; font-weight: 800; -webkit-transition: -webkit-transform .35s; transition: transform .35s; }
 #crono { position: absolute; right: 18px; top: 50%; margin-top: -31px; text-align: right; font-size: 18px; line-height: 20px; color: #ccc; white-space: nowrap; text-transform: uppercase; letter-spacing: 1px; }
@@ -429,6 +430,15 @@ function olaCifra(x, k) {
 }
 function escala(x, tr) { x.style.webkitTransform = tr; x.style.MozTransform = tr; x.style.msTransform = tr; x.style.transform = tr; }
 
+/* Oro: adelante de sus 3 cifras va, en gris, el millar de Santa Fe del mismo puesto y turno (pedido 30/12).
+   Si Santa Fe todavia no tiene ese numero, queda con 3. La cabeza va cifra por cifra, como la deja la ola. */
+function conMillar(v, sf, p) {
+  if (!sf || !sf[p] || sf[p].length !== 4) return v;
+  var m = sf[p].charAt(0), h = '';
+  if (p !== 0) return '<i class="mil">' + m + '</i>' + v;
+  for (var q = 0; q < v.length; q++) h += '<i class="cf">' + v.charAt(q) + '</i>';
+  return '<i class="cf mil">' + m + '</i>' + h;
+}
 function dibujar() {
   if (!fecha) return;
   menuFechas();
@@ -446,12 +456,13 @@ function dibujar() {
   for (var j = 0; j < jurs.length; j++) {
     var n = numeros(jurs[j].id, s.id) || [];
     /* la Oro se juega a 3 cifras en Santa Fe: solo las ultimas 3 */
+    var sf = jurs[j].id === 'oro' ? (numeros('santafe', s.id) || []) : null;
     if (jurs[j].id === 'oro') { var n3 = []; for (var q3 = 0; q3 < n.length; q3++) n3[q3] = (n[q3] && n[q3].length > 3) ? n[q3].substring(n[q3].length - 3) : n[q3]; n = n3; }
     h += '<td class="carta"><h3 style="background:' + jurs[j].color + '">' + jurs[j].nombre + '</h3><table class="nums">';
     for (var p = 0; p < 10; p++) {
       h += '<tr' + (p % 2 ? ' class="par"' : '') + '>' +
-        '<td class="p' + (p === 0 ? ' uno' : '') + '">' + (p + 1) + '</td><td class="n n1' + (p === 0 ? ' uno' : '') + '"' + celda(jurs[j].id, p, n[p]) + '>' + (n[p] ? (p === 0 ? '<b class="cab">' + n[p] + '</b>' : n[p]) : '&nbsp;') + '</td>' +
-        '<td class="p">' + (p + 11) + '</td><td class="n"' + celda(jurs[j].id, p + 10, n[p + 10]) + '>' + (n[p + 10] || '&nbsp;') + '</td></tr>';
+        '<td class="p' + (p === 0 ? ' uno' : '') + '">' + (p + 1) + '</td><td class="n n1' + (p === 0 ? ' uno' : '') + '"' + celda(jurs[j].id, p, n[p]) + '>' + (n[p] ? (p === 0 ? '<b class="cab">' + conMillar(n[p], sf, p) + '</b>' : conMillar(n[p], sf, p)) : '&nbsp;') + '</td>' +
+        '<td class="p">' + (p + 11) + '</td><td class="n"' + celda(jurs[j].id, p + 10, n[p + 10]) + '>' + (n[p + 10] ? conMillar(n[p + 10], sf, p + 10) : '&nbsp;') + '</td></tr>';
     }
     h += '</table></td>';
   }

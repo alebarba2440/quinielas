@@ -613,6 +613,7 @@ footer { text-align: center; color: rgba(255,255,255,.55); font-size: .8rem; mar
 .col .cab { background: rgba(5,11,24,.7); border: 2px solid #888; color: #fff; padding: 0 0 8px; overflow: hidden; }
 .col .cab small { display: block; color: #fff; font-size: .8rem; padding: 4px 0; margin-bottom: 4px; }
 .col .cab b { font-size: 2.3rem; color: #fff; }
+.cab b .mil { font-style: normal; color: #9aa3b2; }
 .col .c-ciudad { border-color: #f5b800; } .col .c-ciudad small { background: #f5b800; color: #3a2a00; }
 .col .c-provincia { border-color: #00a3b4; } .col .c-provincia small { background: #00a3b4; }
 .col .c-santafe { border-color: #d62839; } .col .c-santafe small { background: #d62839; }
@@ -1059,7 +1060,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     var ORDEN = [['ciudad', 'Ciudad'], ['provincia', 'Buenos Aires'], ['santafe', 'Santa Fe'], ['oro', 'Oro'], ['entrerios', 'Entre Ríos'], ['cordoba', 'Córdoba']];
     for (var i = 0; i < ORDEN.length; i++) {
       var n = ex[ORDEN[i][0]]; if (!n) continue;
-      h += '<div class="cab c-' + ORDEN[i][0] + '"><small>' + ORDEN[i][1] + '</small><b>' + (ORDEN[i][0] === 'oro' ? n[0].slice(-3) : n[0]) + '</b></div>';
+      h += '<div class="cab c-' + ORDEN[i][0] + '"><small>' + ORDEN[i][1] + '</small><b>' + (ORDEN[i][0] === 'oro' ? (ex.santafe && ex.santafe[0] ? '<i class="mil">' + ex.santafe[0].charAt(0) + '</i>' : '') + n[0].slice(-3) : n[0]) + '</b></div>';
     }
     if (!h) return;
     $('cabezasTit').innerHTML = 'Últimas cabezas · ' + nombre(TURNOS, u.t) + ' del ' + fechaLinda(u.f);
@@ -2244,7 +2245,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     var filas = '';
     for (var p = 0; p < 20; p++) {
       filas += '<tr><th>' + (p + 1) + 'º</th>';
-      for (var c = 0; c < cols.length; c++) { var v = cols[c][1][p] || ''; if (cols[c][2] && v.length > 3) v = v.slice(-3); filas += '<td>' + (v || '----') + '</td>'; }
+      for (var c = 0; c < cols.length; c++) { var v = cols[c][1][p] || ''; if (cols[c][2] && v) { var sf = nums(d, 'santafe', t)[p] || ''; v = (sf.length === 4 ? '<i class="mil">' + sf.charAt(0) + '</i>' : '') + v.slice(-3); } filas += '<td>' + (v || '----') + '</td>'; }
       filas += '</tr>';
     }
     var th = ''; for (var c2 = 0; c2 < cols.length; c2++) th += '<th>' + cols[c2][0] + '</th>';
@@ -2366,6 +2367,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
     '.qui tbody td{text-align:center;font-size:21pt;font-weight:700;letter-spacing:1pt;padding:0;height:10.3mm;line-height:1;background:#f3f3f3}' +
     '.qui tbody td+td,.qui thead th+th+th{border-left:.15mm solid #b5b5b5}' +
     '.qui tbody tr td:nth-child(2){border-radius:2.5mm 0 0 2.5mm}.qui tbody tr td:last-child{border-radius:0 2.5mm 2.5mm 0}' +
+    '.qui .mil{font-style:normal;color:#999}' +
     '.qui tbody tr:nth-child(even) td{background:#fff}.qui tbody tr:first-child td{font-size:24pt;font-weight:800;background:#e6e6e6}' +
     'footer{position:absolute;left:0;right:0;bottom:0;font-size:8pt;text-align:center;color:#777}' +
     '.juego{text-align:center;margin:0 0 4mm}.juego img{height:21mm;width:auto;vertical-align:middle}' +

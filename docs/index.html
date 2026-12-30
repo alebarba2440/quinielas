@@ -41,6 +41,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261211a">
   <link rel="stylesheet" href="temas.css">
+  <style>.pos .num i.mil { font-style: normal; color: #8c8c8c; }</style>
   
 </head>
 <body>
@@ -164,6 +165,19 @@ const datos = (jur, s) => leer(resultados, jur, s) || { numeros: vacios(), actua
 const cuenta = (d) => d.numeros.filter(Boolean).length;
 // La Oro (Montevideo) se juega a 3 cifras en Santa Fe: se muestran solo las últimas 3 (pedido 1/12)
 const ver = (jid, n) => (jid === 'oro' && n && n.length > 3 ? n.slice(-3) : n);
+// Adelante de las 3 cifras de la Oro va, en gris, el millar de Santa Fe del mismo puesto y turno (pedido 30/12).
+// Es solo la vista. Si Santa Fe todavía no tiene ese número, la Oro queda con sus 3 cifras.
+const millarOro = (res, jid, s, i, n) => {
+  if (jid !== 'oro' || !n) return '';
+  const d = leer(res, 'santafe', s), v = d && d.numeros && d.numeros[i];
+  return v && v.length === 4 ? v.charAt(0) : '';
+};
+// La cabeza (i = 0) va cifra por cifra, como la deja la ola, para que el millar no pierda el gris
+const verHtml = (res, jid, s, i, n) => {
+  const t = ver(jid, n) || '----', m = millarOro(res, jid, s, i, n);
+  if (!m) return t;
+  return i === 0 ? `<i class="cf mil">${m}</i>` + t.split('').map((c) => `<i class="cf">${c}</i>`).join('') : `<i class="mil">${m}</i>${t}`;
+};
 // Loterías que tienen sorteo en ese turno (la Oro no está en todos)
 // Loterías de un turno en una fecha (por defecto, la que se está mostrando). La Oro no tiene matutina los sábados.
 const esSabado = (f) => !!f && new Date(f + 'T12:00:00Z').getUTCDay() === 6;
@@ -303,7 +317,7 @@ function renderGrilla() {
     $('#grilla').innerHTML = jursDe(sorteoActivo).map((j) => {
       const d = datos(j.id, sorteoActivo);
       const pos = d.numeros.map((n, i) =>
-        `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'}" id="p-${j.id}-${i}"><b>${i + 1}</b><span class="num">${ver(j.id, n) || '----'}</span></div>`).join('');
+        `<div class="pos ${i === 0 ? 'p1' : ''} ${n ? '' : 'vacio'}" id="p-${j.id}-${i}"><b>${i + 1}</b><span class="num">${verHtml(resultados, j.id, sorteoActivo, i, n)}</span></div>`).join('');
       return `<article class="tarjeta" style="${estiloLoteria(j)}">
         <div class="tarjeta-top${etiqueta(d) ? ' con-vivo' : ''}">${MOSTRAR_LOGOS && LOGOS[j.id] ? `<img class="logo-loteria${j.id === 'ciudad' ? ' ancho' : ''}" src="img/loterias/${j.id}.png" alt="">` : ''}<h3>${j.nombre}</h3><span id="et-${j.id}">${etiqueta(d)}</span><i class="punto-oficial${esOficial(d) ? ' si' : ''}" id="ok-${j.id}" title="Resultado oficial"></i></div>
         <div class="posiciones">${pos}</div>
@@ -318,9 +332,12 @@ function renderGrilla() {
       const el = document.getElementById(`p-${j.id}-${i}`);
       if (!el) return;
       const num = el.querySelector('.num');
-      const texto = ver(j.id, n) || '----';
-      if (num.textContent === texto) return;
-      num.textContent = texto;
+      const propio = ver(j.id, n) || '----';
+      const texto = millarOro(resultados, j.id, sorteoActivo, i, n) + propio;
+      const antes = num.textContent;
+      if (antes === texto) return;
+      num.innerHTML = verHtml(resultados, j.id, sorteoActivo, i, n);
+      if (j.id === 'oro' && n && antes.slice(-3) === propio) return; // solo llegó el millar de Santa Fe: sin efecto de número nuevo
       el.classList.toggle('vacio', !n);
       if (n) { el.classList.remove('nuevo'); void el.offsetWidth; el.classList.add('nuevo'); }
     });
@@ -645,7 +662,10 @@ function datosDia(f) {
 }
 function hojaTurno(res, f, s) {
   const jurs = jursDe(s.id, f);
-  const nums = jurs.map((j) => { const d = leer(res, j.id, s.id); return ((d && d.numeros) || vacios()).map((n) => ver(j.id, n)); });
+  const nums = jurs.map((j) => { const d = leer(res, j.id, s.id); return ((d && d.numeros) || vacios()).map((n, i) => {
+    const m = millarOro(res, j.id, s.id, i, n);
+    return (m ? `<i class="mil">${m}</i>` : '') + (ver(j.id, n) || '');
+  }); });
   if (!nums.some((n) => n.some(Boolean))) return '';
   const fechaTxt = new Date(f + 'T12:00:00Z').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   let filas = '';
@@ -697,6 +717,7 @@ function imprimir() {
       tbody td + td, thead th + th + th{border-left:.15mm solid #b5b5b5}
       tbody tr td:nth-child(2){border-radius:2.5mm 0 0 2.5mm}tbody tr td:last-child{border-radius:0 2.5mm 2.5mm 0}
       tbody tr:nth-child(even) td{background:#fff}
+      .mil{font-style:normal;color:#999}
       tbody tr:first-child td{font-size:24pt;font-weight:800;background:#e6e6e6}
       footer{margin-top:3mm;font-size:8pt;text-align:center;color:#777}`;
     const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Extracto ${f}</title><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet"><style>${css}</style></head><body>${hojas.join('')}</body></html>`;
