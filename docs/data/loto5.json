@@ -1,0 +1,123 @@
+{
+ "sorteos": [
+  {
+   "sorteo": 1476,
+   "fecha": "2026-12-26",
+   "numeros": [
+    7,
+    11,
+    22,
+    33,
+    36
+   ],
+   "premios": [
+    {
+     "aciertos": 5,
+     "ganadores": 1,
+     "premio": 50000000
+    },
+    {
+     "aciertos": 4,
+     "ganadores": 44,
+     "premio": 101029.09
+    },
+    {
+     "aciertos": 3,
+     "ganadores": 777,
+     "premio": 5435.03
+    }
+   ]
+  },
+  {
+   "sorteo": 1475,
+   "fecha": "2026-12-19",
+   "numeros": [
+    0,
+    2,
+    3,
+    20,
+    33
+   ],
+   "premios": [
+    {
+     "aciertos": 5,
+     "ganadores": 0,
+     "premio": 0
+    },
+    {
+     "aciertos": 4,
+     "ganadores": 12,
+     "premio": 403020
+    },
+    {
+     "aciertos": 3,
+     "ganadores": 392,
+     "premio": 11720.48
+    }
+   ]
+  },
+  {
+   "sorteo": 1474,
+   "fecha": "2026-12-12",
+   "numeros": [
+    0,
+    1,
+    7,
+    9,
+    21
+   ],
+   "premios": [
+    {
+     "aciertos": 5,
+     "ganadores": 1,
+     "premio": 50000000
+    },
+    {
+     "aciertos": 4,
+     "ganadores": 15,
+     "premio": 323560.8
+    },
+    {
+     "aciertos": 3,
+     "ganadores": 530,
+     "premio": 8699.51
+    }
+   ]
+  },
+  {
+   "sorteo": 1473,
+   "fecha": "2026-12-05",
+   "numeros": [
+    5,
+    20,
+    21,
+    24,
+    34
+   ],
+   "premios": [
+    {
+     "aciertos": 5,
+     "ganadores": 0,
+     "premio": 0
+    },
+    {
+     "aciertos": 4,
+     "ganadores": 12,
+     "premio": 419139
+    },
+    {
+     "aciertos": 3,
+     "ganadores": 385,
+     "premio": 12410.87
+    }
+   ]
+  }
+ ],
+ "proximo": {
+  "sorteo": 1477,
+  "fecha": "2027-01-02",
+  "hora": "22:30",
+  "pozo": 50000000
+ },
+ "actualizado": "2026-12-30T13:38:10.002Z"
+}

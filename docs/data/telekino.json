@@ -1,0 +1,92 @@
+{
+ "sorteos": [
+  {
+   "sorteo": 2460,
+   "fecha": "2026-12-27",
+   "telekino": {
+    "numeros": [
+     1,
+     2,
+     3,
+     6,
+     7,
+     8,
+     10,
+     11,
+     12,
+     13,
+     14,
+     16,
+     17,
+     21,
+     24
+    ],
+    "premios": [
+     {
+      "aciertos": 15,
+      "ganadores": 0,
+      "premio": 1300660624
+     },
+     {
+      "aciertos": 14,
+      "ganadores": 14,
+      "premio": 1256123
+     },
+     {
+      "aciertos": 13,
+      "ganadores": 604,
+      "premio": 87885
+     },
+     {
+      "aciertos": 12,
+      "ganadores": 7258,
+      "premio": 25081
+     }
+    ]
+   },
+   "rekino": {
+    "numeros": [
+     5,
+     6,
+     7,
+     9,
+     11,
+     12,
+     13,
+     14,
+     15,
+     17,
+     18,
+     20,
+     21,
+     23,
+     24
+    ],
+    "premios": [
+     {
+      "aciertos": 14,
+      "ganadores": 18,
+      "premio": 361846
+     }
+    ]
+   },
+   "cartones": {
+    "premio": 4000000,
+    "numeros": [
+     66418,
+     105540,
+     320417,
+     331834,
+     463114
+    ]
+   },
+   "caducidad": "2027-01-18"
+  }
+ ],
+ "proximo": {
+  "sorteo": 2461,
+  "fecha": "2027-01-03",
+  "hora": null
+ },
+ "actualizado": "2026-12-30T13:38:10.000Z"
+}
