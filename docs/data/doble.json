@@ -1,6 +1,19 @@
 {
  "sorteos": [
   {
+   "concurso": 1013,
+   "fecha": "2026-12-29",
+   "premio": 500000,
+   "ticket": "210003044",
+   "sorteoQuiniela": 12957,
+   "turno": "Nocturna",
+   "prescribe": "2027-01-13",
+   "agencia": "07684-014",
+   "localidad": "Rosario, Santa Fe",
+   "direccion": "AMENABAR 5326 LOCAL 1",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01013_29_12_2026_22_20_12.pdf"
+  },
+  {
    "concurso": 1012,
    "fecha": "2026-12-28",
    "premio": 500000,
@@ -181,20 +194,7 @@
    "localidad": "Rosario, Santa Fe",
    "direccion": "BV. BOUCHARD 2808",
    "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00999_11_12_2026_21_58_54.pdf"
-  },
-  {
-   "concurso": 998,
-   "fecha": "2026-12-10",
-   "premio": 500000,
-   "ticket": "210037403",
-   "sorteoQuiniela": 12942,
-   "turno": "Nocturna",
-   "prescribe": "2026-12-28",
-   "agencia": "06474-000",
-   "localidad": "Santa Fe, Santa Fe",
-   "direccion": "RUTA 1 - KM. 2.5 1",
-   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00998_10_12_2026_21_54_57.pdf"
   }
  ],
- "actualizado": "2026-12-29T07:55:49.366Z"
+ "actualizado": "2026-12-30T07:41:52.488Z"
 }
