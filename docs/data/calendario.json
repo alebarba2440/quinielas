@@ -1,7 +1,8 @@
 {
   "nota": "Excepciones al horario normal (lunes a sábado 10:15, 12:00, 15:00, 18:00 y 21:00). sinSorteos: días sin quiniela. especiales: días con otros turnos u horarios (solo los turnos listados). Fuente: cronograma mensual de Lotería de la Provincia (loteria.gba.gob.ar/juegos-tradicionales).",
   "mesesCargados": [
-    "2026-12"
+    "2026-12",
+    "2027-01"
   ],
   "sinSorteos": [
     "2026-12-08",
