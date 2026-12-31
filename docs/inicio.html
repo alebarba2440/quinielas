@@ -2348,7 +2348,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
         (s.agencia ? '<p><b>Agencia ' + s.agencia + '</b>' + (s.direccion ? ' · ' + s.direccion : '') + (s.localidad ? ' · ' + s.localidad : '') + '</p>' : '') +
         (s.prescribe ? '<p class="nota">Prescribe el ' + fechaCorta(s.prescribe) + '</p>' : '') + '</div>';
       var ant = '';
-      for (var z = 1; z < d.sorteos.length && z < 9; z++) { var x = d.sorteos[z]; ant += '<tr><td>' + fechaCorta(x.fecha) + '</td><td>' + x.concurso + '</td><td class="nro">' + x.ticket + '</td><td>' + (x.localidad || '') + '</td></tr>'; }
+      for (var z = 1; z < d.sorteos.length && z < 6; z++) { var x = d.sorteos[z]; ant += '<tr><td>' + fechaCorta(x.fecha) + '</td><td>' + x.concurso + '</td><td class="nro">' + x.ticket + '</td><td>' + (x.localidad || '') + '</td></tr>'; }
       if (ant) cuerpo += '<div class="lo-bloque"><h2>Ganadores anteriores</h2><table class="dc-ant"><thead><tr><th>Fecha</th><th>Concurso</th><th>Ticket</th><th>Localidad</th></tr></thead><tbody>' + ant + '</tbody></table></div>';
     }
     return '<section class="hoja otro ' + j + '">' + cabecera('Extracto de ' + nom, fechaLarga(s.fecha)) + juego + cuerpo + PIE + '</section>';
