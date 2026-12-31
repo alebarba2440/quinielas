@@ -1,6 +1,136 @@
 {
  "sorteos": [
   {
+   "sorteo": 5315,
+   "fecha": "2026-12-30",
+   "hora": "12:24",
+   "tipo": "extraordinaria",
+   "premios": [
+    {
+     "ubicacion": 1,
+     "numero": "93559",
+     "premio": 827500000
+    },
+    {
+     "ubicacion": 2,
+     "numero": "82347",
+     "premio": 15000000
+    },
+    {
+     "ubicacion": 3,
+     "numero": "25872",
+     "premio": 10000000
+    },
+    {
+     "ubicacion": 4,
+     "numero": "76531",
+     "premio": 8000000
+    },
+    {
+     "ubicacion": 5,
+     "numero": "29152",
+     "premio": 5000000
+    },
+    {
+     "ubicacion": 6,
+     "numero": "45136",
+     "premio": 3000000
+    },
+    {
+     "ubicacion": 7,
+     "numero": "23064",
+     "premio": 3000000
+    },
+    {
+     "ubicacion": 8,
+     "numero": "14102",
+     "premio": 3000000
+    },
+    {
+     "ubicacion": 9,
+     "numero": "24194",
+     "premio": 3000000
+    },
+    {
+     "ubicacion": 10,
+     "numero": "84626",
+     "premio": 3000000
+    },
+    {
+     "ubicacion": 11,
+     "numero": "37478",
+     "premio": 2000000
+    },
+    {
+     "ubicacion": 12,
+     "numero": "36895",
+     "premio": 2000000
+    },
+    {
+     "ubicacion": 13,
+     "numero": "30488",
+     "premio": 2000000
+    },
+    {
+     "ubicacion": 14,
+     "numero": "79973",
+     "premio": 2000000
+    },
+    {
+     "ubicacion": 15,
+     "numero": "52984",
+     "premio": 2000000
+    },
+    {
+     "ubicacion": 16,
+     "numero": "87927",
+     "premio": 2000000
+    },
+    {
+     "ubicacion": 17,
+     "numero": "13690",
+     "premio": 2000000
+    },
+    {
+     "ubicacion": 18,
+     "numero": "88686",
+     "premio": 2000000
+    },
+    {
+     "ubicacion": 19,
+     "numero": "35973",
+     "premio": 2000000
+    },
+    {
+     "ubicacion": 20,
+     "numero": "87177",
+     "premio": 2000000
+    }
+   ],
+   "caducidad": "2027-01-29",
+   "progresion": {
+    "numero": 5
+   },
+   "terminaciones": [
+    {
+     "numero": "3559",
+     "premio": 2000000
+    },
+    {
+     "numero": "559",
+     "premio": 1000000
+    },
+    {
+     "numero": "59",
+     "premio": 500000
+    },
+    {
+     "numero": "9",
+     "premio": 298062.59
+    }
+   ]
+  },
+  {
    "sorteo": 5314,
    "fecha": "2026-12-23",
    "hora": "21:00",
@@ -554,9 +684,9 @@
   }
  ],
  "proximo": {
-  "sorteo": 5315,
-  "fecha": "2026-12-30",
-  "hora": null
+  "sorteo": 5316,
+  "fecha": "2027-01-13",
+  "hora": "21:00"
  },
- "actualizado": "2026-12-30T13:38:10.003Z"
+ "actualizado": "2026-12-31T02:28:12.090Z"
 }
