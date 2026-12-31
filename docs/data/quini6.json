@@ -14,7 +14,23 @@
       33,
       38
      ],
-     "premios": []
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 4830177845
+      },
+      {
+       "aciertos": 5,
+       "ganadores": 37,
+       "premio": 1379201.84
+      },
+      {
+       "aciertos": 4,
+       "ganadores": 1869,
+       "premio": 8191.09
+      }
+     ]
     },
     "segunda": {
      "nombre": "La Segunda",
@@ -26,7 +42,23 @@
       16,
       41
      ],
-     "premios": []
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 3398995001
+      },
+      {
+       "aciertos": 5,
+       "ganadores": 38,
+       "premio": 1342907.05
+      },
+      {
+       "aciertos": 4,
+       "ganadores": 2050,
+       "premio": 7467.87
+      }
+     ]
     },
     "revancha": {
      "nombre": "Revancha",
@@ -38,7 +70,13 @@
       33,
       40
      ],
-     "premios": []
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 0,
+       "premio": 1179196920
+      }
+     ]
     },
     "siempresale": {
      "nombre": "Siempre Sale",
@@ -50,7 +88,24 @@
       38,
       42
      ],
-     "premios": []
+     "premios": [
+      {
+       "aciertos": 5,
+       "ganadores": 18,
+       "premio": 25421094
+      }
+     ]
+    },
+    "extra": {
+     "nombre": "Pozo Extra",
+     "numeros": null,
+     "premios": [
+      {
+       "aciertos": 6,
+       "ganadores": 1621,
+       "premio": 123380.63
+      }
+     ]
     }
    }
   },
@@ -1061,5 +1116,5 @@
   "hora": "21:15",
   "pozo": null
  },
- "actualizado": "2026-12-31T00:26:52.790Z"
+ "actualizado": "2026-12-31T00:32:15.337Z"
 }
