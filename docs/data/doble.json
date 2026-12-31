@@ -1,6 +1,19 @@
 {
  "sorteos": [
   {
+   "concurso": 1014,
+   "fecha": "2026-12-30",
+   "premio": 500000,
+   "ticket": "210004321",
+   "sorteoQuiniela": 1446,
+   "turno": "La Previa",
+   "prescribe": "2027-01-14",
+   "agencia": "08911-003",
+   "localidad": "Franck, Santa Fe",
+   "direccion": "URQUIZA 2386",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01014_31_12_2026_00_02_46.pdf"
+  },
+  {
    "concurso": 1013,
    "fecha": "2026-12-29",
    "premio": 500000,
@@ -181,20 +194,7 @@
    "localidad": "Santa Fe, Santa Fe",
    "direccion": "B. Centenario M 6 L 8 Y 9",
    "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01000_12_12_2026_22_10_13.pdf"
-  },
-  {
-   "concurso": 999,
-   "fecha": "2026-12-11",
-   "premio": 500000,
-   "ticket": "210033963",
-   "sorteoQuiniela": 8865,
-   "turno": "Matutina",
-   "prescribe": "2026-12-28",
-   "agencia": "07010-197",
-   "localidad": "Rosario, Santa Fe",
-   "direccion": "BV. BOUCHARD 2808",
-   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE00999_11_12_2026_21_58_54.pdf"
   }
  ],
- "actualizado": "2026-12-30T07:41:52.488Z"
+ "actualizado": "2026-12-31T07:45:36.690Z"
 }
