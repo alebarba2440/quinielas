@@ -218,7 +218,7 @@ let ultimoDiasHtml = '';
 function renderDias() {
   // Los domingos no hay sorteos: no aparecen en la lista (ni "Hoy" si hoy es domingo)
   // Domingos y feriados sin sorteos tampoco (8/12: "sacar martes 8, o los feriados")
-  const lista = [hoy()].concat(fechas).filter((f, i, arr) => arr.indexOf(f) === i && !diaSinSorteos(f)).sort().reverse().slice(0, 4); // hoy y 3 días atrás (pedido 30/11)
+  const lista = [hoy()].concat(fechas).filter((f, i, arr) => arr.indexOf(f) === i && !diaSinSorteos(f)).sort().reverse().slice(0, 7); // una semana de sorteos (pedido 30/12)
   const activo = mostrando || fecha;
   if (lista.indexOf(activo) < 0 && !diaSinSorteos(activo)) lista.push(activo);
   const html = lista.map((f) => {

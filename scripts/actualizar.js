@@ -19,6 +19,7 @@ const provincias = require('./fuente-provincias');
 process.on('unhandledRejection', (e) => console.warn(new Date().toISOString(), 'error suelto (sigo):', e && e.message || e));
 
 const HORARIOS = { previa: '10:15', primera: '12:00', matutina: '15:00', vespertina: '18:00', nocturna: '21:00' };
+const DIAS_GUARDADOS = 7; // si cambia, cambiar también los menús de días de docs/index.html, tv.html e inicio.html
 const DATA_DIR = path.join(__dirname, '..', 'docs', 'data');
 
 // Calendario de excepciones (docs/data/calendario.json): feriados sin sorteo y días con otros
@@ -58,9 +59,9 @@ function guardar(dia) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   fs.writeFileSync(path.join(DATA_DIR, `${dia.fecha}.json`), JSON.stringify(dia) + '\n');
   let fechas = fs.readdirSync(DATA_DIR).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map((f) => f.slice(0, 10)).sort().reverse();
-  // Solo se guardan los últimos 4 días con sorteos (hoy y 3 atrás); los más viejos se borran (pedido 30/11)
-  fechas.slice(4).forEach((f) => { try { fs.unlinkSync(path.join(DATA_DIR, `${f}.json`)); } catch {} });
-  fechas = fechas.slice(0, 4);
+  // Se guardan los últimos 7 días con sorteos (una semana, pedido 30/12); los más viejos se borran
+  fechas.slice(DIAS_GUARDADOS).forEach((f) => { try { fs.unlinkSync(path.join(DATA_DIR, `${f}.json`)); } catch {} });
+  fechas = fechas.slice(0, DIAS_GUARDADOS);
   fs.writeFileSync(path.join(DATA_DIR, 'indice.json'), JSON.stringify({ fechas, actualizado: new Date().toISOString() }) + '\n');
 }
 

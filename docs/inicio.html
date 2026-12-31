@@ -2212,7 +2212,7 @@ body::before { background: #0c1f45; background: linear-gradient(180deg, #0c1f45 
   }
   function abrirDias() {
     pedir('data/indice.json', function (d) {
-      FECHAS = (d.fechas || []).slice(0, 4);
+      FECHAS = (d.fechas || []).slice(0, 7);
       var h = '';
       for (var i = 0; i < FECHAS.length; i++) h += '<option value="' + FECHAS[i] + '">' + fechaCorta(FECHAS[i]).charAt(0).toUpperCase() + fechaCorta(FECHAS[i]).slice(1) + '</option>';
       $('impDia').innerHTML = h;
