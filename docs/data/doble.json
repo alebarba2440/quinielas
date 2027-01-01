@@ -1,6 +1,19 @@
 {
  "sorteos": [
   {
+   "concurso": 1015,
+   "fecha": "2026-12-31",
+   "premio": 500000,
+   "ticket": "210032560",
+   "sorteoQuiniela": 5497,
+   "turno": "El Primero",
+   "prescribe": "2027-01-15",
+   "agencia": "09001-004",
+   "localidad": "San Javier, Santa Fe",
+   "direccion": "INDEPENDENCIA 2473",
+   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01015_31_12_2026_16_01_03.pdf"
+  },
+  {
    "concurso": 1014,
    "fecha": "2026-12-30",
    "premio": 500000,
@@ -181,20 +194,7 @@
    "localidad": "Santa Fe, Santa Fe",
    "direccion": "AVDA. GDOR FREYRE 2771",
    "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01001_14_12_2026_21_56_58.pdf"
-  },
-  {
-   "concurso": 1000,
-   "fecha": "2026-12-12",
-   "premio": 500000,
-   "ticket": "210039383",
-   "sorteoQuiniela": 12944,
-   "turno": "Nocturna",
-   "prescribe": "2026-12-28",
-   "agencia": "09271-018",
-   "localidad": "Santa Fe, Santa Fe",
-   "direccion": "B. Centenario M 6 L 8 Y 9",
-   "extracto": "https://pac.loteriasantafe.gov.ar/wp-content/uploads/2026/12/EXTRACTO_QE01000_12_12_2026_22_10_13.pdf"
   }
  ],
- "actualizado": "2026-12-31T07:45:36.690Z"
+ "actualizado": "2027-01-01T07:56:24.799Z"
 }
